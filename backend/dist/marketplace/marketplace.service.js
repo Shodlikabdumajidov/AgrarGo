@@ -1,0 +1,108 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.MarketplaceService = void 0;
+const common_1 = require("@nestjs/common");
+const client_1 = require("@prisma/client");
+const prisma_service_1 = require("../prisma/prisma.service");
+const PUBLIC_PRODUCT_SELECT = {
+    id: true,
+    name: true,
+    category: true,
+    quantityKg: true,
+    pricePerKg: true,
+    harvestDate: true,
+    description: true,
+    photos: true,
+    deliveryPayer: true,
+    createdAt: true,
+    farmer: {
+        select: {
+            farmName: true,
+            region: true,
+            district: true,
+            isVerified: true,
+            user: { select: { fullName: true, penaltyPoints: true } },
+        },
+    },
+};
+let MarketplaceService = class MarketplaceService {
+    constructor(prisma) {
+        this.prisma = prisma;
+    }
+    async list(query) {
+        const { q, category, region, sort, page, limit, minPrice, maxPrice, minQty, maxQty } = query;
+        if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice)
+            throw new common_1.BadRequestException("Minimal narx maksimal narxdan katta bo'lmasligi kerak");
+        if (minQty !== undefined && maxQty !== undefined && minQty > maxQty)
+            throw new common_1.BadRequestException("Minimal miqdor maksimal miqdordan katta bo'lmasligi kerak");
+        const where = {
+            status: client_1.ProductStatus.ACTIVE,
+            quantityKg: { gt: 0, ...(minQty !== undefined && { gte: minQty }), ...(maxQty !== undefined && { lte: maxQty }) },
+            ...((minPrice !== undefined || maxPrice !== undefined) && { pricePerKg: { ...(minPrice !== undefined && { gte: minPrice }), ...(maxPrice !== undefined && { lte: maxPrice }) } }),
+            ...(category && { category: { equals: category, mode: 'insensitive' } }),
+            ...(region && { farmer: { region: { equals: region, mode: 'insensitive' } } }),
+            ...(q && {
+                OR: [
+                    { name: { contains: q, mode: 'insensitive' } },
+                    { category: { contains: q, mode: 'insensitive' } },
+                    { farmer: { farmName: { contains: q, mode: 'insensitive' } } },
+                    { farmer: { user: { fullName: { contains: q, mode: 'insensitive' } } } },
+                ],
+            }),
+        };
+        const orderBy = sort === 'price_asc' ? [{ pricePerKg: 'asc' }, { id: 'asc' }]
+            : sort === 'price_desc' ? [{ pricePerKg: 'desc' }, { id: 'asc' }]
+                : [{ createdAt: 'desc' }, { id: 'asc' }];
+        const [total, rows, bounds] = await this.prisma.$transaction([
+            this.prisma.product.count({ where }),
+            this.prisma.product.findMany({
+                where,
+                orderBy,
+                skip: (page - 1) * limit,
+                take: limit,
+                select: PUBLIC_PRODUCT_SELECT,
+            }),
+            this.prisma.product.aggregate({
+                where: { status: client_1.ProductStatus.ACTIVE, quantityKg: { gt: 0 } },
+                _min: { pricePerKg: true, quantityKg: true },
+                _max: { pricePerKg: true, quantityKg: true },
+            }),
+        ]);
+        const items = rows.map(({ farmer, ...product }) => ({
+            ...product,
+            farmer: {
+                fullName: farmer.user.fullName,
+                penaltyPoints: farmer.user.penaltyPoints,
+                farmName: farmer.farmName,
+                region: farmer.region,
+                district: farmer.district,
+                isVerified: farmer.isVerified,
+            },
+        }));
+        return {
+            items,
+            meta: {
+                page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)),
+                ranges: {
+                    price: { min: bounds._min.pricePerKg, max: bounds._max.pricePerKg },
+                    quantity: { min: bounds._min.quantityKg, max: bounds._max.quantityKg },
+                },
+            },
+        };
+    }
+};
+exports.MarketplaceService = MarketplaceService;
+exports.MarketplaceService = MarketplaceService = __decorate([
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+], MarketplaceService);
+//# sourceMappingURL=marketplace.service.js.map
