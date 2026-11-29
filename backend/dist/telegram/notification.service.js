@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const app_env_module_1 = require("../config/app-env.module");
 const prisma_service_1 = require("../prisma/prisma.service");
+const partial_messages_1 = require("./partial-messages");
 const telegram_api_1 = require("./telegram-api");
 const num = (n) => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
 const som = (n) => `${num(n)} so'm`;
@@ -228,6 +229,54 @@ ${(0, telegram_api_1.escapeHtml)(o.product.farmer.farmName)} «${(0, telegram_ap
             const note = [`⚠️ <b>Aloqa vaqtincha uzildi, oxirgi nuqta saqlandi</b>`, `«${(0, telegram_api_1.escapeHtml)(s.cargoName)}» yuki bo'yicha jonli joylashuv ${this.env.TRACKING_SIGNAL_LOST_MINUTES} daqiqadan beri yangilanmadi.`].join('\n');
             await this.sendTo([s.market.userId, s.farmer.userId], note, this.web("🗺 Oxirgi nuqtani ko'rish"));
             await this.sendTo([s.driver?.userId], `${note}\nInternetni tekshiring va jonli joylashuvni qayta ulashing: 📎 → Joylashuv → Jonli joylashuvni ulashish.`, this.miniApp());
+        });
+    }
+    partialEvent(shipmentId, event) {
+        this.run(async () => {
+            const s = await this.prisma.shipment.findUnique({
+                where: { id: shipmentId },
+                select: {
+                    cargoName: true, weightKg: true, acceptedQuantity: true, rejectedQuantity: true, rejectionReason: true, rejectionComment: true, evidencePhotos: true, adminFarmerPercent: true, partialResolvedBy: true,
+                    fermerPayout: true, buyerRefund: true, driverPayout: true, driverHoldAmount: true, driverHoldStatus: true,
+                    farmer: { select: { farmName: true, user: { select: { id: true, language: true } } } }, market: { select: { companyName: true, user: { select: { id: true, language: true } } } },
+                    driver: { select: { user: { select: { id: true, fullName: true, language: true } } } }, booking: { select: { payment: { select: { currency: true } } } },
+                },
+            });
+            if (!s)
+                return;
+            const d = {
+                cargo: s.cargoName, total: s.weightKg.toString(), accepted: (s.acceptedQuantity ?? 0).toString(), rejected: (s.rejectedQuantity ?? 0).toString(), reason: s.rejectionReason, comment: s.rejectionComment,
+                farmer: s.farmer.farmName, buyer: s.market.companyName, driver: s.driver?.user.fullName ?? '', photos: s.evidencePhotos.length, percent: s.adminFarmerPercent, resolvedBy: s.partialResolvedBy,
+                holdAmount: s.driverHoldAmount ? s.driverHoldAmount.toString() : null, holdStatus: s.driverHoldStatus, cur: s.booking?.payment?.currency ?? 'UZS',
+            };
+            const amounts = s.fermerPayout && s.buyerRefund && s.driverPayout ? { fermerPayout: s.fermerPayout.toString(), buyerRefund: s.buyerRefund.toString(), driverPayout: s.driverPayout.toString() } : null;
+            const staff = event === 'DISPUTED' || event === 'EXPIRED' || event === 'RESOLVED' || event === 'HOLD_RESOLVED' ? await this.disputeStaff() : [];
+            const targets = [];
+            targets.push({ id: s.farmer.user.id, lang: s.farmer.user.language, aud: 'FARMER' });
+            if (event !== 'EVIDENCE') {
+                targets.push({ id: s.market.user.id, lang: s.market.user.language, aud: 'MARKET' });
+                if (s.driver)
+                    targets.push({ id: s.driver.user.id, lang: s.driver.user.language, aud: 'DRIVER' });
+                staff.forEach((u) => targets.push({ id: u.id, lang: u.language, aud: 'STAFF' }));
+            }
+            for (const tg of targets) {
+                const lang = (0, partial_messages_1.normLang)(tg.lang);
+                const text = (0, partial_messages_1.buildPartialMessage)(lang, event, tg.aud, d, amounts, telegram_api_1.escapeHtml);
+                const kb = event === 'PROPOSED' && tg.aud === 'FARMER'
+                    ? [[{ text: (0, partial_messages_1.partialButtons)(lang).yes, callback: `pa:y:${shipmentId}` }], [{ text: (0, partial_messages_1.partialButtons)(lang).no, callback: `pa:n:${shipmentId}` }], ...this.web((0, partial_messages_1.partialButtons)(lang).open)]
+                    : tg.aud === 'STAFF' ? undefined : this.web((0, partial_messages_1.partialButtons)(lang).open);
+                await this.sendTo([tg.id], text, kb);
+            }
+            if (event === 'PROPOSED' && d.photos > 0) {
+                const lang = (0, partial_messages_1.normLang)(s.farmer.user.language);
+                await this.sendTo([s.farmer.user.id], (0, partial_messages_1.buildPartialMessage)(lang, 'EVIDENCE', 'FARMER', d, amounts, telegram_api_1.escapeHtml), this.web((0, partial_messages_1.partialButtons)(lang).open));
+            }
+        });
+    }
+    async disputeStaff() {
+        return this.prisma.user.findMany({
+            where: { isActive: true, telegramChatId: { not: null }, OR: [{ role: client_1.Role.DISPATCHER }, { role: client_1.Role.ADMIN, adminRole: { in: ['SUPER_ADMIN', 'FINANCE_ADMIN', 'SAFETY_ADMIN'] } }] },
+            select: { id: true, language: true },
         });
     }
     driverAssigned(shipmentId) {
