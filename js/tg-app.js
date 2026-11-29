@@ -57,7 +57,7 @@
             this.clear();
             S.mainHandler = fn;
             if (tg && tg.MainButton) {
-                try { tg.MainButton.setParams({ text: text, color: '#2B6A58', text_color: '#ffffff', is_visible: true, is_active: !opt.disabled }); tg.MainButton.onClick(fn); } catch (e) { /* eski versiya */ }
+                try { tg.MainButton.setParams({ text: text, color: '#0B7A0A', text_color: '#ffffff', is_visible: true, is_active: !opt.disabled }); tg.MainButton.onClick(fn); } catch (e) { /* eski versiya */ }
             }
             var b = $('tg-main-btn'); b.textContent = text; b.disabled = !!opt.disabled; b.onclick = fn;
             $('tg-main').hidden = !!(tg && tg.MainButton && tg.MainButton.isVisible);
@@ -480,6 +480,10 @@
 
         if (u.role === 'FARMER' && window.RegionalAgent) { var agWrap = el('div'); agWrap.id = 'tg-agent'; agWrap.style.marginBottom = '.9rem'; agWrap.appendChild(window.RegionalAgent.cabinet({ onOpenShipments: function () { go('deals'); } })); v.appendChild(agWrap); }
 
+        var tc = el('div', 'tg-card'); tc.appendChild(el('h3', '', T('Mavzu'))); var tg2 = el('div', 'tg-lang'); tg2.style.marginTop = '.6rem'; tg2.id = 'tg-theme';
+        [['light', "Yorug'"], ['dark', "Qora"]].forEach(function (l) { var b = el('button', 'tg-seg', T(l[1])); b.type = 'button'; b.dataset.theme = l[0]; b.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === l[0])); b.onclick = function () { setTheme(l[0]); tg2.querySelectorAll('.tg-seg').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.theme === l[0])); }); }; tg2.appendChild(b); });
+        tc.appendChild(tg2); v.appendChild(tc);
+
         var lc = el('div', 'tg-card'); lc.appendChild(el('h3', '', T('Til'))); var lg = el('div', 'tg-lang'); lg.style.marginTop = '.6rem';
         [['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']].forEach(function (l) { var b = el('button', 'tg-seg', l[1]); b.type = 'button'; b.dataset.lang = l[0]; b.setAttribute('aria-pressed', String(lang() === l[0])); b.onclick = function () { if (window.I18N) I18N.setLang(l[0]); }; lg.appendChild(b); });
         lc.appendChild(lg); v.appendChild(lc);
@@ -503,12 +507,22 @@
         if (document.documentElement.lang !== lang()) document.documentElement.lang = lang();
     });
 
+    // ---------- Mavzu: standart — Yorug' (#F7F5EE); qora rejim faqat foydalanuvchi Kabinetdan o'zi tanlasa ----------
+    function savedTheme() { try { return localStorage.getItem('tg_theme') === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+    function applyTheme(th) {
+        document.documentElement.dataset.theme = th;
+        var c = th === 'dark' ? '#0f172a' : '#F7F5EE';
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', c);
+        if (tg) { try { if (tg.setHeaderColor) tg.setHeaderColor(c); if (tg.setBackgroundColor) tg.setBackgroundColor(c); } catch (e) { /* eski versiya */ } }
+    }
+    function setTheme(th) { try { localStorage.setItem('tg_theme', th); } catch (e) { /* maxfiy rejim */ } applyTheme(th); }
+    applyTheme(savedTheme()); // Telegram'ning qora temasi e'tiborga olinmaydi
+
     // ---------- Ishga tushirish ----------
     async function boot() {
         if (window.I18N && I18N.init) I18N.init();
         if (tg) {
-            try { tg.ready(); tg.expand(); if (tg.setHeaderColor) tg.setHeaderColor('#F7F5EE'); if (tg.setBackgroundColor) tg.setBackgroundColor('#F7F5EE'); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) { /* eski versiya */ }
-            if (tg.colorScheme === 'dark') document.documentElement.dataset.theme = 'dark';
+            try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) { /* eski versiya */ }
             // Birinchi tashrif: Telegram foydalanuvchi tili emas — standart O'zbekcha (foydalanuvchi o'zi tanlagan til saqlanadi)
         }
         S.token = sessionStorage.getItem('tg_token');

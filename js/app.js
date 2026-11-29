@@ -290,14 +290,21 @@
             return el('span', extraCls || '', initials || '?');
         }
 
+        /** Header kabinet tugmasi: rolning bosh harfi (Fermer — F, Market — M, Haydovchi — H; RU/EN da tilga mos) */
+        function authInitialNode(user) {
+            const roleLabel = ROLE_META[user.role] ? T(ROLE_META[user.role].label) : user.fullName;
+            return el('span', 'auth-initial', (Array.from(String(roleLabel).trim())[0] || '?').toUpperCase());
+        }
         function updateAuthButton() {
             const user = currentUser();
             document.dispatchEvent(new CustomEvent('auth:change', { detail: { role: user ? user.role : null } }));
             const avatarBox = document.getElementById('auth-nav-avatar');
             document.getElementById('auth-nav-label').innerText = user ? user.fullName : 'Kabinetga Kirish';
             document.getElementById('auth-nav-caret').classList.toggle('hidden', !user);
+            const navBtn = document.getElementById('auth-nav-btn');
+            navBtn.classList.toggle('is-compact', !!user); // kirgan foydalanuvchi: 40x40 ixcham tugma, ichida rolning bosh harfi
             if (user) {
-                avatarBox.replaceChildren(avatarNode(user));
+                avatarBox.replaceChildren(authInitialNode(user));
                 document.getElementById('account-avatar').replaceChildren(avatarNode(user));
                 document.getElementById('account-name').innerText = user.fullName;
                 document.getElementById('account-sub').innerText = ROLE_META[user.role] ? ROLE_META[user.role].label + ' · ' + user.phone : user.phone;
@@ -1702,8 +1709,8 @@
             // Haydovchi: 4 ta asosiy ekran (ELD, boshqa haydovchilar ro'yxati va Bozor narxlari olib tashlandi)
             DRIVER: [['loads', 'fa-boxes-packing', 'Mavjud yuklar'], ['myloads', 'fa-truck-fast', "Mening zakazlarim / Yo'lim"], ['agrodriver', 'fa-flask-vial', "Dori & O'g'itlar", 'soon'], ['dfinance', 'fa-wallet', 'Balans va Moliya'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['profile', 'fa-id-card', 'Profil']],
             // Agro-Store sotuvchisi (dorixona / o'g'it sotuvchi): postlar karuseli va verifikatsiya
-            AGRO_SUPPLIER: [['asposts', 'fa-flask-vial', 'Postlarim'], ['asprofile', 'fa-shield-halved', 'Verifikatsiya va profil']],
-            CONSUMER: [['lmarket', 'fa-basket-shopping', 'Mahalliy bozor'], ['lcart', 'fa-cart-shopping', 'Savatcha'], ['lorders', 'fa-box', 'Buyurtmalarim'], ['cashback', 'fa-coins', 'Mening keshbeklarim'], ['guide', 'fa-book-open', "Qo'llanma"], ['profile', 'fa-id-card', 'Profil']],
+            AGRO_SUPPLIER: [['asposts', 'fa-flask-vial', 'Postlarim'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['asprofile', 'fa-shield-halved', 'Verifikatsiya va profil']],
+            CONSUMER: [['lmarket', 'fa-basket-shopping', 'Mahalliy bozor'], ['lcart', 'fa-cart-shopping', 'Savatcha'], ['lorders', 'fa-box', 'Buyurtmalarim'], ['cashback', 'fa-coins', 'Mening keshbeklarim'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['guide', 'fa-book-open', "Qo'llanma"], ['profile', 'fa-id-card', 'Profil']],
             DISPATCHER: [['dispatch', 'fa-user-plus', 'Dispetcher paneli'], ['agrosuppliers', 'fa-flask-vial', 'Agro-Store sotuvchilari'], ['pdisputes', 'fa-scale-balanced', 'Qisman qabul nizolari'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['admcomplaints', 'fa-flag', 'Shikoyatlar / Spam'], ['hubscan', 'fa-qrcode', 'QR Skaner (qabul qilish)'], ['hubpack', 'fa-box-archive', "Qadoqlanishi kerak bo'lganlar"], ['hubosd', 'fa-file-circle-exclamation', 'OS&D hisobotlari'], ['hubops', 'fa-warehouse', 'Hub: chakana savdo'], ['hubdocks', 'fa-door-open', 'Rampalar'], ['whboard', 'fa-table-columns', 'Zonalar'], ['whunits', 'fa-temperature-half', 'Kameralar'],
                      ['whorders', 'fa-clipboard-list', 'Buyurtmalar'], ['whinventory', 'fa-chart-pie', 'Inventarizatsiya'], ['guide', 'fa-book-open', "Qo'llanma"], ['drivers', 'fa-truck-field', 'Haydovchilar'], ['prices', 'fa-arrow-trend-up', 'Bozor narxlari'], ['profile', 'fa-id-card', 'Profil']]
         };
@@ -11336,6 +11343,7 @@
             const btn = document.getElementById('theme-toggle');
             if (btn) btn.addEventListener('click', function () { setTheme(currentTheme() === 'light' ? 'dark' : 'light'); });
             document.addEventListener('i18n:change', function () { setTheme(currentTheme(), false); }); // yorliq tilga mos yangilanadi
+            document.addEventListener('i18n:change', function () { const u = currentUser(); if (u) document.getElementById('auth-nav-avatar').replaceChildren(authInitialNode(u)); }); // kabinet tugmasidagi harf tilga mos
             setTheme(currentTheme(), false);
         })();
 

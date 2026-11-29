@@ -1231,6 +1231,7 @@
     <link rel="stylesheet" href="css/partial-escrow.css">
     <link rel="stylesheet" href="css/regional-agent.css">
     <link rel="stylesheet" href="css/perf-layout.css">
+    <link rel="stylesheet" href="css/brand.css">
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
     <!-- YUKLANISH EKRANI: resurslar yuklangach silliq yo'qoladi -->
@@ -1427,6 +1428,7 @@
                 <span class="text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full font-bold">Zaxira</span>
             </a>
             <p class="px-5 py-3 text-xs text-slate-400 font-semibold leading-relaxed bg-slate-950/30 uppercase tracking-widest">Sayt bo'limlari</p>
+            <a href="#news" id="sb-news" onclick="toggleSidebar(); openAllNews(); return false;" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-newspaper w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Yangiliklar</span></a>
             <a href="#hub" data-scroll="#hub" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-cubes w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">AgrarGo B2B Hub</span></a>
             <a href="#how" data-scroll="#how" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-route w-5 text-blue-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Tizim qanday ishlaydi?</span></a>
             <a href="#chain" data-scroll="#chain" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-link w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Market.uz Zanjiri</span></a>
@@ -1541,8 +1543,9 @@
             <h2 id="news-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight">Agro-Logistika Yangiliklari</h2>
             <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto">Yo'llar, qishloq xo'jaligi, bozorlar va yuk tashish bo'yicha so'nggi xabarlar hamda rolingizga mos AI maslahat</p>
         </div>
-        <div id="news-filters" class="nw-filters" role="group" aria-label="Kategoriya bo'yicha filtr"></div>
+        <div id="news-filters" class="nw-filters" role="group" aria-label="Kategoriya bo'yicha filtr" hidden></div>
         <div id="news-grid" class="nw-grid" aria-live="polite"></div>
+        <div class="nw-all-row"><button type="button" id="news-all" class="nw-all"><span>Barcha yangiliklarni ko'rish</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
     </section>
 
 

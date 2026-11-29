@@ -1,5 +1,5 @@
 /* Main (Hero): Interactive Character Showcase — Soft Claymorphism. Urg'u rangi: P1 Sage Mint, P2 Powder Blue, P3 Warm Sand */
-#hero-header, #hero-showcase { --cs-ink: #2B6A58; --cs-accent: #84A99B; --cs-soft: #E4EEEA; --cs-dark: #3f6b5c; --cs-light: #A3C4B8; }
+#hero-header, #hero-showcase { --cs-ink: #0B7A0A; --cs-accent: #16DD11; --cs-soft: #E4EEEA; --cs-dark: #0B7A0A; --cs-light: #16DD11; }
 #hero-header[data-role="driver"], #hero-showcase[data-role="driver"] { --cs-ink: #2C5E7A; --cs-accent: #9CC3D5; --cs-soft: #E3EEF4; --cs-dark: #4d7a8c; --cs-light: #BBD8E6; }
 #hero-header[data-role="market"], #hero-showcase[data-role="market"] { --cs-ink: #7C532C; --cs-accent: #D8C3A5; --cs-soft: #F2EADD; --cs-dark: #8a6d3b; --cs-light: #E8D7BC; }
 #hero-header { transition: background-color .8s ease; position: relative; }

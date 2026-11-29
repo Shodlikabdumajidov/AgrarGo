@@ -1,5 +1,5 @@
 /* ===== Qisman qabul qilish (Partial Escrow): Soft Claymorphism (Light) / qorong'i (Dark) ===== */
-.pe { --pe-card: #FBF9F6; --pe-bg: #F7F5EE; --pe-ink: #2D3436; --pe-muted: #636E72; --pe-green: #2B6A58; --pe-gold: #C9962B; --pe-border: rgba(255,255,255,.9);
+.pe { --pe-card: #FBF9F6; --pe-bg: #F7F5EE; --pe-ink: #2D3436; --pe-muted: #636E72; --pe-green: #0B7A0A; --pe-gold: #C9962B; --pe-border: rgba(255,255,255,.9);
     --pe-out: 6px 6px 12px #e2dcd0, -6px -6px 12px #ffffff; --pe-in: inset 3px 3px 7px #e2dcd0, inset -3px -3px 7px #ffffff; color: var(--pe-ink); font-family: 'Inter', system-ui, sans-serif; min-width: 0; }
 html[data-theme="dark"] .pe { --pe-card: #1b2433; --pe-bg: #0f172a; --pe-ink: #f1f5f9; --pe-muted: #94a3b8; --pe-green: #6ee7b7; --pe-gold: #fbbf24; --pe-border: rgba(255,255,255,.1); --pe-out: 0 10px 22px -14px rgba(0,0,0,.7); --pe-in: inset 0 0 0 1px rgba(255,255,255,.1); }
 
@@ -11,10 +11,10 @@ html[data-theme="dark"] .pe { --pe-card: #1b2433; --pe-bg: #0f172a; --pe-ink: #f
 .pe-field { display: grid; gap: .35rem; min-width: 0; }
 .pe-label { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--pe-muted); }
 .pe-input { width: 100%; min-height: 46px; padding: .6rem .9rem; border: 0; border-radius: 1rem; background: var(--pe-bg); color: var(--pe-ink); box-shadow: var(--pe-in); font-size: 16px; font-family: inherit; outline: none; }
-.pe-input:focus { box-shadow: var(--pe-in), 0 0 0 3px rgba(132,169,155,.55); }
+.pe-input:focus { box-shadow: var(--pe-in), 0 0 0 3px rgba(22,221,17,.55); }
 .pe-text { min-height: 76px; resize: vertical; }
 .pe-pin { text-align: center; letter-spacing: .5em; font-size: 1.3rem; font-weight: 800; }
-.pe-range { width: 100%; min-height: 44px; accent-color: #2B6A58; margin: 0; }
+.pe-range { width: 100%; min-height: 44px; accent-color: #0B7A0A; margin: 0; }
 .pe-calc { display: grid; gap: .5rem; padding: .85rem; border-radius: 1.2rem; background: var(--pe-bg); box-shadow: var(--pe-in); }
 .pe-kv { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; min-width: 0; }
 .pe-kv-l { font-size: .8rem; font-weight: 600; color: var(--pe-muted); }
@@ -33,7 +33,7 @@ html[data-theme="dark"] .pe-err { background: rgba(244,63,94,.14); color: #fda4a
 .pe-btn { min-height: 46px; padding: .6rem 1.1rem; border: 0; border-radius: 9999px; font-weight: 800; font-size: .9rem; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; background: var(--pe-card); color: var(--pe-ink); box-shadow: var(--pe-out); cursor: pointer; font-family: inherit; text-align: center; line-height: 1.2; }
 .pe-btn:active { transform: scale(.98); } .pe-btn[disabled] { opacity: .5; pointer-events: none; }
 .pe-btn-wide { width: 100%; }
-.pe-btn-primary { background: linear-gradient(145deg, #3a8a72, #2B6A58); color: #fff; box-shadow: 6px 6px 14px rgba(43,106,88,.35), -3px -3px 8px rgba(255,255,255,.7); }
+.pe-btn-primary { background: linear-gradient(145deg, #16DD11, #0B7A0A); color: #fff; box-shadow: 6px 6px 14px rgba(43,106,88,.35), -3px -3px 8px rgba(255,255,255,.7); }
 .pe-btn-gold { background: linear-gradient(145deg, #e8bb45, #D9A425); color: #3b2a08; box-shadow: 6px 6px 14px rgba(217,164,37,.35), -3px -3px 8px rgba(255,255,255,.7); }
 html[data-theme="dark"] .pe-btn-primary, html[data-theme="dark"] .pe-btn-gold { box-shadow: 0 8px 18px -10px rgba(0,0,0,.7); }
 
@@ -60,7 +60,7 @@ html[data-theme="dark"] .pe-banner-warn { background: rgba(251,191,36,.14); colo
 .pe-qhead { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
 .pe-qform { display: grid; gap: .55rem; }
 .pe-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .82rem; font-weight: 600; }
-.pe-check input { width: 22px; height: 22px; accent-color: #2B6A58; flex: none; }
+.pe-check input { width: 22px; height: 22px; accent-color: #0B7A0A; flex: none; }
 
 /* Lightbox */
 .pe-lb { position: fixed; inset: 0; z-index: 9999; background: rgba(20,24,26,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem 1rem 5rem; }

@@ -1,0 +1,108 @@
+/* ===== AgrarGo brend palitrasi: jonli yashil #16DD11 (hover #12B80E) + chuqur qora #111827 + issiq sariq #FACC15 =====
+ * Bu fayl barcha boshqa uslublardan KEYIN yuklanadi (index.html, tg-app.html). Xira botqoq-yashil (sage) butunlay olib tashlangan.
+ * Matn rangi yorug' fonda: #0B7A0A (brendning to'q ko'rinishi, kontrast >= 4.5:1), to'ldirmalar (fill) — #16DD11. */
+:root {
+    --brand: #16DD11; --brand-hover: #12B80E; --brand-ink: #0B7A0A; --brand-dark: #111827; --brand-on: #0A0F0D; --brand-accent: #FACC15;
+    --brand-tint: rgba(22,221,17,.14); --brand-ring: rgba(22,221,17,.4);
+}
+
+/* ---------- 1) Asosiy CTA tugmalar: #16DD11 fon + to'q qora (#0A0F0D) qalin yozuv (ikkala rejimda) ---------- */
+.bg-emerald-500, .bg-emerald-400, .auth-submit, #auth-modal .auth-submit, .cta-big, .cs-cta, .gc-quick, .nw-login, .nw-all,
+.pe-btn-primary, .tg-btn-primary, .dash-tab.active, .auth-tab.active, .role-pill.active, .mp-chip.active, .dp-pill.active,
+.nw-chip.on, .tg-seg[aria-pressed="true"], .tg-tab[aria-selected="true"] .tg-ico-bg, .ra-switch[aria-checked="true"]::before,
+html[data-theme="light"] .bg-emerald-500, html[data-theme="light"] .auth-submit, html[data-theme="light"] #auth-modal .auth-submit, html[data-theme="light"] .gc-quick, html[data-theme="light"] .ag-soon,
+html[data-theme="light"] .dash-tab.active, html[data-theme="light"] .auth-tab.active, html[data-theme="light"] .role-pill.active, html[data-theme="light"] .mp-chip.active, html[data-theme="light"] .dp-pill.active,
+html[data-theme="light"] .ag-switch button[aria-checked="true"], html[data-theme="light"] .ag-viewtoggle button[aria-pressed="true"], html[data-theme="light"] .nw-chip.on {
+    background: var(--brand) !important; background-image: none !important; color: var(--brand-on) !important; font-weight: 800;
+    border-color: transparent !important; text-shadow: none;
+}
+.bg-emerald-500 *, .bg-emerald-400 *, .auth-submit *, .cs-cta *, .nw-login *, .nw-all *, .pe-btn-primary *, .tg-btn-primary *, .dash-tab.active *, .auth-tab.active *, .role-pill.active *, .mp-chip.active * { color: inherit !important; }
+.bg-emerald-500:hover, .bg-emerald-400:hover, .hover\:bg-emerald-400:hover, .auth-submit:hover:not(:disabled), #auth-modal .auth-submit:hover:not(:disabled), .cta-big:hover, .cs-cta:hover, .gc-quick:hover, .nw-login:hover, .nw-all:hover,
+.pe-btn-primary:hover, .tg-btn-primary:hover,
+html[data-theme="light"] .bg-emerald-500:hover, html[data-theme="light"] .hover\:bg-emerald-400:hover, html[data-theme="light"] .auth-submit:hover:not(:disabled), html[data-theme="light"] .gc-quick:hover, html[data-theme="light"] button.bg-emerald-500:not(:disabled):hover {
+    background: var(--brand-hover) !important; background-image: none !important; color: var(--brand-on) !important; filter: none;
+}
+.bg-emerald-500, .auth-submit, .cta-big, .cs-cta, .nw-login, .nw-all, .pe-btn-primary, .tg-btn-primary { box-shadow: 0 10px 22px -10px rgba(22,221,17,.65); }
+html[data-theme="light"] .bg-emerald-500, html[data-theme="light"] .auth-submit, html[data-theme="light"] .cs-cta, html[data-theme="light"] .nw-login, html[data-theme="light"] .nw-all { box-shadow: 6px 6px 14px rgba(22,221,17,.28), -4px -4px 10px #ffffff; }
+.dash-tab.active, .auth-tab.active, .role-pill.active, .mp-chip.active { box-shadow: 0 8px 18px -10px rgba(22,221,17,.7); }
+
+/* ---------- Brend rangidagi matn va chegaralar: emerald -> #16DD11 (qora fonda), yorug' fonda #0B7A0A ---------- */
+html[data-theme="dark"] .text-emerald-200, html[data-theme="dark"] .text-emerald-300, html[data-theme="dark"] .text-emerald-400, html[data-theme="dark"] .text-emerald-500,
+html[data-theme="dark"] .hover\:text-emerald-300:hover, html[data-theme="dark"] .hover\:text-emerald-400:hover, html[data-theme="dark"] .group:hover .group-hover\:text-emerald-400 { color: var(--brand) !important; }
+html[data-theme="light"] .text-emerald-200, html[data-theme="light"] .text-emerald-300, html[data-theme="light"] .text-emerald-400, html[data-theme="light"] .text-emerald-500 { color: var(--brand-ink) !important; }
+html[data-theme="dark"] .bg-emerald-500\/5 { background-color: rgba(22,221,17,.05); } html[data-theme="dark"] .bg-emerald-500\/10, html[data-theme="dark"] .hover\:bg-emerald-500\/10:hover, html[data-theme="dark"] .bg-emerald-400\/10 { background-color: rgba(22,221,17,.1); }
+html[data-theme="dark"] .bg-emerald-500\/15 { background-color: rgba(22,221,17,.15); } html[data-theme="dark"] .bg-emerald-500\/20, html[data-theme="dark"] .hover\:bg-emerald-500\/20:hover { background-color: rgba(22,221,17,.2); }
+html[data-theme="dark"] .bg-emerald-500\/25, html[data-theme="dark"] .hover\:bg-emerald-500\/25:hover { background-color: rgba(22,221,17,.25); } html[data-theme="dark"] .bg-emerald-500\/35 { background-color: rgba(22,221,17,.35); } html[data-theme="dark"] .bg-emerald-500\/60 { background-color: rgba(22,221,17,.6); }
+html[data-theme="dark"] .border-emerald-500\/15 { border-color: rgba(22,221,17,.15); } html[data-theme="dark"] .border-emerald-500\/20 { border-color: rgba(22,221,17,.2); } html[data-theme="dark"] .border-emerald-500\/25 { border-color: rgba(22,221,17,.25); }
+html[data-theme="dark"] .border-emerald-500\/30, html[data-theme="dark"] .border-emerald-400\/40 { border-color: rgba(22,221,17,.35); } html[data-theme="dark"] .border-emerald-500\/40, html[data-theme="dark"] .hover\:border-emerald-500\/40:hover { border-color: rgba(22,221,17,.45); }
+html[data-theme="dark"] .border-emerald-500\/50, html[data-theme="dark"] .hover\:border-emerald-500\/50:hover, html[data-theme="dark"] .hover\:border-emerald-500:hover, html[data-theme="dark"] .border-emerald-500 { border-color: rgba(22,221,17,.6); }
+.dash-tab.active, .ds-trigger[aria-expanded="true"] { border-color: transparent; }
+
+/* ---------- Sariq aksent (#FACC15): lupa, reyting yulduzchalari, muhim belgilar ---------- */
+.text-amber-300, .text-amber-400, .text-yellow-400, .text-yellow-300 { color: var(--brand-accent); }
+html[data-theme="light"] .text-amber-300, html[data-theme="light"] .text-amber-400 { color: #B45309; }
+
+/* ---------- 2) MOBIL HERO (< 768px): markazlashgan vertikal ustun — badge / 3D personaj / sarlavha / tavsif / tugma ---------- */
+@media (max-width: 767px) {
+    #hero-header { padding: 1rem 1rem 1.5rem !important; align-items: flex-start; }
+    #hero-header > .grid { display: flex !important; flex-direction: column; align-items: center; text-align: center; gap: .85rem !important; row-gap: .85rem !important; }
+    #hero-header > .grid > div { width: 100%; max-width: 100%; min-width: 0; grid-column: auto !important; }
+    #hero-header > .grid > .hero-slogan-m { order: 1; display: flex; justify-content: center; align-items: center; text-align: center; }
+    #hero-header > .grid > div.cs-col { order: 2; display: flex; justify-content: center; padding: 0 !important; }
+    #hero-header > .grid > div.lg\:col-span-7 { order: 3; }
+    #hero-header .cs { width: 120px; max-width: 120px; margin: 0 auto; }
+    #hero-header .cs-stage { height: 160px; max-height: 160px; width: 120px; aspect-ratio: auto; margin: 0 auto; }
+    #hero-header .cs-blob { inset: 10% -10% 0 -10%; }
+    #hero-header .lg\:col-span-7 { display: flex !important; flex-direction: column; align-items: center !important; text-align: center !important; gap: .6rem !important; }
+    #hero-header .lg\:col-span-7 > * { margin: 0 !important; }
+    #hero-header .cs-tag { justify-content: center; text-align: center; }
+    #hero-title { font-size: 24px !important; line-height: 1.25 !important; font-weight: 800 !important; color: #111827; text-align: center; }
+    #hero-title .hero-lead, #hero-title .hero-grad, html[data-theme="light"] #hero-header .hero-grad { display: block; color: #111827 !important; -webkit-text-fill-color: #111827 !important; }
+    html[data-theme="dark"] #hero-title, html[data-theme="dark"] #hero-title .hero-lead, html[data-theme="dark"] #hero-header .hero-grad { color: #f8fafc !important; -webkit-text-fill-color: #f8fafc !important; }
+    #cs-sub { font-size: 14px !important; line-height: 1.45 !important; max-width: 34ch !important; margin-inline: auto !important; text-align: center; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    #hero-header .cs-cta-row { width: 100%; display: flex; justify-content: center; padding-top: .2rem !important; }
+    #hero-header .cs-cta { width: 100%; max-width: 20rem; justify-content: center; min-height: 48px; }
+}
+
+/* ---------- 4) Header kabinet tugmasi: kirgan foydalanuvchi uchun ixcham 40x40 (r=14px) bosh harf ---------- */
+#auth-nav-btn.is-compact {
+    width: 40px !important; height: 40px !important; min-height: 40px !important; padding: 0 !important; gap: 0 !important; border-radius: 14px !important;
+    justify-content: center; margin-left: auto; flex: 0 0 auto;
+    background: var(--brand) !important; color: var(--brand-on) !important; font-weight: 900; box-shadow: 0 8px 18px -10px rgba(22,221,17,.7);
+}
+html[data-theme="light"] #auth-nav-btn.is-compact { background: #FBF9F6 !important; color: var(--brand-dark) !important; box-shadow: 5px 5px 10px #e2dcd5, -5px -5px 10px #ffffff; border: 1px solid rgba(255,255,255,.9) !important; }
+#auth-nav-btn.is-compact #auth-nav-avatar { width: 100% !important; height: 100% !important; border-radius: 14px; background: transparent !important; font-size: 1.05rem; font-weight: 900; color: inherit; overflow: hidden; }
+#auth-nav-btn.is-compact #auth-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#auth-nav-btn.is-compact #auth-nav-caret { display: none !important; }
+#auth-nav-btn.is-compact .auth-initial { line-height: 1; text-transform: uppercase; }
+
+/* ---------- 5) Navbar: tugmalar sig'maydi (RU), qidiruv moslashuvchan, pill shaklidagi qidiruv ---------- */
+#main-nav button, #main-nav a { white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1535px) { #main-nav #nav-right { gap: 8px; } #main-nav .nav-post-ad { padding-left: .8rem; padding-right: .8rem; } #main-nav #nav-right > button[onclick*="scrollToMarket"] { padding-left: .8rem; padding-right: .8rem; } }
+@media (min-width: 1024px) { #main-nav #nav-search { flex: 1 1 0; min-width: 140px; max-width: 320px; } #main-nav #nav-right { min-width: 0; } }
+#nav-search > div:first-child {
+    border-radius: 9999px !important; border-width: 1px !important; overflow: visible; padding: 4px 4px 4px 4px;
+    box-shadow: inset 3px 3px 7px rgba(0,0,0,.35), inset -2px -2px 6px rgba(255,255,255,.04); transition: box-shadow .2s ease, border-color .2s ease;
+}
+html[data-theme="light"] #nav-search > div:first-child { background: var(--clay-bg, #F5F0EB) !important; border-color: rgba(255,255,255,.9) !important; box-shadow: inset 4px 4px 8px #e2dcd5, inset -4px -4px 8px #ffffff; }
+#nav-search > div:first-child:focus-within { border-color: var(--brand) !important; box-shadow: inset 3px 3px 7px rgba(0,0,0,.25), 0 0 0 2px var(--brand-ring); }
+html[data-theme="light"] #nav-search > div:first-child:focus-within { box-shadow: inset 4px 4px 8px #e2dcd5, inset -4px -4px 8px #ffffff, 0 0 0 2px var(--brand-ring); }
+#nav-search #market-search { padding-top: .7rem; padding-bottom: .7rem; border-radius: 9999px; box-shadow: none !important; outline: none !important; min-width: 0; }
+#nav-search #dropdown-btn { border-radius: 9999px !important; border-right: 0 !important; background: transparent !important; }
+#nav-search #market-search-btn {
+    position: relative; flex: 0 0 34px; width: 34px; height: 34px; min-height: 34px; padding: 0 !important; border-radius: 9999px !important;
+    background: var(--brand-accent) !important; color: #111827 !important; font-size: .95rem; box-shadow: 0 4px 10px -4px rgba(250,204,21,.8) !important; margin-right: 2px;
+}
+#nav-search #market-search-btn:hover { background: #EAB308 !important; }
+#nav-search #market-search-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 9999px; }
+#nav-search #market-search-btn i { color: #111827 !important; }
+@media (max-width: 1023px) { #nav-search > div:first-child { border-radius: 9999px !important; } #nav-search #market-search-btn { padding: 0 !important; } #nav-search #dropdown-btn { padding: .55rem .8rem; } #nav-search #market-search { padding: .6rem .6rem; } }
+
+/* ---------- 6) Bosh sahifa: faqat TOP-3 yangilik + "Barcha yangiliklarni ko'rish" ---------- */
+#news-filters { display: none !important; }
+#news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 767px) { #news-grid { grid-template-columns: 1fr; } }
+.nw-all-row { display: flex; justify-content: center; margin-top: 1.6rem; }
+.nw-all { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; padding: .75rem 1.6rem; border: 0; border-radius: 9999px; font-weight: 800; font-size: .95rem; cursor: pointer; font-family: inherit; max-width: 100%; text-align: center; transition: background-color .15s ease, transform .15s ease; }
+.nw-all:hover { transform: translateY(-1px); }
+.nw-all i { transition: transform .2s ease; } .nw-all:hover i { transform: translateX(3px); }

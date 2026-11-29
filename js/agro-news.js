@@ -100,6 +100,20 @@ function nwMeta(n) {
     return meta;
 }
 
+/** Mehmon uchun kirish eshigi: ro'yxatdan o'tmagan foydalanuvchi to'liq yangiliklarni ko'ra olmaydi — Kirish/Ro'yxatdan o'tish oynasi ochiladi */
+const NW_LOGIN_MSG = "To'liq yangiliklar va AI tahlillarni ko'rish uchun tizimga kiring yoki ro'yxatdan o'ting";
+function nwRequireLogin(after) {
+    if (nwAuthed()) return true;
+    afterLoginAction = after;
+    openAuthModal('login');
+    showAuthAlert(NW_LOGIN_MSG, 'info');
+    return false;
+}
+/** «Barcha yangiliklarni ko'rish»: kirgan foydalanuvchiga to'liq bo'lim (filtrlar, qidiruv/hudud, rolga mos AI tahlil) */
+function openAllNews() {
+    if (!nwRequireLogin(openAllNews)) return;
+    closeWhModal(); openDashboard('news');
+}
 /** «Batafsil» oynasi: to'liq matn, manba va rolga mos AI tahlil/tavsiyalar */
 function nwDetailBody(n, opts) {
     const box = el('div', 'nw-wrap nw-detail space-y-3');
@@ -130,7 +144,7 @@ function nwCard(n, opts) {
         const foot = el('div', 'nw-foot');
         const more = el('button', 'nw-more'); more.type = 'button';
         more.appendChild(el('span', '', T('Batafsil'))); more.appendChild(el('i', 'fa-solid fa-arrow-right'));
-        more.addEventListener('click', function () { nwOpenDetail(n, opts); });
+        more.addEventListener('click', function () { if (nwRequireLogin(function () { nwOpenDetail(n, { authed: true }); })) nwOpenDetail(n, opts); });
         foot.appendChild(more);
         const ai = el('span', 'nw-aitag'); ai.appendChild(el('i', 'fa-solid ' + (opts.authed ? 'fa-wand-magic-sparkles' : 'fa-lock'))); ai.appendChild(el('span', '', 'AI'));
         foot.appendChild(ai);
@@ -165,11 +179,11 @@ function nwRenderHome() {
     const grid = document.getElementById('news-grid'), chips = document.getElementById('news-filters');
     if (!grid || !chips) return;
     const st = nwState.home, user = currentUser();
-    nwChips(chips, st.cat, function (c) { st.cat = c; nwRenderHome(); });
+    chips.replaceChildren(); // bosh sahifada filtr yo'q: faqat TOP-3; filtrlar to'liq bo'limda
     if (!st.loaded) { grid.replaceChildren(el('div', 'nw-skel'), el('div', 'nw-skel'), el('div', 'nw-skel')); return; }
-    const items = st.items.filter(function (n) { return !st.cat || n.category === st.cat; });
-    if (!items.length) { grid.replaceChildren(el('div', 'nw-empty', T(st.items.length ? 'Bu filtr bo\'yicha yangilik topilmadi' : 'Hozircha yangiliklar yo\'q'))); return; }
-    const cards = items.slice(0, 9).map(function (n) { return nwCard(n, { authed: !!user }); });
+    const items = st.items;
+    if (!items.length) { grid.replaceChildren(el('div', 'nw-empty', T('Hozircha yangiliklar yo\'q'))); return; }
+    const cards = items.slice(0, 3).map(function (n) { return nwCard(n, { authed: !!user }); });
     if (st.fallback) { const note = el('div', 'nw-note'); note.id = 'news-note'; note.appendChild(el('i', 'fa-solid ' + (st.retrying ? 'fa-spinner fa-spin' : 'fa-circle-info'))); note.appendChild(el('span', '', T(st.retrying ? "Server uyg'onmoqda, yangiliklar qayta yuklanmoqda..." : "Server vaqtincha javob bermayapti — zaxira yangiliklar ko'rsatilmoqda"))); cards.unshift(note); }
     grid.replaceChildren.apply(grid, cards);
 }
@@ -289,6 +303,8 @@ Object.assign(LOCAL_TABS, { news: renderNewsTab });
 // Til o'zgarganda keshdagi ma'lumotdan qayta chiziladi; kirish/chiqishda mehmon/rol ko'rinishi qayta yuklanadi
 document.addEventListener('i18n:change', function () { nwRefreshDetail(); nwRenderHome(); if (document.getElementById('nw-cab-list')) nwRenderCab(); });
 document.addEventListener('auth:change', function () { nwState.detail = null; nwState.home.loaded = false; nwRenderHome(); nwLoadHome(); });
+const nwAllBtn = document.getElementById('news-all');
+if (nwAllBtn) nwAllBtn.addEventListener('click', openAllNews);
 nwRenderHome();
 nwLoadHome();
 setInterval(function () { if (!document.hidden) nwLoadHome(); }, 300000);

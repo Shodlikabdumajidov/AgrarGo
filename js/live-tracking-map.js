@@ -263,7 +263,7 @@
             L.tileLayer(TILES.url, TILES.options).addTo(self.map);
             self.map.setView([41.3, 64.6], 5);
             self.line = L.polyline([], { color: '#9aa7a0', weight: 3, opacity: 0.85, dashArray: '8 8' }).addTo(self.map);
-            self.trail = L.polyline([], { color: '#2B6A58', weight: 5, opacity: 0.95 }).addTo(self.map);
+            self.trail = L.polyline([], { color: '#0B7A0A', weight: 5, opacity: 0.95 }).addTo(self.map);
             self.mapBox.classList.add('ltm-map-ready');
             setTimeout(function () { if (self.map) { self.map.invalidateSize(); self.paintMap(true); } }, 80);
         }).catch(function () { self.mapFailed = true; self.paintMap(true); });

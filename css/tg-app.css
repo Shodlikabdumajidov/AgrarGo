@@ -1,8 +1,9 @@
 /* ===== AgrarGo Telegram Mini App: Soft Claymorphism, mobile-first (360–430px) ===== */
-:root { --bg: #F7F5EE; --card: #FBF9F6; --ink: #2D3436; --muted: #636E72; --green: #2B6A58; --sage: #84A99B; --gold: #D9A425; --gold-ink: #7C532C; --line: #e7e1d3;
+:root { --bg: #F7F5EE; --card: #FBF9F6; --ink: #2D3436; --muted: #636E72; --green: #0B7A0A; --sage: #16DD11; --gold: #D9A425; --gold-ink: #7C532C; --line: #e7e1d3;
     --out: 8px 8px 16px #e2dcd0, -8px -8px 16px #ffffff; --out-sm: 5px 5px 10px #e2dcd0, -5px -5px 10px #ffffff; --in: inset 4px 4px 8px #e2dcd0, inset -4px -4px 8px #ffffff;
     --tabs-h: 64px; --safe-b: env(safe-area-inset-bottom, 0px); --r: 1.25rem; }
-html[data-theme="dark"] { --bg: #0f172a; --card: #1b2433; --ink: #f1f5f9; --muted: #94a3b8; --green: #6ee7b7; --sage: #34d399; --gold: #fbbf24; --gold-ink: #fcd34d; --line: rgba(255,255,255,.1);
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; --bg: #0f172a; --card: #1b2433; --ink: #f1f5f9; --muted: #94a3b8; --green: #16DD11; --sage: #16DD11; --gold: #fbbf24; --gold-ink: #fcd34d; --line: rgba(255,255,255,.1);
     --out: 0 14px 30px -18px rgba(0,0,0,.7); --out-sm: 0 8px 18px -12px rgba(0,0,0,.7); --in: inset 0 0 0 1px rgba(255,255,255,.08); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.45; overflow-x: hidden; }
@@ -11,6 +12,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 .tg-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .6rem; min-height: 56px; padding: .5rem .9rem; padding-top: calc(.5rem + env(safe-area-inset-top, 0px)); background: var(--bg); box-shadow: 0 6px 14px -12px #cfc8b8; }
 .tg-logo { height: 30px; width: auto; object-fit: contain; }
+/* Qora fonda "Agrar" (#111827) yo'qolmasligi uchun logotip och krem kapsula ichida */
+html[data-theme="dark"] .tg-logo { background: #F7F5EE; padding: 4px 10px; border-radius: 12px; box-sizing: content-box; height: 26px; }
 .tg-who { margin-left: auto; max-width: 52%; font-size: .74rem; font-weight: 700; color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tg-back { width: 44px; height: 44px; border: 0; border-radius: 1rem; background: var(--card); box-shadow: var(--out-sm); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .tg-back[hidden] { display: none; }
@@ -42,13 +45,13 @@ html[data-theme="dark"] .tg-chip-gold { background: rgba(251,191,36,.15); color:
 .tg-btn { min-height: 46px; padding: .6rem 1.1rem; border: 0; border-radius: 9999px; font-weight: 800; font-size: .92rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; background: var(--card); color: var(--ink); box-shadow: var(--out-sm); transition: transform .12s ease; }
 .tg-btn:active { transform: scale(.97); }
 .tg-btn[disabled] { opacity: .5; pointer-events: none; }
-.tg-btn-primary { background: linear-gradient(145deg, #3a8a72, #2B6A58); color: #fff; box-shadow: 6px 6px 14px rgba(43,106,88,.35), -3px -3px 8px rgba(255,255,255,.7); }
+.tg-btn-primary { background: linear-gradient(145deg, #16DD11, #0B7A0A); color: #fff; box-shadow: 6px 6px 14px rgba(43,106,88,.35), -3px -3px 8px rgba(255,255,255,.7); }
 .tg-btn-gold { background: linear-gradient(145deg, #e8bb45, #D9A425); color: #3b2a08; box-shadow: 6px 6px 14px rgba(217,164,37,.35), -3px -3px 8px rgba(255,255,255,.7); }
 .tg-btn-block { width: 100%; }
 .tg-btn svg { width: 18px; height: 18px; flex: none; }
 .tg-input, .tg-select, .tg-text { width: 100%; min-height: 46px; padding: .6rem .9rem; border: 0; border-radius: 1rem; background: var(--bg); box-shadow: var(--in); outline: none; font-size: 16px; }
 .tg-text { min-height: 84px; resize: vertical; }
-.tg-input:focus, .tg-select:focus, .tg-text:focus { box-shadow: var(--in), 0 0 0 3px rgba(132,169,155,.55); }
+.tg-input:focus, .tg-select:focus, .tg-text:focus { box-shadow: var(--in), 0 0 0 3px rgba(22,221,17,.55); }
 .tg-label { display: grid; gap: .3rem; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .tg-search { position: relative; margin-bottom: .7rem; }
 .tg-chips { display: flex; gap: .45rem; overflow-x: auto; padding: .1rem .05rem .5rem; margin: 0 -.2rem .35rem; scrollbar-width: none; }
