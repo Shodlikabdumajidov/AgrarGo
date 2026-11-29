@@ -66,9 +66,9 @@ const VIEWPORTS=[[360,740],[390,844],[430,932]];
       // Kontent maydoni: yuqorida yopishqoq sarlavha, pastda navigatsiya — ularning ostiga scroll bo'lgan elementlar chetlab o'tiladi
       const tabsEl=document.getElementById('tg-tabs'), topEl=document.getElementById('tg-top');
       const minTop=sheetOpen?0:topEl.getBoundingClientRect().bottom-1, maxBottom=sheetOpen||tabsEl.hidden?vh:tabsEl.getBoundingClientRect().top+1;
-      const vis=els.filter(e=>{const r=e.getBoundingClientRect(); return r.top>=minTop&&r.bottom<=maxBottom&&r.right>0&&r.left<vw;});
+      const vis=els.filter(e=>{const r=e.getBoundingClientRect(); return r.top>=Math.max(minTop,0)&&r.bottom<=maxBottom&&r.right>0&&r.left<vw;});
       for(const e of vis){ const r=e.getBoundingClientRect(); if(r.height<43.5) out.small.push((e.id||e.className||e.tagName)+':'+Math.round(r.height)); }
-      for(const e of vis){ const r=e.getBoundingClientRect(); const cx=Math.min(Math.max(r.left+r.width/2,1),vw-1), cy=Math.min(Math.max(r.top+r.height/2,1),vh-1); const top=document.elementFromPoint(cx,cy); if(top&&!(e===top||e.contains(top)||top.contains(e))) out.occl.push((e.id||e.className||e.tagName)+' <- '+(top.id||top.className||top.tagName)); }
+      for(const e of vis){ const r=e.getBoundingClientRect(); const cx=Math.min(Math.max(r.left+r.width/2,1),vw-1), cy=Math.min(Math.max(r.top+r.height/2,1),vh-1); const top=document.elementFromPoint(cx,cy); if(top&&!(e===top||e.contains(top)||top.contains(e))) out.occl.push((e.id||e.className||e.tagName)+' <- '+(top.id||top.className||top.tagName)+' @'+Math.round(cx)+','+Math.round(cy)+' sy'+Math.round(scrollY)+' er'+[r.left,r.top,r.right,r.bottom].map(Math.round).join('/')+' tr'+(function(){const q=top.getBoundingClientRect(); return [q.left,q.top,q.right,q.bottom].map(Math.round).join('/');})()); }
       for(let i=0;i<vis.length;i++)for(let j=i+1;j<vis.length;j++){ const a=vis[i],c=vis[j]; if(a.contains(c)||c.contains(a)) continue; const x=a.getBoundingClientRect(),y=c.getBoundingClientRect(); if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>1&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1){ const top=document.elementFromPoint((Math.max(x.left,y.left)+Math.min(x.right,y.right))/2,(Math.max(x.top,y.top)+Math.min(x.bottom,y.bottom))/2); out.overlap.push((a.id||a.className)+' x '+(c.id||c.className)); } }
       return out; });
     await pg.evaluate(()=>window.scrollTo(0,document.body.scrollHeight)); await pg.waitForTimeout(150);
@@ -82,7 +82,7 @@ const VIEWPORTS=[[360,740],[390,844],[430,932]];
     const calls=await pg.evaluate(()=>window.__tg.calls); ok(calls.includes('ready')&&calls.includes('expand'),'WebApp.ready() and expand() are called');
     ok(pg.authCalls.length===1&&JSON.parse(pg.authCalls[0]).initData.includes('hash='),'POST /telegram/webapp/auth sent with the signed initData');
     ok(await pg.evaluate(()=>!document.getElementById('tg-login-form')&&!document.getElementById('tg-tabs').hidden),'passwordless login: no form, tab bar shown');
-    ok((await pg.locator('#tg-who').innerText()).includes('Fermer TG'),'user chip shows the account'); ok(await pg.evaluate(()=>window.__tg.calls.some(c=>c.startsWith('header:'))),'header colour set to the clay background');
+    ok((await pg.locator('#tg-who').getAttribute('aria-label')).includes('Fermer TG')&&(await pg.locator('#tg-who').innerText()).trim()==='F','avatar button: initial "F", full account name in its accessible label'); ok(await pg.evaluate(()=>window.__tg.calls.some(c=>c.startsWith('header:'))),'header colour set to the clay background');
     await pg.ctx.close(); }
   { const pg=await open_(390,844,{tgUser:{id:TGID.farmer,first_name:'Fermer'},badSig:true});
     ok(await pg.evaluate(()=>!!document.getElementById('tg-login-form')&&document.getElementById('tg-tabs').hidden),'forged initData (wrong signature) is blocked: login form, no access');
