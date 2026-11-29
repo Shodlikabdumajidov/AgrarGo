@@ -41,7 +41,7 @@ const VIEWPORTS=[['mobile 375x812',375,812],['mobile 412x915',412,915],['tablet 
     const g=await pg.evaluate(()=>{const R=s=>{const e=document.querySelector(s); if(!e) return null; const cs=getComputedStyle(e); if(cs.display==='none') return null; const r=e.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};};
       const nav=document.getElementById('bottom-nav'); const navr=nav&&getComputedStyle(nav).display!=='none'?nav.getBoundingClientRect():null;
       return {stage:R('.cs-stage'),tag:R('#cs-tag'),title:R('#hero-title'),sub:R('#cs-sub'),cta:R('#cs-cta'),top:null,grid:R('#hero-header > .grid'),navTop:navr?navr.top:null,navH:navr?navr.height:0,vh:innerHeight,vw:innerWidth,fit:getComputedStyle(document.querySelector('.cs-video')).objectFit,ctrl:getComputedStyle(document.querySelector('.cs-ctrl')).display};});
-    ok(g.stage.r<=g.title.l+1&&g.stage.r<=g.cta.l+1&&g.stage.r<=g.sub.l+1,L+' hero is side-by-side: video left, text right (video.right '+Math.round(g.stage.r)+' <= text.left '+Math.round(g.title.l)+')');
+    ok(g.stage.b<=g.title.t+1&&g.title.b<=g.sub.t+1&&g.sub.b<=g.cta.t+1,L+' hero is one centered column: 3D character, title, description, button (stage.bottom '+Math.round(g.stage.b)+' <= title.top '+Math.round(g.title.t)+')');
     ok(g.stage.w/g.grid.w<=0.46&&g.stage.w/g.grid.w>=0.3,L+' video column ~42-45% ('+Math.round(100*g.stage.w/g.grid.w)+'%)');
     ok(g.stage.h<=(vw>=641?300:260)+1,L+' video max-height '+(vw>=641?300:260)+'px ('+Math.round(g.stage.h)+')');
     ok(g.fit==='contain','L'.slice(0,0)+L+' video object-fit: contain');
@@ -52,7 +52,7 @@ const VIEWPORTS=[['mobile 375x812',375,812],['mobile 412x915',412,915],['tablet 
     ok(g.cta.b<=limit-4&&g.stage.b<=limit-4,L+' whole hero fits above the fold, clear of the bottom nav (cta.bottom '+Math.round(g.cta.b)+' <= '+Math.round(limit)+')');
     ok(g.cta.r<=g.vw&&g.title.r<=g.vw&&g.sub.r<=g.vw,L+' text stays inside the viewport');
     ok(g.ctrl==='none',L+' < • • • > controls hidden on touch screens');
-    const fs=await pg.evaluate(()=>parseFloat(getComputedStyle(document.getElementById('hero-title')).fontSize)); ok(fs<=(vw>=641?31:23),L+' title font-size is compact ('+fs.toFixed(1)+'px)');
+    const fs=await pg.evaluate(()=>parseFloat(getComputedStyle(document.getElementById('hero-title')).fontSize)); ok(fs<=(vw>=768?31:24),L+' title font-size is compact ('+fs.toFixed(1)+'px)');
     await pg.screenshot({path:`ma-${vw}-${theme}-hero.png`});
     // --- Touch swipe ---
     const idx=()=>pg.evaluate(()=>HeroShowcase.index()); await pg.evaluate(()=>HeroShowcase.stop());
