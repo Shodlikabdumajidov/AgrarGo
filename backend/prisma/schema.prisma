@@ -63,6 +63,8 @@ model User {
   telegramLinkedAt           DateTime?
   // Ommaviy Telegram username (@ siz): mijozlar to'g'ridan-to'g'ri yozishi uchun; ixtiyoriy
   telegramUsername           String?
+  /// Interfeys / bildirishnoma tili (uz | ru | en): Telegram xabarlari shu tilda yuboriladi
+  language                   String    @default("uz")
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt
 
@@ -279,6 +281,7 @@ enum ShipmentStatus {
   IN_TRANSIT // yo'lda
   DELIVERED // yetkazib berildi
   CANCELLED // buyurtma bekor qilingan (to'lov qaytarilgan yoki to'lanmagan)
+  PARTIALLY_COMPLETED // qisman qabul qilindi: escrow qabul qilingan va qaytarilgan qismlarga taqsimlandi
 }
 
 enum BidStatus {
@@ -357,6 +360,24 @@ model Shipment {
   disputedAt            DateTime?
   disputeReason         String?
   disputedByRole        Role?
+  // Qisman qabul qilish va foto-dalil (Partial Escrow): xaridor yetib kelgan yukning bir qismini qabul qiladi, fermer tasdiqlaydi yoki e'tiroz bildiradi
+  disputeStatus         PartialDisputeStatus @default(NONE)
+  acceptedQuantity      Decimal?        @db.Decimal(14, 2) // haqiqiy qabul qilingan miqdor (kg)
+  rejectedQuantity      Decimal?        @db.Decimal(14, 2) // brak / ezilgan / yetishmayotgan miqdor (kg)
+  rejectionReason       RejectionReason?
+  rejectionComment      String?
+  evidencePhotos        String[]        @default([])
+  partialProposedAt     DateTime?
+  partialDeadlineAt     DateTime? // fermer javobi muddati (24 soat), keyin avtomatik DISPUTED
+  partialResolvedAt     DateTime?
+  partialResolvedBy     String? // FARMER | ADMIN
+  partialDisputeNote    String?
+  adminFarmerPercent    Int?
+  fermerPayout          Decimal?        @db.Decimal(20, 2)
+  buyerRefund           Decimal?        @db.Decimal(20, 2)
+  driverPayout          Decimal?        @db.Decimal(20, 2)
+  driverHoldAmount      Decimal?        @db.Decimal(20, 2) // DAMAGED_IN_TRANSIT: yo'l haqining ushlanmasi (moderator qaroriga qadar muzlatilgan)
+  driverHoldStatus      HoldStatus?
   bids                  ShipmentBid[]
   deliveryPinVerifiedAt DateTime?
   pickupPin             String?
@@ -1076,6 +1097,7 @@ enum AdjustmentKind {
   DAMAGE // ziyon (OS&D): xaridorga qaytarish, fermer ulushi kamayadi
   PACKAGING // qadoqlash haqi fermer ulushidan Hub ulushiga o'tkazildi
   DISPUTE // moliya administratori nizoni qo'lda hal qildi
+  PARTIAL // qisman qabul qilish: brak qismi xaridorga qaytarildi (yoki haydovchi ushlanmasi qaytarildi)
 }
 
 /// Escrow'ni qayta hisoblash jurnali: har bir o'zgarish (ziyon, qadoqlash haqi, nizo) summalari bilan. Yig'indilar tekshiruv (reconcile) uchun.
@@ -1578,4 +1600,25 @@ model ShipmentTracking {
 
   @@index([status, updatedAt])
   @@index([driverId])
+}
+
+/// Qisman qabul qilish holati (Partial Escrow): NONE — odatiy PIN-kod bilan topshirish
+enum PartialDisputeStatus {
+  NONE
+  PARTIAL_PROPOSED // xaridor qisman qabul qildi, fermer javobi kutilmoqda (24 soat)
+  DISPUTED // fermer e'tiroz bildirdi yoki muddat o'tdi: moderator hal qiladi
+  RESOLVED // pul taqsimlandi
+}
+
+enum RejectionReason {
+  DAMAGED_IN_TRANSIT // yo'lda ezilgan / buzilgan
+  LOW_QUALITY // sifati mos emas
+  SHORTAGE // vazni kam chiqqan
+}
+
+/// Haydovchi yo'l haqining nizoli qismi (ushlanma) holati
+enum HoldStatus {
+  HELD
+  RELEASED
+  REFUNDED
 }

@@ -1,11 +1,12 @@
 import {
-  Body, Controller, Delete, Get, Patch, Post, UploadedFile, UseGuards, UseInterceptors,
+  BadRequestException, Body, Controller, Delete, Get, Patch, Post, UploadedFile, UseGuards, UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { Role } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/current-user.decorator';
+import { PrismaService } from '../prisma/prisma.service';
 import { ThrottleProfile } from '../security/throttle-profile';
 import { MAX_AVATAR_BYTES, MAX_COVER_BYTES, ProfileService } from './profile.service';
 
@@ -14,11 +15,20 @@ import { MAX_AVATAR_BYTES, MAX_COVER_BYTES, ProfileService } from './profile.ser
 @Controller('profile')
 @UseGuards(JwtAuthGuard)
 export class ProfileController {
-  constructor(private readonly profile: ProfileService) {}
+  constructor(private readonly profile: ProfileService, private readonly prisma: PrismaService) {}
 
   @Get()
   get(@CurrentUser() user: { id: string }) {
     return this.profile.get(user.id);
+  }
+
+  /** Interfeys / bildirishnoma tili (Telegram xabarlari shu tilda yuboriladi): uz | ru | en */
+  @Patch('language')
+  async language(@CurrentUser() user: { id: string }, @Body() body: { lang?: string }) {
+    const lang = body?.lang;
+    if (lang !== 'uz' && lang !== 'ru' && lang !== 'en') throw new BadRequestException("Til: uz, ru yoki en");
+    await this.prisma.user.update({ where: { id: user.id }, data: { language: lang } });
+    return { language: lang };
   }
 
   @Patch()

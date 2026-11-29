@@ -12,6 +12,7 @@
     var T = window.T || function (k) { var a = Array.prototype.slice.call(arguments, 1); return String(k).replace(/\{(\d+)\}/g, function (_, n) { return a[+n] === undefined ? '' : a[+n]; }); };
     var S = { token: null, user: null, tab: 'market', maps: [], backStack: [], mainHandler: null, gps: { watch: null, shipmentId: null, last: 0 }, market: { q: '', cat: '', items: null }, loadsTimer: null };
     var $ = function (id) { return document.getElementById(id); };
+    if (window.PartialEscrow) window.PartialEscrow.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
 
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
     function svg(path, extra) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.innerHTML = path; if (extra) s.setAttribute('class', extra); return s; }
@@ -152,6 +153,7 @@
         });
         nav.hidden = false;
         go(sessionStorage.getItem('tg_tab') || 'market');
+        if (window.PartialEscrow) window.PartialEscrow.syncLanguage();
     }
     function roleLabel(r) { return { FARMER: 'Fermer', DRIVER: 'Haydovchi', MARKET: 'Market', ADMIN: 'Admin', DISPATCHER: 'Dispetcher', CONSUMER: 'Xaridor', AGRO_SUPPLIER: 'Sotuvchi' }[r] || r; }
 
@@ -170,7 +172,7 @@
     function empty(text) { return el('div', 'tg-empty', text); }
     function failed(retry) { var d = el('div', 'tg-empty'); d.appendChild(el('p', '', T("Ma'lumotni yuklab bo'lmadi"))); var b = el('button', 'tg-btn', T('Qayta urinish')); b.type = 'button'; b.onclick = retry; d.appendChild(b); return d; }
     function chip(text, tone) { return el('span', 'tg-chip' + (tone ? ' tg-chip-' + tone : ''), text); }
-    var STATUS = { OPEN: ['Ochiq', 'gold'], LOADING: ['Yuklanmoqda', 'gold'], IN_TRANSIT: ["Yo'lda", 'green'], DELIVERED: ['Yetkazildi', 'green'], CANCELLED: ['Bekor qilindi', 'red'] };
+    var STATUS = { OPEN: ['Ochiq', 'gold'], LOADING: ['Yuklanmoqda', 'gold'], IN_TRANSIT: ["Yo'lda", 'green'], DELIVERED: ['Yetkazildi', 'green'], PARTIALLY_COMPLETED: ['Qisman qabul qilindi', 'gold'], CANCELLED: ['Bekor qilindi', 'red'] };
 
     // =========================================================
     // 1-TAB: BOZOR
@@ -385,6 +387,16 @@
         btn.onclick = async function () { btn.disabled = true; try { await api('POST', '/payments/init', { bookingId: b.id }); haptic('success'); toast(T("Pul Escrow'da ushlab turiladi")); go('deals'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } };
         c.appendChild(btn); return c;
     }
+    /** Xaridor: «Qisman qabul qilish / Muammo bor» — pastki oyna; Telegram MainButton shaklni yuboradi */
+    function openPartialSheet(a) {
+        openSheet(function (card, close) {
+            card.appendChild(el('h3', '', T('Qisman qabul qilish / Muammo bor'))); card.appendChild(el('p', 'tg-muted', a.cargoName + ' · ' + a.origin.region + ' → ' + a.destination.region));
+            var f = window.PartialEscrow.form(a.id, { onDone: function () { haptic('success'); toast(T("Qisman qabul so'rovi yuborildi. Fermer javobi kutilmoqda.")); close(); go('deals'); } });
+            f.style.marginTop = '.7rem'; card.appendChild(f);
+            Main.set(T('Qisman qabul qilish (PIN bilan)'), function () { var b = f._submit; if (b && !b.disabled) b.click(); else toast(T('Shartlar yuklanmoqda...')); });
+        });
+    }
+
     function pinInput(onValid) {
         var pin = input('text', '••••', { id: 'tg-pin-' + Math.random().toString(36).slice(2, 6), inputMode: 'numeric', maxLength: 4, autocomplete: 'one-time-code' }); pin.className += ' tg-pin-in'; pin.dataset.pin = '1';
         pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); onValid(pin.value.length === 4 ? pin.value : null); });
@@ -410,6 +422,13 @@
         var mapHost = el('div'); mapHost.style.marginTop = '.7rem'; c.appendChild(mapHost);
         function openMap() { var m = new window.LiveTrackingMap(mapHost, { shipmentId: a.id, apiBase: API, getToken: function () { return S.token; }, t: T, height: 260 }); S.maps.push(m); m.start(); }
         if (expanded) openMap(); else { var open = el('button', 'tg-btn tg-btn-block', T('Xaritada kuzatish')); open.type = 'button'; open.dataset.map = a.id; open.onclick = function () { open.remove(); openMap(); }; mapHost.appendChild(open); }
+        // Qisman qabul qilish va foto-dalil: xaridor tugmasi, hamma ishtirokchilarga holat kartochkasi (fermer — Roziman / E'tiroz)
+        if (window.PartialEscrow) {
+            var pe = window.PartialEscrow.status(a.id, { onChange: function () { go('deals'); } }); pe.style.marginTop = '.8rem'; c.appendChild(pe);
+            if (S.user.role === 'MARKET' && a.deliveryPin) {
+                var peb = window.PartialEscrow.button(function () { openPartialSheet(a); }); peb.style.marginTop = '.8rem'; c.appendChild(peb);
+            }
+        }
         if (S.user.role === 'MARKET' && a.deliveryPin) { var box = el('div', 'tg-card'); box.style.margin = '.8rem 0 0'; box.appendChild(el('div', 'tg-muted', T('Qabul PIN-kodingiz (yuk yetib kelganda haydovchiga ayting)'))); box.appendChild(el('div', 'tg-pin', a.deliveryPin)); c.appendChild(box); }
         if (S.user.role === 'DRIVER') {
             var hint = el('div', 'tg-muted', T("Yuk yetib kelganda marketdan 4 xonali qabul PIN-kodini oling")); hint.style.marginTop = '.8rem'; c.appendChild(hint);
@@ -467,6 +486,7 @@
     // ---------- Til o'zgarganda joriy bo'lim qayta chiziladi ----------
     document.addEventListener('i18n:change', function () {
         if (!S.user) { if ($('tg-login-form')) showLogin(); return; }
+        if (window.PartialEscrow) window.PartialEscrow.syncLanguage();
         var tabs = $('tg-tabs'); tabs.querySelectorAll('.tg-tab').forEach(function (b, i) { b.querySelector('span').textContent = T(TABS[i][2]); });
         $('tg-who').textContent = S.user.fullName + ' · ' + T(roleLabel(S.user.role));
         if ($('tg-sheet').hidden) go(S.tab);

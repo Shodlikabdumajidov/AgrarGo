@@ -161,12 +161,13 @@ export class ShipmentService {
 
   /** Nizo (Dispute): sifatsiz yuk / rad etish. Nizo ochiq turganda topshirish (PIN) bloklanadi, escrow dispetcher qaroriga qadar saqlanadi. */
   async openDispute(viewer: { role: Role; driverId?: string; marketId?: string }, id: string, reason: string) {
-    const s = await this.prisma.shipment.findUnique({ where: { id }, select: { status: true, driverId: true, marketId: true, disputedAt: true } });
+    const s = await this.prisma.shipment.findUnique({ where: { id }, select: { status: true, driverId: true, marketId: true, disputedAt: true, disputeStatus: true } });
     if (!s) throw new NotFoundException('Yuk topilmadi');
     const mine = (viewer.role === Role.DRIVER && !!viewer.driverId && s.driverId === viewer.driverId) || (viewer.role === Role.MARKET && !!viewer.marketId && s.marketId === viewer.marketId);
     if (!mine) throw new ForbiddenException("Bu yuk bo'yicha nizo ochish huquqingiz yo'q");
     if (s.status !== ShipmentStatus.IN_TRANSIT) throw new ConflictException("Nizo faqat yo'ldagi (topshirilayotgan) yuk uchun ochiladi");
     if (s.disputedAt) throw new ConflictException('Bu yuk bo\'yicha nizo allaqachon ochilgan');
+    if (s.disputeStatus !== 'NONE') throw new ConflictException("Bu yuk bo'yicha qisman qabul qilish jarayoni ketmoqda");
     await this.prisma.shipment.update({ where: { id }, data: { disputedAt: new Date(), disputeReason: reason.trim(), disputedByRole: viewer.role } });
     return this.reload(id, viewer.role === Role.DRIVER ? 'driver-own' : 'market');
   }
@@ -259,8 +260,9 @@ export class ShipmentService {
   async advance(driverId: string, id: string) {
     let reached = null as ShipmentStatus | null;
     await this.prisma.$transaction(async (tx) => {
-      const current = await tx.shipment.findFirst({ where: { id, driverId }, select: { status: true, warehouseOrderId: true, chainId: true, chainSeq: true, isSigned: true, pickupPin: true } });
+      const current = await tx.shipment.findFirst({ where: { id, driverId }, select: { disputeStatus: true, status: true, warehouseOrderId: true, chainId: true, chainSeq: true, isSigned: true, pickupPin: true } });
       if (!current) throw new NotFoundException('Yuk topilmadi');
+      if (current.disputeStatus !== 'NONE') throw new ConflictException("Xaridor yukni qisman qabul qilish so'rovini yuborgan: fermer yoki moderator qaroriga qadar topshirib bo'lmaydi");
       // PIN-kod tasdiqlash yoqilgan: holatni faqat PIN-kod o'zgartiradi (yuklash — fermer, topshirish — haydovchi market PIN'i bilan)
       if (this.env.PIN_ENFORCE && current.pickupPin) {
         throw new ConflictException(current.status === ShipmentStatus.LOADING ? "Yo'lga chiqish uchun fermer haydovchining PIN-kodini kiritishi kerak" : "Topshirish uchun marketning PIN-kodini kiriting");
@@ -269,7 +271,7 @@ export class ShipmentService {
       // Zanjirli bron: ikkinchi yuk birinchisi yetkazilmaguncha yo'lga chiqmaydi
       if (current.chainId && current.chainSeq === 2 && current.status === ShipmentStatus.LOADING) {
         const first = await tx.shipment.findFirst({ where: { chainId: current.chainId, chainSeq: 1 }, select: { status: true } });
-        if (first && first.status !== ShipmentStatus.DELIVERED && first.status !== ShipmentStatus.CANCELLED) throw new ConflictException("Zanjirli bron: avval birinchi yukni yetkazing");
+        if (first && first.status !== ShipmentStatus.DELIVERED && first.status !== ShipmentStatus.PARTIALLY_COMPLETED && first.status !== ShipmentStatus.CANCELLED) throw new ConflictException("Zanjirli bron: avval birinchi yukni yetkazing");
       }
       // Ombor yuki: omborxonadan chiqishni (qoldiq kamayishi bilan) dispetcher yuklab tasdiqlaydi, haydovchi emas
       if (current.warehouseOrderId && current.status === ShipmentStatus.LOADING) {
@@ -343,8 +345,9 @@ export class ShipmentService {
   /** Topshirish: HAYDOVCHI marketning 4 xonali PIN-kodini kiritadi -> DELIVERED va escrow avtomatik chiqariladi */
   async confirmDelivery(driverId: string, id: string, pin: string) {
     const ok = await this.prisma.$transaction(async (tx) => {
-      const s = await tx.shipment.findFirst({ where: { id, driverId }, select: { status: true, deliveryPin: true, deliveryPinAttempts: true, bookingId: true, disputedAt: true } });
+      const s = await tx.shipment.findFirst({ where: { id, driverId }, select: { status: true, deliveryPin: true, deliveryPinAttempts: true, bookingId: true, disputedAt: true, disputeStatus: true } });
       if (!s) throw new NotFoundException('Yuk topilmadi');
+      if (s.disputeStatus !== 'NONE') throw new ConflictException("Xaridor yukni qisman qabul qilish so'rovini yuborgan: fermer yoki moderator qaroriga qadar topshirib bo'lmaydi");
       if (s.disputedAt) throw new ConflictException("Bu yuk bo'yicha nizo ochilgan: dispetcher qaroriga qadar topshirib bo'lmaydi");
       if (!s.bookingId || !s.deliveryPin) throw new ConflictException("Bu yuk uchun PIN-kod tasdiqlash mavjud emas");
       if (s.status !== ShipmentStatus.IN_TRANSIT) throw new ConflictException("PIN-kod faqat yo'ldagi yuk uchun kiritiladi");
@@ -444,7 +447,7 @@ export class ShipmentService {
 
   // ---------- Yordamchilar ----------
 
-  private async invalidateTrust(shipmentId: string) {
+  async invalidateTrust(shipmentId: string) {
     const s = await this.prisma.shipment.findUnique({ where: { id: shipmentId }, select: { farmer: { select: { userId: true } }, market: { select: { userId: true } }, driver: { select: { userId: true } } } });
     if (s) this.trust.invalidate(s.farmer.userId, s.market.userId, ...(s.driver ? [s.driver.userId] : []));
   }
@@ -631,6 +634,8 @@ export class ShipmentService {
       isSigned: s.isSigned,
       // Nizo (Dispute) va kelishilgan yo'l haqi (haydovchi taklifi qabul qilingan bo'lsa)
       dispute: s.disputedAt ? { at: s.disputedAt, reason: s.disputeReason, by: s.disputedByRole } : null,
+      // Qisman qabul qilish (Partial Escrow): qisqa holat; to'liq ma'lumot va foto-dalil — GET /orders/:id/partial
+      partial: s.disputeStatus === 'NONE' ? null : { status: s.disputeStatus, deadlineAt: s.partialDeadlineAt, acceptedQuantity: s.acceptedQuantity, rejectedQuantity: s.rejectedQuantity, reason: s.rejectionReason },
       agreedDeliveryFee: s.agreedDeliveryFee ? Number(s.agreedDeliveryFee) : null,
       // PIN-kod: haydovchi (yuklash) va market (topshirish) o'z kodini ko'radi; fermer kiritadigan joyini, haydovchi kiritadigan joyini biladi
       pin: s.pickupPin ? {

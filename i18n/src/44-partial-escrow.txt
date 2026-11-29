@@ -1,0 +1,53 @@
+# --- Qisman qabul qilish va foto-dalil (Partial Escrow) ---
+Foto-dalil ‖ Фото-доказательство ‖ Photo evidence
+Foto-dalilni kattalashtirish ‖ Увеличить фото-доказательство ‖ Enlarge the photo evidence
+Bu yuk uchun qisman qabul mavjud emas ‖ Для этого груза частичная приёмка недоступна ‖ Partial acceptance is not available for this load
+Qisman qabul so'rovi allaqachon yuborilgan ‖ Запрос на частичную приёмку уже отправлен ‖ A partial-acceptance request has already been sent
+Jami buyurtma miqdori ‖ Общее количество в заказе ‖ Total order quantity
+Haqiqiy qabul qilingan miqdor (kg) ‖ Фактически принятое количество (кг) ‖ Quantity actually accepted (kg)
+Fermerga o'tadigan summa ‖ Сумма фермеру ‖ Amount going to the farmer
+Sizga qaytadigan summa ‖ Сумма к возврату вам ‖ Amount refunded to you
+Rad etilgan miqdor ‖ Отклонённое количество ‖ Rejected quantity
+Qisqa izoh ‖ Короткий комментарий ‖ Short comment
+Masalan: 3 ta yashikdagi pomidorlar ezilgan ‖ Например: помидоры в 3 ящиках раздавлены ‖ For example: the tomatoes in 3 crates are crushed
+Foto-dalil (kamida 1 ta, ko'pi bilan {0} ta) ‖ Фото-доказательства (минимум 1, максимум {0}) ‖ Photo evidence (at least 1, at most {0})
+Rasmga olish / tanlash ‖ Сфотографировать / выбрать ‖ Take / choose a photo
+Qisman qabul qilish (PIN bilan) ‖ Принять частично (с PIN-кодом) ‖ Accept partially (with PIN)
+Pul fermer tasdiqlaguncha escrow'da qoladi (24 soat). Fermer rozi bo'lmasa, moderator hal qiladi. ‖ Деньги остаются в эскроу до подтверждения фермера (24 часа). Если фермер не согласен, решает модератор. ‖ The money stays in escrow until the farmer confirms (24 hours). If the farmer disagrees, a moderator decides.
+Yo'lda buzilgan yuk: haydovchi yo'l haqining {0}% ({1}) moderator ko'rib chiqquncha muzlatiladi. ‖ Груз испорчен в пути: {0}% оплаты водителю ({1}) заморожено до решения модератора. ‖ Load damaged in transit: {0}% of the driver's freight ({1}) is frozen until a moderator reviews it.
+Qabul qilingan miqdor 0 dan jami miqdordan kam bo'lishi kerak ‖ Принятое количество должно быть от 0 и меньше общего ‖ The accepted quantity must be from 0 up to less than the total
+Foto-dalil majburiy: kamida 1 ta rasm yuklang ‖ Фото-доказательство обязательно: загрузите минимум 1 фото ‖ Photo evidence is required: upload at least 1 photo
+PIN-kod 4 xonali raqam bo'lishi kerak ‖ PIN-код должен состоять из 4 цифр ‖ The PIN must be a 4-digit number
+Xaridor yukni qisman qabul qildi ‖ Покупатель принял груз частично ‖ The buyer accepted the load partially
+Fermer javobi kutilmoqda ‖ Ожидается ответ фермера ‖ Waiting for the farmer's answer
+Topshirish to'xtatilgan: qisman qabul so'rovi ko'rib chiqilmoqda ‖ Сдача приостановлена: рассматривается запрос на частичную приёмку ‖ Handover paused: the partial-acceptance request is under review
+Bitim nizoli: moderator ko'rib chiqmoqda ‖ Сделка спорная: рассматривает модератор ‖ The deal is disputed: a moderator is reviewing it
+Qisman qabul qilindi: pul taqsimlandi ‖ Принято частично: деньги распределены ‖ Partially accepted: the money was distributed
+Xaridorga qaytadigan summa ‖ Сумма к возврату покупателю ‖ Amount refunded to the buyer
+Haydovchiga (yo'l haqi) ‖ Водителю (за перевозку) ‖ To the driver (freight)
+Haydovchi ushlanmasi ‖ Удержание водителя ‖ Driver holdback
+muzlatilgan ‖ заморожено ‖ frozen
+haydovchiga o'tkazildi ‖ выплачено водителю ‖ paid to the driver
+xaridorga qaytarildi ‖ возвращено покупателю ‖ refunded to the buyer
+Javob muddati: {0} soat {1} daqiqa ‖ Срок ответа: {0} ч {1} мин ‖ Time to answer: {0} h {1} min
+Roziman, pulni yechish ‖ Согласен, получить деньги ‖ Agree, release the money
+E'tiroz bildirish ‖ Подать возражение ‖ Object
+E'tiroz sababi (ixtiyoriy) ‖ Причина возражения (необязательно) ‖ Reason for objecting (optional)
+Moderatorga yuborish ‖ Отправить модератору ‖ Send to a moderator
+Hal qilinadigan nizo yo'q ‖ Нет споров для решения ‖ No disputes to resolve
+Nizo ‖ Спор ‖ Dispute
+Ushlanma ‖ Удержание ‖ Holdback
+Mahsulot summasi ‖ Сумма за товар ‖ Goods amount
+Moderator izohi ‖ Комментарий модератора ‖ Moderator comment
+Fermer ulushi (mahsulot summasidan, %) ‖ Доля фермера (от суммы товара, %) ‖ Farmer's share (of the goods amount, %)
+Fermerga: {0} · Xaridorga: {1} ‖ Фермеру: {0} · Покупателю: {1} ‖ Farmer: {0} · Buyer: {1}
+Zarar haydovchi aybi bilan (ushlanma xaridorga qaytadi) ‖ Ущерб по вине водителя (удержание вернётся покупателю) ‖ Damage was the driver's fault (the holdback goes back to the buyer)
+Qisman qabul qilish / Muammo bor ‖ Принять частично / Есть проблема ‖ Accept partially / There is a problem
+Qisman qabul nizolari ‖ Споры по частичной приёмке ‖ Partial-acceptance disputes
+Foto-dalil va hisob-kitobni ko'rib, yakuniy foizni tasdiqlang ‖ Просмотрите фото-доказательства и расчёт и подтвердите итоговый процент ‖ Review the photo evidence and the calculation, then confirm the final percentage
+Yo'lda ezilgan/buzilgan ‖ Раздавлено/испорчено в пути ‖ Crushed/damaged in transit
+Sifati mos emas ‖ Качество не соответствует ‖ Quality does not match
+Vazni kam chiqqan ‖ Вес оказался меньше ‖ Short weight
+Qisman qabul qilindi ‖ Принято частично ‖ Partially accepted
+Qisman qabul so'rovi yuborildi. Fermer javobi kutilmoqda. ‖ Запрос на частичную приёмку отправлен. Ожидается ответ фермера. ‖ The partial-acceptance request was sent. Waiting for the farmer's answer.
+Shartlar yuklanmoqda... ‖ Условия загружаются... ‖ Loading the terms...

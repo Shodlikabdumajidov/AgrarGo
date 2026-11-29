@@ -274,3 +274,10 @@ AI zanjiri (barchasi ixtiyoriy, kalit bo'lmasa aqlli shablon): `GEMINI_API_KEY` 
 - **SIGNAL_LOST**: `TRACKING_SIGNAL_LOST_MINUTES` (standart 15) daqiqa yangilanmasa holat `SIGNAL_LOST` ("Aloqa vaqtincha uzildi, oxirgi nuqta saqlandi"), haydovchi/fermer/marketga xabar boradi; yangi nuqta kelsa `LIVE` ga qaytadi; yuk yetkazilgach `ENDED`.
 - **Mini App avtorizatsiyasi**: `POST /telegram/webapp/auth { initData }` — imzo (HMAC-SHA256, `WebAppData` kaliti bilan) va `auth_date` (`WEBAPP_AUTH_MAX_AGE_SEC`, standart 24 soat) majburiy tekshiriladi; ulangan akkauntga JWT beriladi. Webhook rejimida `edited_message` ham qabul qilinadi (`allowed_updates`).
 - Frontend: `tg-app.html` (Vercel: `vercel.json` → `/tg-app`), `js/tg-app.js`, `js/live-tracking-map.js` (asosiy saytda ham shu komponent), turlar: `js/types/tracking.d.ts`.
+
+## Partial Escrow & Photo-Evidence Dispute
+
+- `POST /orders/:id/partial-accept` (market, multipart `photos` 1–5, `acceptedQuantity`, `rejectionReason`, `pin`) — 400 without a photo when rejected > 0.
+- `POST /orders/:id/partial-confirm` / `partial-dispute` (farmer), `GET /orders/:id/partial`, `GET /orders/:id/partial-preview`.
+- `GET /admin/disputes`, `POST /admin/disputes/:id/resolve { farmerPercent, driverFault? }` (ADMIN/DISPATCHER).
+- `fermerPayout = half-up(amount * accepted / total)`, `buyerRefund = amount - fermerPayout` (no leakage). Driver freight is paid in full except for DAMAGED_IN_TRANSIT (15% held until the moderator decides). 24h of farmer silence → DISPUTED.

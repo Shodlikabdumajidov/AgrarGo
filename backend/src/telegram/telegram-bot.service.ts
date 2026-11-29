@@ -7,7 +7,9 @@ import { ComplaintService } from '../complaint/complaint.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
+import { PartialService } from '../shipment/partial/partial.service';
 import { TrackingService } from '../shipment/tracking/tracking.service';
+import { normLang, PARTIAL_CALLBACK } from './partial-messages';
 import { escapeHtml, TELEGRAM_API, TelegramApi, TelegramApiError, TelegramCallbackQuery, TelegramKeyboard, TelegramMessage, TelegramReplyKeyboard, TelegramUpdate } from './telegram-api';
 import { TelegramService } from './telegram.service';
 
@@ -179,7 +181,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnModuleDestr
     if (!api) return;
     const answer = (text: string, alert = true) => api.answerCallbackQuery(q.id, text, alert).catch((e) => this.logger.warn(`answerCallback: ${e.message}`));
     const chat = q.message?.chat;
-    const m = /^(bk|of|oc|cp):([a-z]):([0-9a-f-]{36})$/.exec(q.data ?? '');
+    const m = /^(bk|of|oc|cp|pa):([a-z]):([0-9a-f-]{36})$/.exec(q.data ?? '');
     if (!chat || chat.type !== 'private' || !m) return void (await answer("Noma'lum amal"));
     const chatId = String(chat.id);
     const user = await this.prisma.user.findFirst({ where: { telegramChatId: chatId, isActive: true }, include: { farmer: true, market: true } });
@@ -199,6 +201,12 @@ export class TelegramBotService implements OnApplicationBootstrap, OnModuleDestr
         const offers = this.moduleRef.get(OfferService, { strict: false });
         if (act === 'a') { await offers.marketAcceptCounter(user.market.id, id); done = '✅ Qarshi taklif qabul qilindi: bron yaratildi'; }
         else { await offers.marketCancel(user.market.id, id); done = '❌ Taklif bekor qilindi'; }
+      } else if (kind === 'pa' && user.farmer) {
+        // Qisman qabul: fermer chatning o'zida «Roziman» yoki «E'tiroz» bosadi
+        const partial = this.moduleRef.get(PartialService, { strict: false });
+        const msgs = PARTIAL_CALLBACK[normLang(user.language)];
+        if (act === 'y') { await partial.confirm({ id: user.id, role: user.role, farmer: user.farmer }, id); done = msgs.confirmed; }
+        else { await partial.dispute({ id: user.id, role: user.role, farmer: user.farmer }, id); done = msgs.disputed; }
       } else if (kind === 'cp' && (user.role === Role.DISPATCHER || (user.role === Role.ADMIN && ['SUPER_ADMIN', 'SAFETY_ADMIN'].includes(user.adminRole)))) {
         const complaints = this.moduleRef.get(ComplaintService, { strict: false });
         const decision = act === 'u' ? 'UPHELD' : act === 'p' ? 'PARTIAL' : 'REJECTED';

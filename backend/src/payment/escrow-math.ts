@@ -46,3 +46,58 @@ export function packagingDeductions(farmerShare: Prisma.Decimal.Value, dues: { i
   }
   return { items: out, total: out.reduce((a, x) => a.add(x.take), D(0)) };
 }
+
+// ---------- Qisman qabul qilish (Partial Escrow) ----------
+
+export type RejectionReasonName = 'DAMAGED_IN_TRANSIT' | 'LOW_QUALITY' | 'SHORTAGE';
+/** Yo'lda ezilgan/buzilgan yuk: haydovchi yo'l haqining shuncha qismi moderator qaroriga qadar muzlatiladi (kafolat ushlanmasi) */
+export const DRIVER_HOLD_RATE = new Prisma.Decimal('0.15');
+
+export interface PartialSplitInput {
+  /** Escrow'dagi mahsulot summasi (Payment.amount) */
+  totalProductAmount: Prisma.Decimal.Value;
+  /** Buyurtmadagi jami miqdor (kg) */
+  totalQuantity: Prisma.Decimal.Value;
+  /** Xaridor haqiqatda qabul qilgan miqdor (kg), 0 <= accepted < total */
+  acceptedQuantity: Prisma.Decimal.Value;
+  deliveryFee: Prisma.Decimal.Value;
+  reason: RejectionReasonName;
+}
+
+export interface PartialSplit {
+  rejectedQuantity: Prisma.Decimal;
+  fermerPayout: Prisma.Decimal;
+  buyerRefund: Prisma.Decimal;
+  driverPayout: Prisma.Decimal;
+  driverHold: Prisma.Decimal;
+}
+
+const half = (v: Prisma.Decimal) => v.toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+
+/** Haydovchi yo'l haqi: DAMAGED_IN_TRANSIT bo'lmasa 100%; aks holda 15% ushlanma, qolgani darhol */
+function driverSplit(deliveryFee: Prisma.Decimal.Value, reason: RejectionReasonName) {
+  const fee = D(deliveryFee);
+  const driverHold = reason === 'DAMAGED_IN_TRANSIT' ? half(fee.mul(DRIVER_HOLD_RATE)) : D(0);
+  return { driverHold, driverPayout: fee.sub(driverHold) };
+}
+
+/**
+ * Zero-leakage taqsimot: fermerPayout = amount * accepted / total (tiyingacha, HALF_UP);
+ * buyerRefund = amount - fermerPayout (ayirma, shuning uchun fermerPayout + buyerRefund === amount, 1 tiyin ham farq qilmaydi).
+ */
+export function partialSplit(i: PartialSplitInput): PartialSplit {
+  const total = D(i.totalQuantity), accepted = D(i.acceptedQuantity), amount = D(i.totalProductAmount);
+  if (!total.gt(0)) throw new RangeError("Jami miqdor 0 dan katta bo'lishi kerak");
+  if (accepted.lt(0) || accepted.gte(total)) throw new RangeError("Qabul qilingan miqdor 0 dan jami miqdordan kam bo'lishi kerak");
+  if (accepted.decimalPlaces() > 2) throw new RangeError("Miqdor ko'pi bilan 2 xonali kasr bo'lishi mumkin");
+  const fermerPayout = half(amount.mul(accepted).div(total));
+  return { rejectedQuantity: total.sub(accepted), fermerPayout, buyerRefund: amount.sub(fermerPayout), ...driverSplit(i.deliveryFee, i.reason) };
+}
+
+/** Moderator qarori: fermer ulushi foizi (0..100) — mahsulot summasidan; qolgani xaridorga */
+export function percentSplit(totalProductAmount: Prisma.Decimal.Value, farmerPercent: number, deliveryFee: Prisma.Decimal.Value, reason: RejectionReasonName) {
+  if (!Number.isInteger(farmerPercent) || farmerPercent < 0 || farmerPercent > 100) throw new RangeError("Foiz 0 dan 100 gacha butun son bo'lishi kerak");
+  const amount = D(totalProductAmount);
+  const fermerPayout = half(amount.mul(farmerPercent).div(100));
+  return { fermerPayout, buyerRefund: amount.sub(fermerPayout), ...driverSplit(deliveryFee, reason) };
+}

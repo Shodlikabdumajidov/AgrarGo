@@ -229,6 +229,69 @@ export class PaymentService {
     return { adjustmentId: adj.id, seq, goods: calc.goods, delivery: calc.delivery, service: calc.service, refund: calc.refund };
   }
 
+  // ---------- Qisman qabul qilish (Partial Escrow) ----------
+
+  /**
+   * Qisman qabul: escrow'dagi (HELD) to'lov bir tranzaksiyada taqsimlanadi.
+   *  - fermerga fermerPayout, xaridorga buyerRefund (mahsulot summasi: fermerPayout + buyerRefund === amount, aks holda to'xtatiladi);
+   *  - haydovchiga yo'l haqi (driverHold ushlanmasidan tashqari); ushlanma moderator qaroriga qadar escrow'da qoladi;
+   *  - platforma xizmat haqi o'zgarmaydi. Jurnal: PaymentAdjustment(kind=PARTIAL), tekshiruv (reconcile) mos keladi.
+   * Chaqiruvchining tranzaksiyasi ichida: provayder xatosi hammasini qaytaradi; kalitlar deterministik (qayta urinishda takrorlanmaydi).
+   */
+  async settlePartial(tx: Prisma.TransactionClient, bookingId: string, p: { fermerPayout: Prisma.Decimal; buyerRefund: Prisma.Decimal; driverHold: Prisma.Decimal; actor: string; note?: string }) {
+    const found = await tx.payment.findUnique({ where: { bookingId }, select: { id: true } });
+    if (!found) throw new NotFoundException("To'lov topilmadi");
+    await tx.$queryRaw`SELECT id FROM "Payment" WHERE id = ${found.id} FOR UPDATE`;
+    const row = await tx.payment.findUniqueOrThrow({ where: { id: found.id }, include: PAYMENT_INCLUDE });
+    if (row.status !== PaymentStatus.HELD) throw new ConflictException("Faqat escrow'dagi (HELD) to'lov taqsimlanadi");
+    if (!p.fermerPayout.add(p.buyerRefund).eq(row.amount)) throw new ConflictException("Taqsimot summasi escrow'dagi mahsulot summasiga teng emas (hisob-kitob to'xtatildi)");
+    if (p.driverHold.lt(0) || p.driverHold.gt(row.deliveryFee)) throw new ConflictException("Ushlanma yo'l haqidan oshib ketdi");
+    const seq = await this.nextSeq(tx, row.id);
+    const claimed = await tx.payment.updateMany({
+      where: { id: row.id, status: PaymentStatus.HELD },
+      data: { status: PaymentStatus.RELEASED, releasedAt: new Date() },
+    });
+    if (claimed.count === 0) throw new ConflictException("To'lov holati o'zgargan. Sahifani yangilang");
+    await tx.payment.update({ where: { id: row.id }, data: { amount: p.fermerPayout, deliveryFee: { decrement: p.driverHold }, refundedAmount: { increment: p.buyerRefund } } });
+    await this.cashback.earnForPayment(tx, row.id);
+    const driverPay = row.deliveryFee.sub(p.driverHold);
+    const cur = row.currency;
+    const farmerRes = p.fermerPayout.gt(0) ? await this.callProvider("Mablag' fermerga o'tkazilmadi", () => this.provider.payout({ paymentId: `${row.id}:partial:farmer`, amount: p.fermerPayout.toFixed(2), currency: cur })) : null;
+    const refundRes = p.buyerRefund.gt(0) ? await this.callProvider("Mablag' qaytarilmadi", () => this.provider.refund({ paymentId: `${row.id}:partial:refund`, amount: p.buyerRefund.toFixed(2), currency: cur })) : null;
+    const driverRes = driverPay.gt(0) && this.bookingOf(row).shipment?.driverId ? await this.callProvider("Mablag' haydovchiga o'tkazilmadi", () => this.provider.payout({ paymentId: `${row.id}:driver`, amount: driverPay.toFixed(2), currency: cur })) : null;
+    await tx.paymentAdjustment.create({ data: { paymentId: row.id, seq, kind: AdjustmentKind.PARTIAL, goodsAmount: p.buyerRefund, deliveryAmount: p.driverHold, refundAmount: p.buyerRefund, providerRef: refundRes?.ref ?? farmerRes?.ref, actor: p.actor, note: p.note?.trim() || null } });
+    await this.event(tx, row.id, PaymentStatus.RELEASED, p.actor,
+      `Qisman qabul: fermerga ${p.fermerPayout.toFixed(2)}${farmerRes ? ` (${farmerRes.ref})` : ''}, xaridorga qaytarildi ${p.buyerRefund.toFixed(2)}${refundRes ? ` (${refundRes.ref})` : ''}, haydovchiga ${driverPay.toFixed(2)}${driverRes ? ` (${driverRes.ref})` : ''}` + (p.driverHold.gt(0) ? `; yo'l haqi ushlanmasi ${p.driverHold.toFixed(2)} moderator qaroriga qadar muzlatildi` : ''));
+    return { paymentId: row.id, driverPaid: driverPay };
+  }
+
+  /** Moderator haydovchi ushlanmasi haqida qaror qildi: haydovchiga o'tkaziladi yoki xaridorga qaytariladi */
+  async settleDriverHold(tx: Prisma.TransactionClient, bookingId: string, outcome: 'RELEASE' | 'REFUND', hold: Prisma.Decimal, actor: string, note?: string) {
+    const found = await tx.payment.findUnique({ where: { bookingId }, select: { id: true } });
+    if (!found) throw new NotFoundException("To'lov topilmadi");
+    await tx.$queryRaw`SELECT id FROM "Payment" WHERE id = ${found.id} FOR UPDATE`;
+    const row = await tx.payment.findUniqueOrThrow({ where: { id: found.id } });
+    if (row.status !== PaymentStatus.RELEASED) throw new ConflictException("Ushlanma faqat taqsimlangan to'lov uchun hal qilinadi");
+    const seq = await this.nextSeq(tx, row.id);
+    if (outcome === 'RELEASE') {
+      const res = await this.callProvider("Mablag' haydovchiga o'tkazilmadi", () => this.provider.payout({ paymentId: `${row.id}:partial:hold`, amount: hold.toFixed(2), currency: row.currency }));
+      await tx.payment.update({ where: { id: row.id }, data: { deliveryFee: { increment: hold } } });
+      await this.event(tx, row.id, PaymentStatus.RELEASED, actor, `Haydovchi ushlanmasi (${hold.toFixed(2)}) haydovchiga o'tkazildi (${res.ref})` + (note ? `. ${note}` : ''));
+      return { ref: res.ref };
+    }
+    const res = await this.callProvider("Mablag' qaytarilmadi", () => this.provider.refund({ paymentId: `${row.id}:partial:hold`, amount: hold.toFixed(2), currency: row.currency }));
+    await tx.payment.update({ where: { id: row.id }, data: { refundedAmount: { increment: hold } } });
+    await tx.paymentAdjustment.create({ data: { paymentId: row.id, seq, kind: AdjustmentKind.PARTIAL, refundAmount: hold, providerRef: res.ref, actor, note: note?.trim() || "Haydovchi ushlanmasi xaridorga qaytarildi" } });
+    await this.event(tx, row.id, PaymentStatus.RELEASED, actor, `Haydovchi ushlanmasi (${hold.toFixed(2)}) xaridorga qaytarildi (${res.ref})` + (note ? `. ${note}` : ''));
+    return { ref: res.ref };
+  }
+
+  /** Qisman qabul hisob-kitobi uchun joriy escrow shartlari (mahsulot summasi, yo'l haqi) */
+  async partialTerms(tx: Prisma.TransactionClient | PrismaService, bookingId: string) {
+    const p = await tx.payment.findUnique({ where: { bookingId }, select: { status: true, amount: true, deliveryFee: true, serviceFee: true, currency: true } });
+    return p;
+  }
+
   /** Bekor qilinganda hamma narsa xaridorga qaytadi (jami summa): HELD -> REFUNDED. */
   async refundForLocalOrder(tx: Prisma.TransactionClient, orderId: string, actor: string, reason?: string) {
     const row = await tx.payment.findUnique({ where: { localOrderId: orderId } });

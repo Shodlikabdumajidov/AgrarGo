@@ -9,11 +9,14 @@ import { TrackingService } from './tracking/tracking.service';
 import { TrackingStore } from './tracking/tracking.store';
 import { ShipmentService } from './shipment.service';
 import { BidService } from './bid.service';
+import { AdminModule } from '../admin/admin.module';
+import { AdminDisputesController, PartialController } from './partial/partial.controller';
+import { PartialService } from './partial/partial.service';
 
 @Module({
-  imports: [PaymentModule, LeaderboardModule],
-  controllers: [ShipmentController, DriversController, TrackingController],
-  providers: [ShipmentService, LocationService, BidService, TrackingHub, TrackingStore, TrackingService],
-  exports: [ShipmentService, TrackingService],
+  imports: [PaymentModule, LeaderboardModule, AdminModule],
+  controllers: [ShipmentController, DriversController, TrackingController, PartialController, AdminDisputesController],
+  providers: [ShipmentService, LocationService, BidService, TrackingHub, TrackingStore, TrackingService, PartialService],
+  exports: [ShipmentService, TrackingService, PartialService],
 })
 export class ShipmentModule {}
