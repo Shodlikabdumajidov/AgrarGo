@@ -146,7 +146,7 @@
     // ---------- Kirgandan keyin ----------
     var TABS = [['market', 'market', 'Bozor'], ['loads', 'truck', 'Yuklar'], ['deals', 'pin', 'Bitimlar'], ['me', 'user', 'Kabinet']];
     function enter() {
-        var u = S.user; $('tg-who').hidden = false; $('tg-who').textContent = u.fullName + ' · ' + T(roleLabel(u.role));
+        var u = S.user; $('tg-who').hidden = false; paintWho();
         var nav = $('tg-tabs'); nav.replaceChildren();
         TABS.forEach(function (t) {
             var b = el('button', 'tg-tab'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = t[0]; b.id = 'tab-' + t[0];
@@ -155,6 +155,12 @@
         nav.hidden = false;
         go(sessionStorage.getItem('tg_tab') || 'market');
         if (window.PartialEscrow) window.PartialEscrow.syncLanguage();
+    }
+    /** Header: 40x40 ixcham avatar tugma — rolning bosh harfi; bosilsa Kabinet ochiladi, to'liq ism aria-label da */
+    function paintWho() {
+        var b = $('tg-who'), u = S.user; if (!b || !u) return;
+        var rl = T(roleLabel(u.role)); b.textContent = (Array.from(String(rl).trim())[0] || '?').toUpperCase();
+        b.setAttribute('aria-label', u.fullName + ' · ' + rl); b.title = u.fullName + ' · ' + rl; b.onclick = function () { go('me'); };
     }
     function roleLabel(r) { return { FARMER: 'Fermer', DRIVER: 'Haydovchi', MARKET: 'Market', ADMIN: 'Admin', DISPATCHER: 'Dispetcher', CONSUMER: 'Xaridor', AGRO_SUPPLIER: 'Sotuvchi' }[r] || r; }
 
@@ -179,11 +185,53 @@
     // 1-TAB: BOZOR
     // =========================================================
     var CATS = [['', 'Barchasi'], ['Sabzavot', 'Sabzavot'], ['Meva', 'Meva'], ['Poliz', 'Poliz'], ['Don', 'Don']];
+
+    // ---------- Bosh blok: 3D personajlar karuseli ("Rolni tanlang") ----------
+    var HERO = [
+        { key: 'farmer', name: 'Fermer', img: 'images/showcase/p3.webp', lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting', sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa escrow orqali kafolatlanadi.", cta: 'Mahsulot joylash', star: 'Oylik TOP-3 fermerlar', guar: "Escrow orqali kafolatlangan to'lov",
+          go: function () { if (S.user.role === 'FARMER') openPostSheet(); else go('market'); } },
+        { key: 'driver', name: 'Haydovchi', img: 'images/showcase/p2.webp', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring', sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: 'Yuk topish', star: 'Oylik TOP-3 haydovchilar', guar: "Yo'l haqi kafolatlangan",
+          go: function () { go('loads'); } },
+        { key: 'market', name: 'Market egasi', img: 'images/showcase/p1.webp', lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling', sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha escrow'da xavfsiz.", cta: 'Xarid qilish', star: 'Oylik TOP-3 marketlar', guar: 'PIN-kod bilan xavfsiz qabul',
+          go: function () { var q = $('tg-q'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } } }
+    ];
+    var heroIdx = { v: -1 };
+    function heroCard() {
+        if (heroIdx.v < 0) heroIdx.v = Math.max(0, HERO.findIndex(function (r) { return (S.user.role === 'DRIVER' && r.key === 'driver') || (S.user.role === 'MARKET' && r.key === 'market') || (S.user.role === 'FARMER' && r.key === 'farmer'); }));
+        var sec = el('section', 'tg-card tg-hero'); sec.id = 'tg-hero'; sec.setAttribute('aria-roledescription', 'carousel'); sec.setAttribute('aria-label', T('Rolni tanlang'));
+        var cs = el('div', 'cs'); var stage = el('div', 'cs-stage'); var cards = [];
+        HERO.forEach(function (r, i) {
+            var c = el('div', 'cs-card'); c.dataset.i = String(i); c.setAttribute('role', 'button'); c.setAttribute('aria-label', T(r.name));
+            c.appendChild(el('span', 'cs-glow')); var im = el('img', 'cs-img'); im.src = r.img; im.alt = ''; im.decoding = 'async'; c.appendChild(im);
+            c.addEventListener('click', function () { setRole(i); }); stage.appendChild(c); cards.push(c);
+        });
+        cs.appendChild(stage); var ctrl = el('div', 'cs-ctrl'); var dots = el('div', 'cs-dots'); dots.setAttribute('role', 'tablist'); var dEls = [];
+        HERO.forEach(function (r, i) { var d = el('button', 'cs-dot'); d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', T(r.name)); d.onclick = function () { setRole(i); }; dots.appendChild(d); dEls.push(d); });
+        ctrl.appendChild(dots); cs.appendChild(ctrl); sec.appendChild(cs);
+        var title = el('h2', 'tg-hero-title'); title.id = 'tg-hero-title'; var sub = el('p', 'tg-hero-sub'); sub.id = 'tg-hero-sub';
+        var meta = el('div', 'cs-meta'); var c1 = el('span', 'cs-chip cs-chip-star'); c1.appendChild(svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', 'fill:#FACC15;stroke:#CA8A04')); var s1 = el('span'); s1.id = 'tg-hero-star'; c1.appendChild(s1);
+        var c2 = el('span', 'cs-chip cs-chip-guar'); c2.appendChild(svg(ICON.shield)); var s2 = el('span'); s2.id = 'tg-hero-guar'; c2.appendChild(s2); meta.appendChild(c1); meta.appendChild(c2);
+        var act = el('div', 'tg-hero-actions'); var cta = el('button', 'tg-btn tg-btn-primary tg-btn-block'); cta.type = 'button'; cta.id = 'tg-hero-cta'; cta.appendChild(el('span')); cta.onclick = function () { HERO[heroIdx.v].go(); };
+        var how = el('button', 'tg-btn tg-btn-ghost tg-btn-block', T('Tizim qanday ishlaydi?')); how.type = 'button'; how.id = 'tg-hero-how';
+        how.onclick = function () { openSheet(function (card, close) { card.appendChild(el('h3', '', T('Tizim qanday ishlaydi?'))); card.appendChild(el('p', 'tg-muted', T("Pul Escrow'da ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi."))); var ok = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Yopish')); ok.type = 'button'; ok.onclick = close; ok.style.marginTop = '.8rem'; card.appendChild(ok); }); };
+        act.appendChild(cta); act.appendChild(how); sec.appendChild(title); sec.appendChild(sub); sec.appendChild(meta); sec.appendChild(act);
+        function paint() {
+            var n = HERO.length, r = HERO[heroIdx.v];
+            cards.forEach(function (c, i) { var rel = (i - heroIdx.v + n) % n; c.classList.toggle('is-active', rel === 0); c.classList.toggle('is-next', rel === 1); c.classList.toggle('is-prev', rel === n - 1); c.setAttribute('aria-current', String(rel === 0)); });
+            dEls.forEach(function (d, i) { d.classList.toggle('on', i === heroIdx.v); d.setAttribute('aria-selected', String(i === heroIdx.v)); });
+            cs.dataset.role = r.key; title.textContent = T(r.lead) + ' ' + T(r.grad); sub.textContent = T(r.sub); s1.textContent = T(r.star); s2.textContent = T(r.guar); cta.firstChild.textContent = T(r.cta);
+        }
+        function setRole(i) { i = ((i % HERO.length) + HERO.length) % HERO.length; if (i === heroIdx.v) return; heroIdx.v = i; paint(); haptic('success'); }
+        var tx = 0, ty = 0, track = false;
+        stage.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; track = true; }, { passive: true });
+        stage.addEventListener('touchend', function (e) { if (!track) return; track = false; var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) setRole(heroIdx.v + (dx < 0 ? 1 : -1)); }, { passive: true });
+        sec._paint = paint; paint(); return sec;
+    }
     async function renderMarket() {
         var v = $('tg-view'); v.replaceChildren();
         var h = el('div', 'tg-h'); h.appendChild(el('h2', '', T('Bozor')));
         if (S.user.role === 'FARMER') { var add = el('button', 'tg-btn tg-btn-gold', ''); add.type = 'button'; add.id = 'tg-add'; add.appendChild(svg(ICON.plus)); add.appendChild(el('span', '', T("E'lon joylash"))); add.onclick = openPostSheet; h.appendChild(add); }
-        v.appendChild(h); v.appendChild(el('p', 'tg-sub', T("Yangi uzilgan meva-sabzavotlar: to'g'ridan-to'g'ri fermerdan")));
+        v.appendChild(h); v.appendChild(el('p', 'tg-sub', T("Yangi uzilgan meva-sabzavotlar: to'g'ridan-to'g'ri fermerdan"))); v.appendChild(heroCard());
         var sw = el('div', 'tg-search'); var q = input('search', T('Mahsulot yoki fermer nomi...'), { id: 'tg-q', value: S.market.q, maxLength: 80, autocomplete: 'off' }); sw.appendChild(q); v.appendChild(sw);
         var chips = el('div', 'tg-chips'); chips.setAttribute('role', 'group');
         CATS.forEach(function (c) { var b = el('button', 'tg-fc', T(c[1])); b.type = 'button'; b.dataset.cat = c[0]; b.setAttribute('aria-pressed', String(S.market.cat === c[0])); b.onclick = function () { S.market.cat = c[0]; chips.querySelectorAll('.tg-fc').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.cat === c[0])); }); load(); }; chips.appendChild(b); });
@@ -502,7 +550,7 @@
         if (!S.user) { if ($('tg-login-form')) showLogin(); return; }
         if (window.PartialEscrow) window.PartialEscrow.syncLanguage();
         var tabs = $('tg-tabs'); tabs.querySelectorAll('.tg-tab').forEach(function (b, i) { b.querySelector('span').textContent = T(TABS[i][2]); });
-        $('tg-who').textContent = S.user.fullName + ' · ' + T(roleLabel(S.user.role));
+        paintWho();
         if ($('tg-sheet').hidden) go(S.tab);
         if (document.documentElement.lang !== lang()) document.documentElement.lang = lang();
     });

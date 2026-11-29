@@ -111,3 +111,50 @@ html[data-theme="dark"] #hero-header { --cs-sub: #cbd5e1; --cs-hl: var(--cs-ligh
     .cs-cta { font-size: .8125rem; }
 }
 @media (min-width: 641px) and (max-width: 1023px) { #cs-sub { font-size: .95rem !important; } .cs-cta { font-size: .95rem; } }
+
+/* ===== 3D personajlar karuseli ("Rolni tanlang"): markazda aktiv (scale 1.05, nurli), yonlarda kichik va xira (scale .9, opacity .75) ===== */
+.cs { width: min(100%, 540px); }
+.cs-stage { aspect-ratio: auto; height: 400px; border-radius: 0; overflow: visible; }
+.cs-card { position: absolute; top: 0; bottom: 0; left: 50%; width: 240px; margin-left: -120px; border-radius: 2rem; cursor: pointer; isolation: isolate; overflow: hidden;
+    background: linear-gradient(165deg, #FFFFFF 0%, #F7F5EE 100%); border: 1px solid rgba(255,255,255,.95); box-shadow: 8px 8px 18px #e2dcd0, -6px -6px 14px #ffffff;
+    transition: transform .6s cubic-bezier(.22,.8,.3,1), opacity .5s ease, box-shadow .5s ease; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.cs-card[data-i="0"], .cs-card[data-i="2"] { --glow: 22,221,17; }
+.cs-card[data-i="1"] { --glow: 250,204,21; }
+.cs-glow { position: absolute; left: 6%; right: 6%; bottom: 4%; height: 66%; border-radius: 50%; z-index: 0; pointer-events: none; opacity: .5;
+    background: radial-gradient(closest-side, rgba(var(--glow), .75), rgba(var(--glow), 0) 72%); filter: blur(8px); transition: opacity .5s ease; }
+.cs-card .cs-video { z-index: 1; opacity: 1 !important; transform: none !important; transition: none; padding: 16px 6px 0; box-sizing: border-box; }
+.cs-card.is-active { transform: translateX(0) scale(1.05); opacity: 1; z-index: 3; cursor: default; box-shadow: 0 0 0 2px rgba(var(--glow), .45), 0 26px 44px -20px rgba(var(--glow), .85), 8px 8px 18px #e2dcd0, -6px -6px 14px #ffffff; }
+.cs-card.is-active .cs-glow { opacity: .95; }
+.cs-card.is-prev { transform: translateX(-66%) scale(.9); opacity: .75; z-index: 2; }
+.cs-card.is-next { transform: translateX(66%) scale(.9); opacity: .75; z-index: 2; }
+.cs-card:not(.is-active):hover { opacity: .9; }
+.cs-card:focus-visible { outline: 3px solid #16DD11; outline-offset: 3px; }
+.cs-noalpha .cs-stage { background: transparent; box-shadow: none; overflow: visible; }
+.cs-noalpha .cs-card .cs-video { mix-blend-mode: multiply; }
+html[data-theme="dark"] .cs-card { background: linear-gradient(165deg, #223047 0%, #172033 100%); border-color: rgba(255,255,255,.1); box-shadow: 0 18px 32px -18px rgba(0,0,0,.75); }
+html[data-theme="dark"] .cs-card.is-active { box-shadow: 0 0 0 2px rgba(var(--glow), .5), 0 26px 44px -20px rgba(var(--glow), .6); }
+html[data-theme="dark"] .cs-noalpha .cs-card .cs-video { mix-blend-mode: normal; }
+.cs-ctrl { bottom: -2.7rem; left: 50%; transform: translateX(-50%); }
+
+/* Rolga mos reyting / kafolat belgilari va ikkinchi (ghost) kapsula tugma */
+.cs-meta { display: flex; flex-wrap: wrap; gap: .5rem; transition: opacity .22s ease; }
+.cs-chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 32px; padding: .3rem .85rem; border-radius: 9999px; font-size: .78rem; font-weight: 800; line-height: 1.2; background: #FBF9F6; color: #111827; box-shadow: 4px 4px 9px #e2dcd0, -3px -3px 7px #ffffff; }
+.cs-chip-star i { color: #FACC15; filter: drop-shadow(0 1px 0 rgba(0,0,0,.25)); }
+.cs-chip-guar i { color: #0B7A0A; }
+html[data-theme="dark"] .cs-chip { background: #1e293b; color: #e2e8f0; box-shadow: none; border: 1px solid rgba(255,255,255,.1); }
+html[data-theme="dark"] .cs-chip-guar i { color: #16DD11; }
+.cs-cta-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.cs-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1.35rem; border-radius: 9999px; font-weight: 800; font-size: .9rem; cursor: pointer; font-family: inherit; color: #111827; background: transparent; border: 2px solid #111827; transition: background-color .15s ease, transform .15s ease; }
+.cs-ghost:hover { background: rgba(17,24,39,.06); transform: translateY(-1px); }
+html[data-theme="dark"] .cs-ghost { color: #f1f5f9; border-color: rgba(255,255,255,.4); } html[data-theme="dark"] .cs-ghost:hover { background: rgba(255,255,255,.08); }
+
+/* Hero orqa foni: juda mayin qo'lda chizilgan agro-eskiz (stroke #3F6212/#111827, opacity .06-.09 — matn va personajlarga xalaqit bermaydi) */
+#hero-header > .hero-sketch { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url("../images/hero-sketch.svg") 50% 100% / cover no-repeat; }
+html[data-theme="dark"] #hero-header > .hero-sketch { filter: invert(1); }
+@media (max-width: 767px) { #hero-header > .hero-sketch { background-size: 200% auto; background-position: 50% 100%; } }
+
+/* Planshet (768-1023): ikki ustun, karusel ixchamroq */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .cs { max-width: 330px; } .cs-stage { height: 250px; max-height: none; } .cs-card { width: 140px; margin-left: -70px; border-radius: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cs-card, .cs-glow { transition: none; } }

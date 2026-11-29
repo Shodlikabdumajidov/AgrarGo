@@ -1471,7 +1471,8 @@
 
     <!-- HERO SECTION (Updated with Left Rotating Logo Space & Right Text) -->
     <header id="hero-header" data-role="farmer" class="relative min-h-[80vh] flex items-center justify-center pt-16 pb-20 px-6 sm:px-12 overflow-hidden">
-        <!-- Orqa fon: chap va o'ng bloklar (kontent ostida) -->
+        <!-- Orqa fon: qo'lda chizilgandek agro-eskiz (images/hero-sketch.svg, CSS orqali) -->
+        <div class="hero-sketch" aria-hidden="true"></div>
                 <div class="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <!-- Umumiy shior (mobil/planshet): ustunlar ustida markazlashgan ixcham qator -->
             <div class="hero-slogan hero-slogan-m"><i class="fa-solid fa-seedling"></i> <span>O'zbekistondagi Birinchi Raqamli Agro-Logistika Zanjiri</span></div>
@@ -1482,9 +1483,9 @@
                 <div id="hero-showcase" class="cs" data-role="farmer" aria-roledescription="carousel" aria-label="Personajlar">
                     <div class="cs-blob" aria-hidden="true"></div>
                     <div class="cs-stage">
-                        <video class="cs-video is-on" data-i="0" data-webm="images/showcase/p3.webm" data-mp4="P3.mp4" poster="images/showcase/p3.webp" autoplay loop muted playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1" aria-hidden="true"></video>
-                        <video class="cs-video" data-i="1" data-webm="images/showcase/p2.webm" data-mp4="P2.mp4" poster="images/showcase/p2.webp" loop muted playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1" aria-hidden="true"></video>
-                        <video class="cs-video" data-i="2" data-webm="images/showcase/p1.webm" data-mp4="P1.mp4" poster="images/showcase/p1.webp" loop muted playsinline disablepictureinpicture disableremoteplayback preload="metadata" tabindex="-1" aria-hidden="true"></video>
+                        <div class="cs-card" data-i="0" role="button" tabindex="-1" aria-label="Fermer (Dehqon)"><span class="cs-glow" aria-hidden="true"></span><video class="cs-video" data-i="0" data-webm="images/showcase/p3.webm" data-mp4="P3.mp4" poster="images/showcase/p3.webp" autoplay loop muted playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1" aria-hidden="true"></video></div>
+                        <div class="cs-card" data-i="1" role="button" tabindex="-1" aria-label="Haydovchi"><span class="cs-glow" aria-hidden="true"></span><video class="cs-video" data-i="1" data-webm="images/showcase/p2.webm" data-mp4="P2.mp4" poster="images/showcase/p2.webp" loop muted playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1" aria-hidden="true"></video></div>
+                        <div class="cs-card" data-i="2" role="button" tabindex="-1" aria-label="Market egasi"><span class="cs-glow" aria-hidden="true"></span><video class="cs-video" data-i="2" data-webm="images/showcase/p1.webm" data-mp4="P1.mp4" poster="images/showcase/p1.webp" loop muted playsinline disablepictureinpicture disableremoteplayback preload="metadata" tabindex="-1" aria-hidden="true"></video></div>
                     </div>
                     
                     <div class="cs-ctrl">
@@ -1507,7 +1508,8 @@
                 <p class="text-slate-300 text-base sm:text-xl max-w-2xl leading-relaxed font-medium" id="cs-sub">
                     Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa escrow orqali kafolatlanadi.
                 </p>
-                <div class="cs-cta-row"><button type="button" class="cs-cta" id="cs-cta"><i class="fa-solid fa-arrow-right"></i> <span>Mahsulot joylash</span></button></div>
+                <div class="cs-meta" id="cs-meta"><span class="cs-chip cs-chip-star"><i class="fa-solid fa-star" aria-hidden="true"></i> <span id="cs-star">Oylik TOP-3 fermerlar</span></span><span class="cs-chip cs-chip-guar"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span id="cs-guar">Escrow orqali kafolatlangan to'lov</span></span></div>
+                <div class="cs-cta-row"><button type="button" class="cs-cta" id="cs-cta"><i class="fa-solid fa-arrow-right"></i> <span>Mahsulot joylash</span></button><button type="button" class="cs-ghost" id="cs-more"><span>Tizim qanday ishlaydi?</span></button></div>
             </div>
 
         </div>
