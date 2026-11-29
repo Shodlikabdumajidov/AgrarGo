@@ -779,7 +779,6 @@
             #main-nav.search-open #nav-search { display: block; animation: navSearchIn .25s cubic-bezier(.16,1,.3,1) both; }
             #nav-search > div { border-width: 1px; border-radius: 1rem; }
             #nav-search #dropdown-btn { padding: .65rem .8rem; font-size: .8rem; gap: .4rem; }
-            #nav-search #selected-text { max-width: 4.6rem; }
             #nav-search #market-search { padding: .65rem .75rem; font-size: .95rem; }
             #nav-search #market-search-btn { padding: .65rem 1rem; font-size: 1rem; }
             #custom-dropdown-menu { width: min(16rem, calc(100vw - 1.5rem)); }
@@ -807,6 +806,21 @@
         @media (min-width: 1024px) { .nav-post-ad { display: flex; } .sb-post { display: none; } }
         @media (min-width: 1536px) { .nav-wide-label { display: inline; } .nav-post-ad { padding: 0 1.25rem; } }
         @media (min-width: 640px) { .nav-wide-chev { display: inline; } }
+        /* Kategoriya tugmasi: faqat ixcham > (ochilganda v); tanlangan kategoriya bo'lsa yashil nuqta */
+        #nav-search #dropdown-btn { padding: .75rem .85rem; gap: 0; position: relative; min-width: 2.6rem; justify-content: center; }
+        #nav-search #dropdown-btn.has-cat::after { content: ''; position: absolute; top: .55rem; right: .45rem; width: .45rem; height: .45rem; border-radius: 9999px; background: #34d399; box-shadow: 0 0 0 2px rgba(15,23,42,.9); }
+        #dropdown-icon.rotate-90 { transform: rotate(90deg); }
+        /* Desktop (>=1024px): barcha elementlar bitta qatorda, siljimaydi */
+        @media (min-width: 1024px) {
+            #main-nav { padding-left: 1.5rem; padding-right: 1.5rem; }
+            #main-nav > div { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 12px; }
+            #main-nav #nav-left { width: auto; flex: 0 0 auto; gap: 12px; justify-content: flex-start; }
+            #main-nav #nav-search { flex: 1 1 auto; width: auto; min-width: 180px; max-width: 380px; }
+            #main-nav #nav-search #market-search { padding-left: .9rem; padding-right: .5rem; font-size: 1rem; min-width: 0; }
+            #main-nav #nav-search #market-search-btn { padding-left: 1.1rem; padding-right: 1.1rem; flex-shrink: 0; }
+            #main-nav #nav-right { width: auto; flex: 0 0 auto; margin-left: auto; gap: 12px; flex-wrap: nowrap; justify-content: flex-end; }
+            #main-nav #nav-right > *, #main-nav #nav-right #lang-switch { flex-shrink: 0; }
+        }
         @media (max-width: 430px) {
             #main-nav { padding-left: .55rem; padding-right: .55rem; }
             #main-nav > div { gap: .35rem; }
@@ -1277,13 +1291,13 @@
             <div id="nav-search" class="flex-1 max-w-3xl w-full">
                 <div class="flex items-center bg-slate-900 border-2 border-white/20 rounded-2xl overflow-visible shadow-2xl hover:border-emerald-500/50 transition duration-300 relative">
                     <div class="relative">
-                        <button onclick="toggleDropdown(event)" id="dropdown-btn" class="bg-slate-950 text-emerald-400 text-sm sm:text-base px-5 py-4 outline-none border-r border-white/15 cursor-pointer font-bold flex items-center gap-3 hover:bg-slate-900 transition rounded-l-2xl">
-                            <span id="selected-text" class="max-w-[6.5rem] sm:max-w-none truncate">Barcha yo'nalishlar</span>
-                            <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300" id="dropdown-icon"></i>
+                        <button onclick="toggleDropdown(event)" id="dropdown-btn" aria-label="Kategoriya" aria-haspopup="listbox" title="Kategoriya" class="bg-slate-950 text-emerald-400 text-sm sm:text-base px-5 py-4 outline-none border-r border-white/15 cursor-pointer font-bold flex items-center gap-3 hover:bg-slate-900 transition rounded-l-2xl">
+                            <span id="selected-text" class="cat-label" hidden>Barchasi</span>
+                            <i class="fa-solid fa-chevron-right text-xs transition-transform duration-300" id="dropdown-icon"></i>
                         </button>
                         <div id="custom-dropdown-menu" class="absolute left-0 top-full mt-2 w-64 bg-slate-900/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl z-50 overflow-hidden divide-y divide-white/5">
-                            <div onclick="selectOption('Barcha yo\'nalishlar')" class="px-5 py-3.5 text-sm font-semibold text-slate-200 hover:bg-emerald-500/20 hover:text-emerald-400 cursor-pointer transition flex items-center">
-                                <i class="fa-solid fa-globe mr-2.5 text-emerald-400"></i> Barcha yo'nalishlar
+                            <div onclick="selectOption('Barchasi')" class="px-5 py-3.5 text-sm font-semibold text-slate-200 hover:bg-emerald-500/20 hover:text-emerald-400 cursor-pointer transition flex items-center">
+                                <i class="fa-solid fa-globe mr-2.5 text-emerald-400"></i> Barchasi
                             </div>
                             <div onclick="selectOption('Sabzavot')" class="px-5 py-3.5 text-sm font-semibold text-slate-200 hover:bg-emerald-500/20 hover:text-emerald-400 cursor-pointer transition flex items-center">
                                 <i class="fa-solid fa-carrot mr-2.5 text-amber-400"></i> Sabzavot

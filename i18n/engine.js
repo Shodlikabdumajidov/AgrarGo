@@ -179,7 +179,8 @@
     }
 
     function detect() {
-        try { var s = localStorage.getItem(STORAGE_KEY); if (s && LANGS[s]) return s; } catch (e) {}
+        // Faqat foydalanuvchi o'zi tanlagan til (agrargo_lang yoki i18next mosligi uchun i18nextLng) hisobga olinadi; brauzer tili (navigator.language) e'tiborga olinmaydi
+        try { var s = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('i18nextLng'); if (s && LANGS[s]) return s; } catch (e) {}
         return 'uz'; // birinchi tashrifda sukut til — O'zbekcha (brauzer tili hisobga olinmaydi)
     }
 

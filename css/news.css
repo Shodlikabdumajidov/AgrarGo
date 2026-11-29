@@ -71,3 +71,23 @@ html[data-theme="light"] .nw-sel { border: 0; box-shadow: var(--clay-in, inset 3
     .nw-chip { flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { .nw-ai.open, .nw-skel { animation: none; } .nw-chip, .nw-login { transition: none; } }
+
+/* ===== Ixcham kartochka (bosh sahifa): sarlavha 2 qator, tavsif 2 qator, bir xil balandlik ===== */
+.nw-grid { align-items: stretch; }
+.nw-card.nw-compact { gap: .55rem; padding: 1rem; height: 100%; }
+.nw-compact .nw-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 1rem; min-height: 2.5em; }
+.nw-compact .nw-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: 3em; }
+.nw-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: .35rem; }
+.nw-more { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.5rem; padding: .45rem 1rem; border-radius: 9999px; font-size: .82rem; font-weight: 800; color: var(--nw-ai-head); background: var(--nw-chip); border: 1px solid var(--nw-border); cursor: pointer; transition: transform .15s ease; }
+html[data-theme="light"] .nw-more { border: 0; box-shadow: 4px 4px 9px #e2dcd5, -4px -4px 9px #ffffff; }
+.nw-more:hover { transform: translateX(2px); }
+.nw-more i { font-size: .7rem; }
+.nw-aitag { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 800; color: var(--nw-muted); }
+.nw-compact .nw-meta { flex-wrap: nowrap; overflow: hidden; }
+.nw-compact .nw-reg { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nw-compact .nw-time { white-space: nowrap; flex: none; }
+/* «Batafsil» oynasi */
+.nw-detail { --nw-card: transparent; }
+.nw-d-title { font-size: 1.25rem; line-height: 1.25; font-weight: 800; color: var(--nw-ink); overflow-wrap: anywhere; }
+.nw-d-sum { font-size: .95rem; line-height: 1.6; color: var(--nw-muted); overflow-wrap: anywhere; }
+.nw-detail .nw-ai-t { font-size: .92rem; }

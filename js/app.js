@@ -21,21 +21,30 @@
         function toggleDropdown(event) {
             event.stopPropagation();
             dropdownMenu.classList.toggle('open');
-            dropdownIcon.classList.toggle('rotate-180');
+            dropdownIcon.classList.toggle('rotate-90');
+        }
+
+        // Tanlangan kategoriya matni ko'rinmaydi (faqat > belgisi); holat tugmada nuqta va title orqali bildiriladi
+        function setCatLabel(value) {
+            const v = value || 'Barchasi';
+            document.getElementById('selected-text').innerText = v;
+            const b = document.getElementById('dropdown-btn');
+            b.classList.toggle('has-cat', v !== 'Barchasi');
+            b.title = v === 'Barchasi' ? 'Kategoriya' : v;
         }
 
         function selectOption(value) {
-            document.getElementById('selected-text').innerText = value;
-            if (typeof setMarketCategory === 'function') setMarketCategory(value === "Barcha yo'nalishlar" ? '' : value);
+            setCatLabel(value);
+            if (typeof setMarketCategory === 'function') setMarketCategory(value === 'Barchasi' ? '' : value);
             dropdownMenu.classList.remove('open');
-            dropdownIcon.classList.remove('rotate-180');
+            dropdownIcon.classList.remove('rotate-90');
         }
 
         // Close dropdown when clicking outside
         window.addEventListener('click', function() {
             if (dropdownMenu.classList.contains('open')) {
                 dropdownMenu.classList.remove('open');
-                dropdownIcon.classList.remove('rotate-180');
+                dropdownIcon.classList.remove('rotate-90');
             }
         });
 
@@ -1289,7 +1298,7 @@
             marketState.category = category;
             marketState.page = 1;
             // Dropdown matni bilan sinxron (chip'dan olib tashlanganda ham)
-            document.getElementById('selected-text').innerText = category || "Barcha yo'nalishlar";
+            setCatLabel(category);
             loadMarket();
             if (!stay) scrollToMarket();
         }
@@ -1330,7 +1339,7 @@
             priceSlider.reset(); qtySlider.reset();
             document.getElementById('market-search').value = '';
             document.getElementById('market-region').value = '';
-            document.getElementById('selected-text').innerText = "Barcha yo'nalishlar";
+            setCatLabel('');
             loadMarket();
         }
 
