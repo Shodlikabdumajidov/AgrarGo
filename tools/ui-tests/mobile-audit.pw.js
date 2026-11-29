@@ -42,7 +42,7 @@ const VIEWPORTS=[['mobile 375x812',375,812],['mobile 412x915',412,915],['tablet 
       const nav=document.getElementById('bottom-nav'); const navr=nav&&getComputedStyle(nav).display!=='none'?nav.getBoundingClientRect():null;
       return {stage:R('.cs-stage'),tag:R('#cs-tag'),title:R('#hero-title'),sub:R('#cs-sub'),cta:R('#cs-cta'),top:null,grid:R('#hero-header > .grid'),navTop:navr?navr.top:null,navH:navr?navr.height:0,vh:innerHeight,vw:innerWidth,fit:getComputedStyle(document.querySelector('.cs-video')).objectFit,ctrl:getComputedStyle(document.querySelector('.cs-ctrl')).display};});
     if(vw<768) ok(g.stage.b<=g.title.t+1&&g.title.b<=g.sub.t+1&&g.sub.b<=g.cta.t+1,L+' hero is one centered column: 3D character, title, description, button (stage.bottom '+Math.round(g.stage.b)+' <= title.top '+Math.round(g.title.t)+')'); else ok(g.stage.r<=g.title.l+1&&g.stage.r<=g.cta.l+1&&g.stage.r<=g.sub.l+1,L+' tablet (>=768): two columns kept, video left, text right');
-    ok(g.stage.w/g.grid.w<=0.46&&g.stage.w/g.grid.w>=0.3,L+' video column ~42-45% ('+Math.round(100*g.stage.w/g.grid.w)+'%)');
+    if(vw>=768) ok(g.stage.w/g.grid.w<=0.46&&g.stage.w/g.grid.w>=0.3,L+' video column ~42-45% ('+Math.round(100*g.stage.w/g.grid.w)+'%)'); else ok(g.stage.w/g.grid.w>=0.9,L+' carousel spans the single column ('+Math.round(100*g.stage.w/g.grid.w)+'%)');
     ok(g.stage.h<=(vw>=641?300:260)+1,L+' video max-height '+(vw>=641?300:260)+'px ('+Math.round(g.stage.h)+')');
     ok(g.fit==='contain','L'.slice(0,0)+L+' video object-fit: contain');
     const boxes=[['stage',g.stage],['tag',g.tag],['title',g.title],['sub',g.sub],['cta',g.cta]].concat(g.top?[['badge',g.top]]:[]);

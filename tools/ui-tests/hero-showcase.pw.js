@@ -25,8 +25,8 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;}
   ok((await pg.evaluate(()=>{const f=[200,200,200]; return true;})),'files reachable');
   for(const f of ['P1.mp4','P2.mp4','P3.mp4','images/showcase/p1.webm','images/showcase/p2.webm','images/showcase/p3.webm','images/showcase/p1.webp','images/showcase/p2.webp','images/showcase/p3.webp']){ const r=await fetch(`http://localhost:8080/${f}`,{method:'HEAD'}); ok(r.status===200,`GET /${f} -> ${r.status}`); }
   // aspect 3/4, layout shift yo'q
-  const st0=await pg.locator('.cs-stage').boundingBox(); ok(Math.abs(st0.width/st0.height-0.75)<0.01,`stage aspect ratio 3/4 (${(st0.width/st0.height).toFixed(3)})`);
-  ok(await pg.evaluate(()=>getComputedStyle(document.querySelector('.cs-stage')).borderRadius)==='24px','rounded-3xl container (24px)');
+  const st0=await pg.locator('.cs-stage').boundingBox(); ok(st0.width>st0.height&&st0.height>=380,`carousel stage: wide row of 3 cards (${Math.round(st0.width)}x${Math.round(st0.height)})`);
+  ok(await pg.evaluate(()=>getComputedStyle(document.querySelector('.cs-card.is-active')).borderRadius)==='32px','rounded cards (32px)');
   const tr=await pg.evaluate(()=>{const st=getComputedStyle(document.querySelector('.cs-stage')); const v=getComputedStyle(document.querySelector('.cs-video')); return {bg:st.backgroundColor,bs:st.boxShadow,blend:v.mixBlendMode};});
   ok(tr.bg==='rgba(0, 0, 0, 0)'&&tr.bs==='none'&&tr.blend==='normal','light: container is transparent (no background, no frame, no blend) '+JSON.stringify(tr));
   await pg.waitForTimeout(1200);
@@ -89,7 +89,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;}
   pg=await open(null,null,{width:390,height:844});
   const sbm=await pg.locator('.cs-stage').boundingBox(), tbox=await pg.locator('#cs-tag').boundingBox();
   ok(await pg.evaluate(()=>getComputedStyle(document.querySelector('.cs-ctrl')).display)==='none','mobile: < o o o > controls hidden (swipe instead)');
-  ok(sbm.y+sbm.height<=tbox.y+1&&Math.abs((sbm.x+sbm.width/2)-195)<=3&&Math.round(sbm.height)===160,'mobile (<768): single centered column, 3D character 160px above the text (no overlap)');
+  ok(sbm.y+sbm.height<=tbox.y+1&&Math.abs((sbm.x+sbm.width/2)-195)<=3&&Math.round(sbm.height)===200,'mobile (<768): single centered column, 3D character carousel (200px) above the text (no overlap)');
   ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'mobile: no horizontal scroll');
   await pg.evaluate(()=>HeroShowcase.go(1)); await pg.waitForTimeout(900);
   const sb2=await pg.locator('.cs-stage').boundingBox(), tb2=await pg.locator('#cs-tag').boundingBox(); ok(sb2.y+sb2.height<=tb2.y+1,'mobile after switch: still no overlap');
