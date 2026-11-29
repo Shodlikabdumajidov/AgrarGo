@@ -65,7 +65,7 @@ const VIEWPORTS=[[360,740],[390,844],[430,932]];
     ok(st.op[0]===1&&Math.abs(st.op[1]-.7)<.01&&Math.abs(st.op[2]-.7)<.01,L+` active opacity 1, neighbours opacity .7 (${st.op.join(', ')})`);
     ok(st.frame.every(f=>f.bg==='rgba(0, 0, 0, 0)'&&f.bgi==='none'&&parseFloat(f.bw)===0&&f.sh==='none'&&f.vsh==='none'&&f.vbg==='rgba(0, 0, 0, 0)'&&f.ov==='visible'),L+' NO frames: transparent background, no border, no box-shadow, nothing clipped');
     ok(st.blob==='none'&&st.glows.every(g=>g==='none')&&st.before==='none'&&st.frame.every(f=>!/drop-shadow|blur/.test(f.vf)),L+' NO glow: no coloured halo behind or around the characters');
-    ok(Math.round(st.stage.h)===250&&st.vh[0].h>=220&&st.vh[0].h<=252,L+` characters are large: stage ${Math.round(st.stage.h)}px, active character ${Math.round(st.vh[0].h)}px`);
+    ok(Math.round(st.stage.h)===250&&st.vh[0].h/1.1>=220&&st.vh[0].h/1.1<=252,L+` characters are large: stage ${Math.round(st.stage.h)}px, active character ${Math.round(st.vh[0].h/1.1)}px before the 1.10 scale (${Math.round(st.vh[0].h)}px shown)`);
     ok(st.stage.t-st.slogan.b>=12,L+' the stage is pushed down with a top margin ('+Math.round(st.stage.t-st.slogan.b)+'px below the badge row)');
     ok(!st.chips,L+' no trust-badge capsules in the hero'); ok(st.sw,L+' no horizontal scroll');
     // almashish: bosish va surish
