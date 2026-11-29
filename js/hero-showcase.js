@@ -58,7 +58,7 @@
             if (tag) { tag.innerHTML = '<i class="fa-solid fa-circle"></i> <span></span>'; tag.querySelector('span').textContent = r.tag; }
             set('cs-title-lead', r.lead); set('cs-title-grad', r.grad); set('cs-sub', r.sub);
             var cta = document.getElementById('cs-cta'); if (cta) cta.querySelector('span').textContent = r.cta;
-            set('cs-star', r.star); set('cs-guar', r.guar);
+            set('cs-star', r.star); set('cs-guar', r.guar); setTimeout(fitTitle, 0);
         };
         var box = document.getElementById('cs-text-box') || header.querySelector('.lg\\:col-span-7');
         if (!animate || reduce || !box) { apply(); return; }
@@ -76,6 +76,18 @@
         videos.forEach(function (v, i) { v.classList.toggle('is-on', i === idx); });
     }
     cards.forEach(function (c, i) { c.addEventListener('click', function () { if (i !== idx) go(i, true); }); c.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && i !== idx) { e.preventDefault(); go(i, true); } }); });
+
+    // Mobil (<768): sarlavha 24px va 2 qatordan oshmasin — uzun (RU/EN) matnda shrift 18px gacha kichrayadi
+    function fitTitle() {
+        var t = document.getElementById('hero-title'); if (!t) return;
+        t.style.removeProperty('font-size');
+        if (window.innerWidth >= 768) return;
+        var fs = 24; t.style.setProperty('font-size', fs + 'px', 'important');
+        while (fs > 18 && Math.round(t.getBoundingClientRect().height / (fs * 1.25)) > 2) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); }
+    }
+    window.addEventListener('resize', fitTitle);
+    document.addEventListener('i18n:change', function () { setTimeout(fitTitle, 80); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
 
     function paintState() {
         root.dataset.role = ROLES[idx].key; if (header) header.dataset.role = ROLES[idx].key;

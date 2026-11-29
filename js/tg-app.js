@@ -198,7 +198,7 @@
     var heroIdx = { v: -1 };
     function heroCard() {
         if (heroIdx.v < 0) heroIdx.v = Math.max(0, HERO.findIndex(function (r) { return (S.user.role === 'DRIVER' && r.key === 'driver') || (S.user.role === 'MARKET' && r.key === 'market') || (S.user.role === 'FARMER' && r.key === 'farmer'); }));
-        var sec = el('section', 'tg-card tg-hero'); sec.id = 'tg-hero'; sec.setAttribute('aria-roledescription', 'carousel'); sec.setAttribute('aria-label', T('Rolni tanlang'));
+        var sec = el('section', 'tg-card tg-rh'); sec.id = 'tg-hero'; sec.setAttribute('aria-roledescription', 'carousel'); sec.setAttribute('aria-label', T('Rolni tanlang'));
         var cs = el('div', 'cs'); var stage = el('div', 'cs-stage'); var cards = [];
         HERO.forEach(function (r, i) {
             var c = el('div', 'cs-card'); c.dataset.i = String(i); c.setAttribute('role', 'button'); c.setAttribute('aria-label', T(r.name));
@@ -208,24 +208,28 @@
         cs.appendChild(stage); var ctrl = el('div', 'cs-ctrl'); var dots = el('div', 'cs-dots'); dots.setAttribute('role', 'tablist'); var dEls = [];
         HERO.forEach(function (r, i) { var d = el('button', 'cs-dot'); d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', T(r.name)); d.onclick = function () { setRole(i); }; dots.appendChild(d); dEls.push(d); });
         ctrl.appendChild(dots); cs.appendChild(ctrl); sec.appendChild(cs);
-        var title = el('h2', 'tg-hero-title'); title.id = 'tg-hero-title'; var sub = el('p', 'tg-hero-sub'); sub.id = 'tg-hero-sub';
+        var title = el('h2', 'tg-rh-title'); title.id = 'tg-hero-title'; var sub = el('p', 'tg-rh-sub'); sub.id = 'tg-hero-sub';
         var meta = el('div', 'cs-meta'); var c1 = el('span', 'cs-chip cs-chip-star'); c1.appendChild(svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', 'fill:#FACC15;stroke:#CA8A04')); var s1 = el('span'); s1.id = 'tg-hero-star'; c1.appendChild(s1);
         var c2 = el('span', 'cs-chip cs-chip-guar'); c2.appendChild(svg(ICON.shield)); var s2 = el('span'); s2.id = 'tg-hero-guar'; c2.appendChild(s2); meta.appendChild(c1); meta.appendChild(c2);
-        var act = el('div', 'tg-hero-actions'); var cta = el('button', 'tg-btn tg-btn-primary tg-btn-block'); cta.type = 'button'; cta.id = 'tg-hero-cta'; cta.appendChild(el('span')); cta.onclick = function () { HERO[heroIdx.v].go(); };
+        var act = el('div', 'tg-rh-actions'); var cta = el('button', 'tg-btn tg-btn-primary tg-btn-block'); cta.type = 'button'; cta.id = 'tg-hero-cta'; cta.appendChild(el('span')); cta.onclick = function () { HERO[heroIdx.v].go(); };
         var how = el('button', 'tg-btn tg-btn-ghost tg-btn-block', T('Tizim qanday ishlaydi?')); how.type = 'button'; how.id = 'tg-hero-how';
         how.onclick = function () { openSheet(function (card, close) { card.appendChild(el('h3', '', T('Tizim qanday ishlaydi?'))); card.appendChild(el('p', 'tg-muted', T("Pul Escrow'da ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi."))); var ok = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Yopish')); ok.type = 'button'; ok.onclick = close; ok.style.marginTop = '.8rem'; card.appendChild(ok); }); };
         act.appendChild(cta); act.appendChild(how); sec.appendChild(title); sec.appendChild(sub); sec.appendChild(meta); sec.appendChild(act);
+        function fit() { // sarlavha 24px va 2 qatordan oshmasin (uzun matnda 18px gacha kichrayadi)
+            var fs = 24; title.style.fontSize = fs + 'px';
+            while (fs > 18 && Math.round(title.scrollHeight / (fs * 1.25)) > 2) { fs -= 1; title.style.fontSize = fs + 'px'; }
+        }
         function paint() {
             var n = HERO.length, r = HERO[heroIdx.v];
             cards.forEach(function (c, i) { var rel = (i - heroIdx.v + n) % n; c.classList.toggle('is-active', rel === 0); c.classList.toggle('is-next', rel === 1); c.classList.toggle('is-prev', rel === n - 1); c.setAttribute('aria-current', String(rel === 0)); });
             dEls.forEach(function (d, i) { d.classList.toggle('on', i === heroIdx.v); d.setAttribute('aria-selected', String(i === heroIdx.v)); });
-            cs.dataset.role = r.key; title.textContent = T(r.lead) + ' ' + T(r.grad); sub.textContent = T(r.sub); s1.textContent = T(r.star); s2.textContent = T(r.guar); cta.firstChild.textContent = T(r.cta);
+            cs.dataset.role = r.key; title.textContent = T(r.lead) + ' ' + T(r.grad); sub.textContent = T(r.sub); s1.textContent = T(r.star); s2.textContent = T(r.guar); cta.firstChild.textContent = T(r.cta); if (sec.isConnected) fit();
         }
         function setRole(i) { i = ((i % HERO.length) + HERO.length) % HERO.length; if (i === heroIdx.v) return; heroIdx.v = i; paint(); haptic('success'); }
         var tx = 0, ty = 0, track = false;
         stage.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; track = true; }, { passive: true });
         stage.addEventListener('touchend', function (e) { if (!track) return; track = false; var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) setRole(heroIdx.v + (dx < 0 ? 1 : -1)); }, { passive: true });
-        sec._paint = paint; paint(); return sec;
+        sec._paint = paint; sec._fit = fit; paint(); setTimeout(function () { if (sec.isConnected) fit(); }, 60); return sec;
     }
     async function renderMarket() {
         var v = $('tg-view'); v.replaceChildren();
