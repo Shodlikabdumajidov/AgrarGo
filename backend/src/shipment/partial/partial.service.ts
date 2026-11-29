@@ -13,6 +13,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { detectImageExt, UPLOADS_DIR } from '../../profile/profile.service';
 import { NotificationService } from '../../telegram/notification.service';
 import { restoreLtl } from '../ltl';
+import { AgentNotifyService } from '../../agent/agent-notify.service';
 import { ShipmentService } from '../shipment.service';
 import { PartialAcceptDto, ResolveDisputeDto } from './partial.dto';
 
@@ -34,7 +35,7 @@ export class PartialService implements OnModuleInit, OnModuleDestroy {
 
   constructor(
     private readonly prisma: PrismaService, private readonly payments: PaymentService, private readonly notify: NotificationService,
-    private readonly shipments: ShipmentService, private readonly leaderboard: LeaderboardService, @Inject(APP_ENV) private readonly env: AppEnv,
+    private readonly shipments: ShipmentService, private readonly leaderboard: LeaderboardService, @Inject(APP_ENV) private readonly env: AppEnv, private readonly agentNotify: AgentNotifyService,
   ) {}
 
   onModuleInit() {
@@ -160,6 +161,7 @@ export class PartialService implements OnModuleInit, OnModuleDestroy {
       throw new ConflictException("Yuk holati o'zgargan. Sahifani yangilang");
     }
     this.notify.partialEvent(s.id, 'PROPOSED');
+    void this.agentNotify.partialProposed(s.id); // agent orqali joylangan e'lon: dehqonga SMS
     return this.view(viewer, s.id);
   }
 
@@ -286,6 +288,8 @@ export class PartialService implements OnModuleInit, OnModuleDestroy {
     });
     await this.shipments.invalidateTrust(shipmentId).catch(() => undefined);
     await this.leaderboard.recordDelivery(shipmentId).catch(() => null);
+    const bk = await this.prisma.shipment.findUnique({ where: { id: shipmentId }, select: { bookingId: true } });
+    if (bk?.bookingId) void this.agentNotify.flushForBooking(bk.bookingId); // agent orqali bitim: dehqonga "sotildi" SMS
     this.notify.partialEvent(shipmentId, o.by === 'FARMER' ? 'CONFIRMED' : 'RESOLVED');
   }
 }

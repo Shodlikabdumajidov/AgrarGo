@@ -24,6 +24,9 @@ const PUBLIC_PRODUCT_SELECT = {
     photos: true,
     deliveryPayer: true,
     createdAt: true,
+    createdByAgentId: true,
+    managedFarmer: { select: { fullName: true, village: true } },
+    createdByAgent: { select: { fullName: true } },
     farmer: {
         select: {
             farmName: true,
@@ -77,8 +80,9 @@ let MarketplaceService = class MarketplaceService {
                 _max: { pricePerKg: true, quantityKg: true },
             }),
         ]);
-        const items = rows.map(({ farmer, ...product }) => ({
+        const items = rows.map(({ farmer, createdByAgentId, createdByAgent, managedFarmer, ...product }) => ({
             ...product,
+            agent: createdByAgentId && createdByAgent ? { fullName: createdByAgent.fullName, managedFarmer: managedFarmer ?? null } : null,
             farmer: {
                 fullName: farmer.user.fullName,
                 penaltyPoints: farmer.user.penaltyPoints,

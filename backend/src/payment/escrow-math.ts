@@ -101,3 +101,22 @@ export function percentSplit(totalProductAmount: Prisma.Decimal.Value, farmerPer
   const fermerPayout = half(amount.mul(farmerPercent).div(100));
   return { fermerPayout, buyerRefund: amount.sub(fermerPayout), ...driverSplit(deliveryFee, reason) };
 }
+
+// ---- Hududiy Agent (Proxy-Listing): uch tomonlama zero-leakage taqsimot ----
+export const AGENT_RATE_MIN = 0.005;
+export const AGENT_RATE_MAX = 0.05;
+export const AGENT_RATE_DEFAULT = 0.02;
+
+export interface AgentSplit { agentPayout: Prisma.Decimal; farmerNetPayout: Prisma.Decimal }
+
+/**
+ * agentPayout = round(fermerGrossPayout * rate) — butun so'mgacha (HALF_UP), farmerNetPayout = fermerGrossPayout - agentPayout (ayirma).
+ * Shuning uchun agentPayout + farmerNetPayout === fermerGrossPayout har doim aniq (1 tiyin ham yo'qolmaydi).
+ */
+export function agentSplit(fermerGrossPayout: Prisma.Decimal.Value, rate: Prisma.Decimal.Value): AgentSplit {
+  const gross = D(fermerGrossPayout), r = D(rate);
+  if (gross.lt(0)) throw new RangeError("Fermer ulushi manfiy bo'lishi mumkin emas");
+  if (r.lt(0) || r.gt(AGENT_RATE_MAX)) throw new RangeError('Komissiya ulushi 0 dan 5% gacha bo\'lishi kerak');
+  const agentPayout = gross.mul(r).toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP);
+  return { agentPayout, farmerNetPayout: gross.sub(agentPayout) };
+}

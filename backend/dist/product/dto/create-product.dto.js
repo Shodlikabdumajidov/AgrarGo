@@ -55,4 +55,9 @@ __decorate([
     (0, class_validator_1.IsEnum)(client_1.DeliveryPayer, { message: "Yetkazib berish to'lovchisi BUYER yoki FARMER bo'lishi kerak" }),
     __metadata("design:type", String)
 ], CreateProductDto.prototype, "deliveryPayer", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4', { message: "Dehqon identifikatori noto'g'ri" }),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "managedFarmerId", void 0);
 //# sourceMappingURL=create-product.dto.js.map

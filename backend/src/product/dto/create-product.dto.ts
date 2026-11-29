@@ -1,5 +1,5 @@
 import { DeliveryPayer } from '@prisma/client';
-import { IsDateString, IsEnum, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, MinLength } from 'class-validator';
+import { IsDateString, IsEnum, IsUUID, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, MinLength } from 'class-validator';
 
 export class CreateProductDto {
   @IsString()
@@ -35,4 +35,9 @@ export class CreateProductDto {
   @IsOptional()
   @IsEnum(DeliveryPayer, { message: "Yetkazib berish to'lovchisi BUYER yoki FARMER bo'lishi kerak" })
   deliveryPayer?: DeliveryPayer;
+
+  // Hududiy Agent rejimi: hosilning haqiqiy egasi (agentning ManagedFarmer yozuvi). Faqat tasdiqlangan agent yubora oladi.
+  @IsOptional()
+  @IsUUID('4', { message: "Dehqon identifikatori noto'g'ri" })
+  managedFarmerId?: string;
 }

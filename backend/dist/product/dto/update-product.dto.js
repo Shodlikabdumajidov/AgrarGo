@@ -14,7 +14,7 @@ const mapped_types_1 = require("@nestjs/mapped-types");
 const client_1 = require("@prisma/client");
 const class_validator_1 = require("class-validator");
 const create_product_dto_1 = require("./create-product.dto");
-class UpdateProductDto extends (0, mapped_types_1.PartialType)(create_product_dto_1.CreateProductDto) {
+class UpdateProductDto extends (0, mapped_types_1.PartialType)((0, mapped_types_1.OmitType)(create_product_dto_1.CreateProductDto, ['managedFarmerId'])) {
 }
 exports.UpdateProductDto = UpdateProductDto;
 __decorate([

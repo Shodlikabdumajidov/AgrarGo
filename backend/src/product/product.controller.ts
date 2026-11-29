@@ -24,7 +24,7 @@ export class ProductController {
   @Post()
   @UseGuards(SubscriptionGuard)
   create(@CurrentUser() user: any, @Body() dto: CreateProductDto) {
-    return this.products.create(this.farmerId(user), dto);
+    return this.products.create(this.farmerId(user), dto, user.id);
   }
 
   @Get()

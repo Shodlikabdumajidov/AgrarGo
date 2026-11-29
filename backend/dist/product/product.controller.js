@@ -31,7 +31,7 @@ let ProductController = class ProductController {
         this.products = products;
     }
     create(user, dto) {
-        return this.products.create(this.farmerId(user), dto);
+        return this.products.create(this.farmerId(user), dto, user.id);
     }
     findMine(user, query) {
         return this.products.findAllByFarmer(this.farmerId(user), query);

@@ -28,6 +28,8 @@ const payment_policy_1 = require("./payment.policy");
 const payment_provider_1 = require("./provider/payment-provider");
 const escrow_math_1 = require("./escrow-math");
 const money_tx_1 = require("./money-tx");
+const escrow_math_2 = require("./escrow-math");
+const agent_notify_service_1 = require("../agent/agent-notify.service");
 const PAYMENT_INCLUDE = {
     events: { orderBy: { createdAt: client_1.Prisma.SortOrder.asc } },
     booking: {
@@ -38,7 +40,7 @@ const PAYMENT_INCLUDE = {
             pricePerKg: true,
             status: true,
             productId: true,
-            product: { select: { name: true, category: true, farmerId: true, farmer: { select: { farmName: true, region: true } } } },
+            product: { select: { name: true, category: true, farmerId: true, createdByAgentId: true, managedFarmerId: true, agentCommissionRate: true, managedFarmer: { select: { payoutCardOrPhone: true } }, farmer: { select: { farmName: true, region: true } } } },
             market: { select: { companyName: true, region: true } },
             shipment: { select: { id: true, status: true, deliveredAt: true, driverId: true } },
         },
@@ -67,13 +69,14 @@ const PAYMENT_INCLUDE = {
 };
 const logger = new common_1.Logger('Payments');
 let PaymentService = class PaymentService {
-    constructor(prisma, provider, env, notify, pricing, cashback) {
+    constructor(prisma, provider, env, notify, pricing, cashback, agentNotify) {
         this.prisma = prisma;
         this.provider = provider;
         this.env = env;
         this.notify = notify;
         this.pricing = pricing;
         this.cashback = cashback;
+        this.agentNotify = agentNotify;
     }
     total(row) {
         return row.amount.add(row.deliveryFee).add(row.serviceFee).add(row.hubFee).sub(row.cashbackUsed ?? 0);
@@ -203,6 +206,80 @@ let PaymentService = class PaymentService {
         await this.event(tx, paymentId, client_1.PaymentStatus.HELD, p.actor, `Ziyon: ${p.totalBoxes} qutidan ${p.damagedBoxes} tasi yaroqsiz. Xaridorga ${calc.refund.toFixed(2)} qaytarildi (mahsulot ${calc.goods.toFixed(2)}${calc.delivery.gt(0) ? `, yo'l haqi ${calc.delivery.toFixed(2)}` : ''}${calc.service.gt(0) ? `, komissiya ${calc.service.toFixed(2)}` : ''}), fermer ulushi kamaydi (${res.ref})${p.note ? `. ${p.note}` : ''}`);
         return { adjustmentId: adj.id, seq, goods: calc.goods, delivery: calc.delivery, service: calc.service, refund: calc.refund };
     }
+    async settlePartial(tx, bookingId, p) {
+        const found = await tx.payment.findUnique({ where: { bookingId }, select: { id: true } });
+        if (!found)
+            throw new common_1.NotFoundException("To'lov topilmadi");
+        await tx.$queryRaw `SELECT id FROM "Payment" WHERE id = ${found.id} FOR UPDATE`;
+        const row = await tx.payment.findUniqueOrThrow({ where: { id: found.id }, include: PAYMENT_INCLUDE });
+        if (row.status !== client_1.PaymentStatus.HELD)
+            throw new common_1.ConflictException("Faqat escrow'dagi (HELD) to'lov taqsimlanadi");
+        if (!p.fermerPayout.add(p.buyerRefund).eq(row.amount))
+            throw new common_1.ConflictException("Taqsimot summasi escrow'dagi mahsulot summasiga teng emas (hisob-kitob to'xtatildi)");
+        if (p.driverHold.lt(0) || p.driverHold.gt(row.deliveryFee))
+            throw new common_1.ConflictException("Ushlanma yo'l haqidan oshib ketdi");
+        const seq = await this.nextSeq(tx, row.id);
+        const claimed = await tx.payment.updateMany({
+            where: { id: row.id, status: client_1.PaymentStatus.HELD },
+            data: { status: client_1.PaymentStatus.RELEASED, releasedAt: new Date() },
+        });
+        if (claimed.count === 0)
+            throw new common_1.ConflictException("To'lov holati o'zgargan. Sahifani yangilang");
+        await tx.payment.update({ where: { id: row.id }, data: { amount: p.fermerPayout, deliveryFee: { decrement: p.driverHold }, refundedAmount: { increment: p.buyerRefund } } });
+        await this.cashback.earnForPayment(tx, row.id);
+        const driverPay = row.deliveryFee.sub(p.driverHold);
+        const cur = row.currency;
+        const cut = await this.settleAgent(tx, row, p.fermerPayout, true);
+        const farmerRes = p.fermerPayout.gt(0) ? await this.callProvider("Mablag' fermerga o'tkazilmadi", () => this.provider.payout({ paymentId: `${row.id}:partial:farmer`, amount: (cut ? cut.farmerNetPayout : p.fermerPayout).toFixed(2), currency: cur, ...(cut && this.destinationOf(row) && { destination: this.destinationOf(row) }) })) : null;
+        const refundRes = p.buyerRefund.gt(0) ? await this.callProvider("Mablag' qaytarilmadi", () => this.provider.refund({ paymentId: `${row.id}:partial:refund`, amount: p.buyerRefund.toFixed(2), currency: cur })) : null;
+        const driverRes = driverPay.gt(0) && this.bookingOf(row).shipment?.driverId ? await this.callProvider("Mablag' haydovchiga o'tkazilmadi", () => this.provider.payout({ paymentId: `${row.id}:driver`, amount: driverPay.toFixed(2), currency: cur })) : null;
+        await tx.paymentAdjustment.create({ data: { paymentId: row.id, seq, kind: client_1.AdjustmentKind.PARTIAL, goodsAmount: p.buyerRefund, deliveryAmount: p.driverHold, refundAmount: p.buyerRefund, providerRef: refundRes?.ref ?? farmerRes?.ref, actor: p.actor, note: p.note?.trim() || null } });
+        await this.event(tx, row.id, client_1.PaymentStatus.RELEASED, p.actor, `Qisman qabul: fermerga ${p.fermerPayout.toFixed(2)}${farmerRes ? ` (${farmerRes.ref})` : ''}, xaridorga qaytarildi ${p.buyerRefund.toFixed(2)}${refundRes ? ` (${refundRes.ref})` : ''}, haydovchiga ${driverPay.toFixed(2)}${driverRes ? ` (${driverRes.ref})` : ''}` + (p.driverHold.gt(0) ? `; yo'l haqi ushlanmasi ${p.driverHold.toFixed(2)} moderator qaroriga qadar muzlatildi` : ''));
+        return { paymentId: row.id, driverPaid: driverPay };
+    }
+    destinationOf(row) {
+        return row.booking?.product?.managedFarmer?.payoutCardOrPhone ?? undefined;
+    }
+    async settleAgent(tx, row, gross, partial) {
+        const product = row.booking?.product;
+        if (!product?.createdByAgentId)
+            return null;
+        const rate = product.agentCommissionRate ?? new client_1.Prisma.Decimal(escrow_math_2.AGENT_RATE_DEFAULT);
+        const cut = (0, escrow_math_2.agentSplit)(gross, rate);
+        if (!cut.agentPayout.add(cut.farmerNetPayout).eq(gross))
+            throw new common_1.ConflictException("Agent taqsimoti fermer ulushiga teng emas (hisob-kitob to'xtatildi)");
+        await tx.payment.update({ where: { id: row.id }, data: { agentId: product.createdByAgentId, managedFarmerId: product.managedFarmerId, agentCommissionAmount: cut.agentPayout, agentFarmerNet: cut.farmerNetPayout } });
+        if (gross.gt(0)) {
+            await tx.user.update({ where: { id: product.createdByAgentId }, data: { agentBalance: { increment: cut.agentPayout } } });
+            await tx.agentEarning.create({ data: { paymentId: row.id, agentId: product.createdByAgentId, managedFarmerId: product.managedFarmerId, productName: product.name, gross, rate, commission: cut.agentPayout, farmerNet: cut.farmerNetPayout, partial } });
+        }
+        return cut;
+    }
+    async settleDriverHold(tx, bookingId, outcome, hold, actor, note) {
+        const found = await tx.payment.findUnique({ where: { bookingId }, select: { id: true } });
+        if (!found)
+            throw new common_1.NotFoundException("To'lov topilmadi");
+        await tx.$queryRaw `SELECT id FROM "Payment" WHERE id = ${found.id} FOR UPDATE`;
+        const row = await tx.payment.findUniqueOrThrow({ where: { id: found.id } });
+        if (row.status !== client_1.PaymentStatus.RELEASED)
+            throw new common_1.ConflictException("Ushlanma faqat taqsimlangan to'lov uchun hal qilinadi");
+        const seq = await this.nextSeq(tx, row.id);
+        if (outcome === 'RELEASE') {
+            const res = await this.callProvider("Mablag' haydovchiga o'tkazilmadi", () => this.provider.payout({ paymentId: `${row.id}:partial:hold`, amount: hold.toFixed(2), currency: row.currency }));
+            await tx.payment.update({ where: { id: row.id }, data: { deliveryFee: { increment: hold } } });
+            await this.event(tx, row.id, client_1.PaymentStatus.RELEASED, actor, `Haydovchi ushlanmasi (${hold.toFixed(2)}) haydovchiga o'tkazildi (${res.ref})` + (note ? `. ${note}` : ''));
+            return { ref: res.ref };
+        }
+        const res = await this.callProvider("Mablag' qaytarilmadi", () => this.provider.refund({ paymentId: `${row.id}:partial:hold`, amount: hold.toFixed(2), currency: row.currency }));
+        await tx.payment.update({ where: { id: row.id }, data: { refundedAmount: { increment: hold } } });
+        await tx.paymentAdjustment.create({ data: { paymentId: row.id, seq, kind: client_1.AdjustmentKind.PARTIAL, refundAmount: hold, providerRef: res.ref, actor, note: note?.trim() || "Haydovchi ushlanmasi xaridorga qaytarildi" } });
+        await this.event(tx, row.id, client_1.PaymentStatus.RELEASED, actor, `Haydovchi ushlanmasi (${hold.toFixed(2)}) xaridorga qaytarildi (${res.ref})` + (note ? `. ${note}` : ''));
+        return { ref: res.ref };
+    }
+    async partialTerms(tx, bookingId) {
+        const p = await tx.payment.findUnique({ where: { bookingId }, select: { status: true, amount: true, deliveryFee: true, serviceFee: true, currency: true } });
+        return p;
+    }
     async refundForLocalOrder(tx, orderId, actor, reason) {
         const row = await tx.payment.findUnique({ where: { localOrderId: orderId } });
         if (!row)
@@ -331,6 +408,7 @@ let PaymentService = class PaymentService {
             this.ensure((0, payment_policy_1.releaseDecision)(actor, this.ctx(row)));
             return this.releaseRow(tx, row, actor);
         });
+        void this.agentNotify.flushForBooking(bookingId);
         return this.reload(id, user);
     }
     async releaseOnDelivery(bookingId) {
@@ -342,6 +420,7 @@ let PaymentService = class PaymentService {
                 this.ensure((0, payment_policy_1.releaseDecision)('MARKET', this.ctx(row)));
                 return this.releaseRow(tx, row, 'MARKET');
             });
+            void this.agentNotify.flushForBooking(bookingId);
             return true;
         }
         catch (e) {
@@ -358,9 +437,10 @@ let PaymentService = class PaymentService {
             if (claimed.count === 0)
                 throw new common_1.ConflictException("To'lov holati o'zgargan. Sahifani yangilang");
             await this.cashback.earnForPayment(tx, row.id);
-            const res = await this.callProvider("Mablag' fermerga o'tkazilmadi", () => this.provider.payout(this.providerRequest(row, row.amount)));
+            const cut = await this.settleAgent(tx, row, row.amount, false);
+            const res = await this.callProvider("Mablag' fermerga o'tkazilmadi", () => this.provider.payout({ ...this.providerRequest(row, cut ? cut.farmerNetPayout : row.amount), ...(cut && this.destinationOf(row) && { destination: this.destinationOf(row) }) }));
             const drv = await this.payDriver(row, this.bookingOf(row).shipment?.driverId);
-            await this.event(tx, row.id, client_1.PaymentStatus.RELEASED, actor, `Mablag' fermerga o'tkazildi (${res.ref})` + (drv ? `; haydovchiga ${row.deliveryFee.toFixed(2)} o'tkazildi (${drv.ref})` : ''));
+            await this.event(tx, row.id, client_1.PaymentStatus.RELEASED, actor, (cut ? `Mablag' dehqonga o'tkazildi: ${cut.farmerNetPayout.toFixed(2)}, agent komissiyasi ${cut.agentPayout.toFixed(2)} agent balansiga (${res.ref})` : `Mablag' fermerga o'tkazildi (${res.ref})`) + (drv ? `; haydovchiga ${row.deliveryFee.toFixed(2)} o'tkazildi (${drv.ref})` : ''));
             return row.id;
         }
     }
@@ -615,6 +695,7 @@ exports.PaymentService = PaymentService = __decorate([
     __param(2, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService, Object, Object, notification_service_1.NotificationService,
         pricing_service_1.PricingService,
-        cashback_service_1.CashbackService])
+        cashback_service_1.CashbackService,
+        agent_notify_service_1.AgentNotifyService])
 ], PaymentService);
 //# sourceMappingURL=payment.service.js.map

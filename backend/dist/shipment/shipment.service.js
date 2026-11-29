@@ -40,7 +40,7 @@ const SHIPMENT_INCLUDE = {
     driver: {
         select: { userId: true, vehicleType: true, plateNumber: true, capacityKg: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
     },
-    booking: { select: { id: true, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
+    booking: { select: { id: true, product: { select: { createdByAgentId: true, managedFarmer: { select: { fullName: true, village: true } } } }, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
     warehouseOrder: { select: { id: true, status: true, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
     farmer: { select: { farmName: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } } },
     market: { select: { companyName: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } } },
@@ -158,7 +158,7 @@ let ShipmentService = class ShipmentService {
         await this.acceptTx(tx, driver, id);
     }
     async openDispute(viewer, id, reason) {
-        const s = await this.prisma.shipment.findUnique({ where: { id }, select: { status: true, driverId: true, marketId: true, disputedAt: true } });
+        const s = await this.prisma.shipment.findUnique({ where: { id }, select: { status: true, driverId: true, marketId: true, disputedAt: true, disputeStatus: true } });
         if (!s)
             throw new common_1.NotFoundException('Yuk topilmadi');
         const mine = (viewer.role === client_1.Role.DRIVER && !!viewer.driverId && s.driverId === viewer.driverId) || (viewer.role === client_1.Role.MARKET && !!viewer.marketId && s.marketId === viewer.marketId);
@@ -168,6 +168,8 @@ let ShipmentService = class ShipmentService {
             throw new common_1.ConflictException("Nizo faqat yo'ldagi (topshirilayotgan) yuk uchun ochiladi");
         if (s.disputedAt)
             throw new common_1.ConflictException('Bu yuk bo\'yicha nizo allaqachon ochilgan');
+        if (s.disputeStatus !== 'NONE')
+            throw new common_1.ConflictException("Bu yuk bo'yicha qisman qabul qilish jarayoni ketmoqda");
         await this.prisma.shipment.update({ where: { id }, data: { disputedAt: new Date(), disputeReason: reason.trim(), disputedByRole: viewer.role } });
         return this.reload(id, viewer.role === client_1.Role.DRIVER ? 'driver-own' : 'market');
     }
@@ -248,9 +250,11 @@ let ShipmentService = class ShipmentService {
     async advance(driverId, id) {
         let reached = null;
         await this.prisma.$transaction(async (tx) => {
-            const current = await tx.shipment.findFirst({ where: { id, driverId }, select: { status: true, warehouseOrderId: true, chainId: true, chainSeq: true, isSigned: true, pickupPin: true } });
+            const current = await tx.shipment.findFirst({ where: { id, driverId }, select: { disputeStatus: true, status: true, warehouseOrderId: true, chainId: true, chainSeq: true, isSigned: true, pickupPin: true } });
             if (!current)
                 throw new common_1.NotFoundException('Yuk topilmadi');
+            if (current.disputeStatus !== 'NONE')
+                throw new common_1.ConflictException("Xaridor yukni qisman qabul qilish so'rovini yuborgan: fermer yoki moderator qaroriga qadar topshirib bo'lmaydi");
             if (this.env.PIN_ENFORCE && current.pickupPin) {
                 throw new common_1.ConflictException(current.status === client_1.ShipmentStatus.LOADING ? "Yo'lga chiqish uchun fermer haydovchining PIN-kodini kiritishi kerak" : "Topshirish uchun marketning PIN-kodini kiriting");
             }
@@ -258,7 +262,7 @@ let ShipmentService = class ShipmentService {
                 throw new common_1.ConflictException("Yo'lga chiqish uchun e-BOL imzolanishi kerak: fermer kodini kiriting");
             if (current.chainId && current.chainSeq === 2 && current.status === client_1.ShipmentStatus.LOADING) {
                 const first = await tx.shipment.findFirst({ where: { chainId: current.chainId, chainSeq: 1 }, select: { status: true } });
-                if (first && first.status !== client_1.ShipmentStatus.DELIVERED && first.status !== client_1.ShipmentStatus.CANCELLED)
+                if (first && first.status !== client_1.ShipmentStatus.DELIVERED && first.status !== client_1.ShipmentStatus.PARTIALLY_COMPLETED && first.status !== client_1.ShipmentStatus.CANCELLED)
                     throw new common_1.ConflictException("Zanjirli bron: avval birinchi yukni yetkazing");
             }
             if (current.warehouseOrderId && current.status === client_1.ShipmentStatus.LOADING) {
@@ -329,9 +333,11 @@ let ShipmentService = class ShipmentService {
     }
     async confirmDelivery(driverId, id, pin) {
         const ok = await this.prisma.$transaction(async (tx) => {
-            const s = await tx.shipment.findFirst({ where: { id, driverId }, select: { status: true, deliveryPin: true, deliveryPinAttempts: true, bookingId: true, disputedAt: true } });
+            const s = await tx.shipment.findFirst({ where: { id, driverId }, select: { status: true, deliveryPin: true, deliveryPinAttempts: true, bookingId: true, disputedAt: true, disputeStatus: true } });
             if (!s)
                 throw new common_1.NotFoundException('Yuk topilmadi');
+            if (s.disputeStatus !== 'NONE')
+                throw new common_1.ConflictException("Xaridor yukni qisman qabul qilish so'rovini yuborgan: fermer yoki moderator qaroriga qadar topshirib bo'lmaydi");
             if (s.disputedAt)
                 throw new common_1.ConflictException("Bu yuk bo'yicha nizo ochilgan: dispetcher qaroriga qadar topshirib bo'lmaydi");
             if (!s.bookingId || !s.deliveryPin)
@@ -581,6 +587,7 @@ let ShipmentService = class ShipmentService {
             chainSeq: s.chainSeq,
             urgent: s.urgent,
             cargoName: s.cargoName,
+            proxy: s.booking?.product?.createdByAgentId ? { managedFarmer: s.booking.product.managedFarmer ?? null } : null,
             category: s.category,
             weightKg: s.weightKg,
             origin: { region: s.originRegion, district: s.originDistrict, address: full ? s.originAddress : null, lat: s.originLat, lng: s.originLng },
@@ -591,6 +598,7 @@ let ShipmentService = class ShipmentService {
             penalty: { farmer: s.farmer?.user?.penaltyPoints ?? 0, market: s.market?.user?.penaltyPoints ?? 0, driver: s.driver?.user?.penaltyPoints ?? 0 },
             isSigned: s.isSigned,
             dispute: s.disputedAt ? { at: s.disputedAt, reason: s.disputeReason, by: s.disputedByRole } : null,
+            partial: s.disputeStatus === 'NONE' ? null : { status: s.disputeStatus, deadlineAt: s.partialDeadlineAt, acceptedQuantity: s.acceptedQuantity, rejectedQuantity: s.rejectedQuantity, reason: s.rejectionReason },
             agreedDeliveryFee: s.agreedDeliveryFee ? Number(s.agreedDeliveryFee) : null,
             pin: s.pickupPin ? {
                 enforced: this.env.PIN_ENFORCE,

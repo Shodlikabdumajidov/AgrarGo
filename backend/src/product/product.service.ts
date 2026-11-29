@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { promises as fs } from 'fs';
 import { join } from 'path';
@@ -18,14 +18,28 @@ const PHOTO_URL_PREFIX = '/uploads/products/';
 export class ProductService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(farmerId: string, dto: CreateProductDto) {
-    return this.prisma.product.create({ data: { ...this.toData(dto), farmerId } });
+  /**
+   * E'lon yaratish. managedFarmerId yuborilsa — Hududiy Agent rejimi: faqat tasdiqlangan agent (403) va faqat o'z dehqoni (begona — 404).
+   * E'lon agentning o'z fermer profili ostida joylanadi (yuk ortish, PIN, escrow oqimi o'zgarmaydi); haqiqiy ega va komissiya ulushi yoziladi.
+   */
+  async create(farmerId: string, dto: CreateProductDto, userId?: string) {
+    const { managedFarmerId, ...rest } = dto;
+    if (!managedFarmerId) return this.prisma.product.create({ data: { ...this.toData(rest), farmerId } });
+    const agent = userId ? await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, isVerifiedAgent: true, isActive: true, agentCommissionRate: true } }) : null;
+    if (!agent || !agent.isActive || !agent.isVerifiedAgent) throw new ForbiddenException("Dehqon nomidan e'lon joylash faqat tasdiqlangan hududiy agentlarga ruxsat etiladi");
+    const mf = await this.prisma.managedFarmer.findFirst({ where: { id: managedFarmerId, agentId: agent.id }, select: { id: true } });
+    if (!mf) throw new NotFoundException('Dehqon topilmadi');
+    return this.prisma.product.create({
+      data: { ...this.toData(rest), farmerId, createdByAgentId: agent.id, managedFarmerId: mf.id, agentCommissionRate: agent.agentCommissionRate },
+      include: { managedFarmer: { select: { id: true, fullName: true, village: true } } },
+    });
   }
 
   findAllByFarmer(farmerId: string, query: ListProductsQuery) {
     return this.prisma.product.findMany({
       where: { farmerId, ...(query.status && { status: query.status }) },
       orderBy: { createdAt: 'desc' },
+      include: { managedFarmer: { select: { id: true, fullName: true, village: true } } },
     });
   }
 

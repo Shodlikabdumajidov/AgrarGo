@@ -17,6 +17,8 @@ import {
 import { PAYMENT_PROVIDER, PaymentProvider } from './provider/payment-provider';
 import { DeliveryPolicy, damageRefund, packagingDeductions } from './escrow-math';
 import { moneyTx } from './money-tx';
+import { agentSplit, AGENT_RATE_DEFAULT } from './escrow-math';
+import { AgentNotifyService } from '../agent/agent-notify.service';
 
 const PAYMENT_INCLUDE = {
   events: { orderBy: { createdAt: Prisma.SortOrder.asc } },
@@ -28,7 +30,7 @@ const PAYMENT_INCLUDE = {
       pricePerKg: true,
       status: true,
       productId: true,
-      product: { select: { name: true, category: true, farmerId: true, farmer: { select: { farmName: true, region: true } } } },
+      product: { select: { name: true, category: true, farmerId: true, createdByAgentId: true, managedFarmerId: true, agentCommissionRate: true, managedFarmer: { select: { payoutCardOrPhone: true } }, farmer: { select: { farmName: true, region: true } } } },
       market: { select: { companyName: true, region: true } },
       shipment: { select: { id: true, status: true, deliveredAt: true, driverId: true } },
     },
@@ -76,6 +78,7 @@ export class PaymentService {
     private readonly notify: NotificationService,
     private readonly pricing: PricingService,
     private readonly cashback: CashbackService,
+    private readonly agentNotify: AgentNotifyService,
   ) {}
 
   // ---------- Ombor buyurtmalari (escrow) ----------
@@ -256,13 +259,38 @@ export class PaymentService {
     await this.cashback.earnForPayment(tx, row.id);
     const driverPay = row.deliveryFee.sub(p.driverHold);
     const cur = row.currency;
-    const farmerRes = p.fermerPayout.gt(0) ? await this.callProvider("Mablag' fermerga o'tkazilmadi", () => this.provider.payout({ paymentId: `${row.id}:partial:farmer`, amount: p.fermerPayout.toFixed(2), currency: cur })) : null;
+    const cut = await this.settleAgent(tx, row, p.fermerPayout, true);
+    const farmerRes = p.fermerPayout.gt(0) ? await this.callProvider("Mablag' fermerga o'tkazilmadi", () => this.provider.payout({ paymentId: `${row.id}:partial:farmer`, amount: (cut ? cut.farmerNetPayout : p.fermerPayout).toFixed(2), currency: cur, ...(cut && this.destinationOf(row) && { destination: this.destinationOf(row) }) })) : null;
     const refundRes = p.buyerRefund.gt(0) ? await this.callProvider("Mablag' qaytarilmadi", () => this.provider.refund({ paymentId: `${row.id}:partial:refund`, amount: p.buyerRefund.toFixed(2), currency: cur })) : null;
     const driverRes = driverPay.gt(0) && this.bookingOf(row).shipment?.driverId ? await this.callProvider("Mablag' haydovchiga o'tkazilmadi", () => this.provider.payout({ paymentId: `${row.id}:driver`, amount: driverPay.toFixed(2), currency: cur })) : null;
     await tx.paymentAdjustment.create({ data: { paymentId: row.id, seq, kind: AdjustmentKind.PARTIAL, goodsAmount: p.buyerRefund, deliveryAmount: p.driverHold, refundAmount: p.buyerRefund, providerRef: refundRes?.ref ?? farmerRes?.ref, actor: p.actor, note: p.note?.trim() || null } });
     await this.event(tx, row.id, PaymentStatus.RELEASED, p.actor,
       `Qisman qabul: fermerga ${p.fermerPayout.toFixed(2)}${farmerRes ? ` (${farmerRes.ref})` : ''}, xaridorga qaytarildi ${p.buyerRefund.toFixed(2)}${refundRes ? ` (${refundRes.ref})` : ''}, haydovchiga ${driverPay.toFixed(2)}${driverRes ? ` (${driverRes.ref})` : ''}` + (p.driverHold.gt(0) ? `; yo'l haqi ushlanmasi ${p.driverHold.toFixed(2)} moderator qaroriga qadar muzlatildi` : ''));
     return { paymentId: row.id, driverPaid: driverPay };
+  }
+
+  /** Hududiy agent orqali kiritilgan e'londa dehqonning to'lov rekviziti */
+  private destinationOf(row: PaymentRow): string | undefined {
+    return row.booking?.product?.managedFarmer?.payoutCardOrPhone ?? undefined;
+  }
+
+  /**
+   * Hududiy Agent (Proxy-Listing): fermer ulushidan (to'liq yoki qisman qabul qilingan mahsulot summasi) agent komissiyasi ajratiladi:
+   * agentPayout + farmerNetPayout === gross (aniq). Komissiya agent balansiga yoziladi, dehqonga sof summa o'tadi.
+   * Oddiy fermer e'lonlarida null qaytaradi — mavjud algoritm o'zgarmaydi. Faqat holat HELD -> RELEASED o'tkazilgan tranzaksiyada chaqiriladi.
+   */
+  private async settleAgent(tx: Prisma.TransactionClient, row: PaymentRow, gross: Prisma.Decimal, partial: boolean) {
+    const product = row.booking?.product;
+    if (!product?.createdByAgentId) return null;
+    const rate = product.agentCommissionRate ?? new Prisma.Decimal(AGENT_RATE_DEFAULT);
+    const cut = agentSplit(gross, rate);
+    if (!cut.agentPayout.add(cut.farmerNetPayout).eq(gross)) throw new ConflictException("Agent taqsimoti fermer ulushiga teng emas (hisob-kitob to'xtatildi)");
+    await tx.payment.update({ where: { id: row.id }, data: { agentId: product.createdByAgentId, managedFarmerId: product.managedFarmerId, agentCommissionAmount: cut.agentPayout, agentFarmerNet: cut.farmerNetPayout } });
+    if (gross.gt(0)) {
+      await tx.user.update({ where: { id: product.createdByAgentId }, data: { agentBalance: { increment: cut.agentPayout } } });
+      await tx.agentEarning.create({ data: { paymentId: row.id, agentId: product.createdByAgentId, managedFarmerId: product.managedFarmerId, productName: product.name, gross, rate, commission: cut.agentPayout, farmerNet: cut.farmerNetPayout, partial } });
+    }
+    return cut;
   }
 
   /** Moderator haydovchi ushlanmasi haqida qaror qildi: haydovchiga o'tkaziladi yoki xaridorga qaytariladi */
@@ -431,6 +459,7 @@ export class PaymentService {
       this.ensure(releaseDecision(actor, this.ctx(row)));
       return this.releaseRow(tx, row, actor);
     });
+    void this.agentNotify.flushForBooking(bookingId);
     return this.reload(id, user);
   }
 
@@ -446,6 +475,7 @@ export class PaymentService {
         this.ensure(releaseDecision('MARKET', this.ctx(row)));
         return this.releaseRow(tx, row, 'MARKET');
       });
+      void this.agentNotify.flushForBooking(bookingId);
       return true;
     } catch (e) {
       logger.error(`PIN bilan yetkazilgach escrow chiqarilmadi (booking ${bookingId}): ${(e as Error).message}`);
@@ -461,9 +491,10 @@ export class PaymentService {
       });
       if (claimed.count === 0) throw new ConflictException("To'lov holati o'zgargan. Sahifani yangilang");
       await this.cashback.earnForPayment(tx, row.id);
-      const res = await this.callProvider("Mablag' fermerga o'tkazilmadi", () => this.provider.payout(this.providerRequest(row, row.amount)));
+      const cut = await this.settleAgent(tx, row, row.amount, false);
+      const res = await this.callProvider("Mablag' fermerga o'tkazilmadi", () => this.provider.payout({ ...this.providerRequest(row, cut ? cut.farmerNetPayout : row.amount), ...(cut && this.destinationOf(row) && { destination: this.destinationOf(row) }) }));
       const drv = await this.payDriver(row, this.bookingOf(row).shipment?.driverId);
-      await this.event(tx, row.id, PaymentStatus.RELEASED, actor, `Mablag' fermerga o'tkazildi (${res.ref})` + (drv ? `; haydovchiga ${row.deliveryFee.toFixed(2)} o'tkazildi (${drv.ref})` : ''));
+      await this.event(tx, row.id, PaymentStatus.RELEASED, actor, (cut ? `Mablag' dehqonga o'tkazildi: ${cut.farmerNetPayout.toFixed(2)}, agent komissiyasi ${cut.agentPayout.toFixed(2)} agent balansiga (${res.ref})` : `Mablag' fermerga o'tkazildi (${res.ref})`) + (drv ? `; haydovchiga ${row.deliveryFee.toFixed(2)} o'tkazildi (${drv.ref})` : ''));
       return row.id;
     }
   }

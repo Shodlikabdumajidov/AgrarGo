@@ -31,7 +31,7 @@ const SHIPMENT_INCLUDE = {
   driver: {
     select: { userId: true, vehicleType: true, plateNumber: true, capacityKg: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
   },
-  booking: { select: { id: true, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
+  booking: { select: { id: true, product: { select: { createdByAgentId: true, managedFarmer: { select: { fullName: true, village: true } } } }, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
   warehouseOrder: { select: { id: true, status: true, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
   farmer: { select: { farmName: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } } },
   market: { select: { companyName: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } } },
@@ -622,6 +622,8 @@ export class ShipmentService {
       chainSeq: s.chainSeq,
       urgent: s.urgent,
       cargoName: s.cargoName,
+      // Hududiy Agent orqali kiritilgan yuk: hosil egasi (dehqon) — agent yuk ortishni boshqaradi
+      proxy: s.booking?.product?.createdByAgentId ? { managedFarmer: s.booking.product.managedFarmer ?? null } : null,
       category: s.category,
       weightKg: s.weightKg,
       origin: { region: s.originRegion, district: s.originDistrict, address: full ? s.originAddress : null, lat: s.originLat, lng: s.originLng },

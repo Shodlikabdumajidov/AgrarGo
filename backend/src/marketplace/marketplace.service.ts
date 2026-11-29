@@ -16,6 +16,10 @@ const PUBLIC_PRODUCT_SELECT = {
   photos: true,
   deliveryPayer: true,
   createdAt: true,
+  // Hududiy Agent orqali kiritilgan e'lon: ishonch nishoni uchun (telefon va to'lov rekvizitlari oshkor qilinmaydi)
+  createdByAgentId: true,
+  managedFarmer: { select: { fullName: true, village: true } },
+  createdByAgent: { select: { fullName: true } },
   farmer: {
     select: {
       farmName: true,
@@ -74,8 +78,9 @@ export class MarketplaceService {
       }),
     ]);
 
-    const items = rows.map(({ farmer, ...product }) => ({
+    const items = rows.map(({ farmer, createdByAgentId, createdByAgent, managedFarmer, ...product }) => ({
       ...product,
+      agent: createdByAgentId && createdByAgent ? { fullName: createdByAgent.fullName, managedFarmer: managedFarmer ?? null } : null,
       farmer: {
         fullName: farmer.user.fullName,
         penaltyPoints: farmer.user.penaltyPoints,

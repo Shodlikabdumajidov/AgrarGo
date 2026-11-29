@@ -281,3 +281,11 @@ AI zanjiri (barchasi ixtiyoriy, kalit bo'lmasa aqlli shablon): `GEMINI_API_KEY` 
 - `POST /orders/:id/partial-confirm` / `partial-dispute` (farmer), `GET /orders/:id/partial`, `GET /orders/:id/partial-preview`.
 - `GET /admin/disputes`, `POST /admin/disputes/:id/resolve { farmerPercent, driverFault? }` (ADMIN/DISPATCHER).
 - `fermerPayout = half-up(amount * accepted / total)`, `buyerRefund = amount - fermerPayout` (no leakage). Driver freight is paid in full except for DAMAGED_IN_TRANSIT (15% held until the moderator decides). 24h of farmer silence → DISPUTED.
+
+## Hududiy Agent (Proxy-Listing / Koordinator)
+
+- Agent — `FARMER` rolidagi foydalanuvchi (e'lonlar uning fermer profili ostida joylanadi, yuk ortish/PIN/escrow oqimi o'zgarmaydi). Maydonlar: `User.isVerifiedAgent`, `agentRegion`, `agentCommissionRate` (0.005–0.05, standart 0.02), `agentBalance`.
+- `POST /agent/apply` (ariza), `GET /agent/me`, `GET|POST /agent/farmers`, `GET /agent/farmers/:id` (begona agent — 404), `GET /agent/dashboard`. Dehqon: `ManagedFarmer` (F.I.Sh., telefon, qishloq, to'lov rekviziti).
+- Admin (SUPER/SAFETY): `GET /admin/agents/applications`, `POST /admin/agents/:userId/verify {commissionRate}`, `POST …/reject`, `PATCH …/commission`, `POST …/revoke`.
+- `POST /products {managedFarmerId}`: tasdiqlanmagan — 403, begona dehqon — 404. Komissiya ulushi e'lon paytida `Product.agentCommissionRate` ga qayd etiladi.
+- Split Payment (escrow chiqqanda — to'liq, qisman va moderator qarori): `agentPayout = round(fermerGross × rate)` (butun so'm, HALF_UP), `farmerNetPayout = fermerGross − agentPayout`; agentPayout agent balansiga (`AgentEarning`), farmerNetPayout dehqon rekvizitiga; dehqonga SMS (uz/ru/en). Oddiy e'lonlarda algoritm o'zgarmaydi.

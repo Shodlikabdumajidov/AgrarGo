@@ -65,8 +65,21 @@ model User {
   telegramUsername           String?
   /// Interfeys / bildirishnoma tili (uz | ru | en): Telegram xabarlari shu tilda yuboriladi
   language                   String    @default("uz")
+  // Hududiy Agent (Proxy-Listing): faqat admin tasdiqlagan agent ko'p dehqon nomidan e'lon joylay oladi
+  isVerifiedAgent            Boolean   @default(false)
+  agentRegion                String?
+  // Agentlik komissiyasi ulushi (0.005 – 0.05): fermerga tegishli mahsulot summasidan ushlanadi
+  agentCommissionRate        Decimal   @default(0.02) @db.Decimal(6, 4)
+  agentVerifiedAt            DateTime?
+  // Agentning platformadagi balansi (yig'ilgan komissiya)
+  agentBalance               Decimal   @default(0) @db.Decimal(20, 2)
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt
+
+  managedFarmers    ManagedFarmer[]
+  agentApplications AgentApplication[] @relation("AgentApplicant")
+  agentEarnings     AgentEarning[]
+  agentProducts     Product[]          @relation("AgentProducts")
 
   farmer Farmer?
   driver Driver?
@@ -266,9 +279,19 @@ model Product {
   hubIntakes       HubIntake[]
   localOrders      LocalOrder[]
 
+  // Proxy-Listing: e'lonni hududiy agent kiritgan bo'lsa (farmerId = agentning o'z fermer profili), haqiqiy egasi — ManagedFarmer
+  createdByAgentId    String?
+  createdByAgent      User?           @relation("AgentProducts", fields: [createdByAgentId], references: [id], onDelete: SetNull)
+  managedFarmerId     String?
+  managedFarmer       ManagedFarmer?  @relation(fields: [managedFarmerId], references: [id], onDelete: SetNull)
+  // E'lon joylangan paytdagi komissiya ulushi (keyin admin o'zgartirsa ham shu e'lon uchun saqlanadi)
+  agentCommissionRate Decimal?        @db.Decimal(6, 4)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([createdByAgentId])
+  @@index([managedFarmerId])
   @@index([farmerId])
   @@index([status, category])
   @@index([isRetail, hubId])
@@ -491,6 +514,11 @@ model Payment {
   serviceFee       Decimal             @default(0) @db.Decimal(20, 2) // platforma xizmat haqi (komissiya)
   distanceKm       Int                 @default(0) // hisoblangan marshrut masofasi
   currency         String              @default("UZS")
+  // Hududiy Agent orqali kiritilgan e'lon: escrow chiqqanda fermer ulushidan agent komissiyasi ajratiladi (agent + dehqon sof = fermer ulushi)
+  agentId               String?
+  managedFarmerId       String?
+  agentCommissionAmount Decimal         @default(0) @db.Decimal(20, 2)
+  agentFarmerNet        Decimal?        @db.Decimal(20, 2)
   status           PaymentStatus       @default(PENDING)
   provider         String
   providerRef      String?
@@ -1621,4 +1649,67 @@ enum HoldStatus {
   HELD
   RELEASED
   REFUNDED
+}
+
+/// Hududiy Agent boshqaruvidagi dehqon (smartfon ishlatmaydi): hosil agent hisobidan joylanadi, pul dehqon rekvizitlariga o'tadi
+model ManagedFarmer {
+  id                String   @id @default(uuid())
+  agentId           String
+  agent             User     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  fullName          String
+  phone             String // SMS bildirishnomalar uchun
+  village           String // mahalla / qishloq
+  payoutCardOrPhone String // to'lov qabul qiluvchi karta yoki telefon raqami
+  language          String   @default("uz") // SMS tili: uz | ru | en
+  createdAt         DateTime @default(now())
+
+  products Product[]
+  earnings AgentEarning[]
+
+  @@unique([agentId, phone])
+  @@index([agentId])
+}
+
+enum AgentApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Hududiy agent bo'lish arizasi
+model AgentApplication {
+  id           String                 @id @default(uuid())
+  userId       String
+  user         User                   @relation("AgentApplicant", fields: [userId], references: [id], onDelete: Cascade)
+  region       String // tuman / hudud
+  documentInfo String? // pasport / guvohnoma ma'lumoti
+  experience   String? // tajriba izohi
+  status       AgentApplicationStatus @default(PENDING)
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  rejectReason String?
+  createdAt    DateTime               @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+/// Agentning har bir yakunlangan bitimdan olgan komissiyasi (bitta to'lovga bitta yozuv) va dehqonga SMS holati
+model AgentEarning {
+  id              String        @id @default(uuid())
+  paymentId       String        @unique
+  agentId         String
+  agent           User          @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  managedFarmerId String?
+  managedFarmer   ManagedFarmer? @relation(fields: [managedFarmerId], references: [id], onDelete: SetNull)
+  productName     String
+  gross           Decimal       @db.Decimal(20, 2) // fermerning (to'liq yoki qisman qabul qilingan) mahsulot ulushi
+  rate            Decimal       @db.Decimal(6, 4)
+  commission      Decimal       @db.Decimal(20, 2)
+  farmerNet       Decimal       @db.Decimal(20, 2)
+  partial         Boolean       @default(false)
+  smsSentAt       DateTime?
+  createdAt       DateTime      @default(now())
+
+  @@index([agentId, createdAt])
 }

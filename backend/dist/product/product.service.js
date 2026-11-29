@@ -25,13 +25,26 @@ let ProductService = class ProductService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    create(farmerId, dto) {
-        return this.prisma.product.create({ data: { ...this.toData(dto), farmerId } });
+    async create(farmerId, dto, userId) {
+        const { managedFarmerId, ...rest } = dto;
+        if (!managedFarmerId)
+            return this.prisma.product.create({ data: { ...this.toData(rest), farmerId } });
+        const agent = userId ? await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, isVerifiedAgent: true, isActive: true, agentCommissionRate: true } }) : null;
+        if (!agent || !agent.isActive || !agent.isVerifiedAgent)
+            throw new common_1.ForbiddenException("Dehqon nomidan e'lon joylash faqat tasdiqlangan hududiy agentlarga ruxsat etiladi");
+        const mf = await this.prisma.managedFarmer.findFirst({ where: { id: managedFarmerId, agentId: agent.id }, select: { id: true } });
+        if (!mf)
+            throw new common_1.NotFoundException('Dehqon topilmadi');
+        return this.prisma.product.create({
+            data: { ...this.toData(rest), farmerId, createdByAgentId: agent.id, managedFarmerId: mf.id, agentCommissionRate: agent.agentCommissionRate },
+            include: { managedFarmer: { select: { id: true, fullName: true, village: true } } },
+        });
     }
     findAllByFarmer(farmerId, query) {
         return this.prisma.product.findMany({
             where: { farmerId, ...(query.status && { status: query.status }) },
             orderBy: { createdAt: 'desc' },
+            include: { managedFarmer: { select: { id: true, fullName: true, village: true } } },
         });
     }
     async findOneByFarmer(farmerId, id) {

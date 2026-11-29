@@ -21,7 +21,9 @@ const offer_service_1 = require("../booking/offer.service");
 const complaint_service_1 = require("../complaint/complaint.service");
 const prisma_service_1 = require("../prisma/prisma.service");
 const app_env_module_1 = require("../config/app-env.module");
+const partial_service_1 = require("../shipment/partial/partial.service");
 const tracking_service_1 = require("../shipment/tracking/tracking.service");
+const partial_messages_1 = require("./partial-messages");
 const telegram_api_1 = require("./telegram-api");
 const telegram_service_1 = require("./telegram.service");
 const HELP = "🌾 <b>AgrarGo botiga xush kelibsiz!</b>\n\nXabarnomalarni olish uchun saytdagi <b>Profil → Telegram botni ulash</b> tugmasini bosing va chiqqan havola orqali botga qaytib keling.\n\n"
@@ -173,7 +175,7 @@ let TelegramBotService = class TelegramBotService {
             return;
         const answer = (text, alert = true) => api.answerCallbackQuery(q.id, text, alert).catch((e) => this.logger.warn(`answerCallback: ${e.message}`));
         const chat = q.message?.chat;
-        const m = /^(bk|of|oc|cp):([a-z]):([0-9a-f-]{36})$/.exec(q.data ?? '');
+        const m = /^(bk|of|oc|cp|pa):([a-z]):([0-9a-f-]{36})$/.exec(q.data ?? '');
         if (!chat || chat.type !== 'private' || !m)
             return void (await answer("Noma'lum amal"));
         const chatId = String(chat.id);
@@ -214,6 +216,18 @@ let TelegramBotService = class TelegramBotService {
                 else {
                     await offers.marketCancel(user.market.id, id);
                     done = '❌ Taklif bekor qilindi';
+                }
+            }
+            else if (kind === 'pa' && user.farmer) {
+                const partial = this.moduleRef.get(partial_service_1.PartialService, { strict: false });
+                const msgs = partial_messages_1.PARTIAL_CALLBACK[(0, partial_messages_1.normLang)(user.language)];
+                if (act === 'y') {
+                    await partial.confirm({ id: user.id, role: user.role, farmer: user.farmer }, id);
+                    done = msgs.confirmed;
+                }
+                else {
+                    await partial.dispute({ id: user.id, role: user.role, farmer: user.farmer }, id);
+                    done = msgs.disputed;
                 }
             }
             else if (kind === 'cp' && (user.role === client_1.Role.DISPATCHER || (user.role === client_1.Role.ADMIN && ['SUPER_ADMIN', 'SAFETY_ADMIN'].includes(user.adminRole)))) {

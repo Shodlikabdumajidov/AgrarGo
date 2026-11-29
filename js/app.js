@@ -1015,6 +1015,7 @@
             return res.json();
         }
 
+        let raAgentPanel = null; // Hududiy Agent kaliti (e'lon formasi)
         function openProductModal(product) {
             editingProduct = product || null;
             prodPhotos.existing = product && product.photos ? product.photos.slice() : [];
@@ -1042,6 +1043,16 @@
                 if (!f.address.value) f.address.value = ad;
                 f.address.dataset.orig = ad;
             }).catch(function () {});
+            // Hududiy Agent: faqat yangi e'londa, tasdiqlangan agentga "Dehqon nomidan joylash" kaliti ko'rinadi
+            const raSlot = document.getElementById('ra-slot');
+            if (raSlot) {
+                raSlot.replaceChildren(); raAgentPanel = null;
+                if (!product && window.RegionalAgent) {
+                    window.RegionalAgent.listingPanel({ form: f, getAmount: function () { return { qty: Number(f.quantityKg.value) * (f.unit.value === 'tonna' ? 1000 : 1), price: Number(f.pricePerKg.value) }; } }).then(function (pnl) {
+                        if (pnl && productModal.classList.contains('open') && !editingProduct) { raAgentPanel = pnl; raSlot.replaceChildren(pnl); }
+                    });
+                }
+            }
             document.getElementById('product-title').innerText = product ? "E'lonni tahrirlash" : "Yangi e'lon qo'shish";
             document.getElementById('product-subtitle').innerText = product
                 ? "Ma'lumotlarni o'zgartirib, saqlang."
@@ -1101,6 +1112,10 @@
             const addr = f.address.value.trim();
             if (addr && addr.length < 3) errors.push("Manzilni to'liq kiriting.");
             if (prodPhotos.existing.length + prodPhotos.pending.length < 1) errors.push("Kamida 1 ta rasm yuklang (mahsulotning haqiqiy holati).");
+            if (raAgentPanel && !editingProduct) {
+                const raErr = raAgentPanel.validate(); if (raErr) errors.push(raErr);
+                else if (raAgentPanel.managedFarmerId()) payload.managedFarmerId = raAgentPanel.managedFarmerId();
+            }
             if (errors.length) return showAuthAlert(errors, 'error', productAlert);
 
             const token = storageGet(TOKEN_KEY);
@@ -1121,6 +1136,7 @@
                 if (addr && addr !== f.address.dataset.orig) await apiRequest('PATCH', '/profile', { address: addr }, token).catch(function () {});
                 if (!editing) editingProduct = saved; // rasm yuklash xato bo'lsa qayta urinish dublikat e'lon yaratmasin
                 for (const file of prodPhotos.pending.slice()) { await uploadProductPhoto(saved.id, file, token); prodPhotos.pending.shift(); }
+                if (raAgentPanel) raAgentPanel.reset();
                 showAuthAlert(editing ? "E'lon yangilandi!" : "E'lon muvaffaqiyatli joylandi!", 'success', productAlert);
                 setTimeout(function () {
                     closeProductModal();
@@ -1587,6 +1603,7 @@
             line('fa-tractor', p.farmer.farmName + ' · ' + p.farmer.fullName);
             if (p.farmer.penaltyPoints > 0) withPenalty(info.lastChild.lastChild, p.farmer.penaltyPoints);
             line('fa-location-dot', p.farmer.region + ', ' + p.farmer.district);
+            if (p.agent && window.RegionalAgent) info.appendChild(window.RegionalAgent.badge(p.agent));
             line('fa-truck-fast', payerLabel(p));
             const harvest = formatDate(p.harvestDate);
             if (harvest) line('fa-calendar-day', "O'rim-yig'im: " + harvest);
@@ -1678,7 +1695,7 @@
         const DASH_TABS = {
             // Fermer: 5 ta asosiy bo'lim. Qolgan ekranlar (Hub, Omborxona, Yuk tashish, Keshbek, Obuna, Badjlar, Qo'llanma) DASH_GROUPS orqali ichki bo'limlar sifatida ochiladi
             FARMER: [['overview', 'fa-gauge', 'Bosh sahifa'], ['products', 'fa-seedling', "Mening e'lonlarim"], ['bookings', 'fa-truck-ramp-box', 'Zakazlar / Yuk tashish'],
-                     ['agrostore', 'fa-flask-vial', "Agro-Store (Dori & O'g'itlar)"], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['payments', 'fa-wallet', "Moliya va To'lovlar"], ['profile', 'fa-id-card', 'Profil va Sozlamalar']],
+                     ['agrostore', 'fa-flask-vial', "Agro-Store (Dori & O'g'itlar)"], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['agent', 'fa-handshake', 'Hududiy Agent'], ['payments', 'fa-wallet', "Moliya va To'lovlar"], ['profile', 'fa-id-card', 'Profil va Sozlamalar']],
             // Market: 4 ta asosiy bo'lim (Haydovchilar, Postlar va Omborxona olib tashlandi — market haydovchi qidirmaydi, sotib oladi va yetkazilishini kuzatadi)
             MARKET: [['overview', 'fa-store', 'Katalog / Bosh sahifa'], ['bookings', 'fa-clipboard-list', 'Mening buyurtmalarim'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'],
                      ['payments', 'fa-wallet', "Moliya va To'lovlar"], ['profile', 'fa-id-card', 'Profil va Sozlamalar']],
@@ -1691,7 +1708,7 @@
                      ['whorders', 'fa-clipboard-list', 'Buyurtmalar'], ['whinventory', 'fa-chart-pie', 'Inventarizatsiya'], ['guide', 'fa-book-open', "Qo'llanma"], ['drivers', 'fa-truck-field', 'Haydovchilar'], ['prices', 'fa-arrow-trend-up', 'Bozor narxlari'], ['profile', 'fa-id-card', 'Profil']]
         };
         const ADMIN_TABS_ALL = [['adm-dashboard', 'fa-chart-line', 'Boshqaruv paneli'], ['finance', 'fa-scale-balanced', 'Moliya paneli'], ['adm-hubs', 'fa-warehouse', "Hub omborlar"], ['hubscan', 'fa-qrcode', 'QR Skaner (qabul qilish)'], ['hubosd', 'fa-file-circle-exclamation', 'OS&D hisobotlari'], ['hubstock', 'fa-warehouse', 'Ombor qoldiqlari'], ['hubpack', 'fa-box-archive', "Qadoqlanishi kerak bo'lganlar"], ['hubops', 'fa-basket-shopping', 'Hub: chakana savdo'], ['hubdocks', 'fa-door-open', 'Rampalar'], ['adm-users', 'fa-users', 'Foydalanuvchilar'],
-                     ['adm-products', 'fa-boxes-stacked', "E'lonlar"], ['adm-shipments', 'fa-truck-fast', 'Yuk tashish'], ['dispatch', 'fa-user-plus', 'Dispetcher paneli'], ['agrosuppliers', 'fa-flask-vial', 'Agro-Store sotuvchilari'], ['pdisputes', 'fa-scale-balanced', 'Qisman qabul nizolari'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['admcomplaints', 'fa-flag', 'Shikoyatlar / Spam'], ['adm-payments', 'fa-wallet', "To'lovlar"],
+                     ['adm-products', 'fa-boxes-stacked', "E'lonlar"], ['adm-shipments', 'fa-truck-fast', 'Yuk tashish'], ['dispatch', 'fa-user-plus', 'Dispetcher paneli'], ['agrosuppliers', 'fa-flask-vial', 'Agro-Store sotuvchilari'], ['pdisputes', 'fa-scale-balanced', 'Qisman qabul nizolari'], ['agentapps', 'fa-handshake', 'Hududiy Agent arizalari'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['admcomplaints', 'fa-flag', 'Shikoyatlar / Spam'], ['adm-payments', 'fa-wallet', "To'lovlar"],
                      ['whboard', 'fa-warehouse', 'Ombor: zonalar'], ['whunits', 'fa-temperature-half', 'Kameralar'], ['whorders', 'fa-clipboard-list', 'Ombor buyurtmalari'],
                      ['whinventory', 'fa-chart-pie', 'Inventarizatsiya'], ['adm-reviews', 'fa-star', 'Sharhlar'], ['adm-kyc', 'fa-user-check', 'KYC arizalari'], ['safety', 'fa-shield-halved', 'Safety: e-BOL va tasdiqlash'], ['adm-settings', 'fa-gear', 'Sayt sozlamalari'], ['adm-audit', 'fa-list-check', 'Audit jurnali'], ['guide', 'fa-book-open', "Qo'llanma"], ['drivers', 'fa-truck-field', 'Haydovchilar'], ['prices', 'fa-arrow-trend-up', 'Bozor narxlari'],
                      ['profile', 'fa-id-card', 'Profil']];
@@ -1699,7 +1716,7 @@
         const ADMIN_PROFILE_TAB = ['profile', 'fa-id-card', 'Profil'];
         const ADMIN_TABS_BY_ROLE = {
             SUPER_ADMIN: ADMIN_TABS_ALL,
-            SAFETY_ADMIN: [['safety', 'fa-shield-halved', 'Safety: e-BOL va tasdiqlash'], ['agrosuppliers', 'fa-flask-vial', 'Agro-Store sotuvchilari'], ['admcomplaints', 'fa-flag', 'Shikoyatlar / Spam'], ['pdisputes', 'fa-scale-balanced', 'Qisman qabul nizolari'], ADMIN_PROFILE_TAB],
+            SAFETY_ADMIN: [['safety', 'fa-shield-halved', 'Safety: e-BOL va tasdiqlash'], ['agrosuppliers', 'fa-flask-vial', 'Agro-Store sotuvchilari'], ['admcomplaints', 'fa-flag', 'Shikoyatlar / Spam'], ['pdisputes', 'fa-scale-balanced', 'Qisman qabul nizolari'], ['agentapps', 'fa-handshake', 'Hududiy Agent arizalari'], ADMIN_PROFILE_TAB],
             FINANCE_ADMIN: [['finance', 'fa-scale-balanced', 'Moliya paneli'], ['adm-payments', 'fa-wallet', "To'lovlar"], ['pdisputes', 'fa-scale-balanced', 'Qisman qabul nizolari'], ADMIN_PROFILE_TAB],
             HUB_ADMIN: [['dispatch', 'fa-user-plus', 'Dispetcher paneli'], ['hubscan', 'fa-qrcode', 'QR Skaner (qabul qilish)'], ['hubosd', 'fa-file-circle-exclamation', 'OS&D hisobotlari'], ['hubstock', 'fa-warehouse', 'Ombor qoldiqlari'], ['hubpack', 'fa-box-archive', "Qadoqlanishi kerak bo'lganlar"], ['adm-hubs', 'fa-warehouse', "Hub omborlar"], ['hubops', 'fa-basket-shopping', 'Hub: chakana savdo'], ['hubdocks', 'fa-door-open', 'Rampalar'], ADMIN_PROFILE_TAB]
         };
