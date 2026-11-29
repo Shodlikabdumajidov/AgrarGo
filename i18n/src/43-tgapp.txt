@@ -1,0 +1,93 @@
+# --- Telegram Mini App (/tg-app) va jonli kuzatuv xaritasi ---
+Xatolik yuz berdi ‖ Произошла ошибка ‖ Something went wrong
+Serverga ulanib bo'lmadi. Internetni tekshiring. ‖ Не удалось подключиться к серверу. Проверьте интернет. ‖ Could not reach the server. Check your internet.
+AgrarGo ilovasiga kirish ‖ Вход в приложение AgrarGo ‖ Sign in to AgrarGo
+Telefon raqam va parol bilan kiring ‖ Войдите по номеру телефона и паролю ‖ Sign in with your phone number and password
+Akkauntni Telegram'ga ulash uchun botda /start bosing. ‖ Чтобы привязать аккаунт к Telegram, нажмите /start в боте. ‖ To link your account to Telegram, press /start in the bot.
+Akkaunt ulanmagan ‖ Аккаунт не привязан ‖ Account not linked
+Salom{0}! Telegram'ni AgrarGo akkauntingizga ulash uchun telefon raqamingizni ulashing. ‖ Здравствуйте{0}! Чтобы привязать Telegram к аккаунту AgrarGo, поделитесь номером телефона. ‖ Hello{0}! Share your phone number to link Telegram to your AgrarGo account.
+«Telefon raqamni ulashish» tugmasini bosing ‖ Нажмите кнопку «Поделиться номером телефона» ‖ Press the "Share phone number" button
+Raqam AgrarGo'da ro'yxatdan o'tgan bo'lishi kerak ‖ Номер должен быть зарегистрирован в AgrarGo ‖ The number must be registered in AgrarGo
+Ulangach ilova avtomatik ochiladi ‖ После привязки приложение откроется автоматически ‖ The app opens automatically once linked
+Botga qayting va /start ni bosing ‖ Вернитесь в бота и нажмите /start ‖ Go back to the bot and press /start
+📱 Telefon raqamni ulashish ‖ 📱 Поделиться номером телефона ‖ 📱 Share phone number
+Parol bilan kirish ‖ Войти по паролю ‖ Sign in with password
+Ma'lumotni yuklab bo'lmadi ‖ Не удалось загрузить данные ‖ Could not load the data
+Yangi uzilgan meva-sabzavotlar: to'g'ridan-to'g'ri fermerdan ‖ Свежесобранные овощи и фрукты — напрямую от фермера ‖ Freshly picked fruit and vegetables — straight from the farmer
+Mahsulot yoki fermer nomi... ‖ Продукт или имя фермера... ‖ Product or farmer name...
+Sotib olish (Escrow) ‖ Купить (Escrow) ‖ Buy (Escrow)
+E'lonlar topilmadi ‖ Объявления не найдены ‖ No listings found
+Mahsulot summasi (yetkazish va xizmat haqi alohida hisoblanadi) ‖ Сумма за товар (доставка и сервисный сбор считаются отдельно) ‖ Product amount (delivery and service fee are calculated separately)
+Pul Escrow'da ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi. ‖ Деньги удерживаются в Escrow и после доставки переходят фермеру по PIN-коду. ‖ The money is held in Escrow and goes to the farmer after delivery with the PIN code.
+Miqdorni to'g'ri kiriting ‖ Введите корректное количество ‖ Enter a valid quantity
+Buyurtma yuborildi. Fermer tasdiqlagach Bitimlar bo'limida Escrow'ga to'laysiz. ‖ Заказ отправлен. После подтверждения фермера вы оплатите в Escrow в разделе «Сделки». ‖ Order sent. Once the farmer confirms, you pay into Escrow in the Deals section.
+Rasm tanlanmagan ‖ Фото не выбрано ‖ No photo selected
+{0} ta rasm tanlandi ‖ Выбрано фото: {0} ‖ {0} photo(s) selected
+Kameradan rasm olish ‖ Сделать фото камерой ‖ Take a photo with the camera
+Narx (so'm/kg) ‖ Цена (сум/кг) ‖ Price (UZS/kg)
+Nom, miqdor va narxni to'ldiring ‖ Заполните название, количество и цену ‖ Fill in the name, quantity and price
+E'lon joylandi ‖ Объявление размещено ‖ Listing posted
+Yuklar va bidding ‖ Грузы и торги ‖ Loads & bidding
+Atrofdagi faol yuklar: narx taklif qiling yoki qabul qiling ‖ Активные грузы рядом: предложите цену или примите ‖ Active loads nearby: offer your price or accept
+Hozircha ochiq yuk yo'q ‖ Пока нет открытых грузов ‖ No open loads yet
+Tavsiya etilgan narx ‖ Рекомендуемая цена ‖ Recommended price
+Narx taklif qilish ‖ Предложить цену ‖ Offer a price
+Yuk qabul qilindi ‖ Груз принят ‖ Load accepted
+Tavsiya ‖ Рекомендация ‖ Recommended
+Sizning narxingiz (so'm) ‖ Ваша цена (сум) ‖ Your price (UZS)
+Tavsiya oralig'i: {0} – {1} ‖ Рекомендуемый диапазон: {0} – {1} ‖ Recommended range: {0} – {1}
+Narxni kiriting (kamida 1000 so'm) ‖ Введите цену (не менее 1000 сум) ‖ Enter a price (at least 1000 UZS)
+Taklifingiz yuborildi ‖ Ваше предложение отправлено ‖ Your offer was sent
+Taklifni yuborish ‖ Отправить предложение ‖ Send offer
+📍 Jonli joylashuv ‖ 📍 Живая геолокация ‖ 📍 Live location
+Telegram chatida 📎 → Joylashuv ‖ В чате Telegram: 📎 → Геопозиция ‖ In the Telegram chat: 📎 → Location
+«Jonli joylashuvni ulashish» → 8 soat ‖ «Транслировать геопозицию» → 8 часов ‖ "Share My Live Location" → 8 hours
+Yoki quyidagi tugma bilan ilovadan GPS yuboring ‖ Или отправляйте GPS из приложения кнопкой ниже ‖ Or send GPS from the app with the button below
+Ilovadan GPS yuborish ‖ Отправка GPS из приложения ‖ Send GPS from the app
+Yoqish ‖ Включить ‖ Turn on
+Hozir yo'ldagi yukingiz yo'q. Yuk yo'lga chiqqach botdan yo'riqnoma keladi. ‖ Сейчас у вас нет груза в пути. Когда груз отправится, бот пришлёт инструкцию. ‖ You have no load on the road. The bot will send instructions once a load departs.
+Jonli ‖ Онлайн ‖ Live
+Aloqa uzildi ‖ Связь потеряна ‖ Signal lost
+Signal kutilmoqda ‖ Ожидание сигнала ‖ Waiting for signal
+Aloqa vaqtincha uzildi, oxirgi nuqta saqlandi ‖ Связь временно потеряна, последняя точка сохранена ‖ Connection temporarily lost, the last point is saved
+To'xtatish ‖ Остановить ‖ Stop
+GPS yuborish to'xtatildi ‖ Отправка GPS остановлена ‖ GPS sending stopped
+GPS yuborilmoqda ‖ GPS отправляется ‖ GPS is being sent
+Brauzer GPS ni qo'llamaydi ‖ Браузер не поддерживает GPS ‖ The browser does not support GPS
+GPS ruxsati berilmadi ‖ Доступ к GPS не разрешён ‖ GPS permission was denied
+Buyurtmalaringiz bo'yicha yuk tashish holati ‖ Статус перевозки по вашим заказам ‖ Shipping status of your orders
+Hozircha yuklar yo'q ‖ Пока нет грузов ‖ No loads yet
+Faol bitimlar ‖ Активные сделки ‖ Active deals
+Yo'ldagi yuklarni jonli kuzating, yetib kelganda PIN-kod bilan tasdiqlang ‖ Следите за грузами в пути онлайн и подтвердите получение PIN-кодом ‖ Track loads on the road live and confirm arrival with the PIN code
+Hozir faol bitim yo'q ‖ Сейчас нет активных сделок ‖ No active deals right now
+Escrow'ga to'lash kerak ‖ Нужно оплатить в Escrow ‖ Payment into Escrow required
+To'lov summasi ‖ Сумма платежа ‖ Payment amount
+Escrow'ga to'lash ‖ Оплатить в Escrow ‖ Pay into Escrow
+Pul Escrow'da ushlab turiladi ‖ Деньги удерживаются в Escrow ‖ The money is held in Escrow
+Yuklash PIN-kodingiz (fermerga ayting) ‖ Ваш PIN-код загрузки (назовите фермеру) ‖ Your loading PIN (tell the farmer)
+Yuklashdan oldin haydovchidan 4 xonali PIN-kodni so'rang ‖ Перед загрузкой попросите у водителя 4-значный PIN-код ‖ Before loading, ask the driver for the 4-digit PIN
+PIN bilan yuklashni tasdiqlash ‖ Подтвердить загрузку PIN-кодом ‖ Confirm loading with PIN
+✅ PIN bilan tasdiqlash ‖ ✅ Подтвердить PIN-кодом ‖ ✅ Confirm with PIN
+Xaritada kuzatish ‖ Следить на карте ‖ Track on the map
+Qabul PIN-kodingiz (yuk yetib kelganda haydovchiga ayting) ‖ Ваш PIN-код приёмки (назовите водителю, когда груз приедет) ‖ Your receiving PIN (tell the driver when the load arrives)
+Yuk yetib kelganda marketdan 4 xonali qabul PIN-kodini oling ‖ Когда груз приедет, возьмите у маркета 4-значный PIN-код приёмки ‖ When the load arrives, get the 4-digit receiving PIN from the market
+Yetkazdim — Escrow'ni yechish ‖ Доставил — снять Escrow ‖ Delivered — release Escrow
+Yuk topshirildi. Escrow puli chiqarildi. ‖ Груз сдан. Деньги из Escrow выплачены. ‖ Load handed over. The Escrow money was released.
+✅ PIN bilan tasdiqlash (Escrow) ‖ ✅ Подтвердить PIN-кодом (Escrow) ‖ ✅ Confirm with PIN (Escrow)
+Hali natija yo'q ‖ Пока нет результатов ‖ No results yet
+Bugungi bozor narxlari ‖ Рыночные цены сегодня ‖ Today's market prices
+Bozorlar bo'yicha o'rtacha narx (so'm/kg) ‖ Средняя цена по рынкам (сум/кг) ‖ Average price across markets (UZS/kg)
+Narxlar hali kiritilmagan ‖ Цены ещё не внесены ‖ Prices have not been entered yet
+Til ‖ Язык ‖ Language
+Ishlab topilgan ‖ Заработано ‖ Earned
+Telegram imzosi yaroqsiz yoki eskirgan. Ilovani Telegram'dan qayta oching. ‖ Подпись Telegram недействительна или устарела. Откройте приложение в Telegram заново. ‖ The Telegram signature is invalid or expired. Reopen the app from Telegram.
+Tezlik ‖ Скорость ‖ Speed
+Qolgan masofa ‖ Осталось ехать ‖ Distance left
+Yetib borish (ETA) ‖ Прибытие (ETA) ‖ Arrival (ETA)
+Yuk yetkazildi ‖ Груз доставлен ‖ The load was delivered
+Oxirgi signal:  ‖ Последний сигнал:  ‖ Last signal: 
+xaritada ochish ‖ открыть на карте ‖ open on map
+Bitimlar ‖ Сделки ‖ Deals
+Sotuvchi ‖ Продавец ‖ Seller
+Taklif {0} – {1} oralig'ida bo'lishi kerak ‖ Предложение должно быть в диапазоне {0} – {1} ‖ The offer must be between {0} and {1}
+Xaridor to'lovi hali kafolatlanmagan ‖ Оплата покупателя ещё не гарантирована ‖ The buyer's payment is not guaranteed yet

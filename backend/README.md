@@ -247,3 +247,30 @@ Xaridor to'lovdan oldin aniq taqsimotni ko'radi (`GET /local/quote`); to'lov `HE
 - **Ishlatilishi:** `useCashback: true` (`POST /payments/init`, `POST /local/orders`, `POST /local/orders/checkout-bulk`). Keshbek **faqat platforma xizmat haqini** qoplaydi (≤ `CASHBACK_MAX_SPEND_PERCENT`% va balans): fermer/Hub/kuryer ulushlari hech qachon kamaymaydi; xaridordan yechiladigan summa = jami − keshbek, PLATFORM ulushi shuncha kamayadi, ulushlar yig'indisi = yechilgan summa. Savatda keshbek buyurtmalar o'rtasida xizmat haqiga mutanosib bo'linadi. Balansdan atomik ayriladi (`WHERE balance >= x`), DB CHECK: balans ≥ 0, `cashbackUsed ≤ serviceFee`.
 - **Bekor qilish:** to'lov qaytariladi (sof summa) va ishlatilgan keshbek balansga qaytadi (`REFUNDED`).
 - Cheklov: ombor buyurtmasida (WarehouseOrder) keshbek faqat yoziladi, ishlatilmaydi.
+
+
+## Yangiliklar (RSS) va bepul AI
+
+Server ishga tushganda `AUTO_MIGRATE` (standart `true`) bo'yicha migratsiyalar avtomatik qo'llanadi (`prisma migrate deploy`, CLI bo'lmasa ichki zaxira usul) va `AgroNews` bo'sh bo'lsa 5 ta boshlang'ich yangilik seed qilinadi.
+
+`NewsIngestorService` har `NEWS_INGEST_INTERVAL_MIN` (standart 120) daqiqada Kun.uz, Daryo.uz va Gazeta.uz RSS tasmalarini o'qiydi (admin panelda «Yangiliklarni hozir yangilash» = `POST /news/refresh`), faqat agro/logistika kalit so'zlari bor yangiliklarni oladi va `sourceUrl` bo'yicha dublikatsiz saqlaydi.
+
+AI zanjiri (barchasi ixtiyoriy, kalit bo'lmasa aqlli shablon): `GEMINI_API_KEY` (Google AI Studio, bepul, `GEMINI_MODEL=gemini-2.5-flash`) → `GROQ_API_KEY` (`GROQ_MODEL`) → `ANTHROPIC_API_KEY` → shablon.
+
+| O'zgaruvchi | Standart | Izoh |
+|---|---|---|
+| `GEMINI_API_KEY` | — | https://aistudio.google.com/apikey |
+| `GROQ_API_KEY` | — | https://console.groq.com/keys |
+| `NEWS_INGEST_ENABLED` | `true` | `false` — avtomatik RSS o'chiriladi |
+| `NEWS_INGEST_INTERVAL_MIN` | `120` | 10–1440 |
+| `NEWS_FEEDS` | 3 ta manba | `Nomi\|https://url,Nomi2\|https://url2` |
+| `AUTO_MIGRATE` | `true` | `false` — avto-migratsiya o'chiriladi |
+
+## Telegram bot: jonli kuzatuv (Live Location) va Mini App (`/tg-app`)
+
+- **Bot**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEB_URL` (sayt manzili) va **`WEBAPP_URL`** (Mini App, bo'sh bo'lsa `TELEGRAM_WEB_URL + /tg-app`; Telegram faqat `https://` qabul qiladi). `/start` — telefonni ulashish (`request_contact`, faqat o'z kontakti) yoki saytdagi bog'lash havolasi; ulangach «🌾 AgrarGo Ilovasini Ochish» (`web_app`) tugmasi va chap pastki menyu tugmasi chiqadi.
+- **Live Location**: haydovchi yukni yo'lga chiqarganda (IN_TRANSIT) bot unga yo'riqnoma va «📍 Jonli joylashuvni ulashish» tugmasini yuboradi. `message.location` va `edited_message.location` (har 5–15 soniyada) haydovchining barcha yo'ldagi yuklariga yoziladi: `LocationLog` (tarix) + `ShipmentTracking` (oxirgi nuqta: lat, lng, speed, heading, updatedAt). Telegram tezlik yubormaydi — oldingi nuqtadan hisoblanadi.
+- **Real vaqt**: `GET /tracking/:id` (snapshot: ETA, qolgan km), `GET /tracking/:id/stream` (SSE; `Authorization` sarlavhali fetch-stream), `GET /tracking/active`.
+- **SIGNAL_LOST**: `TRACKING_SIGNAL_LOST_MINUTES` (standart 15) daqiqa yangilanmasa holat `SIGNAL_LOST` ("Aloqa vaqtincha uzildi, oxirgi nuqta saqlandi"), haydovchi/fermer/marketga xabar boradi; yangi nuqta kelsa `LIVE` ga qaytadi; yuk yetkazilgach `ENDED`.
+- **Mini App avtorizatsiyasi**: `POST /telegram/webapp/auth { initData }` — imzo (HMAC-SHA256, `WebAppData` kaliti bilan) va `auth_date` (`WEBAPP_AUTH_MAX_AGE_SEC`, standart 24 soat) majburiy tekshiriladi; ulangan akkauntga JWT beriladi. Webhook rejimida `edited_message` ham qabul qilinadi (`allowed_updates`).
+- Frontend: `tg-app.html` (Vercel: `vercel.json` → `/tg-app`), `js/tg-app.js`, `js/live-tracking-map.js` (asosiy saytda ham shu komponent), turlar: `js/types/tracking.d.ts`.

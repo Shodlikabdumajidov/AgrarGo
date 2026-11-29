@@ -32,4 +32,20 @@ describe('HttpTelegramApi', () => {
     const net = await new HttpTelegramApi('123:SECRET').sendMessage('5', 'x').catch((e) => e);
     expect(String(net.message)).not.toContain('SECRET');
   });
+
+  it("web_app (inline), request_contact / request_location (pastki klaviatura) va 'remove' to'g'ri shakllanadi; allowed_updates edited_message ni o'z ichiga oladi", async () => {
+    const calls: { url: string; body: any }[] = [];
+    global.fetch = jest.fn(async (url: any, init: any) => { calls.push({ url: String(url), body: JSON.parse(init.body) }); return reply({ ok: true, result: [] }); }) as any;
+    const api = new HttpTelegramApi('123:TOKEN');
+    await api.sendMessage('5', 'a', [[{ text: 'Ilova', webApp: 'https://agrargo.example/tg-app' }]]);
+    expect(calls[0].body.reply_markup).toEqual({ inline_keyboard: [[{ text: 'Ilova', web_app: { url: 'https://agrargo.example/tg-app' } }]] });
+    await api.sendMessage('5', 'b', undefined, [[{ text: '📱 Raqam', requestContact: true }], [{ text: '📍 Joylashuv', requestLocation: true }]]);
+    expect(calls[1].body.reply_markup).toEqual({ resize_keyboard: true, one_time_keyboard: false, keyboard: [[{ text: '📱 Raqam', request_contact: true }], [{ text: '📍 Joylashuv', request_location: true }]] });
+    await api.sendMessage('5', 'c', undefined, 'remove');
+    expect(calls[2].body.reply_markup).toEqual({ remove_keyboard: true });
+    await api.getUpdates(0, 1);
+    expect(calls[3].body.allowed_updates).toEqual(['message', 'edited_message', 'callback_query']);
+    await api.setMenuButton('AgrarGo', 'https://agrargo.example/tg-app');
+    expect(calls[4].url).toContain('/setChatMenuButton'); expect(calls[4].body.menu_button).toEqual({ type: 'web_app', text: 'AgrarGo', web_app: { url: 'https://agrargo.example/tg-app' } });
+  });
 });

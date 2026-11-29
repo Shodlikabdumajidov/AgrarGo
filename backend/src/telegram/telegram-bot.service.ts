@@ -7,7 +7,8 @@ import { ComplaintService } from '../complaint/complaint.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
-import { escapeHtml, TELEGRAM_API, TelegramApi, TelegramApiError, TelegramCallbackQuery, TelegramUpdate } from './telegram-api';
+import { TrackingService } from '../shipment/tracking/tracking.service';
+import { escapeHtml, TELEGRAM_API, TelegramApi, TelegramApiError, TelegramCallbackQuery, TelegramKeyboard, TelegramMessage, TelegramReplyKeyboard, TelegramUpdate } from './telegram-api';
 import { TelegramService } from './telegram.service';
 
 const HELP =
@@ -31,6 +32,10 @@ export class TelegramBotService implements OnApplicationBootstrap, OnModuleDestr
   ) {}
 
   onApplicationBootstrap() {
+    // Chap pastki menyu tugmasi Mini App'ni ochadi (https bo'lsa)
+    if (this.api?.setMenuButton && /^https:\/\//.test(this.env.WEBAPP_URL)) {
+      this.api.setMenuButton('AgrarGo', this.env.WEBAPP_URL).catch((e) => this.logger.warn(`setMenuButton: ${e.message}`));
+    }
     if (this.api && this.env.TELEGRAM_WEBHOOK_URL) {
       // Webhook rejimi: polling yo'q; Telegram yangilanishlarni POST /telegram/webhook ga yuboradi
       this.api.setWebhook(this.env.TELEGRAM_WEBHOOK_URL, this.env.TELEGRAM_WEBHOOK_SECRET)
@@ -77,28 +82,86 @@ export class TelegramBotService implements OnApplicationBootstrap, OnModuleDestr
 
   async handleUpdate(u: TelegramUpdate): Promise<void> {
     if (u.callback_query) return this.handleCallback(u.callback_query);
+    // Jonli joylashuv: dastlabki xabar (message.location) va keyingi har bir yangilanish (edited_message.location, har 5–15 soniyada)
+    const live = u.edited_message ?? u.message;
+    if (live?.location && live.chat.type === 'private' && this.api) return this.handleLocation(live, !!u.edited_message);
     const m = u.message;
-    if (!m?.text || m.chat.type !== 'private' || !this.api) return;
+    if (!m || m.chat.type !== 'private' || !this.api) return;
+    if (m.contact) return this.handleContact(m);
+    if (!m.text) return;
     const chatId = String(m.chat.id);
     const match = /^\/([A-Za-z_]+)(?:@\w+)?(?:\s+(\S+))?\s*$/.exec(m.text.trim().slice(0, 200));
     if (!match) return this.reply(chatId, HELP);
     const [, cmd, arg] = match;
     switch (cmd.toLowerCase()) {
       case 'start': {
-        if (!arg) return this.reply(chatId, HELP);
+        if (!arg) return this.welcome(chatId);
         const r = await this.telegram.linkByToken(chatId, arg);
         if (r.status === 'linked') {
-          return this.reply(chatId, `✅ <b>Ulandi!</b>\n${escapeHtml(r.fullName)}, endi bron, to'lov va yuk holati haqidagi xabarlar shu yerga keladi.\n\nUzish: /unlink`);
+          return this.replyWithApp(chatId, `✅ <b>Ulandi!</b>\n${escapeHtml(r.fullName)}, endi bron, to'lov va yuk holati haqidagi xabarlar shu yerga keladi.\n\nUzish: /unlink`);
         }
         if (r.status === 'chat_taken') return this.reply(chatId, "⚠️ Bu Telegram boshqa AgrarGo akkauntiga ulangan. Avval o'sha akkauntdan uzing (/unlink).");
         return this.reply(chatId, "❌ Havola yaroqsiz yoki muddati o'tgan. Saytdagi Profil bo'limidan yangi havola oling.");
       }
       case 'unlink':
       case 'stop':
-        return this.reply(chatId, (await this.telegram.unlinkByChat(chatId)) ? '🔕 Akkaunt uzildi. Xabarnomalar kelmaydi.' : "Bu chat hech qanday akkauntga ulanmagan.");
+        return this.reply(chatId, (await this.telegram.unlinkByChat(chatId)) ? '🔕 Akkaunt uzildi. Xabarnomalar kelmaydi.' : "Bu chat hech qanday akkauntga ulanmagan.", undefined, 'remove');
       default:
         return this.reply(chatId, HELP);
     }
+  }
+
+  /** Xabar + (bor bo'lsa) pastki klaviaturani olib tashlash, so'ng alohida xabarda Mini App tugmasi (Telegram bitta xabarga bitta klaviatura beradi) */
+  private async replyWithApp(chatId: string, html: string) {
+    const kb = this.miniAppKeyboard();
+    await this.reply(chatId, html, undefined, 'remove');
+    if (kb) await this.reply(chatId, '👇 Ilovani oching:', kb);
+  }
+
+  /** Mini App'ni ochuvchi inline tugma (WEBAPP_URL https bo'lsagina) */
+  private miniAppKeyboard(): TelegramKeyboard | undefined {
+    return /^https:\/\//.test(this.env.WEBAPP_URL) ? [[{ text: '🌾 AgrarGo Ilovasini Ochish', webApp: this.env.WEBAPP_URL }]] : undefined;
+  }
+
+  /** `/start` (parametrsiz): ulangan bo'lsa Mini App tugmasi, aks holda telefonni ulashish tugmasi */
+  private async welcome(chatId: string) {
+    const user = await this.prisma.user.findFirst({ where: { telegramChatId: chatId, isActive: true }, select: { fullName: true } });
+    if (user) return this.replyWithApp(chatId, `🌾 <b>Xush kelibsiz, ${escapeHtml(user.fullName)}!</b>\nAkkauntingiz ulangan.`);
+    const ask: TelegramReplyKeyboard = [[{ text: '📱 Telefon raqamni ulashish', requestContact: true }]];
+    return this.reply(chatId, `${HELP}\n\n📱 Akkauntni ulash uchun pastdagi <b>«Telefon raqamni ulashish»</b> tugmasini bosing (raqam AgrarGo'da ro'yxatdan o'tgan bo'lishi kerak) yoki saytdagi <b>Profil → Telegram botni ulash</b> havolasidan foydalaning.`, undefined, ask);
+  }
+
+  /** Telefon raqamni ulashish (request_contact): faqat o'z kontakti qabul qilinadi */
+  private async handleContact(m: TelegramMessage) {
+    const chatId = String(m.chat.id);
+    const r = await this.telegram.linkByContact(chatId, m.from?.id, m.contact!);
+    switch (r.status) {
+      case 'linked': return this.replyWithApp(chatId, `✅ <b>Ulandi!</b>\n${escapeHtml(r.fullName)}, endi xabarlar shu yerga keladi.`);
+      case 'not_own': return this.reply(chatId, "⚠️ Faqat o'zingizning raqamingizni ulashishingiz mumkin (pastdagi tugma orqali).");
+      case 'chat_taken': return this.reply(chatId, "⚠️ Bu Telegram boshqa AgrarGo akkauntiga ulangan. Avval /unlink qiling.");
+      default: return this.reply(chatId, "❌ Bu raqam AgrarGo'da topilmadi. Avval saytda ro'yxatdan o'ting, so'ng qayta urinib ko'ring.", undefined, 'remove');
+    }
+  }
+
+  /**
+   * Haydovchining joylashuvi: message.location (dastlabki / bir martalik) va edited_message.location (jonli yangilanish).
+   * Faqat ulangan HAYDOVCHI akkauntidan; koordinata uning yo'ldagi yuklariga yoziladi va real vaqtda tarqatiladi.
+   */
+  private async handleLocation(m: TelegramMessage, isEdit: boolean) {
+    const chatId = String(m.chat.id);
+    const loc = m.location!;
+    const user = await this.prisma.user.findFirst({ where: { telegramChatId: chatId, isActive: true, role: Role.DRIVER }, select: { driver: { select: { id: true } } } });
+    if (!user?.driver) {
+      if (!isEdit) await this.reply(chatId, "Joylashuv faqat ulangan haydovchi akkauntlari uchun qabul qilinadi. /start orqali akkauntni ulang.");
+      return;
+    }
+    const tracking = this.moduleRef.get(TrackingService, { strict: false });
+    const ts = (m.edit_date ?? m.date ?? Math.floor(Date.now() / 1000)) * 1000;
+    const r = await tracking.ingestTelegram(user.driver.id, loc, new Date(ts));
+    if (isEdit) return; // jonli yangilanishlarga javob yozilmaydi (spam bo'lmasin)
+    if (r.reason === 'no_active_shipment') return this.reply(chatId, "Hozir yo'ldagi (YO'LDA) yukingiz yo'q: joylashuv saqlanmadi. Yukni yuklab yo'lga chiqqach qayta ulashing.");
+    if (r.reason === 'rejected') return this.reply(chatId, "⚠️ Joylashuv qabul qilinmadi (eski nuqta yoki GPS sakrashi). Telefon GPS'ini tekshirib qayta yuboring.");
+    await this.reply(chatId, loc.live_period ? `✅ <b>Jonli joylashuv ulandi</b> (${Math.round(loc.live_period / 3600 * 10) / 10} soat). Mijozlar sizni xaritada ko'rmoqda.` : "✅ Joylashuv saqlandi. Jonli kuzatuv uchun 📎 → Joylashuv → <b>Jonli joylashuvni ulashish</b> ni tanlang.");
   }
 
   // ---------- Inline tugmalar (tezkor amallar) ----------
@@ -154,7 +217,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnModuleDestr
     }
   }
 
-  private async reply(chatId: string, html: string) {
-    await this.api!.sendMessage(chatId, html).catch((e) => this.logger.warn(`reply: ${e.message}`));
+  private async reply(chatId: string, html: string, keyboard?: TelegramKeyboard, replyKeyboard?: TelegramReplyKeyboard) {
+    await this.api!.sendMessage(chatId, html, keyboard, replyKeyboard).catch((e) => this.logger.warn(`reply: ${e.message}`));
   }
 }

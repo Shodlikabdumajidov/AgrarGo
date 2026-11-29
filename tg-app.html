@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#F7F5EE">
+    <meta name="color-scheme" content="light dark">
+    <meta name="robots" content="noindex">
+    <title>AgrarGo — Telegram ilovasi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap&subset=latin,cyrillic" rel="stylesheet">
+    <link rel="stylesheet" href="css/live-map.css">
+    <link rel="stylesheet" href="css/tg-app.css">
+    <!-- Telegram Web App SDK: WebApp.ready(), expand(), MainButton, BackButton, initData -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div id="tg-root">
+        <header class="tg-top" id="tg-top">
+            <button type="button" class="tg-back" id="tg-back" aria-label="Orqaga" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <img src="images/newlogo.png" alt="AgrarGo" class="tg-logo" width="502" height="123">
+            <div class="tg-who" id="tg-who" hidden></div>
+        </header>
+        <main id="tg-view" class="tg-view" aria-live="polite"></main>
+        <div id="tg-main" class="tg-main" hidden><button type="button" id="tg-main-btn" class="tg-btn tg-btn-primary tg-btn-block"></button></div>
+        <nav id="tg-tabs" class="tg-tabs" role="tablist" aria-label="Bo'limlar" hidden></nav>
+        <div id="tg-sheet" class="tg-sheet" hidden>
+            <div class="tg-sheet-bg" data-close></div>
+            <div class="tg-sheet-card" role="dialog" aria-modal="true" id="tg-sheet-card"></div>
+        </div>
+        <div id="tg-toast" class="tg-toast" role="status" hidden></div>
+    </div>
+    <script src="i18n/ru.js"></script>
+    <script src="i18n/en.js"></script>
+    <script src="i18n/engine.js"></script>
+    <script src="js/live-tracking-map.js"></script>
+    <script src="js/tg-app.js"></script>
+</body>
+</html>

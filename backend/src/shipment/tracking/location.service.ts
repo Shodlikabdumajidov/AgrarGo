@@ -9,6 +9,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { SendLocationDto } from '../dto/location.dto';
 import { summarizeDays, TASHKENT_OFFSET_MS, DAILY_DRIVING_LIMIT_MIN } from './eld';
 import { haversineKm, regionCenter } from './geo';
+import { TrackingStore } from './tracking.store';
+import { TrackingSource } from './tracking.types';
 
 export const MAX_FUTURE_MS = 30_000; // soat farqi uchun kichik zaxira
 export const MAX_AGE_MS = 10 * 60_000; // eski nuqtalar (qayta yuborilgan/soxta) qabul qilinmaydi
@@ -18,11 +20,11 @@ const ELD_ROW_CAP = 30_000;
 
 @Injectable()
 export class LocationService {
-  constructor(private readonly prisma: PrismaService, @Inject(APP_ENV) private readonly env: AppEnv) {}
+  constructor(private readonly prisma: PrismaService, @Inject(APP_ENV) private readonly env: AppEnv, private readonly store: TrackingStore) {}
 
   // ---------- Haydovchi: koordinata yuborish ----------
 
-  async record(driverId: string, shipmentId: string, dto: SendLocationDto) {
+  async record(driverId: string, shipmentId: string, dto: SendLocationDto, meta: { heading?: number | null; livePeriod?: number | null; via?: TrackingSource } = {}) {
     const source = dto.source ?? LocationSource.GPS;
     if (source === LocationSource.SIMULATED && !this.env.LOCATION_ALLOW_SIMULATION) {
       throw new ForbiddenException("Simulyatsiya (demo) rejimi bu serverda o'chirilgan");
@@ -36,7 +38,7 @@ export class LocationService {
 
     const shipment = await this.prisma.shipment.findFirst({
       where: { id: shipmentId, driverId },
-      select: { status: true, lastLat: true, lastLng: true, lastLocationAt: true },
+      select: { status: true, lastLat: true, lastLng: true, lastLocationAt: true, destRegion: true },
     });
     if (!shipment) throw new NotFoundException('Yuk topilmadi');
     if (shipment.status !== ShipmentStatus.IN_TRANSIT) {
@@ -53,7 +55,7 @@ export class LocationService {
     }
 
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      const result = await this.prisma.$transaction(async (tx) => {
         // Faqat yangiroq nuqta "oxirgi joylashuv"ni almashtiradi; yuk shu orada yetkazilgan bo'lsa, tegmaydi
         const updated = await tx.shipment.updateMany({
           where: {
@@ -77,6 +79,14 @@ export class LocationService {
         });
         return { accepted: true, latest: updated.count === 1, recordedAt };
       });
+      // Jonli kuzatuv: oxirgi nuqta (ShipmentTracking) yangilanadi va real vaqtda tarqatiladi (SSE / Telegram Web App)
+      if (result.latest) {
+        await this.store.upsertPoint({
+          shipmentId, driverId, destRegion: shipment.destRegion, lat: dto.lat, lng: dto.lng, speedKmh: dto.speedKmh ?? null,
+          heading: meta.heading ?? null, accuracyM: dto.accuracyM ?? null, livePeriod: meta.livePeriod ?? null, source: meta.via ?? 'app', recordedAt,
+        }).catch(() => undefined); // kuzatuv xatosi koordinata qabul qilishni buzmasin
+      }
+      return result;
     } catch (e) {
       // Bir xil vaqtli nuqta qayta yuborilgan (tarmoq qayta urinishi): xato emas
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
