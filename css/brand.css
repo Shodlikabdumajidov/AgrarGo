@@ -44,20 +44,13 @@ html[data-theme="light"] .text-amber-300, html[data-theme="light"] .text-amber-4
 
 /* ---------- 2) MOBIL HERO (< 768px): markazlashgan vertikal ustun — badge / 3D personaj / sarlavha / tavsif / tugma ---------- */
 @media (max-width: 767px) {
+    #hero-header::before { display: none; } /* mobil: toza #F7F5EE fon, nurlanish yo'q */
     #hero-header { padding: 1rem 1rem 1.5rem !important; align-items: flex-start; }
     #hero-header > .grid { display: flex !important; flex-direction: column; align-items: center; text-align: center; gap: .85rem !important; row-gap: .85rem !important; }
     #hero-header > .grid > div { width: 100%; max-width: 100%; min-width: 0; grid-column: auto !important; }
     #hero-header > .grid > .hero-slogan-m { order: 1; display: flex; justify-content: center; align-items: center; text-align: center; }
     #hero-header > .grid > div.cs-col { order: 2; display: flex; justify-content: center; padding: 0 !important; }
     #hero-header > .grid > div.lg\:col-span-7 { order: 3; }
-    /* 3D personajlar karuseli (mobil): markazda aktiv, yonlarida kichik va xira qo'shnilar */
-    #hero-header .cs { width: min(100%, 340px); max-width: 340px; margin: 0 auto; }
-    #hero-header .cs-stage { height: 200px; max-height: none; width: 100%; aspect-ratio: auto; margin: 0 auto; }
-    #hero-header .cs-card { width: 132px; margin-left: -66px; border-radius: 1.4rem; }
-    #hero-header .cs-card .cs-video { padding: 10px 4px 0; }
-    #hero-header .cs-blob { inset: 10% -10% 0 -10%; }
-    #hero-header .cs-meta { justify-content: center; }
-    #hero-header .cs-chip { font-size: .72rem; min-height: 30px; padding: .25rem .7rem; }
     #hero-header .lg\:col-span-7 { display: flex !important; flex-direction: column; align-items: center !important; text-align: center !important; gap: .6rem !important; }
     #hero-header .lg\:col-span-7 > * { margin: 0 !important; }
     #hero-header .cs-tag { justify-content: center; text-align: center; }

@@ -50,7 +50,7 @@ const SAGE=/84a99b|84a59d|132,\s*169,\s*155/i;
     const cx=(r)=>(r.l+r.r)/2;
     ok(h.disp==='flex'&&h.fd==='column'&&h.ai==='center',L+' hero is a vertical centered column (flex-col items-center)');
     ok(h.badge.b<=h.stage.t+1&&h.stage.b<=h.title.t+1&&h.title.b<=h.sub.t+1&&h.sub.b<=h.cta.t+1,L+' order top to bottom: badge > 3D character > title > description > button, no overlap');
-    ok(Math.round(h.stage.h)===200&&Math.abs(cx(h.stage)-h.vw/2)<=3,L+` 3D character carousel is 200px high and centered (${Math.round(h.stage.h)}px)`);
+    ok(Math.round(h.stage.h)===250&&Math.abs(cx(h.stage)-h.vw/2)<=3,L+` frameless 3D characters: stage 250px high and centered (${Math.round(h.stage.h)}px)`);
     ok(h.tfs==='24px'&&Math.abs(parseFloat(h.tlh)/24-1.25)<.01&&+h.tfw===800&&h.ta==='center',L+` title 24px / 1.25 / 800 centered (${h.tfs}, ${h.tlh}, ${h.tfw})`);
     ok(theme==='light'?(h.tcol==='rgb(17, 24, 39)'&&h.gcol==='rgb(17, 24, 39)'):(h.tcol==='rgb(248, 250, 252)'),L+` title colour ${theme==='light'?'#111827':'light on dark'} (${h.tcol})`);
     ok(h.sfs==='14px'&&h.slines<=3,L+` description 14px, max 3 lines (${h.slines})`);

@@ -24,13 +24,13 @@
     // Slaydlar tartibi: 1) Fermer (P3 video — olmali dehqon), 2) Haydovchi (P2 — kuryer), 3) Market egasi (P1 — planshetli sotuvchi)
     var ROLES = [
         { key: 'farmer', name: 'Fermer', poster: 'images/showcase/p3.webp', tag: "Dehqon va bog'bonlar uchun", lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting',
-          sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa escrow orqali kafolatlanadi.", cta: 'Mahsulot joylash', star: 'Oylik TOP-3 fermerlar', guar: "Escrow orqali kafolatlangan to'lov",
+          sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa escrow orqali kafolatlanadi.", cta: 'Mahsulot joylash',
           go: function () { if (typeof onPostAdClick === 'function') onPostAdClick(); } },
         { key: 'driver', name: 'Haydovchi', poster: 'images/showcase/p2.webp', tag: 'Yuk tashuvchi va logistlar uchun', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring',
-          sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: 'Yuk topish', star: 'Oylik TOP-3 haydovchilar', guar: "Yo'l haqi kafolatlangan",
+          sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: 'Yuk topish',
           go: function () { var u = typeof currentUser === 'function' ? currentUser() : null; if (u && typeof openDashboard === 'function') openDashboard(u.role === 'DRIVER' ? 'loads' : undefined); else if (typeof openAuthModal === 'function') openAuthModal('register', 'DRIVER'); } },
         { key: 'market', name: 'Market egasi', poster: 'images/showcase/p1.webp', tag: "Bozor, do'kon va ulgurji xaridorlar uchun", lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling',
-          sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha escrow'da xavfsiz.", cta: 'Xarid qilish', star: 'Oylik TOP-3 marketlar', guar: 'PIN-kod bilan xavfsiz qabul',
+          sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha escrow'da xavfsiz.", cta: 'Xarid qilish',
           go: function () { if (typeof openCatalog === 'function') openCatalog(); } }
     ];
 
@@ -58,7 +58,7 @@
             if (tag) { tag.innerHTML = '<i class="fa-solid fa-circle"></i> <span></span>'; tag.querySelector('span').textContent = r.tag; }
             set('cs-title-lead', r.lead); set('cs-title-grad', r.grad); set('cs-sub', r.sub);
             var cta = document.getElementById('cs-cta'); if (cta) cta.querySelector('span').textContent = r.cta;
-            set('cs-star', r.star); set('cs-guar', r.guar); setTimeout(fitTitle, 0);
+            setTimeout(fitTitle, 0);
         };
         var box = document.getElementById('cs-text-box') || header.querySelector('.lg\\:col-span-7');
         if (!animate || reduce || !box) { apply(); return; }
@@ -101,8 +101,8 @@
         var d = dir || (to > from || (from === n - 1 && to === 0) ? 1 : -1);
         var fv = videos[from], tv = videos[to];
         root.dataset.dir = d > 0 ? 'fwd' : 'back';
-        try { tv.currentTime = 0; } catch (e) { /* */ } play(tv);
-        setTimeout(function () { if (idx !== from) { try { fv.pause(); } catch (e) { /* */ } } }, reduce ? 0 : 700);
+        fv.classList.add('is-out'); tv.classList.remove('is-out'); try { tv.currentTime = 0; } catch (e) { /* */ } play(tv);
+        setTimeout(function () { fv.classList.remove('is-out'); if (idx !== from) { try { fv.pause(); } catch (e) { /* */ } } }, reduce ? 0 : 700);
         paintCards(); paintState(); paintText(true); preloadNext();
         if (user) { touched = true; }
         restart();

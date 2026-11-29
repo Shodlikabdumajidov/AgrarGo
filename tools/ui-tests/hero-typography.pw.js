@@ -34,7 +34,7 @@ const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min
     ok(slm.b<=st.t+1&&slm.b<=tg.t+1,L+' slogan sits above BOTH columns (slogan.bottom '+Math.round(slm.b)+' <= video.top '+Math.round(st.t)+')');
     ok(Math.abs((slm.l+slm.r)/2-vw/2)<8&&slm.l>=0&&slm.r<=vw,L+' slogan centered and inside the viewport');
     ok(slm.h<=30,L+' compact slogan row ('+Math.round(slm.h)+'px)');
-    if(vw<768) ok(st.b<=tg.t+1&&Math.round(st.h)===200&&Math.abs((st.l+st.r)/2-vw/2)<=3,L+' <768: single centered column — badge / 3D character carousel (200px) / text'); else ok(st.r<=ti.l+1&&st.w/grid.w<=.46,L+' bottom part is 2 columns: video left ~42%, text right');
+    if(vw<768) ok(st.b<=tg.t+1&&Math.round(st.h)===250&&Math.abs((st.l+st.r)/2-vw/2)<=3,L+' <768: single centered column — badge / frameless 3D characters (250px) / text'); else ok(st.r<=ti.l+1&&st.w/grid.w<=.46,L+' bottom part is 2 columns: video left ~42%, text right');
     const sc=(st.t+st.b)/2, tc=(tg.t+cta.b)/2; if(vw>=768) ok(Math.abs(sc-tc)<=Math.max(30,st.h*.12),L+' video and text block vertically centered to each other (Δ '+Math.round(Math.abs(sc-tc))+'px)');
     const tgc=await pg.evaluate(()=>{const c=getComputedStyle(document.getElementById('cs-tag')); const d=c.display; const i=getComputedStyle(document.querySelector('#cs-tag i')); return {bw:c.borderTopWidth,bg:c.backgroundColor,fs:c.fontSize,w:c.fontWeight,ls:parseFloat(c.letterSpacing),tt:c.textTransform,dot:i.color,txt:c.color};});
     ok(tgc.bw==='0px'&&tgc.bg==='rgba(0, 0, 0, 0)'&&tgc.fs==='11px'&&tgc.w==='700'&&Math.abs(tgc.ls-0.88)<0.05&&tgc.tt==='uppercase',L+' eyebrow: no pill border/bg, 11px, 700, 0.08em, uppercase');

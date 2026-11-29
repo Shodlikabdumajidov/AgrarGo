@@ -1,9 +1,4 @@
 # --- 3D personajlar karuseli (Hero va /tg-app) ---
-Oylik TOP-3 fermerlar ‖ Ежемесячный ТОП-3 фермеров ‖ Monthly TOP-3 farmers
-Oylik TOP-3 haydovchilar ‖ Ежемесячный ТОП-3 водителей ‖ Monthly TOP-3 drivers
-Oylik TOP-3 marketlar ‖ Ежемесячный ТОП-3 магазинов ‖ Monthly TOP-3 markets
-Yo'l haqi kafolatlangan ‖ Оплата рейса гарантирована ‖ Freight payment is guaranteed
-PIN-kod bilan xavfsiz qabul ‖ Безопасная приёмка по PIN-коду ‖ Safe acceptance with a PIN code
 Tizim qanday ishlaydi? ‖ Как работает система? ‖ How does it work?
 Rolni tanlang ‖ Выберите роль ‖ Choose your role
 Fermer (Dehqon) ‖ Фермер ‖ Farmer
