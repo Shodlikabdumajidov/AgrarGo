@@ -80,6 +80,12 @@ export interface AppEnv {
   TELEGRAM_POLLING: boolean;
   TELEGRAM_WEBHOOK_URL: string; // bo'sh = webhook o'chiq (long polling); to'liq https:// manzil
   TELEGRAM_WEBHOOK_SECRET: string;
+  /** Telegram Mini App (Web App) manzili: bot tugmasi va menyu tugmasi shu yerga ochadi (https). Bo'sh = TELEGRAM_WEB_URL + '/tg-app' */
+  WEBAPP_URL: string;
+  /** Mini App initData eskirish muddati (soniya) */
+  WEBAPP_AUTH_MAX_AGE_SEC: number;
+  /** Jonli joylashuv shuncha daqiqa yangilanmasa SIGNAL_LOST */
+  TRACKING_SIGNAL_LOST_MINUTES: number;
   TELEGRAM_WEB_URL: string; // xabardagi «Kabinetni ochish» tugmasi uchun sayt manzili (https)
   TELEGRAM_LINK_TTL_SECONDS: number;
   THROTTLE_TELEGRAM_LIMIT: number;
@@ -237,6 +243,8 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
   if (tgWebhookUrl && !/^[A-Za-z0-9_-]{16,256}$/.test(tgWebhookSecret)) errors.push("TELEGRAM_WEBHOOK_SECRET kamida 16 belgi (A-Z a-z 0-9 _ -) bo'lishi kerak");
   const tgWebUrl = String(raw.TELEGRAM_WEB_URL ?? corsOrigins[0] ?? '').trim().replace(/\/$/, '');
   if (tgWebUrl && !/^https?:\/\/[^\s]+$/.test(tgWebUrl)) errors.push("TELEGRAM_WEB_URL noto'g'ri manzil");
+  const webAppUrl = String(raw.WEBAPP_URL ?? (tgWebUrl ? tgWebUrl + '/tg-app' : '')).trim();
+  if (webAppUrl && !/^https:\/\/[^\s]+$/.test(webAppUrl) && !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(webAppUrl)) errors.push("WEBAPP_URL https:// bilan boshlanuvchi to'liq manzil bo'lishi kerak (Telegram boshqasini qabul qilmaydi)");
 
   const reviewsAutoRaw = String(raw.REVIEWS_AUTO_APPROVE ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(reviewsAutoRaw)) errors.push("REVIEWS_AUTO_APPROVE true yoki false bo'lishi kerak");
@@ -254,6 +262,9 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
     TELEGRAM_WEBHOOK_URL: tgWebhookUrl,
     TELEGRAM_WEBHOOK_SECRET: tgWebhookSecret,
     TELEGRAM_WEB_URL: tgWebUrl,
+    WEBAPP_URL: webAppUrl,
+    WEBAPP_AUTH_MAX_AGE_SEC: intInRange(raw.WEBAPP_AUTH_MAX_AGE_SEC, 'WEBAPP_AUTH_MAX_AGE_SEC', 86400, 60, 604800, errors),
+    TRACKING_SIGNAL_LOST_MINUTES: intInRange(raw.TRACKING_SIGNAL_LOST_MINUTES, 'TRACKING_SIGNAL_LOST_MINUTES', 15, 1, 240, errors),
     TELEGRAM_LINK_TTL_SECONDS: intInRange(raw.TELEGRAM_LINK_TTL_SECONDS, 'TELEGRAM_LINK_TTL_SECONDS', 600, 60, 3600, errors),
     THROTTLE_TELEGRAM_LIMIT: intInRange(raw.THROTTLE_TELEGRAM_LIMIT, 'THROTTLE_TELEGRAM_LIMIT', 10, 1, 100000, errors),
     PORT: intInRange(raw.PORT, 'PORT', 3000, 1, 65535, errors),

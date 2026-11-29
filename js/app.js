@@ -49,7 +49,8 @@
         });
 
         // ===== AUTH (Login / Register) =====
-        const API_URL = 'https://agrargo-backend.onrender.com'; // production'da backend manziliga almashtiring
+        // Faqat lokal ishlab chiqishda (localhost) window.AGRARGO_API bilan almashtiriladi; productionda har doim quyidagi manzil
+        const API_URL = (['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1 && window.AGRARGO_API) || 'https://agrargo-backend.onrender.com'; // production'da backend manziliga almashtiring
         const TOKEN_KEY = 'agrargo_token';
         const USER_KEY = 'agrargo_user';
 
@@ -4209,10 +4210,27 @@
             return 'https://www.openstreetmap.org/?mlat=' + encodeURIComponent(lat) + '&mlon=' + encodeURIComponent(lng) + '#map=14/' + encodeURIComponent(lat) + '/' + encodeURIComponent(lng);
         }
 
+        // ----- Jonli xarita (LiveTrackingMap): Telegram Mini App bilan bir xil komponent; SSE + animatsiyali yuk mashinasi, tezlik, qolgan km va ETA -----
+        function buildLiveTrackPanel(s, opts) {
+            const box = el('div', 'ltm-host');
+            const map = new window.LiveTrackingMap(box, {
+                shipmentId: s.id, apiBase: API_URL, getToken: function () { return storageGet(TOKEN_KEY); }, t: T, originKind: opts.originKind,
+                onData: function (d) {
+                    if (opts.onData) opts.onData(d);
+                    if (d.tracking === false) setTimeout(function () { if (dashboardView.classList.contains('open') && ['overview', 'shipments', 'myloads'].indexOf(dashTab) !== -1) selectDashTab(dashTab); }, 1200);
+                }
+            });
+            map.start();
+            box._stop = function () { map.destroy(); };
+            box._refresh = function () { map.refresh(); };
+            return box;
+        }
+
         // ----- Xarita paneli (fermer, market va haydovchi uchun) -----
         // opts.onData(data) — har bir muvaffaqiyatli yangilanishda chaqiriladi
         function buildTrackPanel(s, opts) {
             opts = opts || {};
+            if (window.LiveTrackingMap) return buildLiveTrackPanel(s, opts);
             const box = el('div', 'rounded-2xl border border-white/10 bg-slate-950/40 overflow-hidden');
             const head = el('div', 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3');
             const title = el('div', 'flex items-center gap-2 text-sm font-extrabold text-white');

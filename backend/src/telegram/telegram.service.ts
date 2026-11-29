@@ -8,6 +8,18 @@ import { TELEGRAM_API, TelegramApi } from './telegram-api';
 export const hashLinkToken = (token: string) => createHash('sha256').update(token).digest('hex');
 export const LINK_TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/; // Telegram start parametri: A-Z a-z 0-9 _ -, 64 belgigacha
 
+/** Telegram bergan telefon raqamni (+998901234567 yoki 998901234567) bazadagi formatga keltiradi */
+export function normalizeUzPhone(raw: string): string | null {
+  const d = String(raw ?? '').replace(/\D/g, '');
+  return /^998\d{9}$/.test(d) ? '+' + d : null;
+}
+
+export type ContactLinkResult =
+  | { status: 'linked'; fullName: string }
+  | { status: 'not_own' }    // yuborilgan kontakt shu Telegram egasiniki emas
+  | { status: 'not_found' }  // bu raqam AgrarGo'da ro'yxatdan o'tmagan
+  | { status: 'chat_taken' };
+
 export type LinkResult =
   | { status: 'linked'; fullName: string }
   | { status: 'invalid' }      // token noto'g'ri, ishlatilgan yoki muddati o'tgan
@@ -75,6 +87,26 @@ export class TelegramService {
       return claimed.count === 1 ? { status: 'linked', fullName: user.fullName } : { status: 'invalid' };
     } catch (e: any) {
       if (e?.code === 'P2002') return { status: 'chat_taken' }; // parallel boshqa akkaunt shu chatni oldi
+      throw e;
+    }
+  }
+
+  /**
+   * Bot: foydalanuvchi «Telefon raqamni ulashish» (request_contact) tugmasini bosdi. Telegram raqamni o'zi tasdiqlaydi;
+   * faqat kontakt egasi (contact.user_id === from.id) bo'lsa qabul qilinadi. Raqam bo'yicha akkaunt topilsa chat ulanadi.
+   */
+  async linkByContact(chatId: string, fromId: number | undefined, contact: { phone_number: string; user_id?: number }): Promise<ContactLinkResult> {
+    if (!fromId || contact.user_id !== fromId || String(fromId) !== chatId) return { status: 'not_own' };
+    const phone = normalizeUzPhone(contact.phone_number);
+    const user = phone ? await this.prisma.user.findUnique({ where: { phone }, select: { id: true, fullName: true, isActive: true } }) : null;
+    if (!user || !user.isActive) return { status: 'not_found' };
+    const other = await this.prisma.user.findUnique({ where: { telegramChatId: chatId }, select: { id: true } });
+    if (other && other.id !== user.id) return { status: 'chat_taken' };
+    try {
+      await this.prisma.user.update({ where: { id: user.id }, data: { telegramChatId: chatId, telegramLinkedAt: new Date(), telegramAuthToken: null, telegramAuthTokenExpiresAt: null } });
+      return { status: 'linked', fullName: user.fullName };
+    } catch (e: any) {
+      if (e?.code === 'P2002') return { status: 'chat_taken' };
       throw e;
     }
   }

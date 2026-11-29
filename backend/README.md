@@ -265,3 +265,12 @@ AI zanjiri (barchasi ixtiyoriy, kalit bo'lmasa aqlli shablon): `GEMINI_API_KEY` 
 | `NEWS_INGEST_INTERVAL_MIN` | `120` | 10–1440 |
 | `NEWS_FEEDS` | 3 ta manba | `Nomi\|https://url,Nomi2\|https://url2` |
 | `AUTO_MIGRATE` | `true` | `false` — avto-migratsiya o'chiriladi |
+
+## Telegram bot: jonli kuzatuv (Live Location) va Mini App (`/tg-app`)
+
+- **Bot**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEB_URL` (sayt manzili) va **`WEBAPP_URL`** (Mini App, bo'sh bo'lsa `TELEGRAM_WEB_URL + /tg-app`; Telegram faqat `https://` qabul qiladi). `/start` — telefonni ulashish (`request_contact`, faqat o'z kontakti) yoki saytdagi bog'lash havolasi; ulangach «🌾 AgrarGo Ilovasini Ochish» (`web_app`) tugmasi va chap pastki menyu tugmasi chiqadi.
+- **Live Location**: haydovchi yukni yo'lga chiqarganda (IN_TRANSIT) bot unga yo'riqnoma va «📍 Jonli joylashuvni ulashish» tugmasini yuboradi. `message.location` va `edited_message.location` (har 5–15 soniyada) haydovchining barcha yo'ldagi yuklariga yoziladi: `LocationLog` (tarix) + `ShipmentTracking` (oxirgi nuqta: lat, lng, speed, heading, updatedAt). Telegram tezlik yubormaydi — oldingi nuqtadan hisoblanadi.
+- **Real vaqt**: `GET /tracking/:id` (snapshot: ETA, qolgan km), `GET /tracking/:id/stream` (SSE; `Authorization` sarlavhali fetch-stream), `GET /tracking/active`.
+- **SIGNAL_LOST**: `TRACKING_SIGNAL_LOST_MINUTES` (standart 15) daqiqa yangilanmasa holat `SIGNAL_LOST` ("Aloqa vaqtincha uzildi, oxirgi nuqta saqlandi"), haydovchi/fermer/marketga xabar boradi; yangi nuqta kelsa `LIVE` ga qaytadi; yuk yetkazilgach `ENDED`.
+- **Mini App avtorizatsiyasi**: `POST /telegram/webapp/auth { initData }` — imzo (HMAC-SHA256, `WebAppData` kaliti bilan) va `auth_date` (`WEBAPP_AUTH_MAX_AGE_SEC`, standart 24 soat) majburiy tekshiriladi; ulangan akkauntga JWT beriladi. Webhook rejimida `edited_message` ham qabul qilinadi (`allowed_updates`).
+- Frontend: `tg-app.html` (Vercel: `vercel.json` → `/tg-app`), `js/tg-app.js`, `js/live-tracking-map.js` (asosiy saytda ham shu komponent), turlar: `js/types/tracking.d.ts`.

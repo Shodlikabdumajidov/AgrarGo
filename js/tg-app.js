@@ -1,0 +1,494 @@
+/* ===== AgrarGo — Telegram Mini App (/tg-app) =====
+ * Mobile-first, Soft Claymorphism, O'zbek tili standarti (UZ / RU / EN). window.Telegram.WebApp: ready(), expand(), MainButton, BackButton, initData.
+ * Avtorizatsiya: POST /telegram/webapp/auth { initData } (server HMAC-SHA256 imzoni tekshiradi) → JWT. Telegram tashqarisida — telefon/parol bilan kirish.
+ * 4 bo'lim: Bozor · Yuklar (haydovchi: bidding + Live-Location) · Bitimlar (jonli xarita + PIN/Escrow) · Kabinet (balans, reyting, narxlar, til).
+ */
+(function () {
+    'use strict';
+
+    // Production backend (asosiy sayt bilan bir xil). Faqat localhost'da window.AGRARGO_API bilan almashtiriladi: boshqa manzilga initData yuborish xavfi yo'q.
+    var API = (['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1 && window.AGRARGO_API) || 'https://agrargo-backend.onrender.com';
+    var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    var T = window.T || function (k) { var a = Array.prototype.slice.call(arguments, 1); return String(k).replace(/\{(\d+)\}/g, function (_, n) { return a[+n] === undefined ? '' : a[+n]; }); };
+    var S = { token: null, user: null, tab: 'market', maps: [], backStack: [], mainHandler: null, gps: { watch: null, shipmentId: null, last: 0 }, market: { q: '', cat: '', items: null }, loadsTimer: null };
+    var $ = function (id) { return document.getElementById(id); };
+
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
+    function svg(path, extra) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.innerHTML = path; if (extra) s.setAttribute('class', extra); return s; }
+    var ICON = {
+        market: '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
+        truck: '<path d="M2 6h11v10H2z"/><path d="M13 9h4l3 3v4h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
+        pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/>', leaf: '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-5 6-8 11-10"/>',
+        shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', nav: '<path d="M12 3l7 18-7-4-7 4z"/>'
+    };
+
+    // ---------- Umumiy yordamchilar ----------
+    function lang() { return (window.I18N && I18N.lang) || 'uz'; }
+    function money(n) { return Number(n || 0).toLocaleString('ru-RU') + " " + T("so'm"); }
+    function kg(n) { return Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + ' kg'; }
+    function errMsg(e) { return (e && e.messages && e.messages[0]) || (e && e.message) || T('Xatolik yuz berdi'); }
+    var toastTimer = null;
+    function toast(msg) { var t = $('tg-toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 3200); if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) { /* */ } } }
+    function haptic(kind) { if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred(kind); } catch (e) { /* */ } } }
+
+    async function api(method, path, body, opts) {
+        opts = opts || {};
+        var headers = {}; if (body !== undefined && !opts.form) headers['Content-Type'] = 'application/json';
+        if (S.token && !opts.anon) headers.Authorization = 'Bearer ' + S.token;
+        var res;
+        try { res = await fetch(API + path, { method: method, headers: headers, body: body === undefined ? undefined : opts.form ? body : JSON.stringify(body) }); }
+        catch (e) { throw { status: 0, messages: [T("Serverga ulanib bo'lmadi. Internetni tekshiring.")] }; }
+        var data = null; try { data = await res.json(); } catch (e) { /* bo'sh javob */ }
+        if (!res.ok) {
+            if (res.status === 401 && S.token && !opts.anon) { sessionStorage.removeItem('tg_token'); S.token = null; }
+            var m = data && data.message; throw { status: res.status, messages: Array.isArray(m) ? m : m ? [m] : [T('Xatolik yuz berdi')] };
+        }
+        return data;
+    }
+
+    // ---------- Telegram: MainButton / BackButton ----------
+    var Main = {
+        set: function (text, fn, opt) {
+            opt = opt || {};
+            this.clear();
+            S.mainHandler = fn;
+            if (tg && tg.MainButton) {
+                try { tg.MainButton.setParams({ text: text, color: '#2B6A58', text_color: '#ffffff', is_visible: true, is_active: !opt.disabled }); tg.MainButton.onClick(fn); } catch (e) { /* eski versiya */ }
+            }
+            var b = $('tg-main-btn'); b.textContent = text; b.disabled = !!opt.disabled; b.onclick = fn;
+            $('tg-main').hidden = !!(tg && tg.MainButton && tg.MainButton.isVisible);
+            if (!(tg && tg.MainButton)) $('tg-main').hidden = false;
+        },
+        clear: function () {
+            if (tg && tg.MainButton) { try { if (S.mainHandler) tg.MainButton.offClick(S.mainHandler); tg.MainButton.hide(); } catch (e) { /* */ } }
+            S.mainHandler = null; $('tg-main').hidden = true; $('tg-main-btn').onclick = null;
+        },
+        progress: function (on) { if (tg && tg.MainButton) { try { on ? tg.MainButton.showProgress() : tg.MainButton.hideProgress(); } catch (e) { /* */ } } $('tg-main-btn').disabled = !!on; }
+    };
+    function syncBack() {
+        var show = S.backStack.length > 0;
+        $('tg-back').hidden = !show;
+        if (tg && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) { /* */ } }
+    }
+    function pushBack(fn) { S.backStack.push(fn); syncBack(); }
+    function popBack() { var fn = S.backStack.pop(); syncBack(); if (fn) fn(); }
+    $('tg-back').addEventListener('click', popBack);
+    if (tg && tg.BackButton) { try { tg.BackButton.onClick(popBack); } catch (e) { /* */ } }
+
+    // ---------- Pastki oyna (sheet) ----------
+    function openSheet(build, onClose) {
+        var card = $('tg-sheet-card'); card.replaceChildren();
+        var close = function () { $('tg-sheet').hidden = true; Main.clear(); if (onClose) onClose(); };
+        build(card, function () { var i = S.backStack.indexOf(closeBack); if (i !== -1) S.backStack.splice(i, 1); syncBack(); close(); });
+        function closeBack() { close(); }
+        pushBack(closeBack);
+        $('tg-sheet').hidden = false;
+        $('tg-sheet').querySelector('[data-close]').onclick = function () { var i = S.backStack.indexOf(closeBack); if (i !== -1) S.backStack.splice(i, 1); syncBack(); close(); };
+    }
+
+    // ---------- Kirish ----------
+    function fieldLabel(text, input) { var l = el('label', 'tg-label'); l.appendChild(el('span', '', text)); l.appendChild(input); return l; }
+    function input(type, ph, extra) { var i = el('input', 'tg-input'); i.type = type; if (ph) i.placeholder = ph; if (extra) Object.keys(extra).forEach(function (k) { i[k] = extra[k]; }); return i; }
+
+    function showLogin(note) {
+        S.user = null; $('tg-tabs').hidden = true; $('tg-who').hidden = true; Main.clear(); stopMaps();
+        var v = $('tg-view'); v.replaceChildren();
+        var box = el('div', 'tg-login');
+        var hero = el('div', 'tg-hero'); hero.appendChild(el('h2', '', T('AgrarGo ilovasiga kirish'))); hero.appendChild(el('p', 'tg-muted', note || T('Telefon raqam va parol bilan kiring')));
+        box.appendChild(hero);
+        var card = el('form', 'tg-card tg-col'); card.id = 'tg-login-form'; card.noValidate = true;
+        var ph = input('tel', '+998901234567', { autocomplete: 'tel', inputMode: 'tel', id: 'tg-phone', value: '+998' }); var pw = input('password', '••••••••', { autocomplete: 'current-password', id: 'tg-pass' });
+        var msg = el('p', 'tg-muted'); msg.id = 'tg-login-msg'; msg.setAttribute('role', 'alert');
+        var go = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Kirish')); go.type = 'submit'; go.id = 'tg-login-go';
+        card.appendChild(fieldLabel(T('Telefon raqam'), ph)); card.appendChild(fieldLabel(T('Parol'), pw)); card.appendChild(msg); card.appendChild(go);
+        card.addEventListener('submit', async function (e) {
+            e.preventDefault(); go.disabled = true; msg.textContent = '';
+            try { var r = await api('POST', '/auth/login', { phone: ph.value.trim(), password: pw.value }, { anon: true }); S.token = r.accessToken; sessionStorage.setItem('tg_token', S.token); S.user = r.user; enter(); }
+            catch (err) { msg.textContent = errMsg(err); haptic('error'); }
+            go.disabled = false;
+        });
+        box.appendChild(card); v.appendChild(box);
+        if (tg) { var hint = el('p', 'tg-muted', T("Akkauntni Telegram'ga ulash uchun botda /start bosing.")); hint.style.textAlign = 'center'; box.appendChild(hint); }
+    }
+
+    /** initData imzolangan, lekin Telegram akkaunti AgrarGo'ga ulanmagan */
+    function showUnlinked(info) {
+        S.user = null; $('tg-tabs').hidden = true; Main.clear();
+        var v = $('tg-view'); v.replaceChildren();
+        var box = el('div', 'tg-login');
+        var hero = el('div', 'tg-hero'); hero.appendChild(el('h2', '', T('Akkaunt ulanmagan'))); hero.appendChild(el('p', 'tg-muted', T("Salom{0}! Telegram'ni AgrarGo akkauntingizga ulash uchun telefon raqamingizni ulashing.", info && info.firstName ? ', ' + info.firstName : '')));
+        box.appendChild(hero);
+        var card = el('div', 'tg-card tg-col');
+        var ol = el('ol', 'tg-steps'); [T("«Telefon raqamni ulashish» tugmasini bosing"), T("Raqam AgrarGo'da ro'yxatdan o'tgan bo'lishi kerak"), T('Ulangach ilova avtomatik ochiladi')].forEach(function (s) { ol.appendChild(el('li', '', s)); });
+        card.appendChild(ol); box.appendChild(card);
+        var share = function () {
+            var done = false;
+            var poll = setInterval(async function () { if (done) return clearInterval(poll); try { var r = await authInit(); if (r && r.linked) { done = true; clearInterval(poll); } } catch (e) { /* */ } }, 3000);
+            setTimeout(function () { clearInterval(poll); }, 120000);
+            if (tg && typeof tg.requestContact === 'function') { try { tg.requestContact(function () { /* bot ulaydi; poll tekshiradi */ }); return; } catch (e) { /* */ } }
+            toast(T("Botga qayting va /start ni bosing"));
+        };
+        Main.set(T('📱 Telefon raqamni ulashish'), share);
+        var alt = el('button', 'tg-btn tg-btn-block', T('Parol bilan kirish')); alt.type = 'button'; alt.onclick = function () { showLogin(); };
+        box.appendChild(alt); v.appendChild(box);
+    }
+
+    async function authInit() {
+        var r = await api('POST', '/telegram/webapp/auth', { initData: tg.initData }, { anon: true });
+        if (r.linked) { S.token = r.accessToken; sessionStorage.setItem('tg_token', S.token); S.user = r.user; enter(); }
+        return r;
+    }
+
+    // ---------- Kirgandan keyin ----------
+    var TABS = [['market', 'market', 'Bozor'], ['loads', 'truck', 'Yuklar'], ['deals', 'pin', 'Bitimlar'], ['me', 'user', 'Kabinet']];
+    function enter() {
+        var u = S.user; $('tg-who').hidden = false; $('tg-who').textContent = u.fullName + ' · ' + T(roleLabel(u.role));
+        var nav = $('tg-tabs'); nav.replaceChildren();
+        TABS.forEach(function (t) {
+            var b = el('button', 'tg-tab'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = t[0]; b.id = 'tab-' + t[0];
+            b.appendChild(svg(ICON[t[1]])); b.appendChild(el('span', '', T(t[2]))); b.onclick = function () { go(t[0]); }; nav.appendChild(b);
+        });
+        nav.hidden = false;
+        go(sessionStorage.getItem('tg_tab') || 'market');
+    }
+    function roleLabel(r) { return { FARMER: 'Fermer', DRIVER: 'Haydovchi', MARKET: 'Market', ADMIN: 'Admin', DISPATCHER: 'Dispetcher', CONSUMER: 'Xaridor', AGRO_SUPPLIER: 'Sotuvchi' }[r] || r; }
+
+    function stopMaps() { S.maps.forEach(function (m) { try { m.destroy(); } catch (e) { /* */ } }); S.maps = []; clearInterval(S.loadsTimer); }
+    function go(tab) {
+        if (!S.user) return;
+        S.tab = tab; sessionStorage.setItem('tg_tab', tab);
+        S.backStack.length = 0; syncBack(); stopMaps(); Main.clear(); $('tg-sheet').hidden = true;
+        document.querySelectorAll('.tg-tab').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
+        var v = $('tg-view'); v.replaceChildren(el('div', 'tg-skel'), el('div', 'tg-skel'));
+        window.scrollTo(0, 0);
+        ({ market: renderMarket, loads: renderLoads, deals: renderDeals, me: renderMe })[tab]();
+    }
+
+    function head(title, sub) { var f = document.createDocumentFragment(); var h = el('div', 'tg-h'); h.appendChild(el('h2', '', title)); f.appendChild(h); if (sub) f.appendChild(el('p', 'tg-sub', sub)); return f; }
+    function empty(text) { return el('div', 'tg-empty', text); }
+    function failed(retry) { var d = el('div', 'tg-empty'); d.appendChild(el('p', '', T("Ma'lumotni yuklab bo'lmadi"))); var b = el('button', 'tg-btn', T('Qayta urinish')); b.type = 'button'; b.onclick = retry; d.appendChild(b); return d; }
+    function chip(text, tone) { return el('span', 'tg-chip' + (tone ? ' tg-chip-' + tone : ''), text); }
+    var STATUS = { OPEN: ['Ochiq', 'gold'], LOADING: ['Yuklanmoqda', 'gold'], IN_TRANSIT: ["Yo'lda", 'green'], DELIVERED: ['Yetkazildi', 'green'], CANCELLED: ['Bekor qilindi', 'red'] };
+
+    // =========================================================
+    // 1-TAB: BOZOR
+    // =========================================================
+    var CATS = [['', 'Barchasi'], ['Sabzavot', 'Sabzavot'], ['Meva', 'Meva'], ['Poliz', 'Poliz'], ['Don', 'Don']];
+    async function renderMarket() {
+        var v = $('tg-view'); v.replaceChildren();
+        var h = el('div', 'tg-h'); h.appendChild(el('h2', '', T('Bozor')));
+        if (S.user.role === 'FARMER') { var add = el('button', 'tg-btn tg-btn-gold', ''); add.type = 'button'; add.id = 'tg-add'; add.appendChild(svg(ICON.plus)); add.appendChild(el('span', '', T("E'lon joylash"))); add.onclick = openPostSheet; h.appendChild(add); }
+        v.appendChild(h); v.appendChild(el('p', 'tg-sub', T("Yangi uzilgan meva-sabzavotlar: to'g'ridan-to'g'ri fermerdan")));
+        var sw = el('div', 'tg-search'); var q = input('search', T('Mahsulot yoki fermer nomi...'), { id: 'tg-q', value: S.market.q, maxLength: 80, autocomplete: 'off' }); sw.appendChild(q); v.appendChild(sw);
+        var chips = el('div', 'tg-chips'); chips.setAttribute('role', 'group');
+        CATS.forEach(function (c) { var b = el('button', 'tg-fc', T(c[1])); b.type = 'button'; b.dataset.cat = c[0]; b.setAttribute('aria-pressed', String(S.market.cat === c[0])); b.onclick = function () { S.market.cat = c[0]; chips.querySelectorAll('.tg-fc').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.cat === c[0])); }); load(); }; chips.appendChild(b); });
+        v.appendChild(chips);
+        var list = el('div', 'tg-grid'); list.id = 'tg-list'; v.appendChild(list);
+        var timer = null; q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.market.q = q.value.trim(); load(); }, 300); });
+        async function load() {
+            list.replaceChildren(el('div', 'tg-skel'), el('div', 'tg-skel'));
+            try {
+                var r = await api('GET', '/marketplace?limit=20&sort=newest' + (S.market.q ? '&q=' + encodeURIComponent(S.market.q) : '') + (S.market.cat ? '&category=' + encodeURIComponent(S.market.cat) : ''), undefined, { anon: true });
+                S.market.items = r.items; paintList(list, r.items);
+            } catch (e) { list.replaceChildren(failed(load)); }
+        }
+        load();
+    }
+    function productCard(p) {
+        var c = el('article', 'tg-card tg-prod'); c.dataset.id = p.id;
+        var ph = p.photos && p.photos[0];
+        if (ph) { var img = el('img', 'tg-photo'); img.alt = p.name; img.loading = 'lazy'; img.src = /^https?:/.test(ph) ? ph : API + ph; img.onerror = function () { img.replaceWith(photoPh()); }; c.appendChild(img); } else c.appendChild(photoPh());
+        var b = el('div', 'tg-col');
+        var top = el('div', 'tg-row'); top.appendChild(el('div', 'tg-title', p.name)); top.appendChild(el('div', 'tg-price', money(p.pricePerKg) + '/kg')); b.appendChild(top);
+        b.appendChild(el('div', 'tg-muted', (p.farmer && (p.farmer.farmName || p.farmer.fullName) || '') + ' · ' + (p.farmer ? p.farmer.region : '')));
+        var meta = el('div', 'tg-row'); meta.appendChild(chip(T('Mavjud') + ': ' + kg(p.quantityKg), 'green')); if (p.farmer && p.farmer.isVerified) meta.appendChild(chip(T('Tasdiqlangan'), 'gold')); b.appendChild(meta);
+        if (S.user.role === 'MARKET') { var buy = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); buy.type = 'button'; buy.dataset.buy = p.id; buy.appendChild(svg(ICON.shield)); buy.appendChild(el('span', '', T('Sotib olish (Escrow)'))); buy.onclick = function () { openBuySheet(p); }; b.appendChild(buy); }
+        c.appendChild(b); return c;
+    }
+    function photoPh() { var d = el('div', 'tg-photo tg-photo-ph'); d.appendChild(svg(ICON.leaf)); return d; }
+    function paintList(list, items) { if (!items.length) return list.replaceChildren(empty(T("E'lonlar topilmadi"))); list.replaceChildren.apply(list, items.map(productCard)); }
+
+    function openBuySheet(p) {
+        openSheet(function (card, close) {
+            card.appendChild(el('h3', '', T('Sotib olish (Escrow)')));
+            card.appendChild(el('div', 'tg-title', p.name)); card.appendChild(el('p', 'tg-muted', money(p.pricePerKg) + '/kg · ' + T('Mavjud') + ': ' + kg(p.quantityKg)));
+            var qty = input('number', '0', { id: 'tg-qty', inputMode: 'decimal', min: 1, max: Number(p.quantityKg), step: 'any' }); card.appendChild(fieldLabel(T('Miqdor (kg)'), qty));
+            var sum = el('div', 'tg-card'); sum.style.marginTop = '.8rem'; var total = el('div', 'tg-price', '—'); sum.appendChild(el('div', 'tg-muted', T("Mahsulot summasi (yetkazish va xizmat haqi alohida hisoblanadi)"))); sum.appendChild(total); card.appendChild(sum);
+            var info = el('p', 'tg-muted', T("Pul Escrow'da ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi.")); card.appendChild(info);
+            var fn = async function () {
+                var n = Number(qty.value); if (!(n > 0) || n > Number(p.quantityKg)) { toast(T("Miqdorni to'g'ri kiriting")); return; }
+                Main.progress(true);
+                try { await api('POST', '/bookings', { productId: p.id, quantityKg: n }); haptic('success'); toast(T("Buyurtma yuborildi. Fermer tasdiqlagach Bitimlar bo'limida Escrow'ga to'laysiz.")); close(); }
+                catch (e) { toast(errMsg(e)); haptic('error'); }
+                Main.progress(false);
+            };
+            qty.addEventListener('input', function () { var n = Number(qty.value); total.textContent = n > 0 ? money(n * Number(p.pricePerKg)) : '—'; Main.set(T('Sotib olish (Escrow)'), fn, { disabled: !(n > 0) }); });
+            Main.set(T('Sotib olish (Escrow)'), fn, { disabled: true });
+            setTimeout(function () { qty.focus(); }, 60);
+        });
+    }
+
+    function openPostSheet() {
+        openSheet(function (card, close) {
+            card.appendChild(el('h3', '', T("E'lon joylash")));
+            var name = input('text', T('Masalan: Pomidor'), { id: 'tg-p-name', maxLength: 100 });
+            var cat = el('select', 'tg-select'); cat.id = 'tg-p-cat'; CATS.slice(1).concat([['Boshqa', 'Boshqa']]).forEach(function (c) { var o = el('option', '', T(c[1])); o.value = c[0]; cat.appendChild(o); });
+            var q = input('number', '1000', { id: 'tg-p-qty', inputMode: 'decimal', min: 1 }); var pr = input('number', '3000', { id: 'tg-p-price', inputMode: 'decimal', min: 1 });
+            var photo = input('file', '', { id: 'tg-p-photo', accept: 'image/*', multiple: true }); photo.setAttribute('capture', 'environment');
+            var prev = el('div', 'tg-muted', T('Rasm tanlanmagan'));
+            photo.addEventListener('change', function () { prev.textContent = photo.files.length ? T('{0} ta rasm tanlandi', photo.files.length) : T('Rasm tanlanmagan'); });
+            var cam = el('button', 'tg-btn tg-btn-block', ''); cam.type = 'button'; cam.appendChild(svg(ICON.camera)); cam.appendChild(el('span', '', T('Kameradan rasm olish'))); cam.onclick = function () { photo.click(); };
+            [fieldLabel(T('Mahsulot nomi'), name), fieldLabel(T('Toifa'), cat), fieldLabel(T('Miqdor (kg)'), q), fieldLabel(T("Narx (so'm/kg)"), pr)].forEach(function (x) { x.style.marginBottom = '.6rem'; card.appendChild(x); });
+            photo.hidden = true; card.appendChild(photo); card.appendChild(cam); card.appendChild(prev);
+            var fn = async function () {
+                if (name.value.trim().length < 2 || !(Number(q.value) > 0) || !(Number(pr.value) > 0)) { toast(T("Nom, miqdor va narxni to'ldiring")); return; }
+                Main.progress(true);
+                try {
+                    var p = await api('POST', '/products', { name: name.value.trim(), category: cat.value, quantityKg: Number(q.value), pricePerKg: Number(pr.value) });
+                    for (var i = 0; i < Math.min(photo.files.length, 5); i++) { var fd = new FormData(); fd.append('file', photo.files[i]); await api('POST', '/products/' + p.id + '/photos', fd, { form: true }); }
+                    haptic('success'); toast(T("E'lon joylandi")); close(); renderMarket();
+                } catch (e) { toast(errMsg(e)); haptic('error'); }
+                Main.progress(false);
+            };
+            Main.set(T("E'lon joylash"), fn);
+        });
+    }
+
+    // =========================================================
+    // 2-TAB: YUKLAR VA BIDDING (haydovchi) / Mening yuklarim
+    // =========================================================
+    async function renderLoads() {
+        var v = $('tg-view'); v.replaceChildren();
+        if (S.user.role !== 'DRIVER') return renderMyShipments(v);
+        v.appendChild(head(T('Yuklar va bidding'), T("Atrofdagi faol yuklar: narx taklif qiling yoki qabul qiling")));
+        v.appendChild(livePanel());
+        var list = el('div', 'tg-grid'); list.id = 'tg-loads'; v.appendChild(list);
+        async function load() {
+            list.replaceChildren(el('div', 'tg-skel'), el('div', 'tg-skel'));
+            try {
+                var items = await api('GET', '/shipments/available');
+                if (!items.length) return list.replaceChildren(empty(T("Hozircha ochiq yuk yo'q")));
+                list.replaceChildren.apply(list, items.map(loadCard));
+            } catch (e) { list.replaceChildren(failed(load)); }
+        }
+        load();
+    }
+    function loadCard(s) {
+        var c = el('article', 'tg-card'); c.dataset.id = s.id;
+        var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', s.cargoName)); r.appendChild(chip(kg(s.weightKg), 'gold')); c.appendChild(r);
+        c.appendChild(el('div', 'tg-muted', s.origin.region + ' → ' + s.destination.region + (s.price ? ' · ' + Math.round(s.price.distanceKm) + ' km' : '')));
+        if (s.price) { var k = el('div', 'tg-row'); k.style.margin = '.5rem 0'; k.appendChild(el('span', 'tg-muted', T('Tavsiya etilgan narx'))); k.appendChild(el('span', 'tg-price', money(s.price.deliveryFee))); c.appendChild(k); }
+        var act = el('div', 'tg-row');
+        var bid = el('button', 'tg-btn tg-btn-gold', T('Narx taklif qilish')); bid.type = 'button'; bid.dataset.bid = s.id; bid.style.flex = '1'; bid.onclick = function () { openBidSheet(s); };
+        var acc = el('button', 'tg-btn tg-btn-primary', T('Qabul qilish')); acc.type = 'button'; acc.style.flex = '1'; acc.onclick = async function () { acc.disabled = true; try { await api('POST', '/shipments/' + s.id + '/accept', {}); toast(T('Yuk qabul qilindi')); renderLoads(); } catch (e) { toast(errMsg(e)); haptic('error'); acc.disabled = false; } };
+        act.appendChild(bid); act.appendChild(acc); c.appendChild(act); return c;
+    }
+    async function openBidSheet(s) {
+        openSheet(function (card, close) {
+            card.appendChild(el('h3', '', T('Narx taklif qilish')));
+            card.appendChild(el('div', 'tg-title', s.cargoName)); card.appendChild(el('p', 'tg-muted', s.origin.region + ' → ' + s.destination.region + ' · ' + kg(s.weightKg)));
+            var calc = el('div', 'tg-kv'); card.appendChild(calc);
+            var rec = s.price ? Number(s.price.deliveryFee) : 0;
+            [[T('Tavsiya'), rec ? money(rec) : '—'], [T('Masofa'), s.price ? Math.round(s.price.distanceKm) + ' km' : '—']].forEach(function (x) { var d = el('div'); d.appendChild(el('b', '', x[0])); d.appendChild(el('span', '', x[1])); calc.appendChild(d); });
+            var range = el('div', 'tg-muted'); range.style.margin = '.5rem 0'; card.appendChild(range);
+            var price = input('number', '0', { id: 'tg-bid', inputMode: 'numeric', min: 1000, step: 1000, value: rec || '' });
+            var note = input('text', T('Izoh (ixtiyoriy)'), { id: 'tg-bid-note', maxLength: 300 });
+            card.appendChild(fieldLabel(T("Sizning narxingiz (so'm)"), price)); var nb = fieldLabel(T('Izoh'), note); nb.style.marginTop = '.6rem'; card.appendChild(nb);
+            // Haydovchi taklifi escrow'dagi yo'l haqining 70%–100% oralig'ida bo'ladi (server ham shuni tekshiradi)
+            var maxP = rec, minP = Math.ceil(rec * 0.7 / 1000) * 1000;
+            range.textContent = rec ? T("Tavsiya oralig'i: {0} – {1}", money(minP), money(maxP)) : T("Xaridor to'lovi hali kafolatlanmagan");
+            var fn = async function () {
+                var n = Math.round(Number(price.value)); if (!(n >= 1000)) { toast(T("Narxni kiriting (kamida 1000 so'm)")); return; }
+                if (n < minP || n > maxP) { toast(T("Taklif {0} – {1} oralig'ida bo'lishi kerak", money(minP), money(maxP))); return; }
+                Main.progress(true);
+                try { await api('POST', '/shipments/' + s.id + '/bids', { price: n, note: note.value.trim() || undefined }); haptic('success'); toast(T('Taklifingiz yuborildi')); close(); }
+                catch (e) { toast(errMsg(e)); haptic('error'); }
+                Main.progress(false);
+            };
+            Main.set(T('Taklifni yuborish'), fn);
+        });
+    }
+
+    /** Live-Location boshqaruv paneli: holat + Telegram yo'riqnomasi + ilova GPS (navigator.geolocation) */
+    function livePanel() {
+        var box = el('div', 'tg-card tg-live'); box.id = 'tg-live';
+        box.appendChild(el('h3', '', T('📍 Jonli joylashuv')));
+        var state = el('div', 'tg-muted', T('Yuklanmoqda...')); state.id = 'tg-live-state'; box.appendChild(state);
+        var steps = el('ol', 'tg-steps'); [T('Telegram chatida 📎 → Joylashuv'), T('«Jonli joylashuvni ulashish» → 8 soat'), T("Yoki quyidagi tugma bilan ilovadan GPS yuboring")].forEach(function (s) { steps.appendChild(el('li', '', s)); }); box.appendChild(steps);
+        var gps = el('div', 'tg-gps'); gps.appendChild(el('span', 'tg-muted', T('Ilovadan GPS yuborish'))); var tgl = el('button', 'tg-btn', T('Yoqish')); tgl.type = 'button'; tgl.id = 'tg-gps-toggle'; gps.appendChild(tgl); box.appendChild(gps);
+        api('GET', '/tracking/active').then(function (act) {
+            if (!act.length) { state.textContent = T("Hozir yo'ldagi yukingiz yo'q. Yuk yo'lga chiqqach botdan yo'riqnoma keladi."); tgl.disabled = true; return; }
+            var a = act[0]; var st = a.live.status; state.replaceChildren(); state.appendChild(chip(st === 'LIVE' ? T('Jonli') : st === 'SIGNAL_LOST' ? T('Aloqa uzildi') : T('Signal kutilmoqda'), st === 'LIVE' ? 'green' : st === 'SIGNAL_LOST' ? 'red' : 'gold'));
+            state.appendChild(document.createTextNode(' ' + a.cargoName));
+            if (st === 'SIGNAL_LOST') { var w = el('div', 'tg-muted', T("Aloqa vaqtincha uzildi, oxirgi nuqta saqlandi")); state.appendChild(w); }
+            var on = S.gps.watch !== null; tgl.textContent = on ? T("To'xtatish") : T('Yoqish');
+            tgl.onclick = function () { if (S.gps.watch !== null) { stopGps(); tgl.textContent = T('Yoqish'); toast(T("GPS yuborish to'xtatildi")); } else if (startGps(a.id)) { tgl.textContent = T("To'xtatish"); toast(T('GPS yuborilmoqda')); } };
+        }).catch(function () { state.textContent = T("Ma'lumotni yuklab bo'lmadi"); });
+        return box;
+    }
+    function startGps(shipmentId) {
+        if (!navigator.geolocation) { toast(T('Brauzer GPS ni qo\'llamaydi')); return false; }
+        S.gps.shipmentId = shipmentId;
+        S.gps.watch = navigator.geolocation.watchPosition(function (pos) {
+            var now = Date.now(); if (now - S.gps.last < 10000) return; S.gps.last = now;
+            var c = pos.coords; var body = { lat: c.latitude, lng: c.longitude, timestamp: new Date(pos.timestamp || now).toISOString() };
+            if (Number.isFinite(c.speed) && c.speed >= 0) body.speedKmh = Math.min(300, Math.round(c.speed * 3.6 * 10) / 10); if (Number.isFinite(c.accuracy)) body.accuracyM = c.accuracy;
+            api('POST', '/shipments/' + S.gps.shipmentId + '/location', body).catch(function () { /* keyingi nuqta yuboriladi */ });
+        }, function () { toast(T('GPS ruxsati berilmadi')); stopGps(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+        return true;
+    }
+    function stopGps() { if (S.gps.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(S.gps.watch); S.gps.watch = null; }
+
+    async function renderMyShipments(v) {
+        v.appendChild(head(T('Yuklarim'), T("Buyurtmalaringiz bo'yicha yuk tashish holati")));
+        var list = el('div', 'tg-grid'); v.appendChild(list);
+        try {
+            var items = await api('GET', '/shipments/mine');
+            if (!items.length) return list.replaceChildren(empty(T("Hozircha yuklar yo'q")));
+            list.replaceChildren.apply(list, items.map(function (s) {
+                var c = el('article', 'tg-card'); var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', s.cargoName)); var st = STATUS[s.status] || [s.status, '']; r.appendChild(chip(T(st[0]), st[1])); c.appendChild(r);
+                c.appendChild(el('div', 'tg-muted', s.origin.region + ' → ' + s.destination.region + ' · ' + kg(s.weightKg))); return c;
+            }));
+        } catch (e) { list.replaceChildren(failed(function () { go('loads'); })); }
+    }
+
+    // =========================================================
+    // 3-TAB: FAOL BITIMLAR VA JONLI XARITA (Tracking & Escrow)
+    // =========================================================
+    async function renderDeals() {
+        var v = $('tg-view'); v.replaceChildren();
+        v.appendChild(head(T('Faol bitimlar'), T("Yo'ldagi yuklarni jonli kuzating, yetib kelganda PIN-kod bilan tasdiqlang")));
+        var wrap = el('div'); v.appendChild(wrap);
+        try {
+            var role = S.user.role; var jobs = [api('GET', '/tracking/active')];
+            if (role === 'MARKET') jobs.push(api('GET', '/bookings/mine')); if (role !== 'MARKET') jobs.push(api('GET', '/shipments/mine'));
+            var res = await Promise.all(jobs); var active = res[0], other = res[1] || [];
+            var any = false;
+            if (role === 'MARKET') {
+                var pending = other.filter(function (b) { return b.status === 'APPROVED' && b.payment && b.payment.status === 'PENDING'; });
+                pending.forEach(function (b) { any = true; wrap.appendChild(payCard(b)); });
+            } else {
+                other.filter(function (s) { return s.status === 'LOADING'; }).forEach(function (s) { any = true; wrap.appendChild(loadingCard(s)); });
+            }
+            active.forEach(function (a, i) { any = true; wrap.appendChild(dealCard(a, i === 0)); });
+            if (!any) wrap.appendChild(empty(T("Hozir faol bitim yo'q")));
+        } catch (e) { wrap.replaceChildren(failed(function () { go('deals'); })); }
+    }
+    function payCard(b) {
+        var c = el('article', 'tg-card'); c.dataset.booking = b.id;
+        var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', b.product.name)); r.appendChild(chip(T("Escrow'ga to'lash kerak"), 'gold')); c.appendChild(r);
+        var total = b.breakdown && b.breakdown.totalPrice ? b.breakdown.totalPrice : b.totalPrice;
+        c.appendChild(el('div', 'tg-muted', kg(b.quantityKg) + ' · ' + b.farmer.farmName)); var k = el('div', 'tg-row'); k.style.margin = '.5rem 0'; k.appendChild(el('span', 'tg-muted', T("To'lov summasi"))); k.appendChild(el('span', 'tg-price', money(total))); c.appendChild(k);
+        var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); btn.type = 'button'; btn.dataset.pay = b.id; btn.appendChild(svg(ICON.shield)); btn.appendChild(el('span', '', T("Escrow'ga to'lash")));
+        btn.onclick = async function () { btn.disabled = true; try { await api('POST', '/payments/init', { bookingId: b.id }); haptic('success'); toast(T("Pul Escrow'da ushlab turiladi")); go('deals'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } };
+        c.appendChild(btn); return c;
+    }
+    function pinInput(onValid) {
+        var pin = input('text', '••••', { id: 'tg-pin-' + Math.random().toString(36).slice(2, 6), inputMode: 'numeric', maxLength: 4, autocomplete: 'one-time-code' }); pin.className += ' tg-pin-in'; pin.dataset.pin = '1';
+        pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); onValid(pin.value.length === 4 ? pin.value : null); });
+        return pin;
+    }
+    function loadingCard(s) {
+        var c = el('article', 'tg-card'); c.dataset.shipment = s.id;
+        var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', s.cargoName)); r.appendChild(chip(T('Yuklanmoqda'), 'gold')); c.appendChild(r);
+        c.appendChild(el('div', 'tg-muted', s.origin.region + ' → ' + s.destination.region + ' · ' + kg(s.weightKg)));
+        if (S.user.role === 'DRIVER' && s.pin && s.pin.pickup) { c.appendChild(el('div', 'tg-muted', T('Yuklash PIN-kodingiz (fermerga ayting)'))); c.appendChild(el('div', 'tg-pin', s.pin.pickup)); }
+        if (S.user.role === 'FARMER') {
+            c.appendChild(el('div', 'tg-muted', T("Yuklashdan oldin haydovchidan 4 xonali PIN-kodni so'rang"))); var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('PIN bilan yuklashni tasdiqlash')); btn.type = 'button'; btn.disabled = true;
+            var fn = async function (pin) { btn.disabled = true; Main.progress(true); try { await api('POST', '/shipments/' + s.id + '/confirm-pickup', { pin: pin }); haptic('success'); toast(T("Yuk yo'lga chiqdi")); Main.clear(); go('deals'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } Main.progress(false); };
+            var cur = null; var pinEl = pinInput(function (p) { cur = p; btn.disabled = !p; if (p) Main.set(T('✅ PIN bilan tasdiqlash'), function () { fn(cur); }); else Main.clear(); }); btn.onclick = function () { if (cur) fn(cur); };
+            c.appendChild(pinEl); c.appendChild(btn);
+        }
+        return c;
+    }
+    function dealCard(a, expanded) {
+        var c = el('article', 'tg-card'); c.dataset.shipment = a.id;
+        var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', a.cargoName)); r.appendChild(chip(T("Yo'lda"), 'green')); c.appendChild(r);
+        c.appendChild(el('div', 'tg-muted', a.origin.region + ' → ' + a.destination.region + ' · ' + kg(a.weightKg) + (a.driver ? ' · ' + a.driver.name + ' (' + a.driver.plate + ')' : '')));
+        var mapHost = el('div'); mapHost.style.marginTop = '.7rem'; c.appendChild(mapHost);
+        function openMap() { var m = new window.LiveTrackingMap(mapHost, { shipmentId: a.id, apiBase: API, getToken: function () { return S.token; }, t: T, height: 260 }); S.maps.push(m); m.start(); }
+        if (expanded) openMap(); else { var open = el('button', 'tg-btn tg-btn-block', T('Xaritada kuzatish')); open.type = 'button'; open.dataset.map = a.id; open.onclick = function () { open.remove(); openMap(); }; mapHost.appendChild(open); }
+        if (S.user.role === 'MARKET' && a.deliveryPin) { var box = el('div', 'tg-card'); box.style.margin = '.8rem 0 0'; box.appendChild(el('div', 'tg-muted', T('Qabul PIN-kodingiz (yuk yetib kelganda haydovchiga ayting)'))); box.appendChild(el('div', 'tg-pin', a.deliveryPin)); c.appendChild(box); }
+        if (S.user.role === 'DRIVER') {
+            var hint = el('div', 'tg-muted', T("Yuk yetib kelganda marketdan 4 xonali qabul PIN-kodini oling")); hint.style.marginTop = '.8rem'; c.appendChild(hint);
+            var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); btn.type = 'button'; btn.disabled = true; btn.dataset.deliver = a.id; btn.appendChild(svg(ICON.shield)); btn.appendChild(el('span', '', T("Yetkazdim — Escrow'ni yechish")));
+            var cur = null; var go2 = async function (pin) {
+                btn.disabled = true; Main.progress(true);
+                try { await api('POST', '/shipments/' + a.id + '/deliver', { pin: pin }); haptic('success'); toast(T("Yuk topshirildi. Escrow puli chiqarildi.")); Main.clear(); go('deals'); }
+                catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; }
+                Main.progress(false);
+            };
+            var pinEl = pinInput(function (p) { cur = p; btn.disabled = !p; if (p) Main.set(T("✅ PIN bilan tasdiqlash (Escrow)"), function () { go2(cur); }); else Main.clear(); });
+            btn.onclick = function () { if (cur) go2(cur); };
+            pinEl.style.marginTop = '.5rem'; c.appendChild(pinEl); c.appendChild(btn);
+        }
+        return c;
+    }
+
+    // =========================================================
+    // 4-TAB: KABINET VA BOZOR NARXLARI
+    // =========================================================
+    async function renderMe() {
+        var v = $('tg-view'); v.replaceChildren(); var u = S.user;
+        v.appendChild(head(T('Kabinet')));
+        var prof = el('div', 'tg-card tg-col'); var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', u.fullName)); r.appendChild(chip(T(roleLabel(u.role)), 'green')); prof.appendChild(r); prof.appendChild(el('div', 'tg-muted', u.phone || ''));
+        var kv = el('div', 'tg-kv'); kv.id = 'tg-kv'; prof.appendChild(kv); v.appendChild(prof);
+        function kvAdd(label, value, id) { var d = el('div'); d.appendChild(el('b', '', label)); var s = el('span', '', value); if (id) s.id = id; d.appendChild(s); kv.appendChild(d); return s; }
+        var bal = kvAdd(balanceLabel(u.role), '…', 'tg-balance'); var rate = kvAdd(T('Oylik reyting'), '…', 'tg-rating');
+        balance(u).then(function (t) { bal.textContent = t; }).catch(function () { bal.textContent = '—'; });
+        if (['FARMER', 'DRIVER', 'MARKET'].indexOf(u.role) !== -1) api('GET', '/leaderboard/me').then(function (m) { rate.textContent = m.rank ? '#' + m.rank + ' · ' + m.value + ' ' + (m.unit === 'km' ? 'km' : T('tonna')) : T("Hali natija yo'q"); }).catch(function () { rate.textContent = '—'; }); else rate.textContent = '—';
+
+        var pc = el('div', 'tg-card'); pc.appendChild(el('h3', '', T('Bugungi bozor narxlari'))); pc.appendChild(el('p', 'tg-muted', T("Bozorlar bo'yicha o'rtacha narx (so'm/kg)"))); var pl = el('div'); pl.id = 'tg-prices'; pl.appendChild(el('div', 'tg-skel')); pc.appendChild(pl); v.appendChild(pc);
+        api('GET', '/market-prices').then(function (rows) {
+            var by = {}; rows.forEach(function (x) { var k = x.productName; (by[k] = by[k] || []).push(x); });
+            var names = Object.keys(by).sort().slice(0, 12); pl.replaceChildren();
+            if (!names.length) return pl.appendChild(empty(T("Narxlar hali kiritilmagan")));
+            names.forEach(function (n) {
+                var arr = by[n], avg = Math.round(arr.reduce(function (s, x) { return s + Number(x.priceToday); }, 0) / arr.length), prev = Math.round(arr.reduce(function (s, x) { return s + Number(x.priceYesterday); }, 0) / arr.length);
+                var row = el('div', 'tg-price-row'); row.appendChild(el('span', '', n)); var right = el('span'); var d = avg - prev; var tr = el('span', d > 0 ? 'tg-up' : d < 0 ? 'tg-down' : 'tg-flat', (d > 0 ? '▲ ' : d < 0 ? '▼ ' : '• ')); right.appendChild(tr); right.appendChild(el('b', '', Number(avg).toLocaleString('ru-RU'))); row.appendChild(right); pl.appendChild(row);
+            });
+        }).catch(function () { pl.replaceChildren(failed(function () { go('me'); })); });
+
+        var lc = el('div', 'tg-card'); lc.appendChild(el('h3', '', T('Til'))); var lg = el('div', 'tg-lang'); lg.style.marginTop = '.6rem';
+        [['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']].forEach(function (l) { var b = el('button', 'tg-seg', l[1]); b.type = 'button'; b.dataset.lang = l[0]; b.setAttribute('aria-pressed', String(lang() === l[0])); b.onclick = function () { if (window.I18N) I18N.setLang(l[0]); }; lg.appendChild(b); });
+        lc.appendChild(lg); v.appendChild(lc);
+        if (!(tg && tg.initData)) { var out = el('button', 'tg-btn tg-btn-block', T('Chiqish')); out.type = 'button'; out.onclick = function () { sessionStorage.removeItem('tg_token'); S.token = null; showLogin(); }; v.appendChild(out); }
+    }
+    function balanceLabel(role) { return role === 'DRIVER' ? T('Ishlab topilgan') : role === 'FARMER' ? T("Hisobga tushgan") : T("Escrow'da"); }
+    async function balance(u) {
+        if (u.role === 'DRIVER') { var s = await api('GET', '/shipments/mine'); return money(s.filter(function (x) { return x.status === 'DELIVERED'; }).reduce(function (a, x) { return a + (x.agreedDeliveryFee || (x.price && x.price.deliveryFee) || 0); }, 0)); }
+        var p = await api('GET', '/payments');
+        if (u.role === 'FARMER') return money(p.filter(function (x) { return x.status === 'RELEASED'; }).reduce(function (a, x) { return a + Number(x.farmerShare !== undefined ? x.farmerShare : x.amount || 0); }, 0));
+        return money(p.filter(function (x) { return x.status === 'HELD'; }).reduce(function (a, x) { return a + Number(x.totalPrice !== undefined ? x.totalPrice : x.amount || 0); }, 0));
+    }
+
+    // ---------- Til o'zgarganda joriy bo'lim qayta chiziladi ----------
+    document.addEventListener('i18n:change', function () {
+        if (!S.user) { if ($('tg-login-form')) showLogin(); return; }
+        var tabs = $('tg-tabs'); tabs.querySelectorAll('.tg-tab').forEach(function (b, i) { b.querySelector('span').textContent = T(TABS[i][2]); });
+        $('tg-who').textContent = S.user.fullName + ' · ' + T(roleLabel(S.user.role));
+        if ($('tg-sheet').hidden) go(S.tab);
+        if (document.documentElement.lang !== lang()) document.documentElement.lang = lang();
+    });
+
+    // ---------- Ishga tushirish ----------
+    async function boot() {
+        if (window.I18N && I18N.init) I18N.init();
+        if (tg) {
+            try { tg.ready(); tg.expand(); if (tg.setHeaderColor) tg.setHeaderColor('#F7F5EE'); if (tg.setBackgroundColor) tg.setBackgroundColor('#F7F5EE'); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) { /* eski versiya */ }
+            if (tg.colorScheme === 'dark') document.documentElement.dataset.theme = 'dark';
+            // Birinchi tashrif: Telegram foydalanuvchi tili emas — standart O'zbekcha (foydalanuvchi o'zi tanlagan til saqlanadi)
+        }
+        S.token = sessionStorage.getItem('tg_token');
+        if (tg && tg.initData) {
+            try { var r = await authInit(); if (!r.linked) showUnlinked(r.telegramUser); return; }
+            catch (e) { if (e.status === 401) { showLogin(T("Telegram imzosi yaroqsiz yoki eskirgan. Ilovani Telegram'dan qayta oching.")); return; } if (S.token && S.user) return; showLogin(errMsg(e)); return; }
+        }
+        if (S.token) { try { var me = await api('GET', '/profile'); S.user = me.user || me; if (!S.user.role) throw new Error('x'); enter(); return; } catch (e) { S.token = null; } }
+        showLogin();
+    }
+    window.TgApp = { state: S, go: go, boot: boot, api: api };
+    boot();
+})();

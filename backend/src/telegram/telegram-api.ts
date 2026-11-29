@@ -1,8 +1,27 @@
 export const TELEGRAM_API = 'TELEGRAM_API_ADAPTER';
 
 /** Inline tugma: callback (bot ichida tezkor amal) yoki url (https). */
-export interface TelegramButton { text: string; callback?: string; url?: string }
+export interface TelegramButton { text: string; callback?: string; url?: string; /** Telegram Mini App (Web App) manzili (https) */ webApp?: string }
 export type TelegramKeyboard = TelegramButton[][];
+
+/** Javob (pastki) klaviatura tugmasi: kontakt/joylashuv so'rash yoki Mini App ochish */
+export interface TelegramReplyButton { text: string; requestContact?: boolean; requestLocation?: boolean; webApp?: string }
+/** 'remove' — pastki klaviaturani olib tashlaydi */
+export type TelegramReplyKeyboard = TelegramReplyButton[][] | 'remove';
+
+/** Telegram Location obyekti (jonli joylashuvda live_period va heading ham keladi) */
+export interface TelegramLocation { latitude: number; longitude: number; horizontal_accuracy?: number; live_period?: number; heading?: number; proximity_alert_radius?: number }
+export interface TelegramContact { phone_number: string; first_name?: string; user_id?: number }
+export interface TelegramMessage {
+  message_id?: number;
+  date?: number;
+  edit_date?: number;
+  from?: { id: number; is_bot?: boolean; first_name?: string };
+  text?: string;
+  contact?: TelegramContact;
+  location?: TelegramLocation;
+  chat: { id: number; type: string };
+}
 
 export interface TelegramCallbackQuery {
   id: string;
@@ -12,9 +31,13 @@ export interface TelegramCallbackQuery {
 
 export interface TelegramUpdate {
   update_id: number;
-  message?: { text?: string; chat: { id: number; type: string } };
+  message?: TelegramMessage;
+  /** Jonli joylashuv yangilanishlari shu yerda keladi (har 5–15 soniyada) */
+  edited_message?: TelegramMessage;
   callback_query?: TelegramCallbackQuery;
 }
+
+export const TELEGRAM_ALLOWED_UPDATES = ['message', 'edited_message', 'callback_query'] as const;
 
 /** Telegram Bot API xatosi (error_code: 403 = bot bloklangan, 409 = webhook/boshqa polling bilan to'qnashuv va h.k.). */
 export class TelegramApiError extends Error {
@@ -25,7 +48,9 @@ export class TelegramApiError extends Error {
 
 /** Bot bilan ishlash adapteri: testlarda soxta amalga oshirish beriladi, production'da HTTP. */
 export interface TelegramApi {
-  sendMessage(chatId: string, html: string, keyboard?: TelegramKeyboard): Promise<void>;
+  sendMessage(chatId: string, html: string, keyboard?: TelegramKeyboard, reply?: TelegramReplyKeyboard): Promise<void>;
+  /** Bot menyu tugmasi (chap pastki) Mini App'ni ochadi */
+  setMenuButton?(text: string, url: string): Promise<void>;
   /** Inline tugma bosilganda "yuklanmoqda" belgisini olib tashlaydi va ixtiyoriy qisqa xabar ko'rsatadi */
   answerCallbackQuery(id: string, text?: string, alert?: boolean): Promise<void>;
   /** Xabardagi inline tugmalarni olib tashlaydi (amal bajarilgach qayta bosilmasligi uchun) */
@@ -61,9 +86,16 @@ export class HttpTelegramApi implements TelegramApi {
     return data.result as T;
   }
 
-  async sendMessage(chatId: string, html: string, keyboard?: TelegramKeyboard): Promise<void> {
+  async sendMessage(chatId: string, html: string, keyboard?: TelegramKeyboard, reply?: TelegramReplyKeyboard): Promise<void> {
     const body: Record<string, unknown> = { chat_id: chatId, text: html, parse_mode: 'HTML', disable_web_page_preview: true };
-    if (keyboard?.length) body.reply_markup = { inline_keyboard: keyboard.map((row) => row.map((b) => (b.url ? { text: b.text, url: b.url } : { text: b.text, callback_data: b.callback }))) };
+    if (keyboard?.length) body.reply_markup = { inline_keyboard: keyboard.map((row) => row.map((b) => (b.webApp ? { text: b.text, web_app: { url: b.webApp } } : b.url ? { text: b.text, url: b.url } : { text: b.text, callback_data: b.callback }))) };
+    else if (reply === 'remove') body.reply_markup = { remove_keyboard: true };
+    else if (reply?.length) {
+      body.reply_markup = {
+        resize_keyboard: true, one_time_keyboard: false,
+        keyboard: reply.map((row) => row.map((b) => (b.webApp ? { text: b.text, web_app: { url: b.webApp } } : { text: b.text, ...(b.requestContact && { request_contact: true }), ...(b.requestLocation && { request_location: true }) }))),
+      };
+    }
     try {
       await this.call('sendMessage', body, 10_000);
     } catch (e) {
@@ -85,11 +117,15 @@ export class HttpTelegramApi implements TelegramApi {
   }
 
   async setWebhook(url: string, secret: string): Promise<void> {
-    await this.call('setWebhook', { url, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false }, 10_000);
+    await this.call('setWebhook', { url, secret_token: secret, allowed_updates: [...TELEGRAM_ALLOWED_UPDATES], drop_pending_updates: false }, 10_000);
   }
 
   getUpdates(offset: number, timeoutSec: number, signal?: AbortSignal): Promise<TelegramUpdate[]> {
-    return this.call('getUpdates', { offset, timeout: timeoutSec, allowed_updates: ['message', 'callback_query'] }, (timeoutSec + 10) * 1000, signal);
+    return this.call('getUpdates', { offset, timeout: timeoutSec, allowed_updates: [...TELEGRAM_ALLOWED_UPDATES] }, (timeoutSec + 10) * 1000, signal);
+  }
+
+  async setMenuButton(text: string, url: string): Promise<void> {
+    await this.call('setChatMenuButton', { menu_button: { type: 'web_app', text: text.slice(0, 16), web_app: { url } } }, 10_000);
   }
 
   async deleteWebhook(): Promise<void> {

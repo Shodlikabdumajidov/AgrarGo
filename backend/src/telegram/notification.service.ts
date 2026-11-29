@@ -3,7 +3,7 @@ import { Role, ShipmentStatus } from '@prisma/client';
 import { APP_ENV } from '../config/app-env.module';
 import type { AppEnv } from '../config/env.validation';
 import { PrismaService } from '../prisma/prisma.service';
-import { escapeHtml as h, TELEGRAM_API, TelegramApi, TelegramApiError, TelegramKeyboard } from './telegram-api';
+import { escapeHtml as h, TELEGRAM_API, TelegramApi, TelegramApiError, TelegramKeyboard, TelegramReplyKeyboard } from './telegram-api';
 
 const num = (n: unknown) => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
 const som = (n: unknown) => `${num(n)} so'm`;
@@ -21,6 +21,11 @@ export class NotificationService {
   constructor(private readonly prisma: PrismaService, @Inject(TELEGRAM_API) private readonly api: TelegramApi | null, @Inject(APP_ENV) private readonly env: AppEnv) {}
 
   /** «Kabinetni ochish» tugmasi: faqat https saytda (Telegram boshqa manzillarni rad etadi va xabar ketmay qolardi) */
+  /** «Mini App'ni ochish» (web_app) tugmasi: faqat https manzilda (Telegram boshqasini rad etadi) */
+  private miniApp(label = '🗺 AgrarGo ilovasini ochish'): TelegramKeyboard {
+    return /^https:\/\//.test(this.env.WEBAPP_URL) ? [[{ text: label, webApp: this.env.WEBAPP_URL }]] : [];
+  }
+
   private web(label = '📲 Kabinetni ochish'): TelegramKeyboard {
     return /^https:\/\//.test(this.env.TELEGRAM_WEB_URL) ? [[{ text: label, url: this.env.TELEGRAM_WEB_URL }]] : [];
   }
@@ -39,13 +44,13 @@ export class NotificationService {
   }
 
   /** Ulangan va faol foydalanuvchilarga (takrorlarsiz) yuboradi; bot bloklangan chat avtomatik uziladi. */
-  private async sendTo(userIds: (string | null | undefined)[], text: string, keyboard?: TelegramKeyboard) {
+  private async sendTo(userIds: (string | null | undefined)[], text: string, keyboard?: TelegramKeyboard, reply?: TelegramReplyKeyboard) {
     const ids = [...new Set(userIds.filter((x): x is string => !!x))];
     if (!ids.length) return;
     const users = await this.prisma.user.findMany({ where: { id: { in: ids }, isActive: true, telegramChatId: { not: null } }, select: { id: true, telegramChatId: true } });
     await Promise.allSettled(users.map(async (u) => {
       try {
-        await this.api!.sendMessage(u.telegramChatId!, text, keyboard?.length ? keyboard : undefined);
+        await this.api!.sendMessage(u.telegramChatId!, text, keyboard?.length ? keyboard : undefined, reply);
       } catch (e) {
         if (e instanceof TelegramApiError && (e.code === 403 || (e.code === 400 && /chat not found/i.test(e.description)))) {
           await this.prisma.user.updateMany({ where: { id: u.id, telegramChatId: u.telegramChatId }, data: { telegramChatId: null, telegramLinkedAt: null } });
@@ -185,6 +190,7 @@ ${h(o.product.farmer.farmName)} «${h(o.product.name)}» bo'yicha taklifingizni 
       const wh = s.warehouseOrderId ? ' (omborxona buyurtmasi)' : '';
       const dispatchers = s.warehouseOrderId ? await this.dispatchers() : [];
       if (status === ShipmentStatus.IN_TRANSIT) {
+        await this.departureGuide(shipmentId, s.cargoName).catch((e) => this.logger.warn(`departureGuide: ${String(e?.message ?? e).slice(0, 120)}`));
         const base = `🚚 <b>Yuk yo'lga chiqdi</b>${wh}\n${cargo}. Manzil: ${h(s.destRegion)}.${drv}`;
         // Market: qabul PIN-kodi (yetib kelganda haydovchiga aytiladi) + xarita
         const pin = s.bookingId && s.deliveryPin ? `\n\n🔑 <b>Qabul PIN-kodingiz: ${s.deliveryPin}</b>\nYuk yetib kelganda shu kodni haydovchiga ayting. Boshqa hech kimga bermang.` : '';
@@ -194,6 +200,44 @@ ${h(o.product.farmer.farmName)} «${h(o.product.name)}» bo'yicha taklifingizni 
         await this.sendTo([s.market.userId], `📍 <b>Yuk manzilga yetib keldi</b>${wh}\n${cargo}. ${h(s.destRegion)}${s.destDistrict ? ', ' + h(s.destDistrict) : ''}.${drv}\nYuk yetkazildi: iltimos, qabul qiling; to'lov (Escrow) fermer va haydovchiga o'tkaziladi.`, this.web());
         await this.sendTo([s.farmer.userId, ...dispatchers], `📦 <b>Yuk yetkazildi</b>${wh}\n${cargo}.${drv}`);
       }
+    });
+  }
+
+  /**
+   * Haydovchi yo'lga chiqdi (yuk IN_TRANSIT): Telegram'da Live Location yo'riqnomasi va «📍 Jonli joylashuvni ulashish» tugmasi.
+   * Telegram jonli joylashuvni faqat chat menyusi (📎 → Joylashuv) orqali beradi; pastki tugma bir martalik joriy nuqtani yuboradi
+   * (u ham kuzatuvga yoziladi), shuning uchun ikkalasi tushuntiriladi.
+   */
+  private async departureGuide(shipmentId: string, cargoName: string) {
+    const s = await this.prisma.shipment.findUnique({ where: { id: shipmentId }, select: { destRegion: true, destDistrict: true, driver: { select: { userId: true } } } });
+    if (!s?.driver) return;
+    const to = `${h(s.destRegion)}${s.destDistrict ? ', ' + h(s.destDistrict) : ''}`;
+    const text = [
+      `📍 <b>Jonli joylashuvni ulashing</b>`,
+      `«${h(cargoName)}» yo'lga chiqdi → ${to}.`,
+      '',
+      'Mijoz sizni xaritada kuzatishi uchun:',
+      '1) 📎 (qisqich) → <b>Joylashuv</b> (Location)',
+      '2) <b>Jonli joylashuvni ulashish</b> (Share My Live Location)',
+      '3) Muddat: <b>8 soat</b>',
+      '',
+      `Quyidagi tugma joriy nuqtani bir marta yuboradi. Joylashuv ${this.env.TRACKING_SIGNAL_LOST_MINUTES} daqiqa yangilanmasa, "aloqa uzildi" deb belgilanadi.`,
+    ].join('\n');
+    // Telegram bitta xabarga bitta klaviatura beradi: pastki tugma (joylashuv) shu yerda, Mini App — bot menyu tugmasida va /start da
+    await this.sendTo([s.driver.userId], text, undefined, [[{ text: '📍 Jonli joylashuvni ulashish (Live Location)', requestLocation: true }]]);
+  }
+
+  /** Jonli signal TRACKING_SIGNAL_LOST_MINUTES davomida kelmadi: haydovchi, fermer va market xabardor qilinadi */
+  signalLost(shipmentId: string) {
+    this.run(async () => {
+      const s = await this.prisma.shipment.findUnique({
+        where: { id: shipmentId },
+        select: { cargoName: true, farmer: { select: { userId: true } }, market: { select: { userId: true } }, driver: { select: { userId: true } } },
+      });
+      if (!s) return;
+      const note = [`⚠️ <b>Aloqa vaqtincha uzildi, oxirgi nuqta saqlandi</b>`, `«${h(s.cargoName)}» yuki bo'yicha jonli joylashuv ${this.env.TRACKING_SIGNAL_LOST_MINUTES} daqiqadan beri yangilanmadi.`].join('\n');
+      await this.sendTo([s.market.userId, s.farmer.userId], note, this.web("🗺 Oxirgi nuqtani ko'rish"));
+      await this.sendTo([s.driver?.userId], `${note}\nInternetni tekshiring va jonli joylashuvni qayta ulashing: 📎 → Joylashuv → Jonli joylashuvni ulashish.`, this.miniApp());
     });
   }
 

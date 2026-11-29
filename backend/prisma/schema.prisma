@@ -128,6 +128,7 @@ model Driver {
   shipments       Shipment[]
   bids            ShipmentBid[]
   locationLogs    LocationLog[]
+  trackings       ShipmentTracking[]
   warehouseOrders WarehouseOrder[]
   posts           DriverPost[]
   // Shahar ichi kuryeri rejimi: yoqilgan bo'lsa shu Hub'ning chakana buyurtmalarini yetkazadi
@@ -382,6 +383,7 @@ model Shipment {
   lastLocationAt     DateTime?
   lastLocationSource LocationSource?
   locationLogs       LocationLog[]
+  tracking           ShipmentTracking?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1545,4 +1547,35 @@ model AgroNews {
   @@index([isActive, publishedAt])
   @@index([category])
   @@index([region])
+}
+
+/// Jonli kuzatuv holati
+enum TrackingStatus {
+  LIVE // signal kelmoqda
+  SIGNAL_LOST // TRACKING_SIGNAL_LOST_MINUTES davomida yangilanmadi: aloqa vaqtincha uzildi, oxirgi nuqta saqlandi
+  ENDED // yuk yetkazildi / bekor qilindi
+}
+
+/// Har bir yuk (order) uchun OXIRGI jonli nuqta (Telegram Live Location yoki ilova GPS). Tarix — LocationLog'da.
+model ShipmentTracking {
+  id          String         @id @default(uuid())
+  shipmentId  String         @unique
+  shipment    Shipment       @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  driverId    String
+  driver      Driver         @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  lat         Float
+  lng         Float
+  speedKmh    Float?
+  heading     Int? // 1..360 daraja (Telegram live location)
+  accuracyM   Float?
+  livePeriod  Int? // Telegram jonli joylashuv muddati (soniya)
+  source      String         @default("app") // 'telegram' | 'app'
+  status      TrackingStatus @default(LIVE)
+  startedAt   DateTime       @default(now())
+  /// Oxirgi koordinata kelgan vaqt (signal yo'qolishi shunga qarab aniqlanadi)
+  updatedAt   DateTime
+  lostAt      DateTime?
+
+  @@index([status, updatedAt])
+  @@index([driverId])
 }

@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma, Role } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
@@ -7,6 +7,7 @@ import { publicUser } from '../common/public-user';
 import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
 import { PrismaService } from '../prisma/prisma.service';
+import { verifyInitData } from '../telegram/webapp-auth';
 import { OTP_REQUIRED_MESSAGE, PhoneOtpService } from './password/phone-otp.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterBaseDto } from './dto/register-base.dto';
@@ -72,6 +73,22 @@ export class AuthService {
       );
     }
     return this.buildResponse(user);
+  }
+
+  /**
+   * Telegram Mini App: parolsiz avtorizatsiya. initData imzosi (HMAC-SHA256, bot tokeni bilan) va muddati MAJBURIY tekshiriladi.
+   * Telegram akkaunti AgrarGo foydalanuvchisiga ulangan bo'lsa JWT beriladi; ulanmagan bo'lsa `linked: false` (imzo to'g'ri, lekin akkaunt yo'q).
+   */
+  async loginByTelegramInitData(initData: string) {
+    if (!this.env.TELEGRAM_BOT_TOKEN) throw new ServiceUnavailableException('Telegram bot hozircha sozlanmagan');
+    const r = verifyInitData(initData, this.env.TELEGRAM_BOT_TOKEN, this.env.WEBAPP_AUTH_MAX_AGE_SEC);
+    if (!r.ok) throw new UnauthorizedException('Telegram initData yaroqsiz yoki eskirgan');
+    const user = await this.prisma.user.findUnique({ where: { telegramChatId: String(r.user.id) }, include: USER_WITH_PROFILES });
+    if (!user || !user.isActive) {
+      return { linked: false as const, telegramUser: { id: r.user.id, firstName: r.user.first_name ?? '', languageCode: r.user.language_code ?? null }, botUsername: this.env.TELEGRAM_BOT_USERNAME };
+    }
+    if (user.bannedAt) throw new UnauthorizedException(`Akkauntingiz qizil yulduzchalar (${user.penaltyPoints}/5) sababli BANNED qilindi`);
+    return { linked: true as const, ...this.buildResponse(user) };
   }
 
   private async register(role: Role, base: RegisterBaseDto, profile: RoleProfile) {
