@@ -12,7 +12,7 @@ const SAGE=/84a99b|84a59d|132,\s*169,\s*155/i;
   const reg=async(kind,body)=>{ const r=await call('/auth/'+kind+'/register',body); if(!r.body.accessToken) throw new Error('register '+kind+' '+JSON.stringify(r.body)); return {token:r.body.accessToken,user:r.body.user,phone:body.phone}; };
   const users={ FARMER:await reg('farmer',{phone:rnd(),password:PW,fullName:'Sardor Fermerov',farmName:'Agro BR',region:'Samarqand',district:'Siyob',address:'Dehqon 5'}),
     MARKET:await reg('market',{phone:rnd(),password:PW,fullName:'Mirzo Marketov',companyName:'Mkt BR',region:'Toshkent shahri',district:'Chilonzor',address:'Bunyodkor 12'}),
-    DRIVER:await reg('driver',{phone:rnd(),password:PW,fullName:'Hamid Haydov',vehicleType:'Isuzu',plateNumber:'01A777BR',capacityKg:30000,region:'Samarqand'}) };
+    DRIVER:await reg('driver',{phone:rnd(),password:PW,fullName:'Hamid Haydov',vehicleType:'Isuzu',plateNumber:'01A'+(100+Math.floor(Math.random()*800))+'BR',capacityKg:30000,region:'Samarqand'}) };
   const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'}); const css=fs.readFileSync('tw.css','utf8');
   const open=async(vw,vh,{theme='light',lang=null,phone=null,url='index.html',tgId=null,tgScheme='dark'}={})=>{
     const ctx=await b.newContext({locale:'uz-UZ',viewport:{width:vw,height:vh},serviceWorkers:'block'}); const pg=await ctx.newPage(); pg.errs=[]; pg.on('pageerror',e=>pg.errs.push(e.message)); pg.ctx=ctx;
