@@ -116,10 +116,12 @@ html[data-theme="dark"] .tg-chip-gold { background: rgba(251,191,36,.15); color:
 .tg-rh .cs-card.is-prev { transform: translateX(-74%) scale(.85); opacity: .7; z-index: 2; }
 .tg-rh .cs-card.is-next { transform: translateX(74%) scale(.85); opacity: .7; z-index: 2; }
 .tg-rh .cs-card:focus-visible { outline: 3px solid #16DD11; outline-offset: 2px; border-radius: 1rem; }
-.tg-rh .cs-ctrl { display: flex; justify-content: center; margin-top: .8rem; }
-.tg-rh .cs-dots { display: flex; gap: .4rem; }
-.tg-rh .cs-dot { width: .55rem; height: .55rem; padding: 0; border: 0; border-radius: 9999px; background: rgba(99,110,114,.35); transition: width .3s ease, background-color .3s ease; }
-.tg-rh .cs-dot.on { width: 1.5rem; background: #16DD11; }
+.tg-rh .cs-ctrl { display: flex; justify-content: center; margin-top: .1rem; }
+.tg-rh .cs-dots { display: flex; gap: 0; }
+/* Nuqta: ko'rinishi kichik (8px), bosish maydoni 44x44 */
+.tg-rh .cs-dot { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; }
+.tg-rh .cs-dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 9999px; background: rgba(99,110,114,.35); transition: width .3s ease, margin .3s ease, background-color .3s ease; }
+.tg-rh .cs-dot.on::after { width: 24px; margin-left: -12px; background: #16DD11; }
 h2.tg-rh-title { margin: 0 auto; font-size: 24px; line-height: 1.25; font-weight: 800; letter-spacing: -0.025em; color: #111827; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 html[data-theme="dark"] h2.tg-rh-title { color: #f8fafc; }
 .tg-rh-sub { margin: .55rem auto 0; max-width: 34ch; font-size: .88rem; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
