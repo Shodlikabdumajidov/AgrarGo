@@ -106,3 +106,4 @@ html[data-theme="light"] #nav-search > div:first-child:focus-within { box-shadow
 .nw-all { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; padding: .75rem 1.6rem; border: 0; border-radius: 9999px; font-weight: 800; font-size: .95rem; cursor: pointer; font-family: inherit; max-width: 100%; text-align: center; transition: background-color .15s ease, transform .15s ease; }
 .nw-all:hover { transform: translateY(-1px); }
 .nw-all i { transition: transform .2s ease; } .nw-all:hover i { transform: translateX(3px); }
+.cs-cta, #cs-cta { font-weight: 800 !important; }
