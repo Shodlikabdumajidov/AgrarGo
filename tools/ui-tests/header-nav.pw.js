@@ -23,7 +23,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;}
   { const pg=await open(1280,800,{lang:'ru',locale:'uz-UZ'}); ok(await pg.evaluate(()=>I18N.lang)==='ru','a language the user chose (localStorage) is kept'); await pg.ctx.close(); }
   { const pg=await open(1280,800); await pg.evaluate(()=>I18N.setLang('en')); await pg.reload(); await pg.waitForTimeout(2500); ok(await pg.evaluate(()=>I18N.lang)==='en','chosen language survives a reload'); await pg.ctx.close(); }
 
-  // 2-3. Desktop header: bitta qator, ustma-ust tushmaydi, qidiruv 180-380px, o'ng tugmalar siqilmaydi (UZ / RU / EN da ham)
+  // 2-3. Desktop header: bitta qator, ustma-ust tushmaydi, qidiruv 140-320px, o'ng tugmalar siqilmaydi (UZ / RU / EN da ham)
   for(const vw of [1024,1180,1280,1440,1920]) for(const lang of ['uz','ru','en']){ const L=`[${vw}px ${lang}]`; const pg=await open(vw,900,{lang});
     const g={}; for(const [k,s] of [['burger','#nav-left button'],['logo','#logo-link'],['search','#nav-search'],['input','#market-search'],['sbtn','#market-search-btn'],['dd','#dropdown-btn'],['lang','#lang-btn'],['theme','#theme-toggle'],['filters','#nav-right button[onclick*="scrollToMarket"]'],['post','#nav-post-ad'],['auth','#auth-nav-btn'],['nav','#main-nav']]) g[k]=await rect(pg,s);
     ok(Object.entries(g).every(([k,v])=>v),L+' all header items are visible: '+Object.entries(g).filter(([k,v])=>!v).map(x=>x[0]).join(','));
@@ -34,12 +34,12 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;}
     ok(ov.length===0,L+' no overlaps '+JSON.stringify(ov));
     ok(g.search.r<=g.lang.l-4,L+' search bar ends before the language button (gap '+Math.round(g.lang.l-g.search.r)+'px)');
     ok(g.sbtn.r<=g.search.r+1&&g.sbtn.l>=g.input.r-1&&g.sbtn.r<=g.lang.l,L+' yellow search button stays inside the search box, never reaches the language switch');
-    ok(g.search.w>=179&&g.search.w<=381,L+' search width 180-380px ('+Math.round(g.search.w)+')');
+    ok(g.search.w>=139&&g.search.w<=321,L+' search width 140-320px ('+Math.round(g.search.w)+')');
     ok(items.every(([k,r])=>r.l>=0&&r.r<=vw),L+' nothing is clipped by the viewport'); ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),L+' no horizontal scroll');
     const gaps=[g.lang.l-g.search.r].concat([[g.lang,g.theme],[g.theme,g.filters],[g.filters,g.post],[g.post,g.auth]].map(([a,c])=>c.l-a.r)); ok(gaps.slice(1).every(x=>x>=8&&x<=16),L+' 12px spacing between the right-hand buttons ('+gaps.slice(1).map(x=>Math.round(x)).join(',')+')');
     const fl=await pg.evaluate(()=>['#lang-switch','#theme-toggle','#nav-right button[onclick*="scrollToMarket"]','#nav-post-ad','#auth-nav-btn'].map(s=>{const e=document.querySelector(s); return getComputedStyle(e.closest('#nav-right > *')||e).flexShrink;})); ok(fl.every(x=>x==='0'),L+' right-hand controls have flex-shrink: 0');
     const nav=await pg.evaluate(()=>{const n=document.querySelector('#main-nav > div'),c=getComputedStyle(n); const s=getComputedStyle(document.getElementById('nav-search')); return {d:c.display,ai:c.alignItems,gap:c.columnGap,fd:c.flexDirection,fl:s.flexGrow,mn:s.minWidth,mx:s.maxWidth};});
-    ok(nav.d==='flex'&&nav.ai==='center'&&nav.gap==='12px'&&nav.fd==='row'&&nav.fl==='1'&&nav.mn==='180px'&&nav.mx==='380px',L+' flex/center/12px gap; search flex:1, min 180, max 380 '+JSON.stringify(nav));
+    ok(nav.d==='flex'&&nav.ai==='center'&&nav.gap==='12px'&&nav.fd==='row'&&nav.fl==='1'&&nav.mn==='140px'&&nav.mx==='320px',L+' flex/center/12px gap; search flex:1, min 140, max 320 '+JSON.stringify(nav));
     ok(g.input.w>=Math.max(40,g.search.w-170),L+' search input stays wide ('+Math.round(g.input.w)+'px)');
     if(vw===1280){
       // "Barcha yo'nalishlar" yozuvi yo'q; faqat > belgisi

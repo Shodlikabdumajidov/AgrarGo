@@ -39,7 +39,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;}
   await pg.screenshot({path:'hs-light-p1.png'});
   // ===== 2. Boshlang'ich holat: P1 Fermer =====
   let t=await txt(pg); console.log('(info) P1 texts',JSON.stringify(t)); ok(await idx(pg)===0&&/Hosilingizni/i.test(t.title)&&/xaridorga soting/i.test(t.title)&&/^Mahsulot joylash$/i.test(t.cta)&&/Dehqon va bog'bonlar uchun/i.test(t.tag),'first slide = Fermer (P3 video): title / CTA "Mahsulot joylash" / tag "Dehqon va bog\'bonlar uchun"');
-  ok(await accent(pg)==='#84A99B','first slide accent: Sage Mint #84A99B');
+  ok(await accent(pg)==='#16DD11','first slide accent: brand green #16DD11');
   if(webm){ await pg.waitForTimeout(600); ok(await pg.evaluate(()=>{const v=document.querySelector('#hero-showcase video'); return !v.paused&&v.currentTime>0;}),'active video is playing'); }
   // Olib tashlangan elementlar: rol nishoni (badge) va «Keyingisi» preview kartochkasi
   ok(await pg.evaluate(()=>document.querySelectorAll('.cs-role, .cs-next, #cs-next-card, #cs-role, #cs-next-img').length)===0,'role badge and next-character preview card are removed');
@@ -89,10 +89,10 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;}
   pg=await open(null,null,{width:390,height:844});
   const sbm=await pg.locator('.cs-stage').boundingBox(), tbox=await pg.locator('#cs-tag').boundingBox();
   ok(await pg.evaluate(()=>getComputedStyle(document.querySelector('.cs-ctrl')).display)==='none','mobile: < o o o > controls hidden (swipe instead)');
-  ok(sbm.x+sbm.width<=tbox.x+1,'mobile: video left, text right (side-by-side, no overlap)');
+  ok(sbm.y+sbm.height<=tbox.y+1&&Math.abs((sbm.x+sbm.width/2)-195)<=3&&Math.round(sbm.height)===160,'mobile (<768): single centered column, 3D character 160px above the text (no overlap)');
   ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'mobile: no horizontal scroll');
   await pg.evaluate(()=>HeroShowcase.go(1)); await pg.waitForTimeout(900);
-  const sb2=await pg.locator('.cs-stage').boundingBox(), tb2=await pg.locator('#cs-tag').boundingBox(); ok(sb2.x+sb2.width<=tb2.x+1,'mobile after switch: still no overlap');
+  const sb2=await pg.locator('.cs-stage').boundingBox(), tb2=await pg.locator('#cs-tag').boundingBox(); ok(sb2.y+sb2.height<=tb2.y+1,'mobile after switch: still no overlap');
   await pg.screenshot({path:'hs-mobile.png',fullPage:false}); await pg.context().close();
 
   // ===== 8. i18n UZ / RU / EN =====

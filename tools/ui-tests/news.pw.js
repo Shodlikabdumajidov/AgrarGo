@@ -43,51 +43,40 @@ const CYR=/[А-Яа-яЁё]/;
   for(const theme of ['light','dark']) for(const [vw,vh] of [[375,812],[768,1024],[1280,900]]){
     const L=`[${vw} ${theme} guest]`; const pg=await open(vw,vh,theme);
     await pg.evaluate(()=>document.getElementById('news').scrollIntoView()); await pg.waitForTimeout(900);
-    const g=await pg.evaluate(()=>({cards:document.querySelectorAll('#news-grid .nw-card').length,ai:document.querySelectorAll('#news-grid .nw-card .nw-ai, #news-grid .nw-card .nw-ai-t').length,more:document.querySelectorAll('#news-grid .nw-card .nw-more').length,chips:[...document.querySelectorAll('#news-filters .nw-chip')].map(x=>x.textContent.trim()),h:document.getElementById('news-title').textContent.trim(),sw:document.documentElement.scrollWidth<=innerWidth+1}));
-    ok(g.cards>=4&&g.more===g.cards&&g.ai===0,L+` ${g.cards} compact news cards, each with a "Batafsil" button and NO inline AI block`);
-    const cmp=await pg.evaluate(()=>{const cs=[...document.querySelectorAll('#news-grid .nw-card')]; const t=cs.map(c=>getComputedStyle(c.querySelector('.nw-title'))), m=cs.map(c=>getComputedStyle(c.querySelector('.nw-sum'))); const hs=cs.map(c=>Math.round(c.getBoundingClientRect().height)); const tr=cs.map(c=>{const e=c.querySelector('.nw-title'); return e.scrollHeight<=e.clientHeight*1.05+1||getComputedStyle(e).overflow==='hidden';}); return {tc:[...new Set(t.map(x=>x.webkitLineClamp))],sc:[...new Set(m.map(x=>x.webkitLineClamp))],hs:Math.max(...hs)-Math.min(...hs),max:Math.max(...hs),lines:Math.max(...cs.map(c=>{const e=c.querySelector('.nw-title');return Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight));})),slines:Math.max(...cs.map(c=>{const e=c.querySelector('.nw-sum');return Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight));}))};});
-    ok(cmp.tc.join()==='2'&&cmp.sc.join()==='2'&&cmp.lines<=2&&cmp.slines<=2,L+` title and description clamped to 2 lines (title ${cmp.lines}, description ${cmp.slines})`);
+    const g=await pg.evaluate(()=>({cards:document.querySelectorAll('#news-grid .nw-card').length,ai:document.querySelectorAll('#news-grid .nw-card .nw-ai, #news-grid .nw-card .nw-ai-t').length,more:document.querySelectorAll('#news-grid .nw-card .nw-more').length,chips:document.querySelectorAll('#news-filters .nw-chip').length,filtersShown:getComputedStyle(document.getElementById('news-filters')).display!=='none',sw:document.documentElement.scrollWidth<=innerWidth+1,cols:getComputedStyle(document.getElementById('news-grid')).gridTemplateColumns.split(' ').length}));
+    ok(g.cards===3&&g.more===3&&g.ai===0,L+` only the TOP-3 compact news cards (${g.cards}), each with "Batafsil" and NO inline AI block`);
+    ok(g.cols===(vw>=768?3:1),L+` ${vw>=768?'3 cards in one row':'3 cards stacked in 1 column'} (${g.cols} column(s))`);
+    ok(g.chips===0&&!g.filtersShown,L+' no category filters on the main page (they live in the full news section)');
+    const cmp=await pg.evaluate(()=>{const cs=[...document.querySelectorAll('#news-grid .nw-card')]; const t=cs.map(c=>getComputedStyle(c.querySelector('.nw-title'))), m=cs.map(c=>getComputedStyle(c.querySelector('.nw-sum'))); const hs=cs.map(c=>Math.round(c.getBoundingClientRect().height)); return {tc:t.map(x=>x.webkitLineClamp),sc:m.map(x=>x.webkitLineClamp),hs:Math.max.apply(null,hs)-Math.min.apply(null,hs),max:Math.max.apply(null,hs)};});
+    ok(cmp.tc.join()==='2,2,2'&&cmp.sc.join()==='2,2,2',L+' title and description clamped to 2 lines');
     ok(cmp.hs<=1&&cmp.max<=(vw<700?270:250),L+` all cards have the same compact height (${cmp.max}px, spread ${cmp.hs}px)`);
-    // «Batafsil» oynasi: to'liq matn + yopiq AI blok
-    await pg.click('#news-grid .nw-more >> nth=0'); await pg.waitForTimeout(700);
-    const md=await pg.evaluate(()=>{const m=document.getElementById('wh-modal'); const b=document.getElementById('wh-body'); const r=document.getElementById('wh-card').getBoundingClientRect(); return {open:m.classList.contains('open'),title:(b.querySelector('.nw-d-title')||{}).textContent,sum:(b.querySelector('.nw-d-sum')||{}).textContent,locked:b.querySelectorAll('.nw-ai.locked').length,openAi:b.querySelectorAll('.nw-ai.open').length,lockP:(b.querySelector('.nw-lock-p')||{}).textContent,btn:(b.querySelector('.nw-login')||{}).textContent,fits:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,full:(document.querySelector('#news-grid .nw-card .nw-sum')||{}).textContent};});
-    ok(md.open&&md.title&&md.sum&&md.locked===1&&md.openAi===0,L+' "Batafsil" opens a modal with the full title/text and the locked AI block (guest)');
-    ok(md.lockP==="Rolingizga mos AI ogohlantirish va yo'l tavsiyalarini ko'rish uchun tizimga kiring"&&/Kirish \/ Ro'yxatdan o'tish/.test(md.btn),L+' modal: locked text + "Kirish / Ro\'yxatdan o\'tish" button');
-    ok(md.fits,L+' modal fits the viewport');
-    const lk=await pg.evaluate(()=>{const l=document.querySelector('#wh-body .nw-ai.locked'),b=l.querySelector('.nw-login'); const lr=l.getBoundingClientRect(),br=b.getBoundingClientRect(); return br.top>=lr.top-1&&br.bottom<=lr.bottom+1&&br.left>=lr.left&&br.right<=lr.right;}); ok(lk,L+' lock overlay button fits inside the AI block (modal)');
-    await contrast(pg,'#wh-body',L+' news modal',theme); await pg.screenshot({path:`nw-${vw}-${theme}-modal.png`});
-    if(!(vw===1280&&theme==='light')) await pg.evaluate(()=>closeWhModal());
-    ok(g.chips.join('|')==="Barchasi|Yo'llar|Qishloq xo'jaligi|Bozorlar|Yuk tashish",L+' filters: '+g.chips.join(', '));
+    // "Barcha yangiliklarni ko'rish ->" tugmasi: markazda, brend yashili
+    const ab=await pg.evaluate(()=>{const b=document.getElementById('news-all'); const r=b.getBoundingClientRect(),g=document.getElementById('news-grid').getBoundingClientRect(); const cs=getComputedStyle(b); return {txt:b.textContent.trim(),bg:cs.backgroundColor,col:cs.color,fw:cs.fontWeight,cx:(r.left+r.right)/2,gx:(g.left+g.right)/2,below:r.top>=g.bottom-1,h:r.height,fits:r.left>=0&&r.right<=innerWidth};});
+    ok(/Barcha yangiliklarni ko'rish/.test(ab.txt)&&ab.bg==='rgb(22, 221, 17)'&&ab.col==='rgb(10, 15, 13)'&&+ab.fw>=800,L+` "Barcha yangiliklarni ko'rish ->" button: #16DD11 with near-black bold text (${ab.bg})`);
+    ok(Math.abs(ab.cx-ab.gx)<=3&&ab.below&&ab.fits&&ab.h>=44,L+' the button sits centered below the 3 cards and fits the screen');
+    // mehmon "Batafsil" yoki "Barcha yangiliklar" bossa — Kirish/Ro'yxatdan o'tish oynasi + xabar
+    const gate=async(sel,what)=>{ await pg.evaluate(()=>{closeWhModal(); if(typeof closeAuthModal==='function') closeAuthModal();}); await pg.waitForTimeout(250); await pg.click(sel); await pg.waitForTimeout(600);
+      const r=await pg.evaluate(()=>({auth:document.getElementById('auth-modal').classList.contains('open'),wh:document.getElementById('wh-modal').classList.contains('open'),msg:(document.querySelector('#auth-modal [role=alert]:not(.hidden)')||document.querySelector('#auth-alert')||{}).textContent||'',dash:document.getElementById('dashboard-view').classList.contains('open')}));
+      ok(r.auth&&!r.wh&&!r.dash&&/To'liq yangiliklar va AI tahlillarni ko'rish uchun tizimga kiring yoki ro'yxatdan o'ting/.test(r.msg.trim()),L+` guest: ${what} opens the login / register window with the explanation`); };
+    await gate('#news-all','"Barcha yangiliklarni ko\'rish"'); await gate('#news-grid .nw-more >> nth=0','"Batafsil"');
+    await pg.evaluate(()=>closeAuthModal&&closeAuthModal());
     ok(g.sw,L+' no horizontal scroll');
     const resp=pg.news.find(x=>!x.auth); ok(resp&&!/aiInsight|ai_insight|aiSource/.test(resp.text),L+' network response for a guest contains NO ai_insight fields');
     ok(!(await pg.evaluate(()=>/Fermer uchun|Haydovchi uchun|Market uchun/.test(document.getElementById('news').innerText))),L+' no role-specific AI text in the DOM');
-    // kartochkalar sig'adi, ustma-ust tushmaydi
-    const geo=await pg.evaluate(()=>{const cs=[...document.querySelectorAll('#news-grid .nw-card')].map(c=>c.getBoundingClientRect()); let ov=0; for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){const a=cs[i],c=cs[j]; if(Math.min(a.right,c.right)-Math.max(a.left,c.left)>1&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>1)ov++;} const vw=innerWidth; return {ov,inside:cs.every(r=>r.left>=-1&&r.right<=vw+1),cols:new Set(cs.map(r=>Math.round(r.left))).size,lock:true};});
-    ok(geo.ov===0&&geo.inside,L+` cards do not overlap and stay in the viewport (${geo.cols} column(s))`); ok(geo.lock,L+' lock overlay button fits inside the AI block');
-    ok(vw>=1000?geo.cols>=2:geo.cols===1||vw>=700,L+' responsive grid columns');
+    const geo=await pg.evaluate(()=>{const cs=[...document.querySelectorAll('#news-grid .nw-card')].map(c=>c.getBoundingClientRect()); let ov=0; for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){const a=cs[i],c=cs[j]; if(Math.min(a.right,c.right)-Math.max(a.left,c.left)>1&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>1) ov++;} return {ov,inside:cs.every(r=>r.left>=0&&r.right<=innerWidth+1)};});
+    ok(geo.ov===0&&geo.inside,L+' cards do not overlap and stay in the viewport');
     await contrast(pg,'#news',L+' news section',theme);
     await pg.screenshot({path:`nw-${vw}-${theme}-guest.png`});
     if(vw===1280&&theme==='light'){
-      // filtrlar (modal ochiq bo'lsa avval yopamiz)
-      await pg.evaluate(()=>closeWhModal()); await pg.waitForTimeout(300);
-      const ids=async()=>pg.evaluate(()=>[...document.querySelectorAll('#news-grid .nw-card')].map(c=>c.dataset.cat));
-      await pg.click('#news-filters [data-cat="ROADS"]'); await pg.waitForTimeout(300); let c=await ids(); ok(c.length>=2&&c.every(x=>x==='ROADS'),L+' filter "Yo\'llar" shows only ROADS ('+c.length+')');
-      await pg.click('#news-filters [data-cat="AGRO"]'); await pg.waitForTimeout(300); c=await ids(); ok(c.length>=1&&c.every(x=>x==='AGRO'),L+' filter "Qishloq xo\'jaligi" shows only AGRO');
-      await pg.click('#news-filters [data-cat="MARKET"]'); await pg.waitForTimeout(300); c=await ids(); ok(c.length>=1&&c.every(x=>x==='MARKET'),L+' filter "Bozorlar" shows only MARKET');
-      ok(await pg.evaluate(()=>document.querySelector('#news-filters .on').dataset.cat)==='MARKET','active chip highlighted');
-      await pg.click('#news-filters [data-cat=""]'); await pg.waitForTimeout(300); c=await ids(); ok(c.length>=5,L+' "Barchasi" shows everything');
-      // login tugmasi
-      await pg.click('#news-grid .nw-more >> nth=0'); await pg.waitForTimeout(500); await pg.click('#wh-body .nw-login'); await pg.waitForTimeout(600); ok(!(await pg.evaluate(()=>document.getElementById('wh-modal').classList.contains('open'))),L+' modal closes when going to login'); ok(await pg.evaluate(()=>document.getElementById('auth-modal').classList.contains('open')),L+' locked button opens the login / register window');
-      await pg.evaluate(()=>closeAuthModal&&closeAuthModal());
-      // til: ru / en (modal ochiq turganda ham tarjima qilinadi)
-      await pg.click('#news-grid .nw-more >> nth=0'); await pg.waitForTimeout(500);
+      await pg.evaluate(()=>{closeWhModal(); closeAuthModal&&closeAuthModal();}); await pg.waitForTimeout(300);
       await pg.evaluate(()=>I18N.setLang('ru')); await pg.waitForTimeout(500);
-      let t=await pg.evaluate(()=>({h:document.getElementById('news-title').textContent,lock:document.querySelector('#wh-body .nw-lock-p').textContent,title:document.querySelector('#wh-body .nw-d-title').textContent,more:document.querySelector('#news-grid .nw-more').textContent.trim(),chip:[...document.querySelectorAll('#news-filters .nw-chip')].map(x=>x.textContent.trim()).join('|')}));
-      ok(/Агро-логистические/i.test(t.h)&&/Войдите/.test(t.lock)&&CYR.test(t.title)&&/Подробнее/.test(t.more)&&/Все\|Дороги/.test(t.chip),L+' RU: heading, lock text, filters and news titles translated');
+      let t=await pg.evaluate(()=>({h:document.getElementById('news-title').textContent,more:document.querySelector('#news-grid .nw-more').textContent,all:document.getElementById('news-all').textContent.trim(),title:document.querySelector('#news-grid .nw-title').textContent}));
+      ok(/Агро-логистические/i.test(t.h)&&/Подробнее/.test(t.more)&&/Смотреть все новости/.test(t.all)&&CYR.test(t.title),L+' RU: heading, button, "Batafsil" and news titles translated');
+      await pg.click('#news-all'); await pg.waitForTimeout(500); ok(/Войдите или зарегистрируйтесь, чтобы видеть все новости и AI-аналитику/.test(await pg.evaluate(()=>document.getElementById('auth-modal').innerText)),L+' RU: login-gate message translated'); await pg.evaluate(()=>closeAuthModal&&closeAuthModal());
       await pg.evaluate(()=>I18N.setLang('en')); await pg.waitForTimeout(500);
-      t=await pg.evaluate(()=>({h:document.getElementById('news-title').textContent,lock:document.querySelector('#wh-body .nw-lock-p').textContent,title:document.querySelector('#wh-body .nw-d-title').textContent,more:document.querySelector('#news-grid .nw-more').textContent.trim(),chip:[...document.querySelectorAll('#news-filters .nw-chip')].map(x=>x.textContent.trim()).join('|'),btn:document.querySelector('#wh-body .nw-login').textContent}));
-      ok(/Agro-Logistics News/i.test(t.h)&&/Sign in to see/.test(t.lock)&&!CYR.test(t.title)&&/^All\|Roads/.test(t.chip)&&/Log in/.test(t.btn)&&/Details/.test(t.more),L+' EN: everything translated');
-      await pg.evaluate(()=>closeWhModal());
+      t=await pg.evaluate(()=>({h:document.getElementById('news-title').textContent,more:document.querySelector('#news-grid .nw-more').textContent,all:document.getElementById('news-all').textContent.trim(),title:document.querySelector('#news-grid .nw-title').textContent}));
+      ok(/Agro-Logistics News/i.test(t.h)&&/Details/.test(t.more)&&/View all news/.test(t.all)&&!CYR.test(t.title),L+' EN: everything translated');
+      await pg.click('#news-all'); await pg.waitForTimeout(500); ok(/Log in or sign up to see all news and AI analysis/.test(await pg.evaluate(()=>document.getElementById('auth-modal').innerText)),L+' EN: login-gate message translated'); await pg.evaluate(()=>closeAuthModal&&closeAuthModal());
     }
     ok(pg.errs.length===0,L+' no page errors '+pg.errs.join('|')); await pg.ctx.close(); }
 
@@ -98,7 +87,7 @@ const CYR=/[А-Яа-яЁё]/;
     const api=await apiNews(role); const first=api.items[0];
     await pg.click('#news-grid .nw-more >> nth=0'); await pg.waitForTimeout(700);
     const d=await pg.evaluate(()=>({cards:document.querySelectorAll('#news-grid .nw-card').length,inline:document.querySelectorAll('#news-grid .nw-card .nw-ai').length,open:[...document.querySelectorAll('#wh-body .nw-ai.open')].map(x=>({role:x.dataset.role,h:x.querySelector('.nw-ai-h').textContent.trim(),t:x.querySelector('.nw-ai-t').textContent.trim()})),locked:document.querySelectorAll('.nw-ai.locked').length,authReq:true}));
-    ok(d.cards>=4&&d.inline===0&&d.open.length===1&&d.locked===0,L+` cards stay compact (no inline AI); the "Batafsil" modal shows the open AI block (${d.open.length}), none locked`);
+    ok(d.cards===3&&d.inline===0&&d.open.length===1&&d.locked===0,L+` cards stay compact (no inline AI); the "Batafsil" modal shows the open AI block (${d.open.length}), none locked`);
     ok(d.open.every(x=>x.role===role),L+' only the '+role+' insight is shown');
     ok(d.open[0].h==='✨ AI Maslahat ('+noun+' uchun)',L+' header: "'+d.open[0].h+'"');
     ok(d.open[0].t===first.aiInsight.uz,L+' text equals the server '+role+' insight (uz)');
@@ -126,6 +115,9 @@ const CYR=/[А-Яа-яЁё]/;
     await contrast(pg,'#dash-content',L+' cabinet news',theme);
     ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),L+' cabinet: no horizontal scroll');
     await pg.screenshot({path:`nw-${vw}-${theme}-${role}-cab.png`});
+        if(vw===375){ await pg.evaluate(()=>{closeWhModal();}); await pg.waitForTimeout(300); await pg.click('#news-all'); await pg.waitForSelector('#nw-cab-list .nw-card',{timeout:10000}); await pg.waitForTimeout(500);
+      const f=await pg.evaluate(()=>({dash:document.getElementById('dashboard-view').classList.contains('open'),cards:document.querySelectorAll('#nw-cab-list .nw-card').length,chips:[...document.querySelectorAll('#nw-cab-chips .nw-chip')].map(x=>x.textContent.trim()).join('|'),region:!!document.getElementById('nw-cab-region'),ai:document.querySelectorAll('#nw-cab-list .nw-ai.open').length}));
+      ok(f.dash&&f.cards>=4&&f.chips==="Barchasi|Yo'llar|Qishloq xo'jaligi|Bozorlar|Yuk tashish"&&f.region&&f.ai>=1,L+` logged in: "Barcha yangiliklarni ko'rish" opens the full news section (${f.cards} news, category filters, region filter, role-based AI)`); }
     ok(pg.errs.length===0,L+' no page errors '+pg.errs.join('|')); await pg.ctx.close(); }
 
   // ===== Admin: yaratish (AI xulosa avtomatik), yashirish, o'chirish =====
@@ -146,12 +138,12 @@ const CYR=/[А-Яа-яЁё]/;
 
   // ===== Manba nomi (RSS) =====
   { const L='[source]'; const row=await prisma.agroNews.create({data:{titleUz:"Daryo: Termiz yo'lida yuk mashinalari navbati",titleRu:'Daryo: очередь грузовиков на дороге в Термез',titleEn:'Daryo: truck queue on the Termez road',summaryUz:'Chegara yo\'lida yuk mashinalari navbati qisqardi.',summaryRu:'Очередь грузовиков сократилась.',summaryEn:'The truck queue has shortened.',category:'LOGISTICS',region:'Surxondaryo',sourceUrl:'https://daryo.uz/2026/11/15/nw-test-'+Date.now(),sourceName:'Daryo.uz',aiSource:'gemini',aiInsightFarmerUz:'farmer uz '.repeat(5),aiInsightFarmerRu:'farmer ru '.repeat(5),aiInsightFarmerEn:'farmer en '.repeat(5),aiInsightDriverUz:'driver uz '.repeat(5),aiInsightDriverRu:'driver ru '.repeat(5),aiInsightDriverEn:'driver en '.repeat(5),aiInsightMarketUz:'market uz '.repeat(5),aiInsightMarketRu:'market ru '.repeat(5),aiInsightMarketEn:'market en '.repeat(5)}});
-    const pg=await open(1280,900,'light'); await pg.evaluate(()=>document.getElementById('news').scrollIntoView()); await pg.waitForTimeout(800);
+    const pg=await open(1280,900,'light',fph); await pg.evaluate(()=>document.getElementById('news').scrollIntoView()); await pg.waitForTimeout(800);
     const c=pg.locator('#news-grid .nw-card[data-id="'+row.id+'"]'); ok(await c.count()===1,L+' RSS news card is listed');
     await c.locator('.nw-more').click(); await pg.waitForTimeout(600); const a=pg.locator('#wh-body .nw-src a'); ok((await a.innerText()).trim()==='Manba: Daryo.uz'&&(await a.getAttribute('href'))===row.sourceUrl&&(await a.getAttribute('target'))==='_blank'&&/noopener/.test(await a.getAttribute('rel')),L+' card shows "Manba: Daryo.uz" linking to the original article');
     await pg.evaluate(()=>I18N.setLang('ru')); await pg.waitForTimeout(500); ok(/Источник: Daryo\.uz/.test(await pg.locator('#wh-body .nw-src').innerText()),L+' RU: "Источник: Daryo.uz"');
     await pg.evaluate(()=>I18N.setLang('en')); await pg.waitForTimeout(500); ok(/Source: Daryo\.uz/.test(await pg.locator('#wh-body .nw-src').innerText()),L+' EN: "Source: Daryo.uz"');
-    ok(!(await pg.locator('#wh-body .nw-ai.open').count()),L+' guest still sees no AI text on RSS news'); await pg.evaluate(()=>closeWhModal()); await contrast(pg,'#news',L+' source line','light'); await pg.ctx.close();
+    ok((await pg.locator('#wh-body .nw-ai.locked').count())===0,L+' logged-in user: the RSS news detail is not locked'); await pg.evaluate(()=>closeWhModal()); await contrast(pg,'#news',L+' source line','light'); await pg.ctx.close();
     await prisma.agroNews.delete({where:{id:row.id}}); }
 
   // ===== Cold start: 2 marta qayta urinish + zaxira yangiliklar =====
