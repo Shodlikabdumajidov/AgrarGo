@@ -119,7 +119,7 @@ const VIEWPORTS=[[360,740],[390,844],[430,932]];
     ok(await pg.evaluate(()=>document.getElementById('tg-sheet').hidden&&!window.__tg.back.visible&&!window.__tg.main.visible),L+' sheet closed, BackButton/MainButton hidden');
     await pg.click('#tg-add'); await pg.waitForTimeout(400); await fireBack(pg); await pg.waitForTimeout(300); ok(await pg.evaluate(()=>document.getElementById('tg-sheet').hidden),L+' BackButton closes the sheet');
     // --- Kabinet ---
-    await tab(pg,'me'); const kv=await pg.evaluate(()=>({bal:document.getElementById('tg-balance').textContent,rate:document.getElementById('tg-rating').textContent,prices:document.querySelectorAll('#tg-prices .tg-price-row').length,langs:[...document.querySelectorAll('.tg-seg')].map(x=>x.dataset.lang)}));
+    await tab(pg,'me'); const kv=await pg.evaluate(()=>({bal:document.getElementById('tg-balance').textContent,rate:document.getElementById('tg-rating').textContent,prices:document.querySelectorAll('#tg-prices .tg-price-row').length,langs:[...document.querySelectorAll('.tg-seg[data-lang]')].map(x=>x.dataset.lang)}));
     ok(/so'm/.test(kv.bal)&&kv.rate.length>1&&kv.langs.join()==='uz,ru,en',L+` cabinet: balance "${kv.bal}", rating, language switch`);
     await layout(pg,L+' cabinet');
     await pg.click('.tg-seg[data-lang="ru"]'); await pg.waitForTimeout(900); ok(/Кабинет/.test(await pg.locator('#tab-me').innerText())&&/Поступило/i.test(await pg.locator('#tg-kv').innerText()),L+' language switch to RU re-renders the app');
@@ -174,10 +174,13 @@ const VIEWPORTS=[[360,740],[390,844],[430,932]];
     ok(done.status==='DELIVERED',L+' correct PIN delivers the load'); ok(pay&&pay.status==='RELEASED',L+' escrow money released to the farmer ('+(pay&&pay.status)+')');
     ok(pg.errs.length===0,L+' driver: no page errors '+pg.errs.join('|')); await pg.ctx.close(); }
 
-  // ===== 4. Dark rejim (Telegram colorScheme) =====
+  // ===== 4. Mavzu: Telegram'ning qora temasi e'tiborga olinmaydi (standart — Yorug' #F7F5EE); qora rejim faqat foydalanuvchi tanlasa =====
   { const pg=await open_(390,844,{tgUser:{id:TGID.farmer,first_name:'F'},colorScheme:'dark'}); await pg.waitForSelector('.tg-prod');
-    const c=await pg.evaluate(()=>({t:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(document.querySelector('.tg-card')).backgroundColor,ink:getComputedStyle(document.querySelector('.tg-title')).color}));
-    ok(c.t==='dark'&&c.bg==='rgb(15, 23, 42)'&&c.ink==='rgb(241, 245, 249)','Telegram dark colour scheme -> dark Claymorphism ('+c.bg+')'); await layout(pg,'[dark 390]'); await pg.ctx.close(); }
+    const c=await pg.evaluate(()=>({t:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.querySelector('.tg-title')).color}));
+    ok(c.t==='light'&&c.bg==='rgb(247, 245, 238)','Telegram colorScheme=dark is ignored: the Mini App opens in Light #F7F5EE ('+c.bg+')'); await layout(pg,'[light 390 (tg dark scheme)]');
+    await tab(pg,'me'); await pg.click('#tg-theme [data-theme="dark"]'); await pg.waitForTimeout(400);
+    const d=await pg.evaluate(()=>({t:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(document.querySelector('.tg-card')).backgroundColor,ink:getComputedStyle(document.querySelector('.tg-title')).color}));
+    ok(d.t==='dark'&&d.bg==='rgb(15, 23, 42)'&&d.ink==='rgb(241, 245, 249)','the user switches to Dark from the Kabinet tab -> dark Claymorphism ('+d.bg+')'); await layout(pg,'[dark 390]'); await pg.ctx.close(); }
   { const pg=await open_(390,844,{tgUser:{id:TGID.farmer,first_name:'F'}}); await pg.waitForSelector('.tg-prod'); const c=await pg.evaluate(()=>({bg:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(document.querySelector('.tg-card')).backgroundColor,sh:getComputedStyle(document.querySelector('.tg-card')).boxShadow}));
     ok(c.bg==='rgb(247, 245, 238)'&&c.card==='rgb(251, 249, 246)'&&c.sh!=='none','light = Soft Claymorphism: #F7F5EE background, rounded clay cards ('+c.bg+')');
     ok(await pg.evaluate(()=>/Inter/.test(getComputedStyle(document.body).fontFamily)&&/Plus Jakarta/.test(getComputedStyle(document.querySelector('h2')).fontFamily)),'same typography as the site (Inter + Plus Jakarta Sans)'); await pg.ctx.close(); }
