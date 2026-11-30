@@ -204,7 +204,7 @@
             var n = NODES[i], nx = CX + POS[i][0], ny = CY + POS[i][1];
             var w = Math.max(150, (T(n.title).length * 10.6 + 34));
             svg += '<g class="eco-node" data-i="' + i + '" role="button" tabindex="0" aria-pressed="false" aria-label="' + esc(T(n.title) + ' — ' + T(n.sub)) + '" transform="translate(' + nx + ' ' + ny + ')">'
-                + '<polygon class="eco-hit" points="-120,-200 120,-200 120,95 -120,95" fill="transparent"/>'
+                + '<polygon class="eco-hit" points="-110,-4 -64,-128 64,-128 110,-4 0,62" fill="transparent"/>'
                 + '<g class="eco-art"><g transform="translate(0 -52)">' + n.art() + '</g></g>'
                 + '<g class="eco-label" transform="translate(0 78)"><rect x="' + (-w / 2) + '" y="-17" width="' + w + '" height="34" rx="17"/><text x="0" y="6" text-anchor="middle">' + esc(T(n.title)) + '</text></g></g>';
         });
