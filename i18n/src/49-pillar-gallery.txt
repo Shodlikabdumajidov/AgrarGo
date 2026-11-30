@@ -1,0 +1,17 @@
+# --- "Daladan peshtaxtagacha": kengayuvchi pill-galereya ---
+Vizual hikoya ‖ Визуальная история ‖ Visual story
+Daladan peshtaxtagacha ‖ От поля до прилавка ‖ From field to shelf
+Hosil yo'lining har bir bosqichi: dalada uzilgandan boshlab sifatli saralash, sovutkichli saqlash, kuzatiladigan yetkazish, do'kon peshtaxtasi va xavfsiz to'lovgacha. ‖ Каждый этап пути урожая: от сбора в поле до качественной сортировки, хранения в холоде, отслеживаемой доставки, магазинной полки и безопасной оплаты. ‖ Every stage of the harvest's journey: from picking in the field to quality sorting, cold storage, trackable delivery, the store shelf and safe payment.
+Bosqich {0} ‖ Этап {0} ‖ Stage {0}
+Fermer va Bog'bonlar ‖ Фермеры и садоводы ‖ Farmers and gardeners
+Daladan yangi uzilgan hosil ‖ Свежесобранный урожай прямо с поля ‖ Freshly picked harvest straight from the field
+Sifat va Saralash ‖ Качество и сортировка ‖ Quality and sorting
+Plastik yashiklarda standart qadoqlash ‖ Стандартная упаковка в пластиковых ящиках ‖ Standard packing in plastic crates
+Sovutkichli Omborlar ‖ Холодильные склады ‖ Cold-storage warehouses
+Zamonaviy saqlash tizimi ‖ Современная система хранения ‖ A modern storage system
+Ishonchli Logistika ‖ Надёжная логистика ‖ Reliable logistics
+GPS kuzatuvdagi yuk mashinalari ‖ Грузовики под GPS-контролем ‖ Trucks under GPS tracking
+Market va Do'konlar ‖ Магазины и маркеты ‖ Markets and stores
+Shahardagi peshtaxtalar ‖ Городские прилавки ‖ City shelves
+Xavfsiz To'lov (Escrow) ‖ Безопасная оплата (Escrow) ‖ Safe payment (Escrow)
+Kafolatlangan hisob-kitob ‖ Гарантированный расчёт ‖ Guaranteed settlement
