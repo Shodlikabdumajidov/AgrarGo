@@ -4,7 +4,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;}
 const T={
   uz:{titles:['AgrarGo Farm','Warehouse Storage','AgrarGo Driver','ELD GPS & Live-Tracking','AgrarGo Market','AgrarGo Hub & Escrow'],subs:["Dalalar va Bog'lar",'Zamonaviy sovutkichli ombor','Yuk transporti parki',"Sun'iy yo'ldosh va xarita","Supermarket va do'konlar","24/7 dispetcherlik va xavfsiz to'lov"],ctas:['Fermer sifatida boshlash','Omborxonani ochish',"Haydovchi bo'lish",'Xaritani ochish',"Katalogga o'tish",'Aloqaga chiqish'],h2:'AgrarGo Ekotizimi: dehqondan javongacha'},
   ru:{subs:['Поля и сады','Современный холодильный склад','Грузовой автопарк','Спутник и карта','Супермаркеты и магазины','Диспетчерская 24/7 и безопасная оплата'],ctas:['Начать как фермер','Открыть склад','Стать водителем','Открыть карту','Перейти в каталог','Связаться с нами'],h2:'Экосистема AgrarGo: от фермера до полки'},
-  en:{subs:['Fields and orchards','Modern cold-storage warehouse','Freight vehicle fleet','Satellite and map','Supermarkets and stores','24/7 dispatching and safe payment'],ctas:['Start as a farmer','Open the warehouse','Become a driver','Open the map','Go to the catalog','Get in touch'],h2:'The AgrarGo ecosystem: from farm to shelf'}
+  en:{subs:['Fields and orchards','Modern cold-storage warehouse','Freight vehicle fleet','Satellite and map','Supermarkets and stores','24/7 dispatching and safe payment'],ctas:['Start as a farmer','Open the warehouse','Become a driver','Open the map','Go to catalog','Get in touch'],h2:'The AgrarGo ecosystem: from farm to shelf'}
 };
 (async()=>{
   const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'}); const css=fs.readFileSync('tw.css','utf8');
