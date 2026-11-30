@@ -30,7 +30,8 @@ const TXT={
       ok(s[i].copy===1&&s[i].vis==='visible'&&s[i].title===TXT.uz.titles[i]&&s[i].info===TXT.uz.infos[i]&&s[i].badge==='rgb(22, 221, 17)'&&/Bosqich/.test(s[i].badgeTxt),L+` expanded pill shows "${s[i].title}", "${s[i].info}" and the #16DD11 stage badge`);
       ok(s.filter((_,k)=>k!==i).every(p=>p.copy===0),L+' slim pills show no text'); ok(s[i].w>=s[(i+1)%6].w*4,L+` width animates to ${Math.round(s[i].w)}px`); }
     await pg.click('.pg-pill[data-i="4"]'); await pg.waitForTimeout(700); ok((await snap(pg))[4].open,L+' click expands a pill');
-    await pg.focus('.pg-pill[data-i="4"]'); await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(700); ok((await snap(pg))[5].open,L+' keyboard ArrowRight moves to the next pill'); await pg.keyboard.press('ArrowLeft'); await pg.keyboard.press('ArrowLeft'); await pg.waitForTimeout(700); ok((await snap(pg))[3].open,L+' keyboard ArrowLeft goes back');
+    await pg.mouse.move(5,5); await pg.waitForTimeout(300); // sichqoncha cho'zilayotgan kapsulalar ustida turib qolmasin
+    await pg.focus('.pg-pill[data-i="4"]'); await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(700); ok((await snap(pg))[5].open,L+' keyboard ArrowRight moves to the next pill'); await pg.keyboard.press('ArrowLeft'); await pg.waitForTimeout(150); await pg.keyboard.press('ArrowLeft'); await pg.waitForTimeout(700); ok((await snap(pg))[3].open,L+' keyboard ArrowLeft goes back');
     // rasmlar: yuklangan; escrow — SVG illyustratsiya
     const im=await pg.evaluate(()=>({imgs:[...document.querySelectorAll('.pg-img')].map(i=>i.complete&&i.naturalWidth>0),art:!!document.querySelector('.pg-pill[data-i="5"] svg.pg-art'),srcs:[...document.querySelectorAll('.pg-img')].map(i=>i.getAttribute('src'))}));
     ok(im.imgs.length===5&&im.imgs.every(Boolean)&&im.art,L+' 5 optimised photos loaded (images/journey/*.webp) + an SVG illustration for Escrow');
