@@ -1232,6 +1232,7 @@
     <link rel="stylesheet" href="css/regional-agent.css">
     <link rel="stylesheet" href="css/perf-layout.css">
     <link rel="stylesheet" href="css/brand.css">
+    <link rel="stylesheet" href="css/eco-hub.css">
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
     <!-- YUKLANISH EKRANI: resurslar yuklangach silliq yo'qoladi -->
@@ -1265,7 +1266,7 @@
                 <a href="#hub" data-scroll="#hub" class="top-link">AgrarGo B2B Hub</a>
                 <a href="#contact" data-scroll="#contact" class="top-link">Hamkorlik / Aloqa</a>
                 <a href="#tariffs" data-scroll="#tariffs" class="top-link">Logistika Tariflari</a>
-                <a href="#chain" data-scroll="#chain" class="top-link">Market.uz Zanjiri</a>
+                <a href="#hub" data-scroll="#hub" class="top-link">Market.uz Zanjiri</a>
                 <button type="button" onclick="openWarehouse()" class="top-link transition whitespace-nowrap text-emerald-300 font-bold"><i class="fa-solid fa-warehouse mr-1.5"></i>Omborxona</button>
                 <a id="site-telegram" href="https://t.me/agrargobot" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 hover:text-emerald-400 transition whitespace-nowrap font-medium">
                     <i class="fa-brands fa-telegram text-emerald-400 text-base"></i> <span id="site-telegram-text" translate="no">@agrargobot</span>
@@ -1431,7 +1432,7 @@
             <a href="#news" id="sb-news" onclick="toggleSidebar(); openAllNews(); return false;" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-newspaper w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Yangiliklar</span></a>
             <a href="#hub" data-scroll="#hub" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-cubes w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">AgrarGo B2B Hub</span></a>
             <a href="#how" data-scroll="#how" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-route w-5 text-blue-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Tizim qanday ishlaydi?</span></a>
-            <a href="#chain" data-scroll="#chain" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-link w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Market.uz Zanjiri</span></a>
+            <a href="#hub" data-scroll="#hub" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-link w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Market.uz Zanjiri</span></a>
             <a href="#tariffs" data-scroll="#tariffs" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-tags w-5 text-blue-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Logistika Tariflari</span></a>
             <a href="#partners" data-scroll="#partners" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-handshake w-5 text-amber-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Hamkorlar</span></a>
             <a href="#faq" data-scroll="#faq" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-circle-question w-5 text-teal-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Ko'p beriladigan savollar</span></a>
@@ -1550,64 +1551,15 @@
 
 
     <!-- ECOSYSTEM CARDS SECTION -->
-    <section id="hub" class="sec-anchor py-24 px-6 max-w-7xl mx-auto relative">
-        <div class="text-center mb-16 space-y-4" data-aos="fade-up">
+    <section id="hub" class="sec-anchor eco-sec py-20 px-4 sm:px-6 max-w-7xl mx-auto relative" aria-labelledby="eco-title">
+        <div class="text-center mb-10 space-y-4" data-aos="fade-up">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold uppercase tracking-widest">
-                <i class="fa-solid fa-cubes"></i> Kompleks Yechimlar
+                <i class="fa-solid fa-cubes"></i> Ekotizim xaritasi
             </div>
-            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight">AgrarGo Ekotizim Modullari</h2>
-            <p class="text-slate-400 text-lg max-w-2xl mx-auto">Dehqon, haydovchi, do'kon va dispetcherlar uchun mukammal avtomatlashtirilgan raqamli infratuzilma.</p>
+            <h2 id="eco-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight">AgrarGo Ekotizimi: dehqondan javongacha</h2>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto">Markaziy AgrarGo xabidan oltita yo'nalish: har bir bosqich bitta platformada — vositachisiz, shaffof va kuzatiladigan.</p>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div class="glass p-8 rounded-3xl border border-white/10 hover:border-emerald-500/50 hover-glow transition duration-300 space-y-4 group" data-aos="fade-up" data-aos-delay="100">
-                <div class="w-14 h-14 bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center text-2xl font-bold group-hover:scale-110 transition">
-                    <i class="fa-solid fa-seedling"></i>
-                </div>
-                <h3 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition">AgrarGo Farm</h3>
-                <p class="text-slate-300 text-sm leading-relaxed">Fermerlar o'z hosilini yerdan turib bozor narxida bevosita do'konlarga taqdim etadi. Daromad to'g'ridan-to'g'ri dehqon hamyoniga tushadi.</p>
-            </div>
-
-            <div class="glass p-8 rounded-3xl border border-white/10 hover:border-blue-500/50 hover-glow transition duration-300 space-y-4 group" data-aos="fade-up" data-aos-delay="200">
-                <div class="w-14 h-14 bg-blue-500/20 text-blue-400 rounded-2xl flex items-center justify-center text-2xl font-bold group-hover:scale-110 transition">
-                    <i class="fa-solid fa-truck-fast"></i>
-                </div>
-                <h3 class="text-2xl font-bold text-white group-hover:text-blue-400 transition">AgrarGo Driver</h3>
-                <p class="text-slate-300 text-sm leading-relaxed">Yuk tashuvchilar uchun maxsus ilova. Bo'sh reyslarni topish, ELD GPS xarita orqali masofaviy kuzatuv va xavfsiz marshrut.</p>
-            </div>
-
-            <div class="glass p-8 rounded-3xl border border-white/10 hover:border-amber-500/50 hover-glow transition duration-300 space-y-4 group" data-aos="fade-up" data-aos-delay="300">
-                <div class="w-14 h-14 bg-amber-500/20 text-amber-400 rounded-2xl flex items-center justify-center text-2xl font-bold group-hover:scale-110 transition">
-                    <i class="fa-solid fa-store"></i>
-                </div>
-                <h3 class="text-2xl font-bold text-white group-hover:text-amber-400 transition">AgrarGo Market</h3>
-                <p class="text-slate-300 text-sm leading-relaxed">Supermarket va chakana savdo tarmoqlari uchun B2B buyurtma portali. Sifat nazorati va qat'iy kafolat mexanizmlari bilan ta'minlangan.</p>
-            </div>
-
-            <div class="glass p-8 rounded-3xl border border-white/10 hover:border-purple-500/50 hover-glow transition duration-300 space-y-4 group" data-aos="fade-up" data-aos-delay="100">
-                <div class="w-14 h-14 bg-purple-500/20 text-purple-400 rounded-2xl flex items-center justify-center text-2xl font-bold group-hover:scale-110 transition">
-                    <i class="fa-solid fa-headset"></i>
-                </div>
-                <h3 class="text-2xl font-bold text-white group-hover:text-purple-400 transition">AgrarGo Hub</h3>
-                <p class="text-slate-300 text-sm leading-relaxed">Markaziy dispetcherlik xizmati. Logistika zanjiridagi barcha jarayonlarni 24/7 rejimida muvofiqlashtiradi va tezkor hal etadi.</p>
-            </div>
-
-            <div class="glass p-8 rounded-3xl border border-white/10 hover:border-teal-500/50 hover-glow transition duration-300 space-y-4 group" data-aos="fade-up" data-aos-delay="200">
-                <div class="w-14 h-14 bg-teal-500/20 text-teal-400 rounded-2xl flex items-center justify-center text-2xl font-bold group-hover:scale-110 transition">
-                    <i class="fa-solid fa-map-location-dot"></i>
-                </div>
-                <h3 class="text-2xl font-bold text-white group-hover:text-teal-400 transition">ELD GPS & Maps</h3>
-                <p class="text-slate-300 text-sm leading-relaxed">Yuk mashinalari uchun zamonaviy GPS qurilmalari va interaktiv xarita. Harakat tezligi, vaqt va joylashuvni aniq ko'rsatadi.</p>
-            </div>
-
-            <div class="glass p-8 rounded-3xl border border-white/10 hover:border-rose-500/50 hover-glow transition duration-300 space-y-4 group" data-aos="fade-up" data-aos-delay="300">
-                <div class="w-14 h-14 bg-rose-500/20 text-rose-400 rounded-2xl flex items-center justify-center text-2xl font-bold group-hover:scale-110 transition">
-                    <i class="fa-solid fa-warehouse"></i>
-                </div>
-                <h3 class="text-2xl font-bold text-white group-hover:text-rose-400 transition">Warehouse Storage</h3>
-                <p class="text-slate-300 text-sm leading-relaxed">Mavsumiy narx tushib ketganda hosilni yo'qotmaslik uchun zamonaviy omborxonalarda saqlash va qulay vaqtda sotish imkoniyati.</p>
-            </div>
-        </div>
+        <div id="eco-root"></div>
     </section>
 
     <!-- PROBLEM & SOLUTION SECTION -->
@@ -1758,27 +1710,7 @@
     </section>
 
     <!-- MARKET.UZ ZANJIRI (yagona qiymat zanjiri) -->
-    <section id="chain" class="sec-anchor py-24 px-6 max-w-7xl mx-auto relative border-t border-white/10">
-        <div class="text-center mb-14 space-y-4" data-aos="fade-up">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold uppercase tracking-widest">
-                <i class="fa-solid fa-link"></i> Market.uz Zanjiri
-            </div>
-            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Dehqondan javongacha: yagona raqamli zanjir</h2>
-            <p class="text-slate-400 text-lg max-w-2xl mx-auto">Har bir bosqich bitta platformada: vositachisiz, shaffof va kuzatiladigan.</p>
-        </div>
-        <ol class="chain grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-4 relative">
-            <li class="chain-node" data-aos="zoom-in" data-aos-delay="100"><div class="chain-ico text-emerald-400 bg-emerald-500/15 border-emerald-500/30"><i class="fa-solid fa-tractor"></i></div><h3>Dehqon</h3><p>E'lon va hosil</p></li>
-            <li class="chain-node" data-aos="zoom-in" data-aos-delay="200"><div class="chain-ico text-teal-400 bg-teal-500/15 border-teal-500/30"><i class="fa-solid fa-warehouse"></i></div><h3>Omborxona</h3><p>Sifat nazorati va saqlash</p></li>
-            <li class="chain-node" data-aos="zoom-in" data-aos-delay="300"><div class="chain-ico text-blue-400 bg-blue-500/15 border-blue-500/30"><i class="fa-solid fa-truck-fast"></i></div><h3>Logistika</h3><p>GPS va ELD kuzatuv</p></li>
-            <li class="chain-node" data-aos="zoom-in" data-aos-delay="400"><div class="chain-ico text-amber-400 bg-amber-500/15 border-amber-500/30"><i class="fa-solid fa-store"></i></div><h3>Market</h3><p>Bron va Escrow to'lov</p></li>
-            <li class="chain-node" data-aos="zoom-in" data-aos-delay="500"><div class="chain-ico text-purple-400 bg-purple-500/15 border-purple-500/30"><i class="fa-solid fa-basket-shopping"></i></div><h3>Xaridor</h3><p>Yangi va sifatli mahsulot</p></li>
-        </ol>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-14">
-            <div class="glass fx-card hover-glow rounded-2xl border border-white/10 p-6 flex gap-4 items-start" data-aos="fade-up" data-aos-delay="100"><i class="fa-solid fa-eye text-emerald-400 text-2xl mt-1"></i><div><h4 class="font-bold text-white">Shaffof narx</h4><p class="text-sm text-slate-400 mt-1">Dehqon belgilagan narx bron paytida qotiriladi va o'zgarmaydi.</p></div></div>
-            <div class="glass fx-card hover-glow rounded-2xl border border-white/10 p-6 flex gap-4 items-start" data-aos="fade-up" data-aos-delay="200"><i class="fa-solid fa-shield-halved text-emerald-400 text-2xl mt-1"></i><div><h4 class="font-bold text-white">Kafolatlangan to'lov</h4><p class="text-sm text-slate-400 mt-1">Mablag' Escrow'da saqlanadi va yetkazilgach fermerga o'tadi.</p></div></div>
-            <div class="glass fx-card hover-glow rounded-2xl border border-white/10 p-6 flex gap-4 items-start" data-aos="fade-up" data-aos-delay="300"><i class="fa-solid fa-satellite-dish text-emerald-400 text-2xl mt-1"></i><div><h4 class="font-bold text-white">Jonli kuzatuv</h4><p class="text-sm text-slate-400 mt-1">Yuk xaritada ko'rinadi va har bosqichda Telegram xabari keladi.</p></div></div>
-        </div>
-    </section>
+
 
     <!-- LOGISTIKA TARIFLARI -->
     <!-- OB-HAVO (mintaqaviy agro-ob-havo vidjeti) -->
@@ -2003,7 +1935,7 @@
             <div class="space-y-4">
                 <h4 class="font-bold text-white text-base">Texnologiyalar</h4>
                 <ul class="space-y-2.5 text-slate-400 text-sm font-medium">
-                    <li><a href="#chain" data-scroll="#chain" class="hover:text-emerald-400 transition inline-block py-1">ELD GPS Tracking</a></li>
+                    <li><a href="#hub" data-scroll="#hub" class="hover:text-emerald-400 transition inline-block py-1">ELD GPS Tracking</a></li>
                     <li><a href="#" onclick="openWarehouse(); return false;" class="hover:text-emerald-400 transition inline-block py-1">Warehouse Storage</a></li>
                 </ul>
             </div>
@@ -2982,6 +2914,7 @@
     <script src="js/regional-agent.js" defer></script>
     <script src="js/pricing-bids.js" defer></script>
     <script src="js/hero-showcase.js" defer></script>
+    <script src="js/eco-hub.js" defer></script>
     <script src="js/hub-ops.js" defer></script>
     <script src="js/finance.js" defer></script>
     <script src="js/ebol.js" defer></script>

@@ -20,7 +20,7 @@ const head = html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-
 const found = new Set();
 for (const m of head.matchAll(/>([^<>]+)</g)) found.add(m[1].replace(/&copy;/g, '©').replace(/\s+/g, ' ').trim());
 for (const m of head.matchAll(/\b(?:placeholder|title|aria-label|alt)="([^"]*)"/g)) found.add(m[1].trim());
-const asts = ['app.js', 'local.js', 'local-dock.js', 'cashback.js', 'hub-ops.js', 'finance.js', 'ebol.js', 'safety.js', 'agro-news.js', 'live-tracking-map.js', 'tg-app.js', 'partial-escrow.js', 'regional-agent.js'].map((f) => acorn.parse(fs.readFileSync(path.join(root, 'js', f), 'utf8'), { ecmaVersion: 2022 }));
+const asts = ['app.js', 'local.js', 'local-dock.js', 'cashback.js', 'hub-ops.js', 'finance.js', 'ebol.js', 'safety.js', 'agro-news.js', 'live-tracking-map.js', 'tg-app.js', 'partial-escrow.js', 'regional-agent.js', 'eco-hub.js'].map((f) => acorn.parse(fs.readFileSync(path.join(root, 'js', f), 'utf8'), { ecmaVersion: 2022 }));
 const strOf = (n) => (n.type === 'Literal' && typeof n.value === 'string' ? n.value : null);
 const flat = (n, a) => (n.type === 'BinaryExpression' && n.operator === '+' ? (flat(n.left, a), flat(n.right, a)) : a.push(n));
 const seen = new Set();
@@ -51,6 +51,7 @@ for (const raw of found) {
   if (/^(fa-|bg-|text-|border-|flex|grid|rounded|absolute|relative|hidden|w-|h-|px-|py-|mt-|mb-|min-|max-|shadow|space-|gap-|glass|auth-|mp-|shrink|inline|mx-|font-|dash-|trk-|dk-|hover:)/.test(s)) continue;
   if (!uzbek.test(s) && toks.length < 2) continue;
   if (/^(Bearer|\[API|noopener|&copy;|\{0\}(rounded|glass)|O'zbekcha$|English$|use strict|"><|\{0\}\/|HTTP \{0\}|stream \{0\}|ltm-|pe-)/.test(s)) continue;
+  if (/="|translate\(|<\/?[a-z]/.test(s)) continue; // SVG/HTML bo'laklari (eco-hub.js) — ko'rinadigan matn emas
   if (!covered(s)) missing.push(s);
 }
 let bad = 0;
