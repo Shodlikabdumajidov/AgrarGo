@@ -28,23 +28,23 @@ html[data-theme="dark"] .pg-pill { box-shadow: 0 18px 30px -20px rgba(0,0,0,.85)
 .pg-s { font-size: .88rem; line-height: 1.35; font-weight: 500; color: rgba(255,255,255,.92); text-shadow: 0 1px 6px rgba(0,0,0,.5); overflow-wrap: anywhere; }
 .pg-info { display: none; }
 
-/* Mobil (< 768px): 2 ustunli ixcham pill-kartochkalar; tanlangani ostidagi panelda */
-@media (max-width: 1023px) { .pg-sec { grid-template-columns: 1fr; gap: 1.6rem; } .pg-head { text-align: center; justify-items: center; } }
+/* Mobil: kompyuterdagi shakl saqlanadi (1 ta oval faol kartochka + 5 ta vertikal pill-ustun, bir qatorda), faqat proporsional kichrayadi */
+@media (max-width: 1023px) { .pg-sec { grid-template-columns: 1fr; gap: 1.4rem; } .pg-head { text-align: center; justify-items: center; } }
 @media (max-width: 767px) {
-    .pg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; height: auto; max-width: none; }
-    .pg-pill, .pg-pill.is-open { flex: none; height: 96px; border-radius: 9999px; transition: box-shadow .3s ease, transform .3s cubic-bezier(0.25, 1, 0.5, 1); cursor: pointer; }
-    .pg-pill.is-open { transform: translateY(-3px); box-shadow: 0 0 0 3px #16DD11, 8px 10px 20px -10px rgba(17,24,39,.5); }
-    .pg-scrim { opacity: 1; background: linear-gradient(90deg, rgba(17,24,39,.78), rgba(17,24,39,.35)); }
-    .pg-num { left: 12px; bottom: auto; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; }
-    .pg-pill.is-open .pg-num { opacity: 1; transform: translateY(-50%); }
-    .pg-copy, .pg-pill.is-open .pg-copy { left: 50px; right: 12px; top: 0; bottom: 0; padding: 0; justify-items: start; align-content: center; text-align: left; opacity: 1; visibility: visible; transform: none; gap: 0; transition: none; }
-    .pg-copy .pg-badge, .pg-copy .pg-s { display: none; }
-    .pg-t { font-size: .84rem; line-height: 1.2; }
-    .pg-img, .pg-art { transform: none !important; filter: none !important; }
-    .pg-info { display: grid; gap: .45rem; justify-items: center; text-align: center; margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 1.8rem; background: #FBF9F6; border: 1px solid rgba(255,255,255,.95); box-shadow: 8px 8px 18px #e2dcd0, -6px -6px 14px #ffffff; color: #111827; }
-    html[data-theme="dark"] .pg-info { background: #1b2433; border-color: rgba(255,255,255,.08); box-shadow: 0 18px 34px -22px rgba(0,0,0,.8); color: #f1f5f9; }
-    .pg-info-t { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; }
-    .pg-info-s { font-size: .9rem; line-height: 1.4; color: #4A5568; overflow-wrap: anywhere; }
-    html[data-theme="dark"] .pg-info-s { color: #cbd5e1; }
+    .pg-sec { padding-top: 3rem; padding-bottom: 3rem; }
+    .pg-wrap { padding: 0 12px; }
+    .pg { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 5px; width: 100%; max-width: none; height: clamp(230px, 62vw, 320px); }
+    .pg-pill { flex: 0 0 clamp(22px, 6vw, 32px); }
+    .pg-pill.is-open { flex: 1 1 0; min-width: 0; }
+    .pg-pill:not(.is-open) { box-shadow: 3px 3px 8px #e2dcd0, -2px -2px 6px #ffffff; }
+    .pg-pill.is-open { box-shadow: 0 0 0 2px rgba(22,221,17,.55), 6px 8px 16px -8px rgba(17,24,39,.45); }
+    .pg-ico-bg { width: 30px; height: 30px; }
+    .pg-num { bottom: clamp(8px, 2.4vw, 14px); width: clamp(18px, 5vw, 26px); height: clamp(18px, 5vw, 26px); font-size: clamp(10px, 2.6vw, 12px); }
+    .pg-copy { gap: .25rem; padding: 0 clamp(.5rem, 3vw, .9rem) clamp(.9rem, 4vw, 1.4rem); }
+    .pg-badge { min-height: 0; padding: .12rem .5rem; font-size: clamp(10px, 2.8vw, 12px); gap: .25rem; }
+    .pg-badge-ico { width: 11px; height: 11px; flex-basis: 11px; }
+    .pg-t { font-size: clamp(12px, 3.5vw, 16px); line-height: 1.2; }
+    .pg-s { font-size: clamp(10px, 2.9vw, 13px); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .pg-info { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .pg-pill, .pg-img, .pg-art, .pg-scrim, .pg-copy, .pg-num { transition: none !important; } }

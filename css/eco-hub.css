@@ -48,8 +48,8 @@ html[data-theme="dark"] .eco-hint { color: #94a3b8; }
 
 /* Mobil (< 768px): ixcham markaziy logo + 2 ustunli bosiladigan ob'ektlar */
 @media (max-width: 767px) {
-    .eco-mapwrap { display: none; }
-    .eco-mobile { display: grid; gap: .9rem; justify-items: center; }
+    .eco-mapwrap { padding: .2rem; border-radius: 1.3rem; } /* xarita SVG viewBox bilan 1:1 proporsional kichrayadi */
+    .eco-mobile { display: none; }
     .eco-logo-wrap { width: min(70vw, 260px); }
     .eco-logo-mini { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 12px 14px rgba(0,0,0,.12)); }
     .eco-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; width: 100%; }
