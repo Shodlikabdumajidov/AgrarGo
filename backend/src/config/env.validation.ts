@@ -49,6 +49,8 @@ export interface AppEnv {
   OTP_TTL_SECONDS: number;
   OTP_LENGTH: number;
   REGISTER_OTP_ENFORCE: boolean;
+  /** Ommaviy offerta aksepti majburiyligi (ro'yxatdan o'tish + e'lon/bitim). Standart: yoqilgan */
+  OFFER_ENFORCE: boolean;
   /** Yangiliklar uchun AI xulosa (ixtiyoriy): kalit bo'lmasa aqlli shablon ishlatiladi */
   ANTHROPIC_API_KEY?: string;
   NEWS_AI_MODEL: string;
@@ -214,6 +216,8 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
   // Ro'yxatdan o'tishda telefonni SMS kod bilan tasdiqlash majburiyligi. Standart: yoqilgan
   const regOtpRaw = String(raw.REGISTER_OTP_ENFORCE ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(regOtpRaw)) errors.push("REGISTER_OTP_ENFORCE true yoki false bo'lishi kerak");
+  const offerEnforceRaw = String(raw.OFFER_ENFORCE ?? 'true').toLowerCase();
+  if (!['true', 'false'].includes(offerEnforceRaw)) errors.push("OFFER_ENFORCE true yoki false bo'lishi kerak");
   // Simulyatsiyada SMS yuborilmaydi: parolni tiklash kodlari kimgadir yetib bormaydi (yoki jurnalda qoladi)
   if (prod && smsProvider === 'simulated' && !smsAllowSimulation) {
     errors.push("Production'da simulyatsiya qilingan SMS taqiqlangan: haqiqiy SMS provayderini ulang (faqat demo uchun SMS_ALLOW_SIMULATION=true)");
@@ -288,6 +292,7 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
     PIN_ENFORCE: pinEnforceRaw === 'true',
     OTP_LENGTH: intInRange(raw.OTP_LENGTH, 'OTP_LENGTH', 4, 4, 8, errors),
     REGISTER_OTP_ENFORCE: regOtpRaw === 'true',
+    OFFER_ENFORCE: offerEnforceRaw === 'true',
     ANTHROPIC_API_KEY: raw.ANTHROPIC_API_KEY ? String(raw.ANTHROPIC_API_KEY).trim() || undefined : undefined,
     NEWS_AI_MODEL: String(raw.NEWS_AI_MODEL || 'claude-haiku-5-5'),
     GEMINI_API_KEY: raw.GEMINI_API_KEY ? String(raw.GEMINI_API_KEY).trim() || undefined : undefined,

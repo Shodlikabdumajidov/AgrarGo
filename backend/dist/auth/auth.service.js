@@ -56,8 +56,10 @@ const app_env_module_1 = require("../config/app-env.module");
 const prisma_service_1 = require("../prisma/prisma.service");
 const webapp_auth_1 = require("../telegram/webapp-auth");
 const phone_otp_service_1 = require("./password/phone-otp.service");
+const offer_1 = require("../offer/offer");
 const subscription_logic_1 = require("../subscription/subscription.logic");
 const TIMING_DUMMY_HASH = bcrypt.hashSync('timing-protection-dummy', 10);
+const OFFER_REQUIRED_MESSAGE = "Ro'yxatdan o'tish uchun Ommaviy offerta shartlarini qabul qilishingiz kerak";
 exports.USER_WITH_PROFILES = { farmer: true, driver: true, market: true, consumer: true };
 let AuthService = class AuthService {
     constructor(prisma, jwt, phoneOtp, env) {
@@ -66,23 +68,23 @@ let AuthService = class AuthService {
         this.phoneOtp = phoneOtp;
         this.env = env;
     }
-    registerFarmer(dto) {
-        const { phone, password, fullName, otpToken, ...farm } = dto;
-        return this.register(client_1.Role.FARMER, dto, { farmer: { create: farm } });
+    registerFarmer(dto, meta) {
+        const { phone, password, fullName, otpToken, acceptOffer, ...farm } = dto;
+        return this.register(client_1.Role.FARMER, dto, { farmer: { create: farm } }, meta);
     }
-    registerDriver(dto) {
-        const { phone, password, fullName, otpToken, plateNumber, ...driver } = dto;
+    registerDriver(dto, meta) {
+        const { phone, password, fullName, otpToken, acceptOffer, plateNumber, ...driver } = dto;
         return this.register(client_1.Role.DRIVER, dto, {
             driver: { create: { ...driver, plateNumber: plateNumber.replace(/[\s-]/g, '').toUpperCase() } },
-        });
+        }, meta);
     }
-    registerMarket(dto) {
-        const { phone, password, fullName, otpToken, ...market } = dto;
-        return this.register(client_1.Role.MARKET, dto, { market: { create: market } });
+    registerMarket(dto, meta) {
+        const { phone, password, fullName, otpToken, acceptOffer, ...market } = dto;
+        return this.register(client_1.Role.MARKET, dto, { market: { create: market } }, meta);
     }
-    registerConsumer(dto) {
-        const { phone, password, fullName, otpToken, ...consumer } = dto;
-        return this.register(client_1.Role.CONSUMER, dto, { consumer: { create: consumer } });
+    registerConsumer(dto, meta) {
+        const { phone, password, fullName, otpToken, acceptOffer, ...consumer } = dto;
+        return this.register(client_1.Role.CONSUMER, dto, { consumer: { create: consumer } }, meta);
     }
     async login(dto) {
         const user = await this.prisma.user.findUnique({
@@ -113,7 +115,10 @@ let AuthService = class AuthService {
             throw new common_1.UnauthorizedException(`Akkauntingiz qizil yulduzchalar (${user.penaltyPoints}/5) sababli BANNED qilindi`);
         return { linked: true, ...this.buildResponse(user) };
     }
-    async register(role, base, profile) {
+    async register(role, base, profile, meta) {
+        if (this.env.OFFER_ENFORCE && base.acceptOffer !== true)
+            throw new common_1.BadRequestException(OFFER_REQUIRED_MESSAGE);
+        const offer = base.acceptOffer === true ? (0, offer_1.offerAcceptData)(meta?.ip) : null;
         const existing = await this.prisma.user.findUnique({
             where: { phone: base.phone },
             select: { role: true },
@@ -125,7 +130,8 @@ let AuthService = class AuthService {
         const passwordHash = await bcrypt.hash(base.password, 10);
         try {
             const user = await this.prisma.user.create({
-                data: { phone: base.phone, passwordHash, fullName: base.fullName, role, trialEndsAt: (0, subscription_logic_1.trialEndsFromNow)(), ...profile },
+                data: { phone: base.phone, passwordHash, fullName: base.fullName, role, trialEndsAt: (0, subscription_logic_1.trialEndsFromNow)(), ...profile,
+                    ...(offer ? { ...offer, offerAcceptances: { create: { version: offer.offerVersion, context: 'REGISTER', ip: offer.offerAcceptedIp, userAgent: meta?.userAgent?.slice(0, 300), acceptedAt: offer.offerAcceptedAt } } } : {}) },
                 include: exports.USER_WITH_PROFILES,
             });
             await this.phoneOtp.consume(base.otpToken);

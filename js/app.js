@@ -202,6 +202,9 @@
             }
         }
 
+        // Ommaviy offerta aksepti (js/legal.js) shu so'rov funksiyasidan foydalanadi
+        window.__legalApi = function (method, path, body) { return apiRequest(method, path, body, storageGet(TOKEN_KEY)); };
+
         function authRequest(path, payload, token) {
             return apiRequest('POST', path, payload, token);
         }
@@ -474,6 +477,7 @@
                 loginForm.reset();
                 Object.keys(REGISTER_FORM_IDS).forEach(function (r) { document.getElementById(REGISTER_FORM_IDS[r]).reset(); });
                 hideAuthAlert();
+                if (window.Legal) window.Legal.ensureAccepted(data.user, 'LOGIN');
                 if (afterLoginAction) {
                     const action = afterLoginAction;
                     afterLoginAction = null;
@@ -777,7 +781,7 @@
                 if (resetFlow.purpose === 'REGISTER') {
                     const pend = resetFlow.pending;
                     if (!pend) throw { messages: ["Ro'yxatdan o'tish ma'lumotlari topilmadi. Qaytadan urinib ko'ring."] };
-                    const reg = await authRequest(pend.cfg.path, Object.assign({}, pend.payload, { otpToken: data.otpToken }));
+                    const reg = await authRequest(pend.cfg.path, Object.assign({}, pend.payload, { otpToken: data.otpToken, acceptOffer: true }));
                     clearResetFlow();
                     otpState('idle');
                     onAuthSuccess(reg, "Muvaffaqiyatli ro'yxatdan o'tdingiz!");

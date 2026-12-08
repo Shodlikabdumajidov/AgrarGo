@@ -32,17 +32,17 @@ let AuthController = class AuthController {
         this.passwords = passwords;
         this.phoneOtp = phoneOtp;
     }
-    registerFarmer(dto) {
-        return this.auth.registerFarmer(dto);
+    registerFarmer(dto, ip, userAgent) {
+        return this.auth.registerFarmer(dto, { ip, userAgent });
     }
-    registerDriver(dto) {
-        return this.auth.registerDriver(dto);
+    registerDriver(dto, ip, userAgent) {
+        return this.auth.registerDriver(dto, { ip, userAgent });
     }
-    registerMarket(dto) {
-        return this.auth.registerMarket(dto);
+    registerMarket(dto, ip, userAgent) {
+        return this.auth.registerMarket(dto, { ip, userAgent });
     }
-    registerConsumer(dto) {
-        return this.auth.registerConsumer(dto);
+    registerConsumer(dto, ip, userAgent) {
+        return this.auth.registerConsumer(dto, { ip, userAgent });
     }
     login(dto) {
         return this.auth.login(dto);
@@ -76,32 +76,40 @@ __decorate([
     (0, common_1.Post)('farmer/register'),
     (0, throttle_profile_1.ThrottleProfile)('register'),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Ip)()),
+    __param(2, (0, common_1.Headers)('user-agent')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [register_farmer_dto_1.RegisterFarmerDto]),
+    __metadata("design:paramtypes", [register_farmer_dto_1.RegisterFarmerDto, String, String]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "registerFarmer", null);
 __decorate([
     (0, common_1.Post)('driver/register'),
     (0, throttle_profile_1.ThrottleProfile)('register'),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Ip)()),
+    __param(2, (0, common_1.Headers)('user-agent')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [register_driver_dto_1.RegisterDriverDto]),
+    __metadata("design:paramtypes", [register_driver_dto_1.RegisterDriverDto, String, String]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "registerDriver", null);
 __decorate([
     (0, common_1.Post)('market/register'),
     (0, throttle_profile_1.ThrottleProfile)('register'),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Ip)()),
+    __param(2, (0, common_1.Headers)('user-agent')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [register_market_dto_1.RegisterMarketDto]),
+    __metadata("design:paramtypes", [register_market_dto_1.RegisterMarketDto, String, String]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "registerMarket", null);
 __decorate([
     (0, common_1.Post)('consumer/register'),
     (0, throttle_profile_1.ThrottleProfile)('register'),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Ip)()),
+    __param(2, (0, common_1.Headers)('user-agent')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [register_consumer_dto_1.RegisterConsumerDto]),
+    __metadata("design:paramtypes", [register_consumer_dto_1.RegisterConsumerDto, String, String]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "registerConsumer", null);
 __decorate([

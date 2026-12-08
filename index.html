@@ -1222,6 +1222,7 @@
     <link rel="stylesheet" href="css/metrology.css">
     <link rel="stylesheet" href="css/pre-harvest.css">
     <link rel="stylesheet" href="css/warehouse-3d.css">
+    <link rel="stylesheet" href="css/legal.css">
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
     <!-- YUKLANISH EKRANI: resurslar yuklangach silliq yo'qoladi -->
@@ -1934,6 +1935,11 @@
             </div>
         </div>
         <div class="max-w-7xl mx-auto border-t border-white/10 pt-8 text-center text-xs text-slate-500 font-medium">
+            <nav class="lg-foot-links" aria-label="Legal">
+                <a href="#offer" onclick="Legal.openOffer(); return false;">Ommaviy offerta</a>
+                <a href="#privacy" onclick="Legal.openOffer('privacy'); return false;">Maxfiylik siyosati</a>
+                <button type="button" onclick="Legal.openCookieSettings()">Cookie sozlamalari</button>
+            </nav>
             <p>&copy; 2026 AgrarGo. Barcha huquqlar himoyalangan.</p>
         </div>
     </footer>
@@ -2905,6 +2911,7 @@
     <script src="js/metrology.js" defer></script>
     <script src="js/pre-harvest-tare.js" defer></script>
     <script src="js/warehouse-3d.js" defer></script>
+    <script src="js/legal.js" defer></script>
     <script src="js/eco-hub.js" defer></script>
     <script src="js/pillar-gallery.js" defer></script>
     <script src="js/hub-ops.js" defer></script>

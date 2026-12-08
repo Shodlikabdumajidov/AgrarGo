@@ -149,7 +149,8 @@
     // ---------- Kirgandan keyin ----------
     var TABS = [['market', 'market', 'Bozor'], ['loads', 'truck', 'Yuklar'], ['deals', 'pin', 'Bitimlar'], ['me', 'user', 'Kabinet']];
     function enter() {
-        var u = S.user; $('tg-who').hidden = false; paintWho();
+        var u = S.user;
+        if (window.Legal) { window.Legal.setApi(function (m, p, b) { return api(m, p, b); }); window.Legal.ensureAccepted(u, 'LOGIN'); } $('tg-who').hidden = false; paintWho();
         var nav = $('tg-tabs'); nav.replaceChildren();
         TABS.forEach(function (t) {
             var b = el('button', 'tg-tab'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = t[0]; b.id = 'tab-' + t[0];
@@ -552,6 +553,11 @@
         }
         if (u.role === 'FARMER' && window.RegionalAgent) { var agWrap = el('div'); agWrap.id = 'tg-agent'; agWrap.style.marginBottom = '.9rem'; agWrap.appendChild(window.RegionalAgent.cabinet({ onOpenShipments: function () { go('deals'); } })); v.appendChild(agWrap); }
 
+        if (window.Legal) {
+            var lc = el('div', 'tg-card tg-col'); lc.appendChild(el('h3', '', T('Ommaviy offerta')));
+            [['Ommaviy offerta', function () { window.Legal.openOffer(); }], ['Maxfiylik siyosati', function () { window.Legal.openOffer('privacy'); }], ['Cookie sozlamalari', function () { window.Legal.openCookieSettings(); }]].forEach(function (x) { var b = el('button', 'tg-btn tg-btn-block', T(x[0])); b.type = 'button'; b.onclick = x[1]; lc.appendChild(b); });
+            v.appendChild(lc);
+        }
         var tc = el('div', 'tg-card'); tc.appendChild(el('h3', '', T('Mavzu'))); var tg2 = el('div', 'tg-lang'); tg2.style.marginTop = '.6rem'; tg2.id = 'tg-theme';
         [['light', "Yorug'"], ['dark', "Qora"]].forEach(function (l) { var b = el('button', 'tg-seg', T(l[1])); b.type = 'button'; b.dataset.theme = l[0]; b.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === l[0])); b.onclick = function () { setTheme(l[0]); tg2.querySelectorAll('.tg-seg').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.theme === l[0])); }); }; tg2.appendChild(b); });
         tc.appendChild(tg2); v.appendChild(tc);

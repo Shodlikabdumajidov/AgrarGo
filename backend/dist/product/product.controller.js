@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const platform_express_1 = require("@nestjs/platform-express");
 const multer_1 = require("multer");
 const client_1 = require("@prisma/client");
+const offer_guard_1 = require("../offer/offer.guard");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../common/current-user.decorator");
 const subscription_guard_1 = require("../subscription/subscription.guard");
@@ -63,7 +64,7 @@ let ProductController = class ProductController {
 exports.ProductController = ProductController;
 __decorate([
     (0, common_1.Post)(),
-    (0, common_1.UseGuards)(subscription_guard_1.SubscriptionGuard),
+    (0, common_1.UseGuards)(subscription_guard_1.SubscriptionGuard, offer_guard_1.OfferAcceptedGuard),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),

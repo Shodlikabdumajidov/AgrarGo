@@ -4,6 +4,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { Role } from '@prisma/client';
+import { OfferAcceptedGuard } from '../offer/offer.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/current-user.decorator';
 import { SubscriptionGuard } from '../subscription/subscription.guard';
@@ -22,7 +23,7 @@ export class ProductController {
   constructor(private readonly products: ProductService) {}
 
   @Post()
-  @UseGuards(SubscriptionGuard)
+  @UseGuards(SubscriptionGuard, OfferAcceptedGuard)
   create(@CurrentUser() user: any, @Body() dto: CreateProductDto) {
     return this.products.create(this.farmerId(user), dto, user.id);
   }

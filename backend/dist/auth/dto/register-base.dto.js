@@ -35,4 +35,9 @@ __decorate([
     (0, class_validator_1.MaxLength)(100),
     __metadata("design:type", String)
 ], RegisterBaseDto.prototype, "otpToken", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], RegisterBaseDto.prototype, "acceptOffer", void 0);
 //# sourceMappingURL=register-base.dto.js.map

@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const admin_roles_decorator_1 = require("../common/admin-roles.decorator");
 const audit_service_1 = require("../admin/audit.service");
+const offer_guard_1 = require("../offer/offer.guard");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../common/current-user.decorator");
 const roles_decorator_1 = require("../common/roles.decorator");
@@ -53,6 +54,7 @@ let PaymentController = class PaymentController {
 exports.PaymentController = PaymentController;
 __decorate([
     (0, common_1.Post)('init'),
+    (0, common_1.UseGuards)(offer_guard_1.OfferAcceptedGuard),
     (0, common_1.HttpCode)(200),
     (0, throttle_profile_1.ThrottleProfile)('payment'),
     (0, roles_decorator_1.Roles)(client_1.Role.MARKET),

@@ -11,6 +11,7 @@ import { verifyInitData } from '../telegram/webapp-auth';
 import { OTP_REQUIRED_MESSAGE, PhoneOtpService } from './password/phone-otp.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterBaseDto } from './dto/register-base.dto';
+import { offerAcceptData } from '../offer/offer';
 import { trialEndsFromNow } from '../subscription/subscription.logic';
 import { RegisterDriverDto } from './dto/register-driver.dto';
 import { RegisterFarmerDto } from './dto/register-farmer.dto';
@@ -19,6 +20,9 @@ import { RegisterMarketDto } from './dto/register-market.dto';
 
 // Foydalanuvchi topilmaganda ham bcrypt solishtirilishi uchun: javob vaqti orqali raqam mavjudligi bilinmasin
 const TIMING_DUMMY_HASH = bcrypt.hashSync('timing-protection-dummy', 10);
+
+export interface ClientMeta { ip?: string; userAgent?: string }
+const OFFER_REQUIRED_MESSAGE = "Ro'yxatdan o'tish uchun Ommaviy offerta shartlarini qabul qilishingiz kerak";
 
 export const USER_WITH_PROFILES = { farmer: true, driver: true, market: true, consumer: true } as const;
 
@@ -33,27 +37,27 @@ export class AuthService {
     @Inject(APP_ENV) private readonly env: AppEnv,
   ) {}
 
-  registerFarmer(dto: RegisterFarmerDto) {
-    const { phone, password, fullName, otpToken, ...farm } = dto;
-    return this.register(Role.FARMER, dto, { farmer: { create: farm } });
+  registerFarmer(dto: RegisterFarmerDto, meta?: ClientMeta) {
+    const { phone, password, fullName, otpToken, acceptOffer, ...farm } = dto;
+    return this.register(Role.FARMER, dto, { farmer: { create: farm } }, meta);
   }
 
-  registerDriver(dto: RegisterDriverDto) {
-    const { phone, password, fullName, otpToken, plateNumber, ...driver } = dto;
+  registerDriver(dto: RegisterDriverDto, meta?: ClientMeta) {
+    const { phone, password, fullName, otpToken, acceptOffer, plateNumber, ...driver } = dto;
     return this.register(Role.DRIVER, dto, {
       driver: { create: { ...driver, plateNumber: plateNumber.replace(/[\s-]/g, '').toUpperCase() } },
-    });
+    }, meta);
   }
 
-  registerMarket(dto: RegisterMarketDto) {
-    const { phone, password, fullName, otpToken, ...market } = dto;
-    return this.register(Role.MARKET, dto, { market: { create: market } });
+  registerMarket(dto: RegisterMarketDto, meta?: ClientMeta) {
+    const { phone, password, fullName, otpToken, acceptOffer, ...market } = dto;
+    return this.register(Role.MARKET, dto, { market: { create: market } }, meta);
   }
 
   /** Mahalliy aholi (chakana xaridor). Obuna talab qilinmaydi. */
-  registerConsumer(dto: RegisterConsumerDto) {
-    const { phone, password, fullName, otpToken, ...consumer } = dto;
-    return this.register(Role.CONSUMER, dto, { consumer: { create: consumer } });
+  registerConsumer(dto: RegisterConsumerDto, meta?: ClientMeta) {
+    const { phone, password, fullName, otpToken, acceptOffer, ...consumer } = dto;
+    return this.register(Role.CONSUMER, dto, { consumer: { create: consumer } }, meta);
   }
 
   async login(dto: LoginDto) {
@@ -91,7 +95,10 @@ export class AuthService {
     return { linked: true as const, ...this.buildResponse(user) };
   }
 
-  private async register(role: Role, base: RegisterBaseDto, profile: RoleProfile) {
+  private async register(role: Role, base: RegisterBaseDto, profile: RoleProfile, meta?: ClientMeta) {
+    // Ommaviy offerta aksepti (Fuqarolik kodeksi bo'yicha ofertani qabul qilish): belgilanmagan bo'lsa ro'yxatdan o'tish rad etiladi
+    if (this.env.OFFER_ENFORCE && base.acceptOffer !== true) throw new BadRequestException(OFFER_REQUIRED_MESSAGE);
+    const offer = base.acceptOffer === true ? offerAcceptData(meta?.ip) : null;
     const existing = await this.prisma.user.findUnique({
       where: { phone: base.phone },
       select: { role: true },
@@ -103,7 +110,8 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(base.password, 10);
     try {
       const user = await this.prisma.user.create({
-        data: { phone: base.phone, passwordHash, fullName: base.fullName, role, trialEndsAt: trialEndsFromNow(), ...profile },
+        data: { phone: base.phone, passwordHash, fullName: base.fullName, role, trialEndsAt: trialEndsFromNow(), ...profile,
+          ...(offer ? { ...offer, offerAcceptances: { create: { version: offer.offerVersion, context: 'REGISTER', ip: offer.offerAcceptedIp, userAgent: meta?.userAgent?.slice(0, 300), acceptedAt: offer.offerAcceptedAt } } } : {}) },
         include: USER_WITH_PROFILES,
       });
       await this.phoneOtp.consume(base.otpToken);

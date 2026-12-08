@@ -18,6 +18,7 @@ const booking_module_1 = require("./booking/booking.module");
 const complaint_module_1 = require("./complaint/complaint.module");
 const leaderboard_module_1 = require("./leaderboard/leaderboard.module");
 const news_module_1 = require("./news/news.module");
+const offer_module_1 = require("./offer/offer.module");
 const app_env_module_1 = require("./config/app-env.module");
 const health_controller_1 = require("./health/health.controller");
 const documents_module_1 = require("./documents/documents.module");
@@ -70,6 +71,7 @@ exports.AppModule = AppModule = __decorate([
             }),
             prisma_module_1.PrismaModule,
             auth_module_1.AuthModule,
+            offer_module_1.OfferModule,
             product_module_1.ProductModule,
             agent_module_1.AgentModule,
             tare_module_1.TareModule,

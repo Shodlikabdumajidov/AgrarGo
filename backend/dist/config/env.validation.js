@@ -120,6 +120,9 @@ function validateEnv(raw) {
     const regOtpRaw = String(raw.REGISTER_OTP_ENFORCE ?? 'true').toLowerCase();
     if (!['true', 'false'].includes(regOtpRaw))
         errors.push("REGISTER_OTP_ENFORCE true yoki false bo'lishi kerak");
+    const offerEnforceRaw = String(raw.OFFER_ENFORCE ?? 'true').toLowerCase();
+    if (!['true', 'false'].includes(offerEnforceRaw))
+        errors.push("OFFER_ENFORCE true yoki false bo'lishi kerak");
     if (prod && smsProvider === 'simulated' && !smsAllowSimulation) {
         errors.push("Production'da simulyatsiya qilingan SMS taqiqlangan: haqiqiy SMS provayderini ulang (faqat demo uchun SMS_ALLOW_SIMULATION=true)");
     }
@@ -190,6 +193,7 @@ function validateEnv(raw) {
         PIN_ENFORCE: pinEnforceRaw === 'true',
         OTP_LENGTH: intInRange(raw.OTP_LENGTH, 'OTP_LENGTH', 4, 4, 8, errors),
         REGISTER_OTP_ENFORCE: regOtpRaw === 'true',
+        OFFER_ENFORCE: offerEnforceRaw === 'true',
         ANTHROPIC_API_KEY: raw.ANTHROPIC_API_KEY ? String(raw.ANTHROPIC_API_KEY).trim() || undefined : undefined,
         NEWS_AI_MODEL: String(raw.NEWS_AI_MODEL || 'claude-haiku-5-5'),
         GEMINI_API_KEY: raw.GEMINI_API_KEY ? String(raw.GEMINI_API_KEY).trim() || undefined : undefined,

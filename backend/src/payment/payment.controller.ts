@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Use
 import { AdminRole, Role } from '@prisma/client';
 import { AdminRoles } from '../common/admin-roles.decorator';
 import { StaffAuditInterceptor } from '../admin/audit.service';
+import { OfferAcceptedGuard } from '../offer/offer.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/current-user.decorator';
 import { Roles } from '../common/roles.decorator';
@@ -19,6 +20,7 @@ export class PaymentController {
 
   /** Xaridor to'lovni boshlaydi (hozir simulyatsiya): mablag' escrow'da ushlab turiladi. */
   @Post('init')
+  @UseGuards(OfferAcceptedGuard)
   @HttpCode(200)
   @ThrottleProfile('payment')
   @Roles(Role.MARKET)

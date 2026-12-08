@@ -27,14 +27,20 @@ enum AdminRole {
 }
 
 model User {
-  tareRented                 TareRental[] @relation("TareRenter")
-  tareProvided               TareRental[] @relation("TareProvider")
-  id                         String       @id @default(uuid())
-  phone                      String       @unique
-  email                      String?      @unique
+  // Ommaviy offerta aksepti (joriy holat); tarix — OfferAcceptance jadvalida
+  offerAccepted              Boolean           @default(false)
+  offerVersion               String?
+  offerAcceptedAt            DateTime?
+  offerAcceptedIp            String?
+  offerAcceptances           OfferAcceptance[]
+  tareRented                 TareRental[]      @relation("TareRenter")
+  tareProvided               TareRental[]      @relation("TareProvider")
+  id                         String            @id @default(uuid())
+  phone                      String            @unique
+  email                      String?           @unique
   passwordHash               String
-  role                       Role         @default(FARMER)
-  adminRole                  AdminRole    @default(USER)
+  role                       Role              @default(FARMER)
+  adminRole                  AdminRole         @default(USER)
   fullName                   String
   avatarUrl                  String?
   // Fermer va market uchun shaxsiy orqa fon muqovasi (cover banner), /uploads/covers/... yo'li
@@ -44,39 +50,39 @@ model User {
   trialEndsAt                DateTime?
   subscriptionEndsAt         DateTime?
   // Shaxsni tasdiqlash (KYC): haydovchida hujjatlar+Face ID, fermer/marketda administrator tasdig'i
-  isVerified                 Boolean      @default(false)
+  isVerified                 Boolean           @default(false)
   verifiedAt                 DateTime?
-  kycStatus                  KycStatus    @default(NONE)
+  kycStatus                  KycStatus         @default(NONE)
   kycRejectReason            String?
   // Parol o'zgarganda/tiklanganda oshiriladi: eski JWT tokenlar darhol yaroqsiz bo'ladi
-  tokenVersion               Int          @default(0)
-  isActive                   Boolean      @default(true)
+  tokenVersion               Int               @default(0)
+  isActive                   Boolean           @default(true)
   // Qizil yulduzcha (penalty) reyting: asosli shikoyatlar uchun 0.5 / 1 ball; 5.0 ga yetsa akkaunt avtomatik BANNED (isActive=false, bannedAt)
-  penaltyPoints              Float        @default(0)
+  penaltyPoints              Float             @default(0)
   // Oylik reyting g'olibiga berilgan bepul PRO obuna tugaydigan sana
   proUntil                   DateTime?
   bannedAt                   DateTime?
   banReason                  String?
   // Telegram bot: chat ID (bitta chat — bitta akkaunt) va bog'lash uchun vaqtinchalik bir martalik token.
   // Tokenning faqat SHA-256 xeshi saqlanadi; ochiq ko'rinishi faqat foydalanuvchiga (havolada) beriladi.
-  telegramChatId             String?      @unique
-  telegramAuthToken          String?      @unique
+  telegramChatId             String?           @unique
+  telegramAuthToken          String?           @unique
   telegramAuthTokenExpiresAt DateTime?
   telegramLinkedAt           DateTime?
   // Ommaviy Telegram username (@ siz): mijozlar to'g'ridan-to'g'ri yozishi uchun; ixtiyoriy
   telegramUsername           String?
   /// Interfeys / bildirishnoma tili (uz | ru | en): Telegram xabarlari shu tilda yuboriladi
-  language                   String       @default("uz")
+  language                   String            @default("uz")
   // Hududiy Agent (Proxy-Listing): faqat admin tasdiqlagan agent ko'p dehqon nomidan e'lon joylay oladi
-  isVerifiedAgent            Boolean      @default(false)
+  isVerifiedAgent            Boolean           @default(false)
   agentRegion                String?
   // Agentlik komissiyasi ulushi (0.005 – 0.05): fermerga tegishli mahsulot summasidan ushlanadi
-  agentCommissionRate        Decimal      @default(0.02) @db.Decimal(6, 4)
+  agentCommissionRate        Decimal           @default(0.02) @db.Decimal(6, 4)
   agentVerifiedAt            DateTime?
   // Agentning platformadagi balansi (yig'ilgan komissiya)
-  agentBalance               Decimal      @default(0) @db.Decimal(20, 2)
-  createdAt                  DateTime     @default(now())
-  updatedAt                  DateTime     @updatedAt
+  agentBalance               Decimal           @default(0) @db.Decimal(20, 2)
+  createdAt                  DateTime          @default(now())
+  updatedAt                  DateTime          @updatedAt
 
   managedFarmers    ManagedFarmer[]
   agentApplications AgentApplication[] @relation("AgentApplicant")
@@ -1794,4 +1800,19 @@ model TareRental {
 
   @@index([renterId])
   @@index([providerId, status])
+}
+
+/// Ommaviy offerta aksepti tarixi (versiya nazorati): har bir qabul qilish alohida qator, o'chirilmaydi
+model OfferAcceptance {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version    String
+  /// REGISTER | LOGIN | RE_ACCEPT | ACTION (birinchi bitim/e'lon)
+  context    String   @default("REGISTER")
+  ip         String?
+  userAgent  String?
+  acceptedAt DateTime @default(now())
+
+  @@index([userId, acceptedAt])
 }
