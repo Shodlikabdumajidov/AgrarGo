@@ -7,7 +7,7 @@ import { CurrentUser } from '../common/current-user.decorator';
 import { Roles } from '../common/roles.decorator';
 import { RolesGuard } from '../common/roles.guard';
 import { ThrottleProfile } from '../security/throttle-profile';
-import { InitPaymentDto, ListPaymentsQuery, RefundPaymentDto, ReleasePaymentDto } from './dto/payment.dto';
+import { InitPaymentDto, ListPaymentsQuery, PreHarvestDefaultDto, RefundPaymentDto, ReleasePaymentDto } from './dto/payment.dto';
 import { PaymentService, PaymentUser } from './payment.service';
 
 @Controller('payments')
@@ -42,6 +42,24 @@ export class PaymentController {
   @Roles(Role.MARKET, Role.FARMER, Role.ADMIN)
   refund(@CurrentUser() user: PaymentUser, @Body() dto: RefundPaymentDto) {
     return this.payments.refund(user, dto.bookingId, dto.reason);
+  }
+
+  /** Pre-Harvest: hosil yuklangach qoldiq (100 - avans)% ni escrow'ga o'tkazish. */
+  @Post('pre-harvest/balance')
+  @HttpCode(200)
+  @ThrottleProfile('payment')
+  @Roles(Role.MARKET, Role.ADMIN)
+  payBalance(@CurrentUser() user: PaymentUser, @Body() dto: ReleasePaymentDto) {
+    return this.payments.payBalance(user, dto.bookingId);
+  }
+
+  /** Pre-Harvest: fermer yetkazmadi — avans 100% qaytariladi; force-major bo'lmasa fermer reytingi tushadi. */
+  @Post('pre-harvest/default')
+  @HttpCode(200)
+  @ThrottleProfile('payment')
+  @Roles(Role.ADMIN)
+  preHarvestDefault(@CurrentUser() user: PaymentUser, @Body() dto: PreHarvestDefaultDto) {
+    return this.payments.defaultPreHarvest(user, dto.bookingId, !!dto.forceMajeure, dto.reason);
   }
 
   /** O'z to'lovlari va tranzaksiyalar tarixi (administrator uchun hammasi). */

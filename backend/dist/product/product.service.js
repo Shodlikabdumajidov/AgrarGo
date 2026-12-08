@@ -17,6 +17,7 @@ const path_1 = require("path");
 const profile_service_1 = require("../profile/profile.service");
 const client_1 = require("@prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
+const pre_harvest_1 = require("../pre-harvest/pre-harvest");
 const metrology_1 = require("./metrology");
 exports.PRODUCT_PHOTO_DIR = (0, path_1.join)(profile_service_1.UPLOADS_DIR, 'products');
 exports.MAX_PRODUCT_PHOTO_BYTES = 4 * 1024 * 1024;
@@ -58,7 +59,8 @@ let ProductService = class ProductService {
         const cur = await this.findOneByFarmer(farmerId, id);
         const pk = dto.packagingType !== undefined || dto.crateCount !== undefined || dto.grossWeightKg !== undefined;
         const merged = pk ? { ...dto, packagingType: dto.packagingType ?? cur.packagingType ?? undefined, crateCount: dto.crateCount ?? cur.crateCount ?? undefined, grossWeightKg: dto.grossWeightKg ?? (cur.grossWeightKg ? Number(cur.grossWeightKg) : undefined) } : dto;
-        return this.prisma.product.update({ where: { id }, data: { ...this.toData(merged), ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
+        const withPrice = merged.isPreHarvest && merged.pricePerKg === undefined ? { ...merged, pricePerKg: Number(cur.pricePerKg) } : merged;
+        return this.prisma.product.update({ where: { id }, data: { ...this.toData(withPrice), ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
     }
     async remove(farmerId, id) {
         await this.findOneByFarmer(farmerId, id);
@@ -108,12 +110,24 @@ let ProductService = class ProductService {
         await fs_1.promises.unlink((0, path_1.join)(exports.PRODUCT_PHOTO_DIR, url.slice(PHOTO_URL_PREFIX.length).replace(/[\\/]/g, ''))).catch(() => undefined);
     }
     toData(dto) {
-        const { harvestDate, weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, ...rest } = dto;
+        const { harvestDate, isPreHarvest, expectedHarvestDate, advancePercent, weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, ...rest } = dto;
         const metro = this.metro({ weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, quantityKg: rest.quantityKg });
-        const base = { ...rest, ...metro };
+        const base = { ...rest, ...metro, ...this.preHarvest({ isPreHarvest, expectedHarvestDate, advancePercent, pricePerKg: rest.pricePerKg }) };
         if (harvestDate === null)
             return { ...base, harvestDate: null };
         return harvestDate ? { ...base, harvestDate: new Date(harvestDate) } : base;
+    }
+    preHarvest(i) {
+        if (i.isPreHarvest === undefined)
+            return {};
+        try {
+            return (0, pre_harvest_1.preHarvestData)(i);
+        }
+        catch (e) {
+            if (e instanceof pre_harvest_1.PreHarvestError)
+                throw new common_1.BadRequestException(e.message);
+            throw e;
+        }
     }
     metro(m) {
         try {

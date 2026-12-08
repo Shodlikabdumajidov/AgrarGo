@@ -14,6 +14,8 @@
     var $ = function (id) { return document.getElementById(id); };
     if (window.PartialEscrow) window.PartialEscrow.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
     if (window.Metrology) window.Metrology.configure({ apiBase: API, t: T, openModal: function (title, sub, node) { openSheet(function (card, close) { card.appendChild(el('h3', '', title)); card.appendChild(el('p', 'tg-muted', sub)); card.appendChild(node); var ok = el('button', 'tg-btn tg-btn-block', T('Yopish')); ok.type = 'button'; ok.style.marginTop = '.8rem'; ok.onclick = close; card.appendChild(ok); }); } });
+    var phCfg = { apiBase: API, getToken: function () { return S.token; }, t: T, toast: function (m) { toast(m); }, openModal: function (title, sub, node) { openSheet(function (card, close) { card.appendChild(el('h3', '', title)); card.appendChild(el('p', 'tg-muted', sub)); card.appendChild(node); var ok = el('button', 'tg-btn tg-btn-block', T('Yopish')); ok.type = 'button'; ok.style.marginTop = '.8rem'; ok.onclick = close; card.appendChild(ok); }); } };
+    if (window.PreHarvest) window.PreHarvest.configure(phCfg);
     if (window.RegionalAgent) window.RegionalAgent.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
 
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
@@ -259,8 +261,9 @@
         b.appendChild(el('div', 'tg-muted', (p.farmer && (p.farmer.farmName || p.farmer.fullName) || '') + ' · ' + (p.farmer ? p.farmer.region : '')));
         if (p.agent && window.RegionalAgent) b.appendChild(window.RegionalAgent.badge(p.agent));
         if (window.Metrology) { var mtb = window.Metrology.badges(p); if (mtb) b.appendChild(mtb); }
+        if (window.PreHarvest) { var phb = window.PreHarvest.badge(p); if (phb) b.appendChild(phb); }
         var meta = el('div', 'tg-row'); meta.appendChild(chip(T('Mavjud') + ': ' + kg(p.quantityKg), 'green')); if (p.farmer && p.farmer.isVerified) meta.appendChild(chip(T('Tasdiqlangan'), 'gold')); b.appendChild(meta);
-        if (S.user.role === 'MARKET') { var buy = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); buy.type = 'button'; buy.dataset.buy = p.id; buy.appendChild(svg(ICON.shield)); buy.appendChild(el('span', '', T('Sotib olish (Escrow)'))); buy.onclick = function () { openBuySheet(p); }; b.appendChild(buy); }
+        if (S.user.role === 'MARKET') { var buy = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); buy.type = 'button'; buy.dataset.buy = p.id; buy.appendChild(svg(ICON.shield)); if (p.isPreHarvest && window.PreHarvest) buy.appendChild(window.PreHarvest.bookLabel(p)); else buy.appendChild(el('span', '', T('Sotib olish (Escrow)'))); buy.onclick = function () { openBuySheet(p); }; b.appendChild(buy); }
         c.appendChild(b); return c;
     }
     function photoPh() { var d = el('div', 'tg-photo tg-photo-ph'); d.appendChild(svg(ICON.leaf)); return d; }
@@ -302,16 +305,20 @@
             // Standartlashtirish va Metrologiya Pasporti (nav, qadoq, Brutto/Tara/Netto, tarozi)
             var metro = null;
             if (window.Metrology) { metro = window.Metrology.formBlock({ onNet: function (n) { if (n !== null) q.value = n; } }); card.insertBefore(metro, photo); }
+            var ph = null;
+            if (window.PreHarvest) { ph = window.PreHarvest.formBlock(); card.insertBefore(ph.node, photo); if (window.Tare) card.insertBefore(window.Tare.rentButton(), photo); }
             var agentPanel = null;
             if (window.RegionalAgent) window.RegionalAgent.listingPanel({ form: card, getAmount: function () { return { qty: Number(q.value), price: Number(pr.value) }; } }).then(function (pnl) { if (pnl) { agentPanel = pnl; card.insertBefore(pnl, card.children[1] || null); } });
             var fn = async function () {
                 if (name.value.trim().length < 2 || !(Number(q.value) > 0) || !(Number(pr.value) > 0)) { toast(T("Nom, miqdor va narxni to'ldiring")); return; }
                 if (agentPanel && agentPanel.validate()) { toast(agentPanel.validate()); return; }
                 if (metro && metro.validate()) { toast(metro.validate()); return; }
+                if (ph && ph.validate()) { toast(ph.validate()); return; }
                 Main.progress(true);
                 try {
                     var body = { name: name.value.trim(), category: cat.value, quantityKg: Number(q.value), pricePerKg: Number(pr.value) };
                     if (metro) { Object.assign(body, metro.value()); if (metro.netKg() !== null) body.quantityKg = metro.netKg(); }
+                    if (ph) Object.assign(body, ph.value());
                     if (agentPanel && agentPanel.managedFarmerId()) body.managedFarmerId = agentPanel.managedFarmerId();
                     var p = await api('POST', '/products', body);
                     for (var i = 0; i < Math.min(photo.files.length, 5); i++) { var fd = new FormData(); fd.append('file', photo.files[i]); await api('POST', '/products/' + p.id + '/photos', fd, { form: true }); }
@@ -535,6 +542,12 @@
             });
         }).catch(function () { pl.replaceChildren(failed(function () { go('me'); })); });
 
+        if (window.Tare) {
+            var trBtn = el('button', 'tg-btn tg-btn-block'); trBtn.type = 'button'; trBtn.style.marginBottom = '.9rem';
+            trBtn.appendChild(el('span', '', '📦 ' + T('Tara Ijarasi'))); trBtn.appendChild(window.Tare.newPill(true, true));
+            trBtn.onclick = function () { openSheet(function (card, close) { card.appendChild(el('h3', '', T('Tara Ijarasi'))); card.appendChild(window.Tare.panel(S.user)); var ok = el('button', 'tg-btn tg-btn-block', T('Yopish')); ok.type = 'button'; ok.style.marginTop = '.8rem'; ok.onclick = close; card.appendChild(ok); }); };
+            v.appendChild(trBtn);
+        }
         if (u.role === 'FARMER' && window.RegionalAgent) { var agWrap = el('div'); agWrap.id = 'tg-agent'; agWrap.style.marginBottom = '.9rem'; agWrap.appendChild(window.RegionalAgent.cabinet({ onOpenShipments: function () { go('deals'); } })); v.appendChild(agWrap); }
 
         var tc = el('div', 'tg-card'); tc.appendChild(el('h3', '', T('Mavzu'))); var tg2 = el('div', 'tg-lang'); tg2.style.marginTop = '.6rem'; tg2.id = 'tg-theme';

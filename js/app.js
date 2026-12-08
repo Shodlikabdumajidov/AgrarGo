@@ -1024,6 +1024,7 @@
 
         let raAgentPanel = null; // Hududiy Agent kaliti (e'lon formasi)
         let metroBlock = null; // Metrologiya pasporti bloki (e'lon formasi)
+        let phBlock = null; // Pre-Harvest bloki (e'lon formasi)
         function openProductModal(product) {
             editingProduct = product || null;
             prodPhotos.existing = product && product.photos ? product.photos.slice() : [];
@@ -1066,6 +1067,12 @@
             if (mtSlot && window.Metrology) {
                 if (!metroBlock) { metroBlock = window.Metrology.formBlock({ onNet: function (n) { if (n !== null) { f.quantityKg.value = n; f.unit.value = 'kg'; f.unit.dispatchEvent(new Event('change', { bubbles: true })); f.quantityKg.dispatchEvent(new Event('input', { bubbles: true })); } } }); mtSlot.replaceChildren(metroBlock); }
                 metroBlock.setValue(product || {});
+            }
+            // Pre-Harvest kaliti + "Tara ijaraga olish" tugmasi
+            const phSlot = document.getElementById('ph-slot');
+            if (phSlot && window.PreHarvest) {
+                if (!phBlock) { phBlock = window.PreHarvest.formBlock(); phSlot.replaceChildren(phBlock.node); if (window.Tare) phSlot.appendChild(window.Tare.rentButton()); }
+                phBlock.setValue(product || {});
             }
             document.getElementById('product-title').innerText = product ? "E'lonni tahrirlash" : "Yangi e'lon qo'shish";
             document.getElementById('product-subtitle').innerText = product
@@ -1134,6 +1141,10 @@
                 const mtErr = metroBlock.validate();
                 if (mtErr) errors.push(mtErr);
                 else { Object.assign(payload, metroBlock.value()); if (metroBlock.netKg() !== null) payload.quantityKg = metroBlock.netKg(); } // narx faqat Netto bo'yicha
+            }
+            if (phBlock) {
+                const phErr = phBlock.validate();
+                if (phErr) errors.push(phErr); else Object.assign(payload, phBlock.value());
             }
             if (errors.length) return showAuthAlert(errors, 'error', productAlert);
 
@@ -1624,6 +1635,7 @@
             line('fa-location-dot', p.farmer.region + ', ' + p.farmer.district);
             if (p.agent && window.RegionalAgent) info.appendChild(window.RegionalAgent.badge(p.agent));
             if (window.Metrology) { const mtb = window.Metrology.badges(p); if (mtb) info.appendChild(mtb); } // Standart pasporti nishonlari + QR-pasport
+            if (window.PreHarvest) { const phb = window.PreHarvest.badge(p); if (phb) info.appendChild(phb); } // Pre-Harvest: terim + avans nishoni
             line('fa-truck-fast', payerLabel(p));
             const harvest = formatDate(p.harvestDate);
             if (harvest) line('fa-calendar-day', "O'rim-yig'im: " + harvest);
@@ -1640,7 +1652,7 @@
             const btn = el('button', 'w-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold py-3 rounded-2xl transition duration-200 shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5');
             btn.type = 'button';
             btn.appendChild(el('i', 'fa-solid fa-handshake'));
-            btn.appendChild(el('span', '', 'Bron qilish'));
+            btn.appendChild(p.isPreHarvest && window.PreHarvest ? window.PreHarvest.bookLabel(p) : el('span', '', 'Bron qilish'));
             btn.addEventListener('click', function () { onBookClick(p); });
             card.appendChild(btn);
             const offerBtn = el('button', 'offer-btn w-full border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 active:scale-95 font-bold py-2.5 rounded-2xl transition duration-200 flex items-center justify-center gap-2');
@@ -1715,16 +1727,16 @@
         const DASH_TABS = {
             // Fermer: 5 ta asosiy bo'lim. Qolgan ekranlar (Hub, Omborxona, Yuk tashish, Keshbek, Obuna, Badjlar, Qo'llanma) DASH_GROUPS orqali ichki bo'limlar sifatida ochiladi
             FARMER: [['overview', 'fa-gauge', 'Bosh sahifa'], ['products', 'fa-seedling', "Mening e'lonlarim"], ['bookings', 'fa-truck-ramp-box', 'Zakazlar / Yuk tashish'],
-                     ['agrostore', 'fa-flask-vial', "Agro-Store (Dori & O'g'itlar)"], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['agent', 'fa-handshake', 'Hududiy Agent'], ['payments', 'fa-wallet', "Moliya va To'lovlar"], ['profile', 'fa-id-card', 'Profil va Sozlamalar']],
+                     ['agrostore', 'fa-flask-vial', "Agro-Store (Dori & O'g'itlar)"], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['agent', 'fa-handshake', 'Hududiy Agent'], ['tare', 'fa-box-open', 'Tara Ijarasi'], ['payments', 'fa-wallet', "Moliya va To'lovlar"], ['profile', 'fa-id-card', 'Profil va Sozlamalar']],
             // Market: 4 ta asosiy bo'lim (Haydovchilar, Postlar va Omborxona olib tashlandi — market haydovchi qidirmaydi, sotib oladi va yetkazilishini kuzatadi)
-            MARKET: [['overview', 'fa-store', 'Katalog / Bosh sahifa'], ['bookings', 'fa-clipboard-list', 'Mening buyurtmalarim'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'],
+            MARKET: [['overview', 'fa-store', 'Katalog / Bosh sahifa'], ['bookings', 'fa-clipboard-list', 'Mening buyurtmalarim'], ['tare', 'fa-box-open', 'Tara Ijarasi'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'],
                      ['payments', 'fa-wallet', "Moliya va To'lovlar"], ['profile', 'fa-id-card', 'Profil va Sozlamalar']],
             // Haydovchi: 4 ta asosiy ekran (ELD, boshqa haydovchilar ro'yxati va Bozor narxlari olib tashlandi)
             DRIVER: [['loads', 'fa-boxes-packing', 'Mavjud yuklar'], ['myloads', 'fa-truck-fast', "Mening zakazlarim / Yo'lim"], ['agrodriver', 'fa-flask-vial', "Dori & O'g'itlar", 'soon'], ['dfinance', 'fa-wallet', 'Balans va Moliya'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['profile', 'fa-id-card', 'Profil']],
             // Agro-Store sotuvchisi (dorixona / o'g'it sotuvchi): postlar karuseli va verifikatsiya
-            AGRO_SUPPLIER: [['asposts', 'fa-flask-vial', 'Postlarim'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['asprofile', 'fa-shield-halved', 'Verifikatsiya va profil']],
+            AGRO_SUPPLIER: [['asposts', 'fa-flask-vial', 'Postlarim'], ['tare', 'fa-box-open', 'Tara Ijarasi'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['asprofile', 'fa-shield-halved', 'Verifikatsiya va profil']],
             CONSUMER: [['lmarket', 'fa-basket-shopping', 'Mahalliy bozor'], ['lcart', 'fa-cart-shopping', 'Savatcha'], ['lorders', 'fa-box', 'Buyurtmalarim'], ['cashback', 'fa-coins', 'Mening keshbeklarim'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['guide', 'fa-book-open', "Qo'llanma"], ['profile', 'fa-id-card', 'Profil']],
-            DISPATCHER: [['dispatch', 'fa-user-plus', 'Dispetcher paneli'], ['agrosuppliers', 'fa-flask-vial', 'Agro-Store sotuvchilari'], ['pdisputes', 'fa-scale-balanced', 'Qisman qabul nizolari'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['admcomplaints', 'fa-flag', 'Shikoyatlar / Spam'], ['hubscan', 'fa-qrcode', 'QR Skaner (qabul qilish)'], ['hubpack', 'fa-box-archive', "Qadoqlanishi kerak bo'lganlar"], ['hubosd', 'fa-file-circle-exclamation', 'OS&D hisobotlari'], ['hubops', 'fa-warehouse', 'Hub: chakana savdo'], ['hubdocks', 'fa-door-open', 'Rampalar'], ['whboard', 'fa-table-columns', 'Zonalar'], ['whunits', 'fa-temperature-half', 'Kameralar'],
+            DISPATCHER: [['dispatch', 'fa-user-plus', 'Dispetcher paneli'], ['tare', 'fa-box-open', 'Tara Ijarasi'], ['agrosuppliers', 'fa-flask-vial', 'Agro-Store sotuvchilari'], ['pdisputes', 'fa-scale-balanced', 'Qisman qabul nizolari'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['admcomplaints', 'fa-flag', 'Shikoyatlar / Spam'], ['hubscan', 'fa-qrcode', 'QR Skaner (qabul qilish)'], ['hubpack', 'fa-box-archive', "Qadoqlanishi kerak bo'lganlar"], ['hubosd', 'fa-file-circle-exclamation', 'OS&D hisobotlari'], ['hubops', 'fa-warehouse', 'Hub: chakana savdo'], ['hubdocks', 'fa-door-open', 'Rampalar'], ['whboard', 'fa-table-columns', 'Zonalar'], ['whunits', 'fa-temperature-half', 'Kameralar'],
                      ['whorders', 'fa-clipboard-list', 'Buyurtmalar'], ['whinventory', 'fa-chart-pie', 'Inventarizatsiya'], ['guide', 'fa-book-open', "Qo'llanma"], ['drivers', 'fa-truck-field', 'Haydovchilar'], ['prices', 'fa-arrow-trend-up', 'Bozor narxlari'], ['profile', 'fa-id-card', 'Profil']]
         };
         const ADMIN_TABS_ALL = [['adm-dashboard', 'fa-chart-line', 'Boshqaruv paneli'], ['finance', 'fa-scale-balanced', 'Moliya paneli'], ['adm-hubs', 'fa-warehouse', "Hub omborlar"], ['hubscan', 'fa-qrcode', 'QR Skaner (qabul qilish)'], ['hubosd', 'fa-file-circle-exclamation', 'OS&D hisobotlari'], ['hubstock', 'fa-warehouse', 'Ombor qoldiqlari'], ['hubpack', 'fa-box-archive', "Qadoqlanishi kerak bo'lganlar"], ['hubops', 'fa-basket-shopping', 'Hub: chakana savdo'], ['hubdocks', 'fa-door-open', 'Rampalar'], ['adm-users', 'fa-users', 'Foydalanuvchilar'],
@@ -1841,6 +1853,7 @@
                 b.appendChild(el('i', 'fa-solid w-4 text-center ' + t[1]));
                 b.appendChild(el('span', '', t[2]));
                 if (t[3] === 'soon') b.appendChild(el('span', 'ag-soon-mini ml-auto', 'TEZ KUNDA'));
+                if (t[0] === 'tare' && window.Tare) b.appendChild(window.Tare.newPill(true, true)); // NEW nishoni
                 if (t[0] === 'bookings' || t[0] === 'loads' || t[0] === 'payments' || t[0] === 'hubpack') {
                     const badge = el('span', 'hidden ml-auto min-w-[1.25rem] h-5 px-1.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black items-center justify-center');
                     badge.id = 'dash-badge-' + t[0];
@@ -5037,6 +5050,7 @@
             if ((viewer === 'farmer' || viewer === 'dispatcher') && s.status === 'OPEN' && !s.driver) {
                 actions.appendChild(btn('fa-user-plus', 'Haydovchiga biriktirish', 'border-sky-500/40 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20', 'assign'));
             }
+            if (viewer === 'market' && s.bookingId && s.paymentStatus === 'HELD' && ['LOADING', 'IN_TRANSIT', 'DELIVERED'].indexOf(s.status) !== -1 && window.PreHarvest) actions.appendChild(window.PreHarvest.balanceControl(s.bookingId, function () { selectDashTab(dashTab); }));
             if (viewer === 'market' && s.status === 'DELIVERED' && s.paymentStatus === 'HELD' && s.bookingId) {
                 const note = el('p', 'w-full rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-200 flex items-start gap-2');
                 note.appendChild(el('i', 'fa-solid fa-box-open mt-0.5'));
@@ -5359,7 +5373,7 @@
                 payBtn.appendChild(el('i', 'fa-solid fa-wallet'));
                 payBtn.appendChild(el('span', '', "To'lash"));
                 payBtn.addEventListener('click', function () {
-                    openPaymentModal({ bookingId: b.id, amount: pay.amount, total: pay.totalPrice, serviceFee: pay.serviceFee, currency: pay.currency, provider: pay.provider, productName: b.product.name });
+                    openPaymentModal({ bookingId: b.id, amount: pay.amount, total: pay.totalPrice, serviceFee: pay.serviceFee, currency: pay.currency, provider: pay.provider, advancePercent: pay.advancePercent, productName: b.product.name });
                 });
                 strip.appendChild(payBtn);
             }
@@ -5374,7 +5388,7 @@
         let paymentCb = null; // keshbek katakchasi (bo'lsa)
         function paymentRefresh(info, useCb, usable) {
             const total = Number(info.total || info.amount);
-            const pay = total - (useCb ? usable : 0);
+            const pay = info.advancePercent ? Math.round(total * info.advancePercent) / 100 : total - (useCb ? usable : 0); // Pre-Harvest: faqat avans
             const cur = info.currency === 'UZS' ? "so'm" : info.currency;
             const rows = [el('div', 'font-extrabold text-white text-lg', info.productName)];
             if (useCb) {
@@ -6077,7 +6091,9 @@
                 el('div', 'text-xs text-slate-400', p.farmer.farmName + ' · ' + p.farmer.region + ', ' + p.farmer.district),
                 el('div', 'text-sm text-emerald-300 font-bold', formatNumber(p.pricePerKg) + " so'm / kg"),
                 el('div', 'text-xs text-sky-300 font-semibold', '🚚 ' + payerLabel(p)),
-                window.Metrology ? window.Metrology.badges(p) : null
+                window.Metrology ? window.Metrology.badges(p) : null,
+                p.isPreHarvest && window.PreHarvest ? window.PreHarvest.badge(p) : null,
+                p.isPreHarvest && window.PreHarvest ? window.PreHarvest.bookNote(p) : null
             ].filter(Boolean));
             const qty = document.getElementById('booking-qty');
             qty.max = Number(p.quantityKg);

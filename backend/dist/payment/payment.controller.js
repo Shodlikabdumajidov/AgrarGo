@@ -37,6 +37,12 @@ let PaymentController = class PaymentController {
     refund(user, dto) {
         return this.payments.refund(user, dto.bookingId, dto.reason);
     }
+    payBalance(user, dto) {
+        return this.payments.payBalance(user, dto.bookingId);
+    }
+    preHarvestDefault(user, dto) {
+        return this.payments.defaultPreHarvest(user, dto.bookingId, !!dto.forceMajeure, dto.reason);
+    }
     list(user, query) {
         return this.payments.list(user, query);
     }
@@ -78,6 +84,28 @@ __decorate([
     __metadata("design:paramtypes", [Object, payment_dto_1.RefundPaymentDto]),
     __metadata("design:returntype", void 0)
 ], PaymentController.prototype, "refund", null);
+__decorate([
+    (0, common_1.Post)('pre-harvest/balance'),
+    (0, common_1.HttpCode)(200),
+    (0, throttle_profile_1.ThrottleProfile)('payment'),
+    (0, roles_decorator_1.Roles)(client_1.Role.MARKET, client_1.Role.ADMIN),
+    __param(0, (0, current_user_decorator_1.CurrentUser)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, payment_dto_1.ReleasePaymentDto]),
+    __metadata("design:returntype", void 0)
+], PaymentController.prototype, "payBalance", null);
+__decorate([
+    (0, common_1.Post)('pre-harvest/default'),
+    (0, common_1.HttpCode)(200),
+    (0, throttle_profile_1.ThrottleProfile)('payment'),
+    (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
+    __param(0, (0, current_user_decorator_1.CurrentUser)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, payment_dto_1.PreHarvestDefaultDto]),
+    __metadata("design:returntype", void 0)
+], PaymentController.prototype, "preHarvestDefault", null);
 __decorate([
     (0, common_1.Get)(),
     (0, roles_decorator_1.Roles)(client_1.Role.MARKET, client_1.Role.FARMER, client_1.Role.ADMIN),

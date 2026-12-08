@@ -37,6 +37,7 @@ const payment_module_1 = require("./payment/payment.module");
 const prisma_module_1 = require("./prisma/prisma.module");
 const product_module_1 = require("./product/product.module");
 const agent_module_1 = require("./agent/agent.module");
+const tare_module_1 = require("./tare/tare.module");
 const profile_module_1 = require("./profile/profile.module");
 const app_throttler_guard_1 = require("./security/app-throttler.guard");
 const throttling_1 = require("./security/throttling");
@@ -71,6 +72,7 @@ exports.AppModule = AppModule = __decorate([
             auth_module_1.AuthModule,
             product_module_1.ProductModule,
             agent_module_1.AgentModule,
+            tare_module_1.TareModule,
             marketplace_module_1.MarketplaceModule,
             profile_module_1.ProfileModule,
             booking_module_1.BookingModule,

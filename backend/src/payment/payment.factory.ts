@@ -13,7 +13,7 @@ export function computeAmount(quantityKg: Prisma.Decimal.Value, pricePerKg: Pris
 export async function createPaymentForBooking(tx: Prisma.TransactionClient, bookingId: string, pricing: PricingService) {
   const booking = await tx.booking.findUniqueOrThrow({
     where: { id: bookingId },
-    select: { quantityKg: true, pricePerKg: true, deliveryPayer: true, product: { select: { farmer: { select: { region: true } } } }, market: { select: { region: true } } },
+    select: { quantityKg: true, pricePerKg: true, deliveryPayer: true, product: { select: { isPreHarvest: true, advancePercent: true, farmer: { select: { region: true } } } }, market: { select: { region: true } } },
   });
   const gross = computeAmount(booking.quantityKg, booking.pricePerKg);
   // To'lov tarkibi: mahsulot (fermerga) + yetkazib berish (haydovchiga) + xizmat haqi (platformaga)
@@ -26,6 +26,7 @@ export async function createPaymentForBooking(tx: Prisma.TransactionClient, book
     data: {
       bookingId,
       amount,
+      advancePercent: booking.product.isPreHarvest ? booking.product.advancePercent : null,
       deliveryPayer: booking.deliveryPayer,
       deliveryFee: q.deliveryFee,
       serviceFee: q.serviceFee,

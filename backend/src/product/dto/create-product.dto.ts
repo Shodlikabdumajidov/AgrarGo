@@ -1,5 +1,5 @@
 import { DeliveryPayer, PackagingType, StdQualityGrade } from '@prisma/client';
-import { IsDateString, IsEnum, IsInt, IsUUID, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsDateString, IsEnum, IsInt, IsUUID, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class CreateProductDto {
   @IsString()
@@ -72,4 +72,19 @@ export class CreateProductDto {
   @IsOptional()
   @IsUUID('4', { message: "Dehqon identifikatori noto'g'ri" })
   managedFarmerId?: string;
+
+  // ---- Pre-Harvest (forvard shartnoma): hosil pishmasdan oldin sotish ----
+  @IsOptional()
+  @IsBoolean()
+  isPreHarvest?: boolean;
+
+  @IsOptional()
+  @IsDateString({}, { message: "Kutilayotgan hosil sanasi YYYY-MM-DD formatida bo'lishi kerak" })
+  expectedHarvestDate?: string;
+
+  @IsOptional()
+  @IsInt({ message: "Avans foizi butun son bo'lishi kerak" })
+  @Min(10, { message: "Avans kamida 10% bo'lishi kerak" })
+  @Max(30, { message: "Avans ko'pi bilan 30% bo'lishi mumkin" })
+  advancePercent?: number;
 }

@@ -122,4 +122,21 @@ __decorate([
     (0, class_validator_1.IsUUID)('4', { message: "Dehqon identifikatori noto'g'ri" }),
     __metadata("design:type", String)
 ], CreateProductDto.prototype, "managedFarmerId", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CreateProductDto.prototype, "isPreHarvest", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsDateString)({}, { message: "Kutilayotgan hosil sanasi YYYY-MM-DD formatida bo'lishi kerak" }),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "expectedHarvestDate", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsInt)({ message: "Avans foizi butun son bo'lishi kerak" }),
+    (0, class_validator_1.Min)(10, { message: "Avans kamida 10% bo'lishi kerak" }),
+    (0, class_validator_1.Max)(30, { message: "Avans ko'pi bilan 30% bo'lishi mumkin" }),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "advancePercent", void 0);
 //# sourceMappingURL=create-product.dto.js.map

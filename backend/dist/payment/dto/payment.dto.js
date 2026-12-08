@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ListPaymentsQuery = exports.RefundPaymentDto = exports.ReleasePaymentDto = exports.InitPaymentDto = void 0;
+exports.PreHarvestDefaultDto = exports.ListPaymentsQuery = exports.RefundPaymentDto = exports.ReleasePaymentDto = exports.InitPaymentDto = void 0;
 const client_1 = require("@prisma/client");
 const class_validator_1 = require("class-validator");
 class InitPaymentDto {
@@ -52,4 +52,12 @@ __decorate([
     (0, class_validator_1.IsEnum)(client_1.PaymentStatus),
     __metadata("design:type", String)
 ], ListPaymentsQuery.prototype, "status", void 0);
+class PreHarvestDefaultDto extends RefundPaymentDto {
+}
+exports.PreHarvestDefaultDto = PreHarvestDefaultDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], PreHarvestDefaultDto.prototype, "forceMajeure", void 0);
 //# sourceMappingURL=payment.dto.js.map

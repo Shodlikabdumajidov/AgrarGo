@@ -19,7 +19,7 @@ const BOOKING_INCLUDE = {
       name: true,
       category: true,
       status: true,
-      qualityGrade: true, netWeightKg: true, grossWeightKg: true, packagingType: true, crateCount: true, isMetrologicallyVerified: true, passportCode: true,
+      qualityGrade: true, netWeightKg: true, grossWeightKg: true, packagingType: true, crateCount: true, isMetrologicallyVerified: true, passportCode: true, isPreHarvest: true, expectedHarvestDate: true,
       farmer: {
         select: { farmName: true, region: true, district: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
       },
@@ -28,7 +28,7 @@ const BOOKING_INCLUDE = {
   market: {
     select: { companyName: true, region: true, district: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
   },
-  payment: { select: { id: true, status: true, amount: true, currency: true, provider: true, deliveryFee: true, serviceFee: true, distanceKm: true, deliveryPayer: true } },
+  payment: { select: { id: true, status: true, amount: true, currency: true, provider: true, deliveryFee: true, serviceFee: true, distanceKm: true, deliveryPayer: true, advancePercent: true, balancePaidAt: true } },
 } satisfies Prisma.BookingInclude;
 
 type BookingRow = Prisma.BookingGetPayload<{ include: typeof BOOKING_INCLUDE }>;
@@ -81,7 +81,7 @@ export class BookingService {
           productId: product.id,
           marketId,
           quantityKg: qty,
-          pricePerKg: product.pricePerKg, // narx bron paytida qotiriladi
+          pricePerKg: product.isPreHarvest && product.lockedPricePerKg ? product.lockedPricePerKg : product.pricePerKg, // narx bron paytida qotiriladi (Pre-Harvest: kelishilgan qotirilgan narx)
           message: dto.message?.trim() || null,
           urgent: !!dto.urgent,
           deliveryPayer: product.deliveryPayer, // yetkazish kimning hisobidan — e'lon paytidagi shart qotiriladi
@@ -206,7 +206,7 @@ export class BookingService {
       createdAt: b.createdAt,
       decidedAt: b.decidedAt,
       passportCode: b.passportCode, // raqamli yuk yorlig'i (QR-pasport) kodi
-      product: { id: b.product.id, name: b.product.name, category: b.product.category, status: b.product.status },
+      product: { id: b.product.id, name: b.product.name, category: b.product.category, status: b.product.status, isPreHarvest: b.product.isPreHarvest, expectedHarvestDate: b.product.expectedHarvestDate },
       payment: b.payment,
       // To'lov tarkibi (fermer / haydovchi / xizmat haqi). To'lov yaratilgan bo'lsa u, aks holda taxminiy hisob (estimated: true).
       // Eslatma: yuqoridagi totalPrice — faqat mahsulot summasi (eski maydon); market to'laydigan umumiy summa breakdown.totalPrice.

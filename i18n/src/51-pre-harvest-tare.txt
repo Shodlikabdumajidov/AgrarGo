@@ -1,0 +1,65 @@
+# --- Pre-Harvest (forvard shartnoma) va Tara Ijarasi ---
+Tara Ijarasi ‖ Аренда тары ‖ Container Rental
+Pre-Harvest (Oldindan hosilni sotish) ‖ Pre-Harvest (предпродажа будущего урожая) ‖ Pre-Harvest (pre-selling the upcoming harvest)
+Kutilayotgan hosil sanasi ‖ Ожидаемая дата урожая ‖ Expected harvest date
+Kutilayotgan hosil sanasini kiriting ‖ Укажите ожидаемую дату урожая ‖ Enter the expected harvest date
+Kutilayotgan hosil sanasi o'tmishda bo'lishi mumkin emas ‖ Ожидаемая дата урожая не может быть в прошлом ‖ The expected harvest date cannot be in the past
+Avans foizi (10–30%) ‖ Размер аванса (10–30%) ‖ Advance percentage (10–30%)
+Avans 10% dan 30% gacha bo'lishi kerak ‖ Аванс должен быть от 10% до 30% ‖ The advance must be between 10% and 30%
+Narx qotiriladi. Xaridor bron paytida faqat avansni to'laydi, qolgani hosil mashinaga yuklangach. Yetkazilmasa avans 100% qaytariladi va reytingingiz tushadi. ‖ Цена фиксируется. При брони покупатель вносит только аванс, остальное — после погрузки урожая в машину. Если поставки не будет, аванс возвращается на 100%, а ваш рейтинг снижается. ‖ The price is locked. At booking the buyer pays only the advance, the rest once the harvest is loaded onto the truck. If you fail to deliver, the advance is refunded 100% and your rating drops.
+🌱 PRE-HARVEST • Terim: {0} ‖ 🌱 PRE-HARVEST • Срок: {0} ‖ 🌱 PRE-HARVEST • Harvest: {0}
+Avans: {0}% ‖ Аванс: {0}% ‖ Advance: {0}%
+Oldindan bron qilish ‖ Предварительная бронь ‖ Pre-book
+🌱 Bron paytida faqat {0}% avans escrow'ga o'tadi, qolgani hosil mashinaga yuklangach. ‖ 🌱 При брони в эскроу вносится только аванс {0}%, остальное — после погрузки урожая в машину. ‖ 🌱 At booking only a {0}% advance goes into escrow, the rest once the harvest is loaded onto the truck.
+Pre-Harvest: qoldiq to'lov ‖ Pre-Harvest: остаток оплаты ‖ Pre-Harvest: balance payment
+Hosil mashinaga yuklangach qolgan qismni escrow'ga o'tkazing. Shundan keyin pul fermerga chiqariladi. ‖ После погрузки урожая в машину внесите оставшуюся часть в эскроу. Затем деньги будут выплачены фермеру. ‖ Once the harvest is loaded onto the truck, pay the remainder into escrow. The money is then released to the farmer.
+Qoldiqni to'lash ‖ Оплатить остаток ‖ Pay the balance
+Qoldiq escrow'ga o'tkazildi ‖ Остаток переведён в эскроу ‖ The balance was moved into escrow
+Tara ijarasi kalkulyatori ‖ Калькулятор аренды тары ‖ Container rental calculator
+Tara turi ‖ Тип тары ‖ Container type
+Soni (dona) ‖ Количество (шт.) ‖ Quantity (pcs)
+Muddat (kun) ‖ Срок (дней) ‖ Term (days)
+Plastik yashik 600x400 (20 kg, GOST 17812-72) ‖ Пластиковый ящик 600x400 (20 кг, ГОСТ 17812-72) ‖ Plastic crate 600x400 (20 kg, GOST 17812-72)
+Yog'och yashik (standart, GOST 17812-72) ‖ Деревянный ящик (стандартный, ГОСТ 17812-72) ‖ Wooden crate (standard, GOST 17812-72)
+Yevro-poddon 1200x800 (GOST 21133-87) ‖ Евро-поддон 1200x800 (ГОСТ 21133-87) ‖ Euro pallet 1200x800 (GOST 21133-87)
+Son va muddatni kiriting ‖ Укажите количество и срок ‖ Enter the quantity and term
+Kunlik ijara ‖ Аренда в сутки ‖ Daily rent
+Jami ijara haqi ‖ Итого плата за аренду ‖ Total rental fee
+Qaytariladigan depozit (escrow) ‖ Возвращаемый залог (эскроу) ‖ Refundable deposit (escrow)
+Hozir to'lanadi ‖ К оплате сейчас ‖ Due now
+Tara beruvchi (ombor / agent / agro-do'kon) ‖ Поставщик тары (склад / агент / агромагазин) ‖ Container provider (warehouse / agent / agro-store)
+Ombor ‖ Склад ‖ Warehouse
+Agro-do'kon ‖ Агромагазин ‖ Agro-store
+Agent ‖ Агент ‖ Agent
+Hozircha tara beruvchi yo'q ‖ Пока нет поставщиков тары ‖ No container providers yet
+Kirish talab qilinadi ‖ Требуется вход ‖ Sign-in required
+Ijara so'rovini yuborish ‖ Отправить заявку на аренду ‖ Send rental request
+Tara beruvchini tanlang ‖ Выберите поставщика тары ‖ Select a container provider
+Ijara so'rovi yuborildi. Tasdiqlangach depozit escrow'da muzlatiladi. ‖ Заявка на аренду отправлена. После подтверждения залог будет заморожен в эскроу. ‖ Rental request sent. Once approved, the deposit is frozen in escrow.
+Menda standart yashik yo'q — ijaraga olish ‖ У меня нет стандартных ящиков — взять в аренду ‖ I have no standard crates — rent them
+Tara ijarasi ‖ Аренда тары ‖ Container rental
+GOST 17812-72 yashiklar va GOST 21133-87 poddonlar ‖ Ящики по ГОСТ 17812-72 и поддоны по ГОСТ 21133-87 ‖ Crates per GOST 17812-72 and pallets per GOST 21133-87
+Kutilmoqda ‖ Ожидает ‖ Pending
+Shikastlangan ‖ Повреждена ‖ Damaged
+kun ‖ дн. ‖ days
+Ijara ‖ Аренда ‖ Rent
+Depozit ‖ Залог ‖ Deposit
+Ijarachi ‖ Арендатор ‖ Renter
+Beruvchi ‖ Поставщик ‖ Provider
+Depozit qaytarildi ‖ Залог возвращён ‖ Deposit refunded
+Depozit ushlab qolindi ‖ Залог удержан ‖ Deposit withheld
+Butun qaytarildi ‖ Возвращена целой ‖ Returned intact
+Tara almashinuvi (depozitni market to'laydi) ‖ Обмен тары (залог оплачивает маркет) ‖ Container exchange (the market pays the deposit)
+Hozircha ijaralar yo'q ‖ Пока нет аренд ‖ No rentals yet
+Qaytariladigan yashik va poddonlar: depozit escrow'da kafolatlanadi ‖ Возвратные ящики и поддоны: залог гарантируется в эскроу ‖ Returnable crates and pallets: the deposit is guaranteed in escrow
+Avans kamida 10% bo'lishi kerak ‖ Аванс должен быть не менее 10% ‖ The advance must be at least 10%
+Avans ko'pi bilan 30% bo'lishi mumkin ‖ Аванс не может превышать 30% ‖ The advance cannot exceed 30%
+Kutilayotgan hosil sanasi YYYY-MM-DD formatida bo'lishi kerak ‖ Ожидаемая дата урожая должна быть в формате ГГГГ-ММ-ДД ‖ The expected harvest date must be in YYYY-MM-DD format
+Avans foizi butun son bo'lishi kerak ‖ Размер аванса должен быть целым числом ‖ The advance percentage must be a whole number
+Pre-Harvest: qolgan qism hali to'lanmagan. Avval qoldiq to'lovni amalga oshiring ‖ Pre-Harvest: остаток ещё не оплачен. Сначала внесите остаток ‖ Pre-Harvest: the balance is not paid yet. Pay the balance first
+Hosil hali yuklanmagan: qoldiq to'lov yuk mashinaga yuklangach amalga oshiriladi ‖ Урожай ещё не погружен: остаток оплачивается после погрузки в машину ‖ The harvest is not loaded yet: the balance is paid after loading onto the truck
+Tarani faqat fermer yoki hududiy agent ijaraga oladi ‖ Тару арендуют только фермер или региональный агент ‖ Only a farmer or regional agent can rent containers
+Tara beruvchi topilmadi ‖ Поставщик тары не найден ‖ Container provider not found
+Miqdor 1 dan 100000 gacha butun son bo'lishi kerak ‖ Количество должно быть целым числом от 1 до 100000 ‖ The quantity must be a whole number from 1 to 100000
+Ijara muddati 1 dan 365 kungacha bo'lishi kerak ‖ Срок аренды — от 1 до 365 дней ‖ The rental term must be between 1 and 365 days
+Noma'lum tara turi ‖ Неизвестный тип тары ‖ Unknown container type

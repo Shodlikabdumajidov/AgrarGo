@@ -28,7 +28,7 @@ const BOOKING_INCLUDE = {
             name: true,
             category: true,
             status: true,
-            qualityGrade: true, netWeightKg: true, grossWeightKg: true, packagingType: true, crateCount: true, isMetrologicallyVerified: true, passportCode: true,
+            qualityGrade: true, netWeightKg: true, grossWeightKg: true, packagingType: true, crateCount: true, isMetrologicallyVerified: true, passportCode: true, isPreHarvest: true, expectedHarvestDate: true,
             farmer: {
                 select: { farmName: true, region: true, district: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
             },
@@ -37,7 +37,7 @@ const BOOKING_INCLUDE = {
     market: {
         select: { companyName: true, region: true, district: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
     },
-    payment: { select: { id: true, status: true, amount: true, currency: true, provider: true, deliveryFee: true, serviceFee: true, distanceKm: true, deliveryPayer: true } },
+    payment: { select: { id: true, status: true, amount: true, currency: true, provider: true, deliveryFee: true, serviceFee: true, distanceKm: true, deliveryPayer: true, advancePercent: true, balancePaidAt: true } },
 };
 let BookingService = class BookingService {
     constructor(prisma, notify, pricing) {
@@ -83,7 +83,7 @@ let BookingService = class BookingService {
                     productId: product.id,
                     marketId,
                     quantityKg: qty,
-                    pricePerKg: product.pricePerKg,
+                    pricePerKg: product.isPreHarvest && product.lockedPricePerKg ? product.lockedPricePerKg : product.pricePerKg,
                     message: dto.message?.trim() || null,
                     urgent: !!dto.urgent,
                     deliveryPayer: product.deliveryPayer,
@@ -189,7 +189,7 @@ let BookingService = class BookingService {
             createdAt: b.createdAt,
             decidedAt: b.decidedAt,
             passportCode: b.passportCode,
-            product: { id: b.product.id, name: b.product.name, category: b.product.category, status: b.product.status },
+            product: { id: b.product.id, name: b.product.name, category: b.product.category, status: b.product.status, isPreHarvest: b.product.isPreHarvest, expectedHarvestDate: b.product.expectedHarvestDate },
             payment: b.payment,
             breakdown: this.breakdown(b),
         };

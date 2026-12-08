@@ -28,6 +28,7 @@ const payment_policy_1 = require("./payment.policy");
 const payment_provider_1 = require("./provider/payment-provider");
 const escrow_math_1 = require("./escrow-math");
 const money_tx_1 = require("./money-tx");
+const pre_harvest_1 = require("../pre-harvest/pre-harvest");
 const escrow_math_2 = require("./escrow-math");
 const agent_notify_service_1 = require("../agent/agent-notify.service");
 const PAYMENT_INCLUDE = {
@@ -40,7 +41,7 @@ const PAYMENT_INCLUDE = {
             pricePerKg: true,
             status: true,
             productId: true,
-            product: { select: { name: true, category: true, farmerId: true, createdByAgentId: true, managedFarmerId: true, agentCommissionRate: true, managedFarmer: { select: { payoutCardOrPhone: true } }, farmer: { select: { farmName: true, region: true } } } },
+            product: { select: { name: true, category: true, farmerId: true, createdByAgentId: true, managedFarmerId: true, agentCommissionRate: true, managedFarmer: { select: { payoutCardOrPhone: true } }, farmer: { select: { farmName: true, region: true, userId: true } } } },
             market: { select: { companyName: true, region: true } },
             shipment: { select: { id: true, status: true, deliveredAt: true, driverId: true } },
         },
@@ -388,12 +389,13 @@ let PaymentService = class PaymentService {
                     return row.id;
                 throw new common_1.ConflictException("To'lov holati o'zgargan. Sahifani yangilang");
             }
-            const cb = useCashback ? await this.cashback.spendable(tx, user.id, row.serviceFee) : new client_1.Prisma.Decimal(0);
+            const preHarvest = !!row.advancePercent;
+            const cb = useCashback && !preHarvest ? await this.cashback.spendable(tx, user.id, row.serviceFee) : new client_1.Prisma.Decimal(0);
             if (cb.gt(0))
                 await this.cashback.spend(tx, user.id, cb, { type: 'BOOKING', id: bookingId }, 'Platforma xizmat haqi keshbek bilan qoplandi');
-            const res = await this.callProvider("Mablag' yechilmadi", () => this.provider.charge(this.providerRequest(row, this.total(row).sub(cb))));
+            const res = await this.callProvider("Mablag' yechilmadi", () => this.provider.charge(this.providerRequest(row, preHarvest ? (0, pre_harvest_1.splitAdvance)(this.total(row), row.advancePercent).advance : this.total(row).sub(cb))));
             await tx.payment.update({ where: { id: row.id }, data: { providerRef: res.ref, provider: this.provider.name, cashbackUsed: cb } });
-            await this.event(tx, row.id, client_1.PaymentStatus.HELD, actor, `Mablag' escrow'ga o'tkazildi${cb.gt(0) ? ` (keshbek ${cb.toFixed(2)})` : ''} (${res.ref})`);
+            await this.event(tx, row.id, client_1.PaymentStatus.HELD, actor, `${preHarvest ? `Pre-Harvest: ${row.advancePercent}% avans` : 'Mablag\''} escrow'ga o'tkazildi${cb.gt(0) ? ` (keshbek ${cb.toFixed(2)})` : ''} (${res.ref})`);
             newlyHeld = true;
             return row.id;
         });
@@ -430,6 +432,8 @@ let PaymentService = class PaymentService {
     }
     async releaseRow(tx, row, actor) {
         {
+            if (row.advancePercent && !row.balancePaidAt)
+                throw new common_1.ConflictException("Pre-Harvest: qolgan qism hali to'lanmagan. Avval qoldiq to'lovni amalga oshiring");
             const claimed = await tx.payment.updateMany({
                 where: { id: row.id, status: client_1.PaymentStatus.HELD },
                 data: { status: client_1.PaymentStatus.RELEASED, releasedAt: new Date() },
@@ -480,7 +484,7 @@ let PaymentService = class PaymentService {
             }
             let note = reason?.trim() || (wasHeld ? 'Mablag\' xaridorga qaytarildi' : "To'lanmagan buyurtma bekor qilindi");
             if (wasHeld) {
-                const res = await this.callProvider("Mablag' qaytarilmadi", () => this.provider.refund(this.providerRequest(row)));
+                const res = await this.callProvider("Mablag' qaytarilmadi", () => this.provider.refund(this.providerRequest(row, (0, pre_harvest_1.paidSoFar)(this.total(row), row.advancePercent, !!row.balancePaidAt))));
                 note += ` (${res.ref})`;
                 if (row.cashbackUsed.gt(0)) {
                     const mk = await tx.booking.findUnique({ where: { id: bookingId }, select: { market: { select: { userId: true } } } });
@@ -494,6 +498,43 @@ let PaymentService = class PaymentService {
             return row.id;
         });
         return this.reload(id, user);
+    }
+    async payBalance(user, bookingId) {
+        const actor = this.actorOf(user);
+        const id = await (0, money_tx_1.moneyTx)(this.prisma, async (tx) => {
+            const row = await this.load(tx, bookingId, user);
+            if (actor !== 'MARKET' && actor !== 'ADMIN')
+                throw new common_1.ConflictException("Qoldiq to'lovni faqat xaridor amalga oshiradi");
+            if (!row.advancePercent)
+                throw new common_1.ConflictException("Bu to'lov Pre-Harvest emas");
+            if (row.status !== client_1.PaymentStatus.HELD)
+                throw new common_1.ConflictException("Avans escrow'da emas");
+            if (row.balancePaidAt)
+                return row.id;
+            const ship = this.bookingOf(row).shipment?.status;
+            if (ship !== client_1.ShipmentStatus.LOADING && ship !== client_1.ShipmentStatus.IN_TRANSIT && ship !== client_1.ShipmentStatus.DELIVERED)
+                throw new common_1.ConflictException("Hosil hali yuklanmagan: qoldiq to'lov yuk mashinaga yuklangach amalga oshiriladi");
+            const claimed = await tx.payment.updateMany({ where: { id: row.id, balancePaidAt: null, status: client_1.PaymentStatus.HELD }, data: { balancePaidAt: new Date() } });
+            if (claimed.count === 0)
+                return row.id;
+            const { balance } = (0, pre_harvest_1.splitAdvance)(this.total(row), row.advancePercent);
+            const res = await this.callProvider("Qoldiq mablag' yechilmadi", () => this.provider.charge({ paymentId: `${row.id}:balance`, amount: balance.toFixed(2), currency: row.currency }));
+            await this.event(tx, row.id, client_1.PaymentStatus.HELD, actor, `Pre-Harvest: qoldiq ${100 - row.advancePercent}% (${balance.toFixed(2)}) escrow'ga o'tkazildi (${res.ref})`);
+            return row.id;
+        });
+        return this.reload(id, user);
+    }
+    async defaultPreHarvest(user, bookingId, forceMajeure, reason) {
+        if (user.role !== 'ADMIN')
+            throw new common_1.ForbiddenException('Faqat administrator Pre-Harvest bajarilmaganligini rasmiylashtira oladi');
+        const row = await this.prisma.payment.findUnique({ where: { bookingId }, include: PAYMENT_INCLUDE });
+        if (!row?.advancePercent)
+            throw new common_1.ConflictException("Bu to'lov Pre-Harvest emas");
+        const farmerUserId = this.bookingOf(row).product.farmer.userId;
+        const res = await this.refund(user, bookingId, `Pre-Harvest bajarilmadi${forceMajeure ? ' (force-major)' : ''}${reason ? `: ${reason.trim()}` : ''}. Avans 100% qaytarildi`);
+        if (!forceMajeure)
+            await this.prisma.user.update({ where: { id: farmerUserId }, data: { penaltyPoints: { increment: pre_harvest_1.DEFAULT_PENALTY } } });
+        return { ...res, penalised: !forceMajeure };
     }
     async list(user, query) {
         const actor = this.actorOf(user);
@@ -603,6 +644,8 @@ let PaymentService = class PaymentService {
             amount: row.amount,
             ...this.parts(row),
             currency: row.currency,
+            advancePercent: row.advancePercent,
+            balancePaidAt: row.balancePaidAt,
             status: row.status,
             provider: row.provider,
             heldAt: row.heldAt,

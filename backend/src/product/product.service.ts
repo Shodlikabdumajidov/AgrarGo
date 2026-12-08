@@ -5,6 +5,7 @@ import { join } from 'path';
 import { UPLOADS_DIR, detectImageExt } from '../profile/profile.service';
 import { BookingStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { PreHarvestError, preHarvestData } from '../pre-harvest/pre-harvest';
 import { MetrologyError, genPassportCode, metrologyData, passportView, DEFAULT_TEMP_C } from './metrology';
 import { CreateProductDto } from './dto/create-product.dto';
 import { ListProductsQuery } from './dto/list-products.query';
@@ -56,7 +57,8 @@ export class ProductService {
     // Qadoq maydonlaridan biri o'zgarsa Netto mavjud qiymatlar bilan birga qayta hisoblanadi
     const pk = dto.packagingType !== undefined || dto.crateCount !== undefined || dto.grossWeightKg !== undefined;
     const merged = pk ? { ...dto, packagingType: dto.packagingType ?? cur.packagingType ?? undefined, crateCount: dto.crateCount ?? cur.crateCount ?? undefined, grossWeightKg: dto.grossWeightKg ?? (cur.grossWeightKg ? Number(cur.grossWeightKg) : undefined) } : dto;
-    return this.prisma.product.update({ where: { id }, data: { ...this.toData(merged), ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
+    const withPrice = merged.isPreHarvest && merged.pricePerKg === undefined ? { ...merged, pricePerKg: Number(cur.pricePerKg) } : merged;
+    return this.prisma.product.update({ where: { id }, data: { ...this.toData(withPrice), ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
   }
 
   async remove(farmerId: string, id: string) {
@@ -111,11 +113,17 @@ export class ProductService {
   // Prisma DateTime uchun "YYYY-MM-DD" ni Date'ga o'giramiz
   // PUT'da harvestDate: null yuborilsa sana tozalanadi
   private toData<T extends { harvestDate?: string | null }>(dto: T) {
-    const { harvestDate, weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, ...rest } = dto as any;
+    const { harvestDate, isPreHarvest, expectedHarvestDate, advancePercent, weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, ...rest } = dto as any;
     const metro = this.metro({ weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, quantityKg: (rest as any).quantityKg });
-    const base = { ...rest, ...metro };
+    const base = { ...rest, ...metro, ...this.preHarvest({ isPreHarvest, expectedHarvestDate, advancePercent, pricePerKg: (rest as any).pricePerKg }) };
     if (harvestDate === null) return { ...base, harvestDate: null };
     return harvestDate ? { ...base, harvestDate: new Date(harvestDate) } : base;
+  }
+
+  /** Pre-Harvest validatsiyasi (10-30% avans, sana) va narxni qotirish — xato 400 */
+  private preHarvest(i: Parameters<typeof preHarvestData>[0]) {
+    if (i.isPreHarvest === undefined) return {}; // PUT'da yuborilmasa mavjud qiymatlar o'zgarmaydi
+    try { return preHarvestData(i); } catch (e) { if (e instanceof PreHarvestError) throw new BadRequestException(e.message); throw e; }
   }
 
   /** Metrologiya xatolari (nostandart birlik, tara > brutto va h.k.) — 400 */

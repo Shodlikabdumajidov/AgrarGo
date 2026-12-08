@@ -29,6 +29,7 @@ import { PaymentModule } from './payment/payment.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProductModule } from './product/product.module';
 import { AgentModule } from './agent/agent.module';
+import { TareModule } from './tare/tare.module';
 import { ProfileModule } from './profile/profile.module';
 import { AppThrottlerGuard } from './security/app-throttler.guard';
 import { buildThrottlers } from './security/throttling';
@@ -62,6 +63,7 @@ import { WarehouseModule } from './warehouse/warehouse.module';
     AuthModule,
     ProductModule,
     AgentModule,
+    TareModule,
     MarketplaceModule,
     ProfileModule,
     BookingModule,
