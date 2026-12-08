@@ -10,6 +10,7 @@ import { CreateBookingDto } from './dto/create-booking.dto';
 import { ListBookingsQuery } from './dto/list-bookings.query';
 import { restoreStock } from './stock';
 import { assertRiskAcknowledged } from '../complaint/risk';
+import { genPassportCode } from '../product/metrology';
 
 const BOOKING_INCLUDE = {
   product: {
@@ -18,6 +19,7 @@ const BOOKING_INCLUDE = {
       name: true,
       category: true,
       status: true,
+      qualityGrade: true, netWeightKg: true, grossWeightKg: true, packagingType: true, crateCount: true, isMetrologicallyVerified: true, passportCode: true,
       farmer: {
         select: { farmName: true, region: true, district: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
       },
@@ -34,6 +36,16 @@ type BookingRow = Prisma.BookingGetPayload<{ include: typeof BOOKING_INCLUDE }>;
 @Injectable()
 export class BookingService {
   constructor(private readonly prisma: PrismaService, private readonly notify: NotificationService, private readonly pricing: PricingService) {}
+
+  /** Buyurtma uchun unikal pasport kodi (GS1 uslubidagi AGR-STD-YYYY-XXXX) */
+  private async newPassportCode(tx: Prisma.TransactionClient): Promise<string> {
+    for (let i = 0; i < 12; i++) {
+      const code = genPassportCode();
+      const [p, b] = await Promise.all([tx.product.findUnique({ where: { passportCode: code }, select: { id: true } }), tx.booking.findUnique({ where: { passportCode: code }, select: { id: true } })]);
+      if (!p && !b) return code;
+    }
+    throw new ConflictException("Pasport kodi yaratilmadi, qayta urinib ko'ring");
+  }
 
   /** Supermarket e'londan kerakli miqdorni bron qiladi; e'lon qoldig'i darhol kamayadi. */
   async create(marketId: string, dto: CreateBookingDto) {
@@ -73,6 +85,7 @@ export class BookingService {
           message: dto.message?.trim() || null,
           urgent: !!dto.urgent,
           deliveryPayer: product.deliveryPayer, // yetkazish kimning hisobidan — e'lon paytidagi shart qotiriladi
+          passportCode: await this.newPassportCode(tx), // raqamli yuk yorlig'i (QR-pasport)
         },
         include: BOOKING_INCLUDE,
       });
@@ -98,7 +111,7 @@ export class BookingService {
       const booking = await tx.booking.create({
         data: {
           productId: product.id, marketId: o.marketId, quantityKg: o.quantityKg, pricePerKg: o.pricePerKg, message: o.message ?? null,
-          status: BookingStatus.APPROVED, decidedAt: new Date(), deliveryPayer: product.deliveryPayer,
+          status: BookingStatus.APPROVED, decidedAt: new Date(), deliveryPayer: product.deliveryPayer, passportCode: await this.newPassportCode(tx),
         },
       });
       await tx.priceOffer.update({ where: { id: offerId }, data: { bookingId: booking.id } });

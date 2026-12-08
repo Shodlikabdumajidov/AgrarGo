@@ -37,6 +37,12 @@ export class ProductController {
     return this.products.findOneByFarmer(this.farmerId(user), id);
   }
 
+  /** Raqamli Yuk Yorlig'i (QR-Markirovka Pasporti) */
+  @Get(':id/passport')
+  passport(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string) {
+    return this.products.passport(this.farmerId(user), id);
+  }
+
   @Put(':id')
   update(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProductDto) {
     return this.products.update(this.farmerId(user), id, dto);

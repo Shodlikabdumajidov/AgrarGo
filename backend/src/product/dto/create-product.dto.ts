@@ -1,5 +1,5 @@
-import { DeliveryPayer } from '@prisma/client';
-import { IsDateString, IsEnum, IsUUID, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, MinLength } from 'class-validator';
+import { DeliveryPayer, PackagingType, StdQualityGrade } from '@prisma/client';
+import { IsDateString, IsEnum, IsInt, IsUUID, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class CreateProductDto {
   @IsString()
@@ -35,6 +35,38 @@ export class CreateProductDto {
   @IsOptional()
   @IsEnum(DeliveryPayer, { message: "Yetkazib berish to'lovchisi BUYER yoki FARMER bo'lishi kerak" })
   deliveryPayer?: DeliveryPayer;
+
+  // ---- Raqamli Metrologiya va Standartlashtirish Pasporti (hammasi ixtiyoriy) ----
+  // GOST 8.417 (SI): faqat kg / tonna; kalibr faqat mm. Nostandart birliklar ("qop", "chelak") 400 qaytaradi.
+  @IsOptional() @IsString() @MaxLength(20)
+  weightUnit?: string;
+
+  @IsOptional() @IsString() @MaxLength(20)
+  caliberUnit?: string;
+
+  @IsOptional() @IsEnum(StdQualityGrade, { message: "Nav OLIY (PREMIUM), 1-nav (FIRST) yoki 2-nav (SECOND) bo'lishi kerak" })
+  qualityGrade?: StdQualityGrade;
+
+  @IsOptional() @IsInt({ message: "Kalibr butun son bo'lishi kerak (mm)" }) @Min(10) @Max(300)
+  caliberMm?: number;
+
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(10)
+  defectPercent?: number;
+
+  @IsOptional() @IsString() @MaxLength(30)
+  recommendedTempC?: string;
+
+  @IsOptional() @IsEnum(PackagingType, { message: "Qadoq turi noto'g'ri" })
+  packagingType?: PackagingType;
+
+  @IsOptional() @IsInt({ message: "Yashiklar soni butun son bo'lishi kerak" }) @Min(0) @Max(100000)
+  crateCount?: number;
+
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }, { message: "Brutto vazn raqam bo'lishi kerak (kg)" }) @IsPositive() @Max(9_999_999_999)
+  grossWeightKg?: number;
+
+  @IsOptional() @IsString() @MaxLength(40)
+  scaleCertNumber?: string;
 
   // Hududiy Agent rejimi: hosilning haqiqiy egasi (agentning ManagedFarmer yozuvi). Faqat tasdiqlangan agent yubora oladi.
   @IsOptional()

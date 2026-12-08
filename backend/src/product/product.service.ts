@@ -5,6 +5,7 @@ import { join } from 'path';
 import { UPLOADS_DIR, detectImageExt } from '../profile/profile.service';
 import { BookingStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { MetrologyError, genPassportCode, metrologyData, passportView, DEFAULT_TEMP_C } from './metrology';
 import { CreateProductDto } from './dto/create-product.dto';
 import { ListProductsQuery } from './dto/list-products.query';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -24,13 +25,13 @@ export class ProductService {
    */
   async create(farmerId: string, dto: CreateProductDto, userId?: string) {
     const { managedFarmerId, ...rest } = dto;
-    if (!managedFarmerId) return this.prisma.product.create({ data: { ...this.toData(rest), farmerId } });
+    if (!managedFarmerId) return this.prisma.product.create({ data: { ...this.toData(rest), farmerId, passportCode: await this.newPassportCode() } });
     const agent = userId ? await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, isVerifiedAgent: true, isActive: true, agentCommissionRate: true } }) : null;
     if (!agent || !agent.isActive || !agent.isVerifiedAgent) throw new ForbiddenException("Dehqon nomidan e'lon joylash faqat tasdiqlangan hududiy agentlarga ruxsat etiladi");
     const mf = await this.prisma.managedFarmer.findFirst({ where: { id: managedFarmerId, agentId: agent.id }, select: { id: true } });
     if (!mf) throw new NotFoundException('Dehqon topilmadi');
     return this.prisma.product.create({
-      data: { ...this.toData(rest), farmerId, createdByAgentId: agent.id, managedFarmerId: mf.id, agentCommissionRate: agent.agentCommissionRate },
+      data: { ...this.toData(rest), farmerId, createdByAgentId: agent.id, managedFarmerId: mf.id, agentCommissionRate: agent.agentCommissionRate, passportCode: await this.newPassportCode() },
       include: { managedFarmer: { select: { id: true, fullName: true, village: true } } },
     });
   }
@@ -51,8 +52,11 @@ export class ProductService {
   }
 
   async update(farmerId: string, id: string, dto: UpdateProductDto) {
-    await this.findOneByFarmer(farmerId, id);
-    return this.prisma.product.update({ where: { id }, data: this.toData(dto) });
+    const cur = await this.findOneByFarmer(farmerId, id);
+    // Qadoq maydonlaridan biri o'zgarsa Netto mavjud qiymatlar bilan birga qayta hisoblanadi
+    const pk = dto.packagingType !== undefined || dto.crateCount !== undefined || dto.grossWeightKg !== undefined;
+    const merged = pk ? { ...dto, packagingType: dto.packagingType ?? cur.packagingType ?? undefined, crateCount: dto.crateCount ?? cur.crateCount ?? undefined, grossWeightKg: dto.grossWeightKg ?? (cur.grossWeightKg ? Number(cur.grossWeightKg) : undefined) } : dto;
+    return this.prisma.product.update({ where: { id }, data: { ...this.toData(merged), ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
   }
 
   async remove(farmerId: string, id: string) {
@@ -107,8 +111,32 @@ export class ProductService {
   // Prisma DateTime uchun "YYYY-MM-DD" ni Date'ga o'giramiz
   // PUT'da harvestDate: null yuborilsa sana tozalanadi
   private toData<T extends { harvestDate?: string | null }>(dto: T) {
-    const { harvestDate, ...rest } = dto;
-    if (harvestDate === null) return { ...rest, harvestDate: null };
-    return harvestDate ? { ...rest, harvestDate: new Date(harvestDate) } : rest;
+    const { harvestDate, weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, ...rest } = dto as any;
+    const metro = this.metro({ weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, quantityKg: (rest as any).quantityKg });
+    const base = { ...rest, ...metro };
+    if (harvestDate === null) return { ...base, harvestDate: null };
+    return harvestDate ? { ...base, harvestDate: new Date(harvestDate) } : base;
+  }
+
+  /** Metrologiya xatolari (nostandart birlik, tara > brutto va h.k.) — 400 */
+  private metro(m: Parameters<typeof metrologyData>[0]) {
+    try { return metrologyData(m); } catch (e) { if (e instanceof MetrologyError) throw new BadRequestException(e.message); throw e; }
+  }
+
+  /** Unikal GS1 uslubidagi pasport kodi (AGR-STD-YYYY-XXXX) */
+  async newPassportCode(): Promise<string> {
+    for (let i = 0; i < 12; i++) {
+      const code = genPassportCode();
+      const [p, b] = await Promise.all([this.prisma.product.findUnique({ where: { passportCode: code }, select: { id: true } }), this.prisma.booking.findUnique({ where: { passportCode: code }, select: { id: true } })]);
+      if (!p && !b) return code;
+    }
+    throw new ConflictException('Pasport kodi yaratilmadi, qayta urinib ko\'ring');
+  }
+
+  /** Egasi uchun Raqamli Yuk Yorlig'i (QR-pasport); eski e'londa kod bo'lmasa shu zahoti yaratiladi */
+  async passport(farmerId: string, id: string) {
+    let p = await this.findOneByFarmer(farmerId, id);
+    if (!p.passportCode) p = await this.prisma.product.update({ where: { id }, data: { passportCode: await this.newPassportCode() } });
+    return passportView({ ...p, ownerId: p.createdByAgentId ?? p.farmerId, viaAgent: !!p.createdByAgentId } as any);
   }
 }

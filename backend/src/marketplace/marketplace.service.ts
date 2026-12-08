@@ -1,7 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, ProductStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { MarketplaceQuery } from './dto/marketplace-query.dto';
+import { PASSPORT_RE, passportView } from '../product/metrology';
 
 // Ochiq endpoint: faqat shu maydonlar tashqariga chiqadi (whitelist).
 // Telefon, email, aniq manzil, koordinata va STIR bu yerga qo'shilmaydi.
@@ -18,6 +19,9 @@ const PUBLIC_PRODUCT_SELECT = {
   createdAt: true,
   // Hududiy Agent orqali kiritilgan e'lon: ishonch nishoni uchun (telefon va to'lov rekvizitlari oshkor qilinmaydi)
   createdByAgentId: true,
+  // Standartlashtirish va Metrologiya Pasporti (ochiq maydonlar)
+  qualityGrade: true, caliberMm: true, defectPercent: true, recommendedTempC: true, packagingType: true, crateCount: true, grossWeightKg: true, netWeightKg: true,
+  isMetrologicallyVerified: true, tolerancePercent: true, scaleCertNumber: true, passportCode: true,
   managedFarmer: { select: { fullName: true, village: true } },
   createdByAgent: { select: { fullName: true } },
   farmer: {
@@ -101,5 +105,19 @@ export class MarketplaceService {
         },
       },
     };
+  }
+
+  /** Ochiq Raqamli Yuk Yorlig'i: e'lon yoki buyurtma pasport kodi (AGR-STD-YYYY-XXXX) bo'yicha; shaxsiy ma'lumotsiz */
+  async passport(code: string) {
+    const c = String(code ?? '').toUpperCase();
+    if (!PASSPORT_RE.test(c)) throw new NotFoundException('Pasport topilmadi');
+    let p = await this.prisma.product.findUnique({ where: { passportCode: c } });
+    let order: { passportCode: string } | null = null;
+    if (!p) {
+      const b = await this.prisma.booking.findUnique({ where: { passportCode: c }, include: { product: true } });
+      if (b) { p = b.product; order = { passportCode: c }; }
+    }
+    if (!p || p.status === 'FROZEN') throw new NotFoundException('Pasport topilmadi');
+    return { ...passportView({ ...p, passportCode: c, ownerId: p.createdByAgentId ?? p.farmerId, viaAgent: !!p.createdByAgentId } as any), kind: order ? 'ORDER' : 'LISTING' };
   }
 }

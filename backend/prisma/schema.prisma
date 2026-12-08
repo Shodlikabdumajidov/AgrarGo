@@ -220,6 +220,8 @@ model Booking {
   urgent        Boolean       @default(false) // shoshilinch bron
   deliveryPayer DeliveryPayer @default(BUYER)
   priceOffer    PriceOffer?
+  // Raqamli yuk yorlig'i (QR-pasport) kodi: har bir buyurtma uchun unikal
+  passportCode  String?       @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -286,6 +288,21 @@ model Product {
   managedFarmer       ManagedFarmer?  @relation(fields: [managedFarmerId], references: [id], onDelete: SetNull)
   // E'lon joylangan paytdagi komissiya ulushi (keyin admin o'zgartirsa ham shu e'lon uchun saqlanadi)
   agentCommissionRate Decimal?        @db.Decimal(6, 4)
+
+  // Raqamli Metrologiya va Standartlashtirish Pasporti (GOST 8.417 / 17812-72 / 21133-87, O'z DSt 8.003:2005)
+  qualityGrade             StdQualityGrade?
+  caliberMm                Int? // kalibr (o'lcham), mm
+  defectPercent            Decimal?       @db.Decimal(4, 2)
+  recommendedTempC         String? // harorat rejimi, masalan "+2°C ... +6°C"
+  packagingType            PackagingType?
+  crateCount               Int?
+  unitTareKg               Decimal?       @db.Decimal(6, 2) // bitta idishning tara og'irligi
+  grossWeightKg            Decimal?       @db.Decimal(12, 2) // Brutto
+  netWeightKg              Decimal?       @db.Decimal(12, 2) // Netto = Brutto - crateCount x unitTareKg (narx faqat shu bo'yicha)
+  scaleCertNumber          String? // O'zNIM qiyoslash sertifikati
+  isMetrologicallyVerified Boolean        @default(false)
+  tolerancePercent         Decimal        @default(2.0) @db.Decimal(4, 2) // 0.5 (qiyoslangan) yoki 2.0
+  passportCode             String?        @unique // GS1 uslubidagi: AGR-STD-YYYY-XXXX
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1712,4 +1729,19 @@ model AgentEarning {
   createdAt       DateTime      @default(now())
 
   @@index([agentId, createdAt])
+}
+
+/// Navdorlik (O'z DSt / GOST): Oliy nav (>=75 mm, nuqson 0%), 1-nav (60-74 mm, <=5%), 2-nav (45-59 mm, <=10%)
+enum StdQualityGrade {
+  PREMIUM
+  FIRST
+  SECOND
+}
+
+/// Qadoq turi: PLASTIC_CRATE_STD 1.4 kg, WOOD_CRATE_STD 2.8 kg (GOST 17812-72), PALLET_BOX_STD 18.0 kg (GOST 21133-87), BULK_NO_TARE 0 kg
+enum PackagingType {
+  PLASTIC_CRATE_STD
+  WOOD_CRATE_STD
+  PALLET_BOX_STD
+  BULK_NO_TARE
 }
