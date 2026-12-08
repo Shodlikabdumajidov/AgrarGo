@@ -13,6 +13,7 @@
     var S = { token: null, user: null, tab: 'market', maps: [], backStack: [], mainHandler: null, gps: { watch: null, shipmentId: null, last: 0 }, market: { q: '', cat: '', items: null }, loadsTimer: null };
     var $ = function (id) { return document.getElementById(id); };
     if (window.PartialEscrow) window.PartialEscrow.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
+    if (window.Metrology) window.Metrology.configure({ apiBase: API, t: T, openModal: function (title, sub, node) { openSheet(function (card, close) { card.appendChild(el('h3', '', title)); card.appendChild(el('p', 'tg-muted', sub)); card.appendChild(node); var ok = el('button', 'tg-btn tg-btn-block', T('Yopish')); ok.type = 'button'; ok.style.marginTop = '.8rem'; ok.onclick = close; card.appendChild(ok); }); } });
     if (window.RegionalAgent) window.RegionalAgent.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
 
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
@@ -257,6 +258,7 @@
         var top = el('div', 'tg-row'); top.appendChild(el('div', 'tg-title', p.name)); top.appendChild(el('div', 'tg-price', money(p.pricePerKg) + '/kg')); b.appendChild(top);
         b.appendChild(el('div', 'tg-muted', (p.farmer && (p.farmer.farmName || p.farmer.fullName) || '') + ' · ' + (p.farmer ? p.farmer.region : '')));
         if (p.agent && window.RegionalAgent) b.appendChild(window.RegionalAgent.badge(p.agent));
+        if (window.Metrology) { var mtb = window.Metrology.badges(p); if (mtb) b.appendChild(mtb); }
         var meta = el('div', 'tg-row'); meta.appendChild(chip(T('Mavjud') + ': ' + kg(p.quantityKg), 'green')); if (p.farmer && p.farmer.isVerified) meta.appendChild(chip(T('Tasdiqlangan'), 'gold')); b.appendChild(meta);
         if (S.user.role === 'MARKET') { var buy = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); buy.type = 'button'; buy.dataset.buy = p.id; buy.appendChild(svg(ICON.shield)); buy.appendChild(el('span', '', T('Sotib olish (Escrow)'))); buy.onclick = function () { openBuySheet(p); }; b.appendChild(buy); }
         c.appendChild(b); return c;
@@ -297,14 +299,19 @@
             [fieldLabel(T('Mahsulot nomi'), name), fieldLabel(T('Toifa'), cat), fieldLabel(T('Miqdor (kg)'), q), fieldLabel(T("Narx (so'm/kg)"), pr)].forEach(function (x) { x.style.marginBottom = '.6rem'; card.appendChild(x); });
             photo.hidden = true; card.appendChild(photo); card.appendChild(cam); card.appendChild(prev);
             // Hududiy Agent: tasdiqlangan agentga «Dehqon nomidan joylash» kaliti (sheet tepasida)
+            // Standartlashtirish va Metrologiya Pasporti (nav, qadoq, Brutto/Tara/Netto, tarozi)
+            var metro = null;
+            if (window.Metrology) { metro = window.Metrology.formBlock({ onNet: function (n) { if (n !== null) q.value = n; } }); card.insertBefore(metro, photo); }
             var agentPanel = null;
             if (window.RegionalAgent) window.RegionalAgent.listingPanel({ form: card, getAmount: function () { return { qty: Number(q.value), price: Number(pr.value) }; } }).then(function (pnl) { if (pnl) { agentPanel = pnl; card.insertBefore(pnl, card.children[1] || null); } });
             var fn = async function () {
                 if (name.value.trim().length < 2 || !(Number(q.value) > 0) || !(Number(pr.value) > 0)) { toast(T("Nom, miqdor va narxni to'ldiring")); return; }
                 if (agentPanel && agentPanel.validate()) { toast(agentPanel.validate()); return; }
+                if (metro && metro.validate()) { toast(metro.validate()); return; }
                 Main.progress(true);
                 try {
                     var body = { name: name.value.trim(), category: cat.value, quantityKg: Number(q.value), pricePerKg: Number(pr.value) };
+                    if (metro) { Object.assign(body, metro.value()); if (metro.netKg() !== null) body.quantityKg = metro.netKg(); }
                     if (agentPanel && agentPanel.managedFarmerId()) body.managedFarmerId = agentPanel.managedFarmerId();
                     var p = await api('POST', '/products', body);
                     for (var i = 0; i < Math.min(photo.files.length, 5); i++) { var fd = new FormData(); fd.append('file', photo.files[i]); await api('POST', '/products/' + p.id + '/photos', fd, { form: true }); }

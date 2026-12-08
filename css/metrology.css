@@ -1,0 +1,73 @@
+/* ===== Raqamli Metrologiya va Standartlashtirish Pasporti: Soft Claymorphism / Dark. Aksent #16DD11, #FACC15 ===== */
+.mt-new { display: inline-flex; align-items: center; min-height: 20px; padding: .05rem .5rem; border-radius: 9999px; background: #16DD11; color: #0A0F0D; font: 800 .66rem/1.2 'Plus Jakarta Sans', sans-serif; letter-spacing: .06em; box-shadow: 0 4px 10px -4px rgba(22,221,17,.8); white-space: nowrap; }
+.mt-new-s { min-height: 17px; padding: 0 .4rem; font-size: .58rem; }
+
+.mt-block { --mt-card: #FBF9F6; --mt-bg: #F7F5EE; --mt-ink: #111827; --mt-muted: #636E72; --mt-in: inset 3px 3px 7px #e2dcd0, inset -3px -3px 7px #ffffff; position: relative; display: grid; gap: .9rem; padding: 1rem; border-radius: 1.6rem; background: var(--mt-card); color: var(--mt-ink); border: 1px solid rgba(255,255,255,.95); box-shadow: 8px 8px 18px #e2dcd0, -6px -6px 14px #ffffff, 0 0 0 2px rgba(22,221,17,.28); min-width: 0; text-align: left; }
+html[data-theme="dark"] .mt-block { --mt-card: #1b2433; --mt-bg: #0f172a; --mt-ink: #f1f5f9; --mt-muted: #94a3b8; --mt-in: inset 0 0 0 1px rgba(255,255,255,.1); border-color: rgba(255,255,255,.08); box-shadow: 0 20px 40px -26px rgba(0,0,0,.8), 0 0 0 2px rgba(22,221,17,.3); }
+.mt-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.mt-title { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.02rem; line-height: 1.25; overflow-wrap: anywhere; min-width: 0; }
+.mt-note { margin: 0; font-size: .76rem; line-height: 1.4; color: var(--mt-muted, #636E72); overflow-wrap: anywhere; }
+.mt-sec { display: grid; gap: .5rem; min-width: 0; }
+.mt-label { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--mt-muted); }
+.mt-grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.mt-grade { min-height: 46px; padding: .5rem .4rem; border: 2px solid transparent; border-radius: 9999px; background: var(--mt-bg); color: var(--mt-ink); box-shadow: var(--mt-in); font-family: inherit; font-weight: 800; font-size: .85rem; cursor: pointer; overflow-wrap: anywhere; transition: background-color .15s ease, transform .15s ease; }
+.mt-grade[aria-pressed="true"] { background: #16DD11; color: #0A0F0D; box-shadow: 0 8px 16px -8px rgba(22,221,17,.8); }
+.mt-ginfo { margin: 0; padding: .55rem .75rem; border-radius: 1rem; font-size: .8rem; font-weight: 600; line-height: 1.4; background: rgba(250,204,21,.18); color: #6b4a0a; overflow-wrap: anywhere; }
+html[data-theme="dark"] .mt-ginfo { background: rgba(250,204,21,.14); color: #fde68a; }
+.mt-ginfo[hidden], .mt-net[hidden], .mt-err[hidden], .mt-note[hidden], .mt-field[hidden] { display: none; }
+.mt-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.mt-field { display: grid; gap: .3rem; min-width: 0; }
+.mt-input { width: 100%; min-height: 46px; max-width: 100%; }
+.mt-net { position: relative; display: grid; gap: .15rem; padding: .7rem .9rem; border-radius: 1.1rem; border: 2px solid #16DD11; background: rgba(22,221,17,.1); box-shadow: 0 0 0 4px rgba(22,221,17,.14); }
+.mt-net-l { font-size: .78rem; font-weight: 700; line-height: 1.35; color: var(--mt-muted); overflow-wrap: anywhere; padding-right: 2.6rem; }
+.mt-net-v { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; color: #0B7A0A; }
+html[data-theme="dark"] .mt-net-v { color: #16DD11; }
+.mt-net .mt-new { position: absolute; top: .55rem; right: .6rem; }
+.mt-err { margin: 0; padding: .5rem .75rem; border-radius: .9rem; font-size: .8rem; font-weight: 700; background: #fde2e2; color: #8a1c1c; overflow-wrap: anywhere; }
+html[data-theme="dark"] .mt-err { background: rgba(244,63,94,.14); color: #fda4af; }
+.mt-cert-badge { margin: 0; padding: .5rem .8rem; border-radius: 9999px; font-size: .78rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.mt-cert-no { background: var(--mt-bg); color: var(--mt-muted); box-shadow: var(--mt-in); }
+.mt-cert-ok { background: #16DD11; color: #0A0F0D; box-shadow: 0 0 0 4px rgba(22,221,17,.25), 0 8px 16px -8px rgba(22,221,17,.8); animation: mtGlow 1.6s ease-in-out 2; }
+.mt-cert-bad { background: #fde2e2; color: #8a1c1c; }
+@keyframes mtGlow { 50% { box-shadow: 0 0 0 7px rgba(22,221,17,.35), 0 8px 16px -8px rgba(22,221,17,.8); } }
+
+/* Bozor kartochkasidagi standart nishonlari */
+.mt-badges { display: grid; gap: .5rem; padding: .65rem .7rem; border-radius: 1.1rem; background: rgba(250,249,246,.06); border: 1px dashed rgba(22,221,17,.45); min-width: 0; }
+html[data-theme="light"] .mt-badges { background: #FBF9F6; box-shadow: inset 3px 3px 7px #e2dcd0, inset -3px -3px 7px #ffffff; }
+.mt-badges-top { display: flex; justify-content: flex-end; }
+.mt-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.mt-chip { display: inline-flex; align-items: center; min-height: 26px; padding: .15rem .6rem; border-radius: 9999px; font-size: .72rem; font-weight: 700; line-height: 1.3; background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,.12); overflow-wrap: anywhere; max-width: 100%; }
+html[data-theme="light"] .mt-chip { background: #F7F5EE; color: #111827; border-color: rgba(17,24,39,.1); box-shadow: 2px 2px 5px #e2dcd0, -2px -2px 5px #ffffff; }
+.mt-chip-grade { background: rgba(250,204,21,.2); border-color: rgba(250,204,21,.5); } html[data-theme="light"] .mt-chip-grade { background: #FEF3C7; }
+.mt-chip-ok { background: rgba(22,221,17,.18); border-color: rgba(22,221,17,.5); } html[data-theme="light"] .mt-chip-ok { background: #DFF8DC; }
+.mt-chip-warn { opacity: .85; }
+.mt-qr-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; min-height: 44px; padding: .5rem 1rem; border: 0; border-radius: 9999px; background: #16DD11; color: #0A0F0D; font-family: inherit; font-weight: 800; font-size: .82rem; cursor: pointer; box-shadow: 0 8px 18px -10px rgba(22,221,17,.8); text-align: center; max-width: 100%; transition: background-color .15s ease, transform .15s ease; }
+.mt-qr-btn:hover { background: #12B80E; transform: translateY(-1px); }
+.mt-qr-btn .mt-new { background: #FACC15; box-shadow: none; }
+
+/* Raqamli Yuk Yorlig'i (QR-pasport) */
+.mt-passport { display: grid; gap: .8rem; justify-items: center; color: #111827; }
+.mt-label-card { width: 100%; border: 2px solid #111827; border-radius: 1.2rem; padding: .9rem; background: #ffffff; color: #111827; box-shadow: 6px 6px 14px rgba(0,0,0,.15); }
+.mt-lab-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; flex-wrap: wrap; padding-bottom: .5rem; margin-bottom: .6rem; border-bottom: 3px solid #16DD11; }
+.mt-lab-brand { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.3rem; } .mt-lab-sub { font-size: .72rem; font-weight: 700; color: #4A5568; }
+.mt-lab-body { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: .9rem; align-items: start; }
+.mt-lab-list { margin: 0; display: grid; gap: .05rem; min-width: 0; }
+.mt-lab-list dt { margin-top: .35rem; font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #4A5568; }
+.mt-lab-list dd { margin: 0; font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.mt-qr { display: grid; gap: .3rem; justify-items: center; } .mt-qr svg { width: 150px; height: 150px; display: block; border-radius: .5rem; }
+.mt-qr-cap { font: 800 .72rem ui-monospace, monospace; text-align: center; overflow-wrap: anywhere; }
+.mt-pass-act { display: flex; justify-content: center; }
+.mt-print { min-height: 46px; padding: .6rem 1.6rem; border: 0; border-radius: 9999px; background: #16DD11; color: #0A0F0D; font-family: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 10px 20px -10px rgba(22,221,17,.8); }
+.mt-passport .mt-note { text-align: center; color: #636E72; }
+@media (max-width: 520px) { .mt-lab-body { grid-template-columns: 1fr; justify-items: center; } .mt-lab-list { width: 100%; } .mt-row2 { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .mt-cert-ok { animation: none; } .mt-grade, .mt-qr-btn { transition: none; } }
+
+/* O'lcham xavfsizligi: hech narsa modal chegarasidan chiqmasin */
+.mt-block, .mt-block * { box-sizing: border-box; }
+.mt-block { width: 100%; max-width: 100%; overflow: hidden; }
+.mt-row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.mt-input, .mt-block select, .mt-block input { width: 100%; max-width: 100%; min-width: 0; }
+.mt-block select { text-overflow: ellipsis; }
+.mt-block, .mt-sec, .mt-net, .mt-field, .mt-badges, .mt-passport { grid-template-columns: minmax(0, 1fr); }
+.mt-row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.mt-block select { white-space: nowrap; overflow: hidden; }

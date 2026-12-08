@@ -1023,6 +1023,7 @@
         }
 
         let raAgentPanel = null; // Hududiy Agent kaliti (e'lon formasi)
+        let metroBlock = null; // Metrologiya pasporti bloki (e'lon formasi)
         function openProductModal(product) {
             editingProduct = product || null;
             prodPhotos.existing = product && product.photos ? product.photos.slice() : [];
@@ -1059,6 +1060,12 @@
                         if (pnl && productModal.classList.contains('open') && !editingProduct) { raAgentPanel = pnl; raSlot.replaceChildren(pnl); }
                     });
                 }
+            }
+            // Standartlashtirish va Metrologiya Pasporti (nav, qadoq, Brutto/Tara/Netto, tarozi sertifikati)
+            const mtSlot = document.getElementById('metro-slot');
+            if (mtSlot && window.Metrology) {
+                if (!metroBlock) { metroBlock = window.Metrology.formBlock({ onNet: function (n) { if (n !== null) { f.quantityKg.value = n; f.unit.value = 'kg'; f.unit.dispatchEvent(new Event('change', { bubbles: true })); f.quantityKg.dispatchEvent(new Event('input', { bubbles: true })); } } }); mtSlot.replaceChildren(metroBlock); }
+                metroBlock.setValue(product || {});
             }
             document.getElementById('product-title').innerText = product ? "E'lonni tahrirlash" : "Yangi e'lon qo'shish";
             document.getElementById('product-subtitle').innerText = product
@@ -1122,6 +1129,11 @@
             if (raAgentPanel && !editingProduct) {
                 const raErr = raAgentPanel.validate(); if (raErr) errors.push(raErr);
                 else if (raAgentPanel.managedFarmerId()) payload.managedFarmerId = raAgentPanel.managedFarmerId();
+            }
+            if (metroBlock) {
+                const mtErr = metroBlock.validate();
+                if (mtErr) errors.push(mtErr);
+                else { Object.assign(payload, metroBlock.value()); if (metroBlock.netKg() !== null) payload.quantityKg = metroBlock.netKg(); } // narx faqat Netto bo'yicha
             }
             if (errors.length) return showAuthAlert(errors, 'error', productAlert);
 
@@ -1611,6 +1623,7 @@
             if (p.farmer.penaltyPoints > 0) withPenalty(info.lastChild.lastChild, p.farmer.penaltyPoints);
             line('fa-location-dot', p.farmer.region + ', ' + p.farmer.district);
             if (p.agent && window.RegionalAgent) info.appendChild(window.RegionalAgent.badge(p.agent));
+            if (window.Metrology) { const mtb = window.Metrology.badges(p); if (mtb) info.appendChild(mtb); } // Standart pasporti nishonlari + QR-pasport
             line('fa-truck-fast', payerLabel(p));
             const harvest = formatDate(p.harvestDate);
             if (harvest) line('fa-calendar-day', "O'rim-yig'im: " + harvest);
@@ -6063,7 +6076,8 @@
                 el('div', 'font-extrabold text-white text-lg', p.name),
                 el('div', 'text-xs text-slate-400', p.farmer.farmName + ' · ' + p.farmer.region + ', ' + p.farmer.district),
                 el('div', 'text-sm text-emerald-300 font-bold', formatNumber(p.pricePerKg) + " so'm / kg"),
-                el('div', 'text-xs text-sky-300 font-semibold', '🚚 ' + payerLabel(p))
+                el('div', 'text-xs text-sky-300 font-semibold', '🚚 ' + payerLabel(p)),
+                window.Metrology ? window.Metrology.badges(p) : null
             ].filter(Boolean));
             const qty = document.getElementById('booking-qty');
             qty.max = Number(p.quantityKg);
@@ -11343,6 +11357,7 @@
             const btn = document.getElementById('theme-toggle');
             if (btn) btn.addEventListener('click', function () { setTheme(currentTheme() === 'light' ? 'dark' : 'light'); });
             document.addEventListener('i18n:change', function () { setTheme(currentTheme(), false); }); // yorliq tilga mos yangilanadi
+            document.addEventListener('i18n:change', function () { if (metroBlock) { const keep = metroBlock.value(); metroBlock = null; const slot = document.getElementById('metro-slot'); if (slot) slot.replaceChildren(); if (productModal.classList.contains('open') && window.Metrology) { const f = productForm; metroBlock = window.Metrology.formBlock({ onNet: function (n) { if (n !== null) { f.quantityKg.value = n; f.unit.value = 'kg'; f.unit.dispatchEvent(new Event('change', { bubbles: true })); f.quantityKg.dispatchEvent(new Event('input', { bubbles: true })); } } }); slot.replaceChildren(metroBlock); metroBlock.setValue(keep); } } });
             document.addEventListener('i18n:change', function () { const u = currentUser(); if (u) document.getElementById('auth-nav-avatar').replaceChildren(authInitialNode(u)); }); // kabinet tugmasidagi harf tilga mos
             setTheme(currentTheme(), false);
         })();

@@ -205,6 +205,7 @@ export class BookingService {
       message: b.message,
       createdAt: b.createdAt,
       decidedAt: b.decidedAt,
+      passportCode: b.passportCode, // raqamli yuk yorlig'i (QR-pasport) kodi
       product: { id: b.product.id, name: b.product.name, category: b.product.category, status: b.product.status },
       payment: b.payment,
       // To'lov tarkibi (fermer / haydovchi / xizmat haqi). To'lov yaratilgan bo'lsa u, aks holda taxminiy hisob (estimated: true).

@@ -57,6 +57,68 @@ __decorate([
 ], CreateProductDto.prototype, "deliveryPayer", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(20),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "weightUnit", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(20),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "caliberUnit", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(client_1.StdQualityGrade, { message: "Nav OLIY (PREMIUM), 1-nav (FIRST) yoki 2-nav (SECOND) bo'lishi kerak" }),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "qualityGrade", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsInt)({ message: "Kalibr butun son bo'lishi kerak (mm)" }),
+    (0, class_validator_1.Min)(10),
+    (0, class_validator_1.Max)(300),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "caliberMm", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(0),
+    (0, class_validator_1.Max)(10),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "defectPercent", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(30),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "recommendedTempC", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(client_1.PackagingType, { message: "Qadoq turi noto'g'ri" }),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "packagingType", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsInt)({ message: "Yashiklar soni butun son bo'lishi kerak" }),
+    (0, class_validator_1.Min)(0),
+    (0, class_validator_1.Max)(100000),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "crateCount", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }, { message: "Brutto vazn raqam bo'lishi kerak (kg)" }),
+    (0, class_validator_1.IsPositive)(),
+    (0, class_validator_1.Max)(9_999_999_999),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "grossWeightKg", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(40),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "scaleCertNumber", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)('4', { message: "Dehqon identifikatori noto'g'ri" }),
     __metadata("design:type", String)
 ], CreateProductDto.prototype, "managedFarmerId", void 0);

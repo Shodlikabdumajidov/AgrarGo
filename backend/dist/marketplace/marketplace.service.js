@@ -13,6 +13,7 @@ exports.MarketplaceService = void 0;
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
+const metrology_1 = require("../product/metrology");
 const PUBLIC_PRODUCT_SELECT = {
     id: true,
     name: true,
@@ -25,6 +26,8 @@ const PUBLIC_PRODUCT_SELECT = {
     deliveryPayer: true,
     createdAt: true,
     createdByAgentId: true,
+    qualityGrade: true, caliberMm: true, defectPercent: true, recommendedTempC: true, packagingType: true, crateCount: true, grossWeightKg: true, netWeightKg: true,
+    isMetrologicallyVerified: true, tolerancePercent: true, scaleCertNumber: true, passportCode: true,
     managedFarmer: { select: { fullName: true, village: true } },
     createdByAgent: { select: { fullName: true } },
     farmer: {
@@ -102,6 +105,23 @@ let MarketplaceService = class MarketplaceService {
                 },
             },
         };
+    }
+    async passport(code) {
+        const c = String(code ?? '').toUpperCase();
+        if (!metrology_1.PASSPORT_RE.test(c))
+            throw new common_1.NotFoundException('Pasport topilmadi');
+        let p = await this.prisma.product.findUnique({ where: { passportCode: c } });
+        let order = null;
+        if (!p) {
+            const b = await this.prisma.booking.findUnique({ where: { passportCode: c }, include: { product: true } });
+            if (b) {
+                p = b.product;
+                order = { passportCode: c };
+            }
+        }
+        if (!p || p.status === 'FROZEN')
+            throw new common_1.NotFoundException('Pasport topilmadi');
+        return { ...(0, metrology_1.passportView)({ ...p, passportCode: c, ownerId: p.createdByAgentId ?? p.farmerId, viaAgent: !!p.createdByAgentId }), kind: order ? 'ORDER' : 'LISTING' };
     }
 };
 exports.MarketplaceService = MarketplaceService;

@@ -20,6 +20,7 @@ const pricing_1 = require("../pricing/pricing");
 const shipment_factory_1 = require("../shipment/shipment.factory");
 const stock_1 = require("./stock");
 const risk_1 = require("../complaint/risk");
+const metrology_1 = require("../product/metrology");
 const BOOKING_INCLUDE = {
     product: {
         select: {
@@ -27,6 +28,7 @@ const BOOKING_INCLUDE = {
             name: true,
             category: true,
             status: true,
+            qualityGrade: true, netWeightKg: true, grossWeightKg: true, packagingType: true, crateCount: true, isMetrologicallyVerified: true, passportCode: true,
             farmer: {
                 select: { farmName: true, region: true, district: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
             },
@@ -42,6 +44,15 @@ let BookingService = class BookingService {
         this.prisma = prisma;
         this.notify = notify;
         this.pricing = pricing;
+    }
+    async newPassportCode(tx) {
+        for (let i = 0; i < 12; i++) {
+            const code = (0, metrology_1.genPassportCode)();
+            const [p, b] = await Promise.all([tx.product.findUnique({ where: { passportCode: code }, select: { id: true } }), tx.booking.findUnique({ where: { passportCode: code }, select: { id: true } })]);
+            if (!p && !b)
+                return code;
+        }
+        throw new common_1.ConflictException("Pasport kodi yaratilmadi, qayta urinib ko'ring");
     }
     async create(marketId, dto) {
         const qty = new client_1.Prisma.Decimal(dto.quantityKg);
@@ -76,6 +87,7 @@ let BookingService = class BookingService {
                     message: dto.message?.trim() || null,
                     urgent: !!dto.urgent,
                     deliveryPayer: product.deliveryPayer,
+                    passportCode: await this.newPassportCode(tx),
                 },
                 include: BOOKING_INCLUDE,
             });
@@ -98,7 +110,7 @@ let BookingService = class BookingService {
             const booking = await tx.booking.create({
                 data: {
                     productId: product.id, marketId: o.marketId, quantityKg: o.quantityKg, pricePerKg: o.pricePerKg, message: o.message ?? null,
-                    status: client_1.BookingStatus.APPROVED, decidedAt: new Date(), deliveryPayer: product.deliveryPayer,
+                    status: client_1.BookingStatus.APPROVED, decidedAt: new Date(), deliveryPayer: product.deliveryPayer, passportCode: await this.newPassportCode(tx),
                 },
             });
             await tx.priceOffer.update({ where: { id: offerId }, data: { bookingId: booking.id } });
@@ -176,6 +188,7 @@ let BookingService = class BookingService {
             message: b.message,
             createdAt: b.createdAt,
             decidedAt: b.decidedAt,
+            passportCode: b.passportCode,
             product: { id: b.product.id, name: b.product.name, category: b.product.category, status: b.product.status },
             payment: b.payment,
             breakdown: this.breakdown(b),
