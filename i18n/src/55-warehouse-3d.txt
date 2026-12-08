@@ -52,3 +52,12 @@ FIFO: avval kelgan partiya avval jo'natiladi (poldagi yashil yo'nalish chiziqlar
 Refrijeratorli yuk mashinasi harorati yuklashdan oldin tekshiriladi ‖ Температура рефрижераторного грузовика проверяется перед погрузкой ‖ The refrigerated truck's temperature is checked before loading
 Yuklash oldidan Netto va QR-pasport skanerlanadi ‖ Перед погрузкой сканируются Нетто и QR-паспорт ‖ Net weight and the QR passport are scanned before loading
 Jo'natish e-BOL yuk xati bilan rasmiylashtiriladi ‖ Отгрузка оформляется товарно-транспортной накладной e-BOL ‖ Dispatch is documented with an e-BOL waybill
+SIFAT LABORATORIYASI ‖ ЛАБОРАТОРИЯ КАЧЕСТВА ‖ QUALITY LAB
+FIFO YO'NALISHI ‖ НАПРАВЛЕНИЕ FIFO ‖ FIFO FLOW
+Sifat Laboratoriyasi va Admin Ofisi ‖ Лаборатория качества и административный офис ‖ Quality Laboratory and Admin Office
++18…+22 °C (ish xonasi) ‖ +18…+22 °C (рабочее помещение) ‖ +18…+22 °C (working rooms)
+Namuna olinadi va nav (Oliy / 1-nav / 2-nav) laboratoriyada tasdiqlanadi ‖ Отбираются образцы, сорт (Высший / 1-й / 2-й) подтверждается в лаборатории ‖ Samples are taken and the grade (Premium / Grade 1 / Grade 2) is confirmed in the laboratory
+Karantindagi partiyalar bo'yicha xulosa shu yerda chiqariladi ‖ Заключение по партиям на карантине выдаётся здесь ‖ The conclusion on quarantined lots is issued here
+Tarozi qiyoslash va QR-pasport hujjatlari admin ofisida ko'rib chiqiladi ‖ Документы по поверке весов и QR-паспорта рассматриваются в административном офисе ‖ Scale verification and QR passport documents are reviewed in the admin office
+QC Lab ‖ Лаборатория QC ‖ QC Lab
+FIFO FLOW ‖ Поток FIFO ‖ FIFO FLOW
