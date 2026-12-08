@@ -9,15 +9,21 @@
     'use strict';
     var cfg = { apiBase: '', t: null, openModal: null };
     var PACKAGING = {
-        PLASTIC_CRATE_STD: { tare: 1.4, std: 'GOST 17812-72', label: 'Standart plastik yashik (600x400x200 mm, tara 1.4 kg)', short: 'Standart plastik yashik' },
-        WOOD_CRATE_STD: { tare: 2.8, std: 'GOST 17812-72', label: "Standart yog'och yashik (tara 2.8 kg)", short: "Standart yog'och yashik" },
-        PALLET_BOX_STD: { tare: 18, std: 'GOST 21133-87', label: 'Yashik-poddon (GOST 21133-87, tara 18 kg)', short: 'Yashik-poddon' },
-        BULK_NO_TARE: { tare: 0, std: 'GOST 8.417', label: "Idishsiz / to'kma yuk (tara 0 kg)", short: "Idishsiz / to'kma yuk" }
+        PLASTIC_CRATE_STD: { tare: 1.4, std: 'GOST 17812-72', label: 'Standart plastik yashik — 1.4 kg', short: 'Standart plastik yashik' },
+        WOOD_CRATE_STD: { tare: 2.8, std: 'GOST 17812-72', label: "Standart yog'och yashik — 2.8 kg", short: "Standart yog'och yashik" },
+        PALLET_BOX_STD: { tare: 18, std: 'GOST 21133-87', label: 'Yashik-poddon — 18 kg', short: 'Yashik-poddon' },
+        BULK_NO_TARE: { tare: 0, std: 'GOST 8.417', label: "Idishsiz / to'kma yuk — 0 kg", short: "Idishsiz / to'kma yuk" }
     };
     var GRADES = {
         PREMIUM: { label: 'Oliy nav', info: 'Kalibr ≥ 75 mm · nuqsonlar 0% · bir xil rang va shakl' },
         FIRST: { label: '1-nav', info: "Kalibr 60–74 mm · mayda sirtqi nuqsonlar ≤ 5%" },
         SECOND: { label: '2-nav', info: "Kalibr 45–59 mm · qayta ishlash va ulgurji savdo uchun · nuqsonlar ≤ 10%" }
+    };
+    // Dehqon uchun sodda til (forma); rasmiy GRADES (O'z DSt) QR-pasportda saqlanadi
+    var SIMPLE = {
+        PREMIUM: { icon: '🌟', label: 'Oliy nav (Eng sarasi)', info: "Mushtdek yirik (75 mm+), dog'siz, bir xil rangda — eng qimmat narxda sotiladi", chip: 'Oliy nav' },
+        FIRST: { icon: '👍', label: "1-nav (O'rtacha yaxshi)", info: "Bir xil kattalikda (60–74 mm), mayda tabiiy dog'lar bo'lishi mumkin", chip: '1-nav' },
+        SECOND: { icon: '📦', label: '2-nav (Aralash / Qayta ishlashga)', info: "Har xil o'lchamda (45–59 mm), sharbat, murabbo va ulgurji savdo uchun", chip: '2-nav' }
     };
     var TEMP = '+2°C ... +6°C', CERT_RE = /^[A-Za-z0-9][A-Za-z0-9\-\/]{5,39}$/;
 
@@ -44,32 +50,33 @@
     function formBlock(opts) {
         opts = opts || {};
         var root = el('section', 'mt-block'); root.setAttribute('data-mt', 'block'); root.setAttribute('aria-labelledby', 'mt-title');
-        var head = el('div', 'mt-head'); var h = el('h3', 'mt-title', T('Standartlashtirish va Metrologiya Pasporti')); h.id = 'mt-title'; head.appendChild(h); head.appendChild(newPill(false)); root.appendChild(head);
-        root.appendChild(el('p', 'mt-note', T("O'z DSt / GOST talablari bo'yicha nav, qadoq va vazn ma'lumotlari")));
+        var head = el('div', 'mt-head'); var h = el('h3', 'mt-title', T("✅ Halol vazn va Sifat ma'lumotlari")); h.id = 'mt-title'; head.appendChild(h); head.appendChild(newPill(false)); root.appendChild(head);
+        root.appendChild(el('p', 'mt-note', T('Tizim avtomatik ravishda rasmiy GOST / O\'z DSt pasportini yaratadi')));
         var st = { grade: '', pk: '' };
 
         // 1) Navdorlik
-        var gSec = el('div', 'mt-sec'); gSec.appendChild(el('span', 'mt-label', T('Navdorlik (O\'z DSt / GOST)')));
+        var gSec = el('div', 'mt-sec'); gSec.appendChild(el('span', 'mt-label', T('Mevangiz qaysi navda?')));
         var gRow = el('div', 'mt-grades'); gRow.setAttribute('role', 'group'); var gBtns = {};
-        Object.keys(GRADES).forEach(function (k) { var b = el('button', 'mt-grade', T(GRADES[k].label)); b.type = 'button'; b.dataset.grade = k; b.setAttribute('aria-pressed', 'false'); b.onclick = function () { st.grade = st.grade === k ? '' : k; paintGrade(); }; gBtns[k] = b; gRow.appendChild(b); });
+        Object.keys(GRADES).forEach(function (k) { var b = el('button', 'mt-grade'); b.appendChild(el('span', 'mt-grade-t', SIMPLE[k].icon + ' ' + T(SIMPLE[k].label))); b.appendChild(el('span', 'mt-grade-i', T(SIMPLE[k].info))); b.type = 'button'; b.dataset.grade = k; b.setAttribute('aria-pressed', 'false'); b.onclick = function () { st.grade = st.grade === k ? '' : k; paintGrade(); }; gBtns[k] = b; gRow.appendChild(b); });
         var gInfo = el('p', 'mt-ginfo'); gInfo.id = 'mt-grade-info'; gInfo.hidden = true; gSec.appendChild(gRow); gSec.appendChild(gInfo); root.appendChild(gSec);
-        function paintGrade() { Object.keys(gBtns).forEach(function (k) { gBtns[k].setAttribute('aria-pressed', String(st.grade === k)); }); gInfo.hidden = !st.grade; if (st.grade) gInfo.textContent = T(GRADES[st.grade].info) + ' · ' + T('Tavsiya etilgan harorat: {0}', TEMP); }
+        function paintGrade() { Object.keys(gBtns).forEach(function (k) { gBtns[k].setAttribute('aria-pressed', String(st.grade === k)); }); gInfo.hidden = !st.grade; if (st.grade) gInfo.textContent = T('Tavsiya etilgan harorat: {0}', TEMP); }
 
         // 2) Qadoq + Brutto/Tara/Netto
-        var pSec = el('div', 'mt-sec'); pSec.appendChild(el('span', 'mt-label', T('Qadoq turi (GOST 17812-72)')));
+        var pSec = el('div', 'mt-sec'); pSec.appendChild(el('span', 'mt-label', T('Qanday idishga solingan?')));
         var sel = el('select', 'auth-input mt-input'); sel.id = 'mt-pack'; var o0 = el('option', '', T('Qadoqni tanlang')); o0.value = ''; sel.appendChild(o0);
         Object.keys(PACKAGING).forEach(function (k) { var o = el('option', '', T(PACKAGING[k].label)); o.value = k; sel.appendChild(o); }); pSec.appendChild(sel);
         var row = el('div', 'mt-row2');
         function inp(id, label, ph, step) { var w = el('label', 'mt-field'); w.appendChild(el('span', 'mt-label', label)); var i = el('input', 'auth-input mt-input'); i.type = 'number'; i.id = id; i.min = '0'; i.step = step; i.inputMode = 'decimal'; i.placeholder = ph; w.appendChild(i); row.appendChild(w); return i; }
-        var crates = inp('mt-crates', T('Yashiklar soni'), '20', '1'), gross = inp('mt-gross', T('Brutto vazn (kg)'), '1000', '0.01'); pSec.appendChild(row);
+        var crates = inp('mt-crates', T('Nechta yashik?'), '20', '1'), gross = inp('mt-gross', T("Yashigi bilan umumiy og'irligi (kg)"), '1000', '0.01'); pSec.appendChild(row);
         var net = el('div', 'mt-net'); net.id = 'mt-net'; net.setAttribute('role', 'status'); net.setAttribute('aria-live', 'polite'); net.hidden = true;
         var nl = el('div', 'mt-net-l'); var nv = el('div', 'mt-net-v'); net.appendChild(nl); net.appendChild(nv); net.appendChild(newPill(true)); pSec.appendChild(net);
         var neterr = el('p', 'mt-err'); neterr.hidden = true; pSec.appendChild(neterr);
         var price = el('p', 'mt-note', T("Narx faqat Netto bo'yicha hisoblanadi: xaridor yashik og'irligi uchun to'lamaydi.")); price.hidden = true; pSec.appendChild(price); root.appendChild(pSec);
 
         // 3) Tarozi qiyoslash sertifikati
-        var cSec = el('div', 'mt-sec'); var cw = el('label', 'mt-field'); var cl = el('span', 'mt-label', T("Tarozi qiyoslash sertifikati (O'z DSt 8.003:2005)")); cl.appendChild(newPill(true)); cw.appendChild(cl);
-        var cert = el('input', 'auth-input mt-input'); cert.type = 'text'; cert.id = 'mt-cert'; cert.maxLength = 40; cert.placeholder = T('Masalan: UZ-NIM-2026-4812'); cert.autocomplete = 'off'; cw.appendChild(cert); cSec.appendChild(cw);
+        var cSec = el('div', 'mt-sec'); var cw = el('label', 'mt-field'); var cl = el('span', 'mt-label', T("⚖️ Tarozi davlat tekshiruvidan o'tganmi? (Ixtiyoriy)")); cl.appendChild(newPill(true)); cw.appendChild(cl);
+        var cert = el('input', 'auth-input mt-input'); cert.type = 'text'; cert.id = 'mt-cert'; cert.maxLength = 40; cert.placeholder = T("Masalan: UZ-NIM-2026-4812 (Agar hududiy agent tarozisida o'lchangan bo'lsa, raqamini yozing)"); cert.autocomplete = 'off'; cw.appendChild(cert); cSec.appendChild(cw);
+        cSec.appendChild(el('p', 'mt-note', T("💡 Sertifikat raqami kiritilsa, e'loningizga «✅ Halol tarozi» belgisi tushadi va xaridorlar yukingizni 2 barobar tezroq sotib oladi. Agar sertifikat bo'lmasa, bo'sh qoldiring — tizim o'zi 2% ehtiyot zaxirasini hisoblaydi.")));
         var cb = el('p', 'mt-cert-badge'); cb.id = 'mt-cert-badge'; cSec.appendChild(cb); root.appendChild(cSec);
 
         var cur = { net: null, err: null };
@@ -79,7 +86,8 @@
             var r = calcNet(pk, crates.value, gross.value);
             if (r.error) { net.hidden = true; price.hidden = true; var show = gross.value !== '' && (bulk || crates.value !== ''); neterr.hidden = !show; neterr.textContent = show ? T(r.error) : ''; setNet(null, r.error); return; }
             neterr.hidden = true; net.hidden = false; price.hidden = false;
-            nl.textContent = T('Brutto {0} kg − Tara {1} kg = Netto (sof vazn)', fmt(r.gross), fmt(r.tare));
+            nl.textContent = T('💰 Siz pul oladigan sof meva vazni (Netto):');
+            price.textContent = r.tare > 0 ? T("{0} ta yashik og'irligi ({1} kg) avtomatik ayrildi — yashik puliga kuymaysiz va xaridor bilan vazn ustida tortishuv bo'lmaydi.", fmt(r.crates), fmt(r.tare)) : T("Narx faqat Netto bo'yicha hisoblanadi: xaridor yashik og'irligi uchun to'lamaydi.");
             nv.textContent = fmt(r.net) + ' kg'; setNet(r.net, null);
         }
         function setNet(n, e) { cur.net = n; cur.err = e; if (opts.onNet) opts.onNet(n); }
@@ -123,11 +131,11 @@
         var box = el('div', 'mt-badges'); box.setAttribute('data-mt', 'badges');
         var top = el('div', 'mt-badges-top'); top.appendChild(newPill(true)); box.appendChild(top);
         var chips = el('div', 'mt-chips');
-        if (p.qualityGrade && GRADES[p.qualityGrade]) chips.appendChild(chip('🏅 ' + T('{0} (O\'z DSt)', T(GRADES[p.qualityGrade].label)), 'mt-chip-grade'));
-        if (p.netWeightKg) chips.appendChild(chip('⚖️ ' + T('Netto: {0} kg (GOST 8.417)', fmt(Number(p.netWeightKg))), 'mt-chip-net'));
-        if (p.packagingType && PACKAGING[p.packagingType] && p.packagingType !== 'BULK_NO_TARE' && p.crateCount) chips.appendChild(chip('📦 ' + T('{0} ta yashik ({1})', p.crateCount, PACKAGING[p.packagingType].std), 'mt-chip-crate'));
+        if (p.qualityGrade && GRADES[p.qualityGrade]) chips.appendChild(chip(SIMPLE[p.qualityGrade].icon + ' ' + T(SIMPLE[p.qualityGrade].chip), 'mt-chip-grade'));
+        if (p.netWeightKg) chips.appendChild(chip('⚖️ ' + T('Sof vazn: {0} kg', fmt(Number(p.netWeightKg))), 'mt-chip-net'));
+        if (p.packagingType && PACKAGING[p.packagingType] && p.packagingType !== 'BULK_NO_TARE' && p.crateCount) chips.appendChild(chip('📦 ' + T('{0} ta yashik', p.crateCount), 'mt-chip-crate'));
         else if (p.packagingType === 'BULK_NO_TARE') chips.appendChild(chip('📦 ' + T("Idishsiz / to'kma yuk"), 'mt-chip-crate'));
-        chips.appendChild(p.isMetrologicallyVerified ? chip('✅ ' + T('Qiyoslangan tarozi'), 'mt-chip-ok') : chip('⚠️ ' + T('Qiyoslanmagan tarozi (±2.0%)'), 'mt-chip-warn'));
+        chips.appendChild(p.isMetrologicallyVerified ? chip('✅ ' + T('Halol tarozi'), 'mt-chip-ok') : chip('⚠️ ' + T('Tarozi tekshirilmagan'), 'mt-chip-warn'));
         box.appendChild(chips);
         var btn = el('button', 'mt-qr-btn'); btn.type = 'button'; btn.setAttribute('data-mt', 'qr'); btn.appendChild(el('span', '', '▦ ' + T("QR-Markirovka Pasportini ko'rish"))); btn.appendChild(newPill(true));
         btn.addEventListener('click', function (e) { e.stopPropagation(); (opts.onPassport || openPassport)(p); }); box.appendChild(btn);

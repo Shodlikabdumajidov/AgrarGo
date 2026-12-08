@@ -1,0 +1,29 @@
+# --- Ikki qatlamli UX: dehqon uchun sodda til ---
+✅ Halol vazn va Sifat ma'lumotlari ‖ ✅ Честный вес и данные о качестве ‖ ✅ Honest weight and quality details
+Tizim avtomatik ravishda rasmiy GOST / O'z DSt pasportini yaratadi ‖ Система автоматически создаст официальный паспорт по ГОСТ / O'z DSt ‖ The system automatically creates the official GOST / O'z DSt passport
+Mevangiz qaysi navda? ‖ Какого сорта ваши плоды? ‖ Which grade is your produce?
+Oliy nav (Eng sarasi) ‖ Высший сорт (самый лучший) ‖ Premium grade (the very best)
+Mushtdek yirik (75 mm+), dog'siz, bir xil rangda — eng qimmat narxda sotiladi ‖ Крупные, как кулак (75 мм+), без пятен, одного цвета — продаются по самой высокой цене ‖ Fist-sized (75 mm+), spotless, uniform colour — sells at the highest price
+1-nav (O'rtacha yaxshi) ‖ 1-й сорт (хороший) ‖ Grade 1 (good)
+Bir xil kattalikda (60–74 mm), mayda tabiiy dog'lar bo'lishi mumkin ‖ Одного размера (60–74 мм), возможны мелкие природные пятна ‖ Uniform size (60–74 mm), small natural spots are possible
+2-nav (Aralash / Qayta ishlashga) ‖ 2-й сорт (смешанный / для переработки) ‖ Grade 2 (mixed / for processing)
+Har xil o'lchamda (45–59 mm), sharbat, murabbo va ulgurji savdo uchun ‖ Разного размера (45–59 мм), для соков, варенья и оптовой торговли ‖ Mixed sizes (45–59 mm), for juice, jam and wholesale
+Oliy nav ‖ Высший сорт ‖ Premium grade
+1-nav ‖ 1-й сорт ‖ Grade 1
+2-nav ‖ 2-й сорт ‖ Grade 2
+Qanday idishga solingan? ‖ В какую тару упаковано? ‖ What is it packed in?
+Standart plastik yashik — 1.4 kg ‖ Стандартный пластиковый ящик — 1.4 кг ‖ Standard plastic crate — 1.4 kg
+Standart yog'och yashik — 2.8 kg ‖ Стандартный деревянный ящик — 2.8 кг ‖ Standard wooden crate — 2.8 kg
+Yashik-poddon — 18 kg ‖ Ящик-поддон — 18 кг ‖ Pallet box — 18 kg
+Idishsiz / to'kma yuk — 0 kg ‖ Без тары / насыпью — 0 кг ‖ No container / bulk — 0 kg
+Nechta yashik? ‖ Сколько ящиков? ‖ How many crates?
+Yashigi bilan umumiy og'irligi (kg) ‖ Общий вес вместе с ящиками (кг) ‖ Total weight including crates (kg)
+💰 Siz pul oladigan sof meva vazni (Netto): ‖ 💰 Чистый вес плодов, за который вы получите деньги (Нетто): ‖ 💰 The net weight of fruit you get paid for (Netto):
+{0} ta yashik og'irligi ({1} kg) avtomatik ayrildi — yashik puliga kuymaysiz va xaridor bilan vazn ustida tortishuv bo'lmaydi. ‖ Вес {0} ящиков ({1} кг) вычтен автоматически — вы не теряете деньги на ящиках, и спора с покупателем о весе не будет. ‖ The weight of {0} crates ({1} kg) was deducted automatically — you don't lose money on the crates and there is no weight dispute with the buyer.
+⚖️ Tarozi davlat tekshiruvidan o'tganmi? (Ixtiyoriy) ‖ ⚖️ Весы прошли государственную поверку? (необязательно) ‖ ⚖️ Has the scale passed state verification? (Optional)
+Masalan: UZ-NIM-2026-4812 (Agar hududiy agent tarozisida o'lchangan bo'lsa, raqamini yozing) ‖ Например: UZ-NIM-2026-4812 (если взвешено на весах регионального агента, укажите номер) ‖ E.g. UZ-NIM-2026-4812 (if weighed on a regional agent's scale, enter its number)
+💡 Sertifikat raqami kiritilsa, e'loningizga «✅ Halol tarozi» belgisi tushadi va xaridorlar yukingizni 2 barobar tezroq sotib oladi. Agar sertifikat bo'lmasa, bo'sh qoldiring — tizim o'zi 2% ehtiyot zaxirasini hisoblaydi. ‖ 💡 Если указать номер сертификата, на объявлении появится значок «✅ Честные весы», и покупатели купят ваш груз вдвое быстрее. Если сертификата нет, оставьте поле пустым — система сама учтёт запас 2%. ‖ 💡 If you enter the certificate number, your listing gets the «✅ Honest scale» badge and buyers purchase your load twice as fast. If you have no certificate, leave it empty — the system adds a 2% safety margin itself.
+Sof vazn: {0} kg ‖ Чистый вес: {0} кг ‖ Net weight: {0} kg
+{0} ta yashik ‖ {0} ящиков ‖ {0} crates
+Halol tarozi ‖ Честные весы ‖ Honest scale
+Tarozi tekshirilmagan ‖ Весы не проверены ‖ Scale not verified

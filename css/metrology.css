@@ -71,3 +71,9 @@ html[data-theme="light"] .mt-chip { background: #F7F5EE; color: #111827; border-
 .mt-block, .mt-sec, .mt-net, .mt-field, .mt-badges, .mt-passport { grid-template-columns: minmax(0, 1fr); }
 .mt-row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .mt-block select { white-space: nowrap; overflow: hidden; }
+
+/* Dehqon uchun sodda nav kartalari */
+.mt-grades { grid-template-columns: minmax(0, 1fr); }
+.mt-grade { display: grid; gap: .15rem; text-align: left; border-radius: 1rem; padding: .6rem .8rem; min-height: 0; }
+.mt-grade-t { font-weight: 800; font-size: .9rem; overflow-wrap: anywhere; }
+.mt-grade-i { font-weight: 600; font-size: .74rem; line-height: 1.35; opacity: .85; overflow-wrap: anywhere; }
