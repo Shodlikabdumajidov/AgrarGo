@@ -138,7 +138,7 @@
           go: function () { if (typeof openRolePage === 'function') openRolePage('FARMER'); } },
         { key: 'warehouse', title: 'Warehouse Storage', sub: 'Zamonaviy sovutkichli ombor', art: artWarehouse, color: '#16DD11',
           text: "Multi-haroratli agro-xab: hosil sifatli saqlanadi va saralanadi. Mavsumiy narx tushganda hosilni yo'qotmasdan, qulay vaqtda sotish imkoniyati.", cta: 'Omborxonani ochish',
-          go: function () { if (typeof openWarehouse === 'function') openWarehouse(); } },
+          go: function () { if (typeof window.openWarehouse3D === 'function') window.openWarehouse3D(); else if (typeof openWarehouse === 'function') openWarehouse(); } },
         { key: 'driver', title: 'AgrarGo Driver', sub: 'Yuk transporti parki', art: artDriver, color: '#FACC15',
           text: "Refrijerator va yuk mashinalari parki: bo'sh reyslarni toping, o'z narxingizni taklif qiling. Tezkor va xavfsiz yetkazish, yo'l haqi kafolatli.", cta: "Haydovchi bo'lish",
           go: function () { if (typeof openRolePage === 'function') openRolePage('DRIVER'); } },
