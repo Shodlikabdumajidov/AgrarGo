@@ -344,13 +344,6 @@ html[data-theme="light"] .rs input[type=range]::-webkit-slider-thumb { border: 5
 html[data-theme="light"] .rs input[type=range]::-moz-range-thumb { border: 5px solid rgba(11,122,10,1); box-shadow: 0 4px 14px rgba(120,100,80,0.36); }
 html[data-theme="light"] .rs input[type=range]:active::-webkit-slider-thumb { box-shadow: 0 0 0 8px rgba(120,100,80,0.12), 0 4px 14px rgba(120,100,80,0.36); }
 html[data-theme="light"] .rs input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid rgba(11,122,10,1); }
-html[data-theme="light"] #preloader { background: rgba(245,240,235,1); }
-html[data-theme="light"] .pl-word { color: rgba(37,68,99,1); }
-html[data-theme="light"] .pl-word b { color: rgba(11,122,10,1); }
-html[data-theme="light"] .pl-leaf { color: rgba(11,122,10,1); filter: drop-shadow(0 0 6px rgba(120,100,80,0.36)); }
-html[data-theme="light"] .pl-truck { color: rgba(11,122,10,1); }
-html[data-theme="light"][data-theme="light"] .pl-truck { color: rgba(11,122,10,1); }
-html[data-theme="light"] .pl-road { background: linear-gradient(90deg, transparent, rgba(22,221,17,0.495), transparent); }
 
 /* ===== Tailwind rang klasslari (213 qoida) ===== */
 html[data-theme="light"] .\!border-amber-400\/50 { border-color: rgba(146,74,8,0.65) !important; }
