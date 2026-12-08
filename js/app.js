@@ -1069,6 +1069,7 @@
                 if (!metroBlock) { metroBlock = window.Metrology.formBlock({ onNet: function (n) { if (n !== null) { f.quantityKg.value = n; f.unit.value = 'kg'; f.unit.dispatchEvent(new Event('change', { bubbles: true })); f.quantityKg.dispatchEvent(new Event('input', { bubbles: true })); } } }); mtSlot.replaceChildren(metroBlock); }
                 metroBlock.setValue(product || {});
             }
+            const demoBtn = document.getElementById('product-demo'); if (demoBtn) demoBtn.hidden = !!product; // faqat yangi e'londa
             // Pre-Harvest kaliti + "Tara ijaraga olish" tugmasi
             const phSlot = document.getElementById('ph-slot');
             if (phSlot && window.PreHarvest) {
@@ -11498,3 +11499,16 @@
         if (location.hash === '#market') openCatalog();
         routeRoleHash();
         routeNotFound();
+
+        // ⚡️ Demo: taqdimot uchun e'lon formasini tayyor namuna bilan bir zumda to'ldiradi
+        (function () {
+            const b = document.getElementById('product-demo'); if (!b) return;
+            b.addEventListener('click', function () {
+                const f = productForm, set = function (el, v) { if (!el) return; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+                set(f.name, 'Qizil olma (Golden)');
+                const opt = Array.prototype.find.call(f.category.options, function (o) { return /meva/i.test(o.value) || /meva/i.test(o.textContent); }); if (opt) set(f.category, opt.value);
+                set(f.unit, 'kg'); set(f.pricePerKg, '9000');
+                if (metroBlock) metroBlock.setValue({ qualityGrade: 'PREMIUM', packagingType: 'PLASTIC_CRATE_STD', crateCount: 50, grossWeightKg: 1070, scaleCertNumber: 'UZ-NIM-2026-4812' }); // Netto avtomatik: 1070 − 50×1.4 = 1000 kg
+                showToast('⚡️ ' + T("Demo ma'lumotlar to'ldirildi"), 2500);
+            });
+        })();

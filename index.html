@@ -1221,6 +1221,7 @@
     <link rel="stylesheet" href="css/pillar-gallery.css">
     <link rel="stylesheet" href="css/metrology.css">
     <link rel="stylesheet" href="css/pre-harvest.css">
+    <link rel="stylesheet" href="css/warehouse-3d.css">
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
     <!-- YUKLANISH EKRANI: resurslar yuklangach silliq yo'qoladi -->
@@ -1239,7 +1240,7 @@
                 <a href="#contact" data-scroll="#contact" class="top-link">Hamkorlik / Aloqa</a>
                 <a href="#tariffs" data-scroll="#tariffs" class="top-link">Logistika Tariflari</a>
                 <a href="#hub" data-scroll="#hub" class="top-link">Market.uz Zanjiri</a>
-                <button type="button" onclick="openWarehouse()" class="top-link transition whitespace-nowrap text-emerald-300 font-bold"><i class="fa-solid fa-warehouse mr-1.5"></i>Omborxona</button>
+                <button type="button" onclick="openWarehouse3D()" class="top-link transition whitespace-nowrap text-emerald-300 font-bold"><i class="fa-solid fa-warehouse mr-1.5"></i>Omborxona <span class="ph-new g s" style="margin-left:.3rem">NEW</span></button>
                 <a id="site-telegram" href="https://t.me/agrargobot" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 hover:text-emerald-400 transition whitespace-nowrap font-medium">
                     <i class="fa-brands fa-telegram text-emerald-400 text-base"></i> <span id="site-telegram-text" translate="no">@agrargobot</span>
                 </a>
@@ -2260,6 +2261,7 @@
     <!-- NEW PRODUCT MODAL -->
     <div id="product-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="product-title" onclick="if (event.target === this) closeProductModal()">
         <div class="auth-card glass relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl border border-emerald-500/25 shadow-2xl shadow-emerald-500/10 bg-gradient-to-b from-slate-900 to-emerald-950/30 p-6 sm:p-8">
+            <button type="button" id="product-demo" title="Taqdimot uchun namunani to'ldirish" class="absolute top-4 right-14 px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition active:scale-95">⚡️ Demo</button>
             <button type="button" onclick="closeProductModal()" aria-label="Yopish" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl p-1 transition hover:rotate-90 duration-300">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -2902,6 +2904,7 @@
     <script src="js/qr-code.js" defer></script>
     <script src="js/metrology.js" defer></script>
     <script src="js/pre-harvest-tare.js" defer></script>
+    <script src="js/warehouse-3d.js" defer></script>
     <script src="js/eco-hub.js" defer></script>
     <script src="js/pillar-gallery.js" defer></script>
     <script src="js/hub-ops.js" defer></script>

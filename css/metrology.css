@@ -79,3 +79,4 @@ html[data-theme="light"] .mt-chip { background: #F7F5EE; color: #111827; border-
 .mt-grade-i { font-weight: 600; font-size: .68rem; line-height: 1.35; opacity: .85; overflow-wrap: anywhere; }
 .mt-cert-badge[hidden] { display: none; }
 .mt-net-l { padding-right: 2.6rem; font-weight: 800; }
+.mt-print { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; justify-content: center; }

@@ -1,0 +1,54 @@
+# --- 3D standart ombor maketi, QR yorliq chop etish, Demo ---
+⚡️ Demo ‖ ⚡️ Демо ‖ ⚡️ Demo
+Taqdimot uchun namunani to'ldirish ‖ Заполнить образец для презентации ‖ Fill in a sample for the presentation
+Demo ma'lumotlar to'ldirildi ‖ Демо-данные заполнены ‖ Demo data filled in
+Yorliqni chop etish (100×150 mm) ‖ Печать этикетки (100×150 мм) ‖ Print label (100×150 mm)
+3D ombor maketi ‖ 3D-макет склада ‖ 3D warehouse model
+3D standart ombor maketi ‖ 3D-макет стандартного склада ‖ 3D standard warehouse model
+3D maket yuklanmoqda… ‖ 3D-макет загружается… ‖ Loading the 3D model…
+3D maket yuklanmadi. Internetni tekshirib, qayta urinib ko'ring. ‖ 3D-макет не загрузился. Проверьте интернет и повторите попытку. ‖ The 3D model failed to load. Check your connection and try again.
+Rasmiy standart ‖ Официальный стандарт ‖ Official standard
+Harorat rejimi ‖ Температурный режим ‖ Temperature mode
+Metrologik va texnik talablar ‖ Метрологические и технические требования ‖ Metrological and technical requirements
+Omborxona kabinetiga o'tish ‖ Перейти в кабинет склада ‖ Go to the warehouse cabinet
+Umumiy ko'rinish ‖ Общий вид ‖ Overview
+Qabul va Metrologiya ‖ Приёмка и метрология ‖ Reception and Metrology
+Sovutkichli saqlash ‖ Холодильное хранение ‖ Cold storage
+Karantin ‖ Карантин ‖ Quarantine
+Jo'natish rampasi ‖ Отгрузочная рампа ‖ Dispatch dock
+QABUL ‖ ПРИЁМКА ‖ RECEPTION
+SAQLASH ‖ ХРАНЕНИЕ ‖ STORAGE
+KARANTIN ‖ КАРАНТИН ‖ QUARANTINE
+JO'NATISH ‖ ОТГРУЗКА ‖ DISPATCH
+AgrarGo Standartlashtirilgan Sovutkich Ombori (120×64 m) ‖ Стандартизированный холодильный склад AgrarGo (120×64 м) ‖ AgrarGo Standardized Cold Warehouse (120×64 m)
++2.0 °C | RH 90% ‖ +2.0 °C | RH 90% ‖ +2.0 °C | RH 90%
++2.0°C | RH 90% ‖ +2.0°C | RH 90% ‖ +2.0°C | RH 90%
+Bino 120×64 m: qabul, sovutkichli saqlash, karantin va jo'natish zonalari ‖ Здание 120×64 м: приёмка, холодильное хранение, карантин и зона отгрузки ‖ Building 120×64 m: reception, cold storage, quarantine and dispatch zones
+Har bir partiya QR-pasport bilan kuzatiladi (Brutto / Tara / Netto) ‖ Каждая партия отслеживается по QR-паспорту (Брутто / Тара / Нетто) ‖ Every batch is tracked by its QR passport (Gross / Tare / Net)
+Istalgan zonani bosing — kamera yaqinlashadi va rasmiy talablar chiqadi ‖ Нажмите на любую зону — камера приблизится и появятся официальные требования ‖ Click any zone — the camera zooms in and the official requirements appear
+Qabul va Metrologik Nazorat Zonasi ‖ Зона приёмки и метрологического контроля ‖ Reception and Metrological Control Zone
++8…+12 °C (qabul vaqtida, 2 soatgacha) ‖ +8…+12 °C (при приёмке, до 2 часов) ‖ +8…+12 °C (during reception, up to 2 hours)
+Platformali elektron tarozi har yili davlat qiyoslovidan o'tadi (±0.5%) ‖ Платформенные электронные весы ежегодно проходят государственную поверку (±0.5%) ‖ The platform electronic scale passes state verification every year (±0.5%)
+Brutto − Tara = Netto: har bir yashik tortiladi ‖ Брутто − Тара = Нетто: взвешивается каждый ящик ‖ Gross − Tare = Net: every crate is weighed
+Saralash stolida nav aniqlanadi (Oliy / 1-nav / 2-nav) ‖ На сортировочном столе определяется сорт (высший / 1-й / 2-й) ‖ The grade is determined at the sorting table (Premium / Grade 1 / Grade 2)
+Har bir partiyaga QR-pasport yorlig'i yopishtiriladi ‖ На каждую партию наклеивается этикетка с QR-паспортом ‖ A QR passport label is attached to every batch
+Sovutkichli Saqlash Stelajlari ‖ Холодильные стеллажи хранения ‖ Cold Storage Racks
+GOST 21133-87 poddonlar · GOST 17812-72 yashiklar ‖ Поддоны ГОСТ 21133-87 · ящики ГОСТ 17812-72 ‖ Pallets GOST 21133-87 · crates GOST 17812-72
+Ko'p qavatli po'lat stelaj: har qavatda standart poddon ‖ Многоярусный стальной стеллаж: на каждом ярусе стандартный поддон ‖ Multi-tier steel rack: a standard pallet on every level
+Harorat va namlik datchiklari jurnalga avtomatik yoziladi ‖ Датчики температуры и влажности автоматически пишут в журнал ‖ Temperature and humidity sensors log automatically
+Netto vazn va partiya kodi stelaj yorlig'ida ko'rinadi ‖ Нетто-вес и код партии указаны на этикетке стеллажа ‖ Net weight and batch code are shown on the rack label
+Yashiklar GOST 17812-72 bo'yicha (600×400 mm, 20 kg) ‖ Ящики по ГОСТ 17812-72 (600×400 мм, 20 кг) ‖ Crates per GOST 17812-72 (600×400 mm, 20 kg)
+Karantin Zonasi ‖ Карантинная зона ‖ Quarantine Zone
+SanPIN · GOST 12.1.004 ‖ СанПиН · ГОСТ 12.1.004 ‖ SanPIN · GOST 12.1.004
++2 °C (alohida havo aylanishi) ‖ +2 °C (отдельная циркуляция воздуха) ‖ +2 °C (separate air circulation)
+Sariq chiziq bilan ajratilgan alohida hudud: ruxsatsiz kirish taqiqlanadi ‖ Отдельная зона, обозначенная жёлтой линией: вход посторонним запрещён ‖ A separate area marked with a yellow line: unauthorized entry is forbidden
+Nuqsoni 10% dan yuqori yoki shubhali partiyalar shu yerda turadi ‖ Здесь находятся партии с дефектами выше 10% или подозрительные ‖ Batches with over 10% defects or suspicious ones are kept here
+Laboratoriya xulosasigacha partiya jo'natilmaydi ‖ Партия не отгружается до заключения лаборатории ‖ The batch is not shipped until the laboratory conclusion
+Yong'in xavfsizligi: GOST 12.1.004 talablari ‖ Пожарная безопасность: требования ГОСТ 12.1.004 ‖ Fire safety: GOST 12.1.004 requirements
+Jo'natish Rampasi (Dispatch Dock) ‖ Отгрузочная рампа (Dispatch Dock) ‖ Dispatch Dock
+FIFO · GOST 17812-72 · e-BOL ‖ FIFO · ГОСТ 17812-72 · e-BOL ‖ FIFO · GOST 17812-72 · e-BOL
++2…+6 °C (refrijerator) ‖ +2…+6 °C (рефрижератор) ‖ +2…+6 °C (refrigerated)
+FIFO: avval kelgan partiya avval jo'natiladi (poldagi yashil yo'nalish chiziqlari) ‖ FIFO: первой отгружается партия, поступившая первой (зелёные линии на полу) ‖ FIFO: the batch that arrived first ships first (green direction lines on the floor)
+Refrijeratorli yuk mashinasi harorati yuklashdan oldin tekshiriladi ‖ Температура рефрижераторного грузовика проверяется перед погрузкой ‖ The refrigerated truck's temperature is checked before loading
+Yuklash oldidan Netto va QR-pasport skanerlanadi ‖ Перед погрузкой сканируются Нетто и QR-паспорт ‖ Net weight and the QR passport are scanned before loading
+Jo'natish e-BOL yuk xati bilan rasmiylashtiriladi ‖ Отгрузка оформляется товарно-транспортной накладной e-BOL ‖ Dispatch is documented with an e-BOL waybill
