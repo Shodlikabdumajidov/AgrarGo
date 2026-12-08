@@ -1,0 +1,31 @@
+# --- Ixcham UI ---
+Vazn va Sifat ‖ Вес и качество ‖ Weight and Quality
+Qanday idishda? ‖ В какой таре? ‖ What is it packed in?
+(yashik og'irligi ayrildi) ‖ (вес ящиков вычтен) ‖ (crate weight deducted)
+Sof vazn (Netto): {0} kg ‖ Чистый вес (Нетто): {0} кг ‖ Net weight (Netto): {0} kg
+Yirik, eng sarasi ‖ Крупные, самые лучшие ‖ Large, the very best
+O'rtacha, bir xil ‖ Средние, одинаковые ‖ Medium, uniform
+Aralash / sharbatga ‖ Смешанные / на сок ‖ Mixed / for juice
+Plastik yashik ‖ Пластиковый ящик ‖ Plastic crate
+Yog'och yashik ‖ Деревянный ящик ‖ Wooden crate
+Yashik-poddon ‖ Ящик-поддон ‖ Pallet box
+Qop / Idishsiz ‖ Мешок / без тары ‖ Sack / no container
+Tarozi sertifikati (ixtiyoriy) ‖ Сертификат весов (необязательно) ‖ Scale certificate (optional)
+Masalan: UZ-NIM-2026-4812 ‖ Например: UZ-NIM-2026-4812 ‖ E.g. UZ-NIM-2026-4812
+O'lchov birliklari ‖ Единицы измерения ‖ Units of measurement
+Brutto / Tara / Netto ‖ Брутто / Тара / Нетто ‖ Gross / Tare / Net
+Brutto {0} kg − Tara {1} kg = Netto {2} kg ‖ Брутто {0} кг − Тара {1} кг = Нетто {2} кг ‖ Gross {0} kg − Tare {1} kg = Net {2} kg
+Netto {0} kg ‖ Нетто {0} кг ‖ Net {0} kg
+Qiyoslangan (±0.5%) · O'z DSt 8.003:2005 ‖ Поверены (±0.5%) · O'z DSt 8.003:2005 ‖ Verified (±0.5%) · O'z DSt 8.003:2005
+Qiyoslanmagan (±2.0% zaxira) · O'z DSt 8.003:2005 ‖ Не поверены (запас ±2.0%) · O'z DSt 8.003:2005 ‖ Not verified (±2.0% margin) · O'z DSt 8.003:2005
+Yashik ijarasi ‖ Аренда ящиков ‖ Crate rental
+Yashik turi ‖ Тип ящика ‖ Crate type
+Yashik yo'q bo'lsa, vaqtincha ijaraga oling ‖ Нет ящиков — возьмите во временную аренду ‖ No crates? Rent them for a while
+Nechta yashik? (dona) ‖ Сколько ящиков? (шт.) ‖ How many crates? (pcs)
+Necha kunga? (kun) ‖ На сколько дней? (дн.) ‖ For how many days? (days)
+Plastik yashik — 20 kg ‖ Пластиковый ящик — 20 кг ‖ Plastic crate — 20 kg
+Yog'och yashik — 20 kg ‖ Деревянный ящик — 20 кг ‖ Wooden crate — 20 kg
+Yevro-poddon ‖ Евро-поддон ‖ Euro pallet
+Qaytib beriladigan garov puli ‖ Возвращаемый залог ‖ Refundable deposit
+Yashik qaytganda pulingiz 100% qaytadi ‖ Когда вернёте ящики, деньги вернутся на 100% ‖ When you return the crates, you get 100% of your money back
+Kimdan olasiz? ‖ У кого берёте? ‖ Who are you renting from?

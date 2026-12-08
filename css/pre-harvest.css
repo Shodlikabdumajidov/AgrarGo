@@ -20,8 +20,9 @@
 .ph-btn, .tr-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; width: 100%; box-sizing: border-box; padding: .65rem .9rem; border-radius: 1rem; border: 1px solid rgba(22,221,17,.5); background: rgba(22,221,17,.1); color: inherit; font: 800 .85rem 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
 .ph-btn.main, .tr-btn.main { background: #16DD11; color: #0A0F0D; border-color: #16DD11; }
 .ph-btn[disabled], .tr-btn[disabled] { opacity: .55; cursor: default; }
-.tr-calc { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .5rem; }
-@media (max-width: 520px) { .tr-calc { grid-template-columns: minmax(0,1fr); } }
+.tr-calc { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .75rem; }
+.tr-full { width: 100%; }
+.tr-calc .tr-in, .tr-full .tr-in { width: 100%; }
 .tr-out { display: grid; gap: .3rem; border-radius: .9rem; padding: .7rem; background: rgba(0,0,0,.14); }
 .tr-row { display: flex; justify-content: space-between; gap: .75rem; font-size: .85rem; }
 .tr-row b { font-weight: 800; }

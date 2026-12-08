@@ -9,9 +9,9 @@
     var ADV_MIN = 10, ADV_MAX = 30;
     // Server (backend/src/tare/tare.ts) bilan bir xil jadval
     var CATALOG = {
-        PLASTIC_CRATE_600x400: { rent: 300, deposit: 25000, name: 'Plastik yashik 600x400 (20 kg, GOST 17812-72)' },
-        WOOD_CRATE_STD: { rent: 200, deposit: 15000, name: 'Yog\'och yashik (standart, GOST 17812-72)' },
-        EURO_PALLET_1200x800: { rent: 1500, deposit: 90000, name: 'Yevro-poddon 1200x800 (GOST 21133-87)' }
+        PLASTIC_CRATE_600x400: { rent: 300, deposit: 25000, name: 'Plastik yashik — 20 kg' },
+        WOOD_CRATE_STD: { rent: 200, deposit: 15000, name: "Yog'och yashik — 20 kg" },
+        EURO_PALLET_1200x800: { rent: 1500, deposit: 90000, name: 'Yevro-poddon' }
     };
 
     function T() { var f = cfg.t || window.T; if (f) return f.apply(null, arguments); return String(arguments[0]); }
@@ -112,14 +112,16 @@
     }
     function calcBlock(onSubmit) {
         var box = el('div', 'tr-box');
-        var head = el('div', 'tr-head'); head.appendChild(el('h3', 'tr-title', '📦 ' + T('Tara ijarasi kalkulyatori'))); head.appendChild(newPill(true, false)); box.appendChild(head);
+        var head = el('div', 'tr-head'); head.appendChild(el('h3', 'tr-title', '📦 ' + T('Yashik ijarasi'))); head.appendChild(newPill(true, false)); box.appendChild(head);
+        box.appendChild(el('div', 'ph-hint', T("Yashik yo'q bo'lsa, vaqtincha ijaraga oling")));
         var grid = el('div', 'tr-calc');
         function field(label, node) { var w = el('label', 'ph-field'); w.appendChild(el('span', 'ph-label', label)); w.appendChild(node); return w; }
         var sel = el('select', 'tr-in'); sel.id = 'tr-type';
         Object.keys(CATALOG).forEach(function (k) { var o = el('option', '', T(CATALOG[k].name)); o.value = k; sel.appendChild(o); });
         var qty = el('input', 'tr-in'); qty.type = 'number'; qty.min = 1; qty.max = 100000; qty.value = 100; qty.id = 'tr-qty'; qty.inputMode = 'numeric';
         var days = el('input', 'tr-in'); days.type = 'number'; days.min = 1; days.max = 365; days.value = 5; days.id = 'tr-days'; days.inputMode = 'numeric';
-        grid.appendChild(field(T('Tara turi'), sel)); grid.appendChild(field(T('Soni (dona)'), qty)); grid.appendChild(field(T('Muddat (kun)'), days));
+        var fType = field(T('Yashik turi'), sel); fType.classList.add('tr-full'); box.appendChild(fType);
+        grid.appendChild(field(T('Nechta yashik? (dona)'), qty)); grid.appendChild(field(T('Necha kunga? (kun)'), days));
         box.appendChild(grid);
         var out = el('div', 'tr-out'); box.appendChild(out);
         function row(l, v, big) { var r = el('div', 'tr-row' + (big ? ' big' : '')); r.appendChild(el('span', '', l)); r.appendChild(el('b', '', v)); out.appendChild(r); }
@@ -127,7 +129,7 @@
             out.replaceChildren(); var r = calc(sel.value, qty.value, days.value);
             if (!r) { out.appendChild(el('div', 'ph-hint', T("Son va muddatni kiriting"))); return; }
             row(T('Kunlik ijara'), fmt(r.daily) + " " + T("so'm")); row(T('Jami ijara haqi'), fmt(r.rent) + " " + T("so'm"));
-            row(T('Qaytariladigan depozit (escrow)'), fmt(r.deposit) + " " + T("so'm"), true); row(T('Hozir to\'lanadi'), fmt(r.due) + " " + T("so'm"));
+            row(T('Qaytib beriladigan garov puli'), fmt(r.deposit) + " " + T("so'm"), true); var hn = el('div', 'ph-hint', T('Yashik qaytganda pulingiz 100% qaytadi')); out.appendChild(hn); row(T('Hozir to\'lanadi'), fmt(r.due) + " " + T("so'm"));
         }
         [sel, qty, days].forEach(function (n) { n.addEventListener('input', refresh); n.addEventListener('change', refresh); });
         refresh();
@@ -136,7 +138,7 @@
     function requestForm(onDone) {
         var cb = calcBlock(); var box = cb.node;
         var psel = el('select', 'tr-in'); psel.id = 'tr-provider';
-        var pw = el('label', 'ph-field'); pw.appendChild(el('span', 'ph-label', T('Tara beruvchi (ombor / agent / agro-do\'kon)'))); pw.appendChild(psel); box.appendChild(pw);
+        var pw = el('label', 'ph-field'); pw.appendChild(el('span', 'ph-label', T('Kimdan olasiz?'))); pw.appendChild(psel); box.appendChild(pw);
         var ROLE = { DISPATCHER: 'Ombor', AGRO_SUPPLIER: "Agro-do'kon" };
         api('GET', '/tare/providers').then(function (list) {
             psel.replaceChildren(); (list || []).forEach(function (u) { var o = el('option', '', u.fullName + ' · ' + T(ROLE[u.role] || 'Agent')); o.value = u.id; psel.appendChild(o); });
@@ -161,7 +163,7 @@
     }
     function openRent() {
         var node = requestForm(function () { var m = document.querySelector('.wh-modal-close, [data-close-sheet]'); if (m) m.click(); });
-        if (cfg.openModal) cfg.openModal(T('Tara ijarasi'), T('GOST 17812-72 yashiklar va GOST 21133-87 poddonlar'), node);
+        if (cfg.openModal) cfg.openModal(T('Yashik ijarasi'), T("Yashik yo'q bo'lsa, vaqtincha ijaraga oling"), node);
     }
 
     var ST = { REQUESTED: "Kutilmoqda", ACTIVE: 'Faol', RETURNED: 'Qaytarildi', DAMAGED: 'Shikastlangan' };
