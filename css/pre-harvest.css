@@ -33,3 +33,4 @@
 .tr-st.ACTIVE { background: #16DD11; } .tr-st.RETURNED { background: #86efac; } .tr-st.DAMAGED { background: #fca5a5; }
 .tr-acts { display: flex; gap: .5rem; flex-wrap: wrap; }
 .tr-acts .tr-btn { width: auto; flex: 1 1 8rem; }
+html[data-theme="light"] .tr-row.big b { color: #0B7A0A; font-size: .95rem; }

@@ -1,0 +1,4 @@
+# --- Tara ijarasi: e'lon formasida switch, kalkulyator tafsilotlari ---
+Hisob-kitob ‖ Расчёт ‖ Calculation
+{0} dona × {1} so'm × {2} kun ‖ {0} шт. × {1} сум × {2} дн. ‖ {0} pcs × {1} UZS × {2} days
+Qaytib beriladigan garov puli ({0} × {1} so'm) ‖ Возвращаемый залог ({0} × {1} сум) ‖ Refundable deposit ({0} × {1} UZS)

@@ -9,9 +9,9 @@
     var ADV_MIN = 10, ADV_MAX = 30;
     // Server (backend/src/tare/tare.ts) bilan bir xil jadval
     var CATALOG = {
-        PLASTIC_CRATE_600x400: { rent: 300, deposit: 25000, name: 'Plastik yashik — 20 kg' },
-        WOOD_CRATE_STD: { rent: 200, deposit: 15000, name: "Yog'och yashik — 20 kg" },
-        EURO_PALLET_1200x800: { rent: 1500, deposit: 90000, name: 'Yevro-poddon' }
+        PLASTIC_CRATE_600x400: { rent: 300, deposit: 10000, name: 'Plastik yashik — 20 kg' },
+        WOOD_CRATE_STD: { rent: 200, deposit: 7000, name: "Yog'och yashik — 20 kg" },
+        EURO_PALLET_1200x800: { rent: 1500, deposit: 45000, name: 'Yevro-poddon' }
     };
 
     function T() { var f = cfg.t || window.T; if (f) return f.apply(null, arguments); return String(arguments[0]); }
@@ -112,13 +112,11 @@
     }
     function calcBlock(onSubmit) {
         var box = el('div', 'tr-box');
-        var head = el('div', 'tr-head'); head.appendChild(el('h3', 'tr-title', '📦 ' + T('Yashik ijarasi'))); head.appendChild(newPill(true, false)); box.appendChild(head);
-        box.appendChild(el('div', 'ph-hint', T("Yashik yo'q bo'lsa, vaqtincha ijaraga oling")));
         var grid = el('div', 'tr-calc');
         function field(label, node) { var w = el('label', 'ph-field'); w.appendChild(el('span', 'ph-label', label)); w.appendChild(node); return w; }
         var sel = el('select', 'tr-in'); sel.id = 'tr-type';
         Object.keys(CATALOG).forEach(function (k) { var o = el('option', '', T(CATALOG[k].name)); o.value = k; sel.appendChild(o); });
-        var qty = el('input', 'tr-in'); qty.type = 'number'; qty.min = 1; qty.max = 100000; qty.value = 100; qty.id = 'tr-qty'; qty.inputMode = 'numeric';
+        var qty = el('input', 'tr-in'); qty.type = 'number'; qty.min = 1; qty.max = 100000; qty.value = 10; qty.id = 'tr-qty'; qty.inputMode = 'numeric';
         var days = el('input', 'tr-in'); days.type = 'number'; days.min = 1; days.max = 365; days.value = 5; days.id = 'tr-days'; days.inputMode = 'numeric';
         var fType = field(T('Yashik turi'), sel); fType.classList.add('tr-full'); box.appendChild(fType);
         grid.appendChild(field(T('Nechta yashik? (dona)'), qty)); grid.appendChild(field(T('Necha kunga? (kun)'), days));
@@ -128,14 +126,18 @@
         function refresh() {
             out.replaceChildren(); var r = calc(sel.value, qty.value, days.value);
             if (!r) { out.appendChild(el('div', 'ph-hint', T("Son va muddatni kiriting"))); return; }
-            row(T('Kunlik ijara'), fmt(r.daily) + " " + T("so'm")); row(T('Jami ijara haqi'), fmt(r.rent) + " " + T("so'm"));
-            row(T('Qaytib beriladigan garov puli'), fmt(r.deposit) + " " + T("so'm"), true); var hn = el('div', 'ph-hint', T('Yashik qaytganda pulingiz 100% qaytadi')); out.appendChild(hn); row(T('Hozir to\'lanadi'), fmt(r.due) + " " + T("so'm"));
+            var c = CATALOG[sel.value], q = Number(qty.value), d = Number(days.value), som = " " + T("so'm");
+            var top = el('div', 'tr-row'); top.appendChild(el('span', 'ph-hint', T('Hisob-kitob'))); top.appendChild(newPill(true, true)); out.appendChild(top);
+            row(T('{0} dona × {1} so\'m × {2} kun', q, fmt(c.rent), d), fmt(r.rent) + som);
+            row(T('Qaytib beriladigan garov puli ({0} × {1} so\'m)', q, fmt(c.deposit)), fmt(r.deposit) + som, true);
+            out.appendChild(el('div', 'ph-hint', T('Yashik qaytganda pulingiz 100% qaytadi')));
+            row(T("Hozir to'lanadi"), fmt(r.due) + som);
         }
         [sel, qty, days].forEach(function (n) { n.addEventListener('input', refresh); n.addEventListener('change', refresh); });
         refresh();
         return { node: box, get: function () { return { tareType: sel.value, quantity: Number(qty.value), rentalDays: Number(days.value) }; }, calc: refresh };
     }
-    function requestForm(onDone) {
+    function requestForm(onDone, inline) {
         var cb = calcBlock(); var box = cb.node;
         var psel = el('select', 'tr-in'); psel.id = 'tr-provider';
         var pw = el('label', 'ph-field'); pw.appendChild(el('span', 'ph-label', T('Kimdan olasiz?'))); pw.appendChild(psel); box.appendChild(pw);
@@ -145,21 +147,33 @@
             if (!psel.options.length) { var o = el('option', '', T('Hozircha tara beruvchi yo\'q')); o.value = ''; psel.appendChild(o); }
         }).catch(function () { var o = el('option', '', T('Kirish talab qilinadi')); o.value = ''; psel.appendChild(o); });
         var err = el('div', 'ph-err'); err.hidden = true; box.appendChild(err);
-        var go = el('button', 'tr-btn main', T("Ijara so'rovini yuborish")); go.type = 'button';
-        go.addEventListener('click', function () {
-            err.hidden = true; if (!psel.value) { err.textContent = T('Tara beruvchini tanlang'); err.hidden = false; return; }
-            var v = cb.get(); v.providerId = psel.value; go.disabled = true;
-            api('POST', '/tare', v).then(function () { toast(T("Ijara so'rovi yuborildi. Tasdiqlangach depozit escrow'da muzlatiladi.")); if (onDone) onDone(); }).catch(function (x) { err.textContent = errText(x); err.hidden = false; }).then(function () { go.disabled = false; });
-        });
-        box.appendChild(go);
+        function send() {
+            err.hidden = true; if (!psel.value) { err.textContent = T('Tara beruvchini tanlang'); err.hidden = false; return Promise.reject(new Error(err.textContent)); }
+            var v = cb.get(); v.providerId = psel.value;
+            return api('POST', '/tare', v);
+        }
+        if (!inline) {
+            var go = el('button', 'tr-btn main', T("Ijara so'rovini yuborish")); go.type = 'button';
+            go.addEventListener('click', function () {
+                go.disabled = true;
+                send().then(function () { toast(T("Ijara so'rovi yuborildi. Tasdiqlangach depozit escrow'da muzlatiladi.")); if (onDone) onDone(); }).catch(function (x) { err.textContent = errText(x); err.hidden = false; }).then(function () { go.disabled = false; });
+            });
+            box.appendChild(go);
+        }
+        box.send = send; box.errBox = err;
         return box;
     }
-    /** Mahsulot formasidagi tugma: "Menda standart yashik yo'q — ijaraga olish" */
-    function rentButton() {
-        var b = el('button', 'ph-btn'); b.type = 'button'; b.id = 'tr-open';
-        b.appendChild(el('span', '', '📦 ' + T("Menda standart yashik yo'q — ijaraga olish"))); b.appendChild(newPill(true, true));
-        b.addEventListener('click', function () { openRent(); });
-        return b;
+    /** E'lon formasidagi "Menda standart yashik yo'q — ijaraga olish" bloki: Pre-Harvest kabi [ ] Yoqish kaliti, ichida ixcham kalkulyator */
+    function rentBlock() {
+        var box = el('div', 'ph-box'); box.id = 'tr-box';
+        var head = el('div', 'ph-head');
+        head.appendChild(el('h3', 'ph-title', '📦 ' + T("Menda standart yashik yo'q — ijaraga olish"))); head.appendChild(newPill(true, false));
+        var sw = el('label', 'ph-switch'); var cb = el('input'); cb.type = 'checkbox'; cb.id = 'tr-toggle'; sw.appendChild(cb); sw.appendChild(el('span', '', T('Yoqish'))); head.appendChild(sw);
+        box.appendChild(head);
+        var body = el('div', 'ph-body'); var form = requestForm(null, true); form.style.margin = '0'; form.style.padding = '0'; form.style.border = '0'; form.style.background = 'none'; body.appendChild(form); box.appendChild(body);
+        cb.addEventListener('change', function () { box.classList.toggle('on', cb.checked); });
+        return { node: box, enabled: function () { return cb.checked; }, validate: function () { if (!cb.checked) return null; var p = box.querySelector('#tr-provider'); return p && p.value ? null : T('Tara beruvchini tanlang'); },
+                 submit: function () { return cb.checked ? form.send() : Promise.resolve(null); }, reset: function () { cb.checked = false; box.classList.remove('on'); } };
     }
     function openRent() {
         var node = requestForm(function () { var m = document.querySelector('.wh-modal-close, [data-close-sheet]'); if (m) m.click(); });
@@ -209,5 +223,5 @@
     } catch (e) { /* tg-app */ }
 
     window.PreHarvest = { configure: configure, formBlock: formBlock, badge: badge, bookLabel: bookLabel, bookNote: bookNote, balanceControl: balanceControl, newPill: newPill };
-    window.Tare = { configure: configure, calc: calc, calcBlock: calcBlock, rentButton: rentButton, openRent: openRent, panel: panel, newPill: newPill, CATALOG: CATALOG };
+    window.Tare = { configure: configure, calc: calc, calcBlock: calcBlock, rentBlock: rentBlock, openRent: openRent, panel: panel, newPill: newPill, CATALOG: CATALOG };
 })();

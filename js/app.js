@@ -1025,6 +1025,7 @@
         let raAgentPanel = null; // Hududiy Agent kaliti (e'lon formasi)
         let metroBlock = null; // Metrologiya pasporti bloki (e'lon formasi)
         let phBlock = null; // Pre-Harvest bloki (e'lon formasi)
+        let trBlock = null; // Tara ijarasi bloki (e'lon formasi)
         function openProductModal(product) {
             editingProduct = product || null;
             prodPhotos.existing = product && product.photos ? product.photos.slice() : [];
@@ -1071,7 +1072,8 @@
             // Pre-Harvest kaliti + "Tara ijaraga olish" tugmasi
             const phSlot = document.getElementById('ph-slot');
             if (phSlot && window.PreHarvest) {
-                if (!phBlock) { phBlock = window.PreHarvest.formBlock(); phSlot.replaceChildren(phBlock.node); if (window.Tare) phSlot.appendChild(window.Tare.rentButton()); }
+                if (!phBlock) { phBlock = window.PreHarvest.formBlock(); phSlot.replaceChildren(phBlock.node); if (window.Tare) { trBlock = window.Tare.rentBlock(); phSlot.appendChild(trBlock.node); } }
+                if (trBlock) trBlock.reset();
                 phBlock.setValue(product || {});
             }
             document.getElementById('product-title').innerText = product ? "E'lonni tahrirlash" : "Yangi e'lon qo'shish";
@@ -1146,6 +1148,7 @@
                 const phErr = phBlock.validate();
                 if (phErr) errors.push(phErr); else Object.assign(payload, phBlock.value());
             }
+            if (trBlock) { const trErr = trBlock.validate(); if (trErr) errors.push(trErr); }
             if (errors.length) return showAuthAlert(errors, 'error', productAlert);
 
             const token = storageGet(TOKEN_KEY);
@@ -1166,6 +1169,7 @@
                 if (addr && addr !== f.address.dataset.orig) await apiRequest('PATCH', '/profile', { address: addr }, token).catch(function () {});
                 if (!editing) editingProduct = saved; // rasm yuklash xato bo'lsa qayta urinish dublikat e'lon yaratmasin
                 for (const file of prodPhotos.pending.slice()) { await uploadProductPhoto(saved.id, file, token); prodPhotos.pending.shift(); }
+                if (trBlock && trBlock.enabled()) { try { await trBlock.submit(); showToast(T("Ijara so'rovi yuborildi. Tasdiqlangach depozit escrow'da muzlatiladi."), 4500); trBlock.reset(); } catch (e) { showToast(e.message || T('Xatolik yuz berdi'), 5000); } }
                 if (raAgentPanel) raAgentPanel.reset();
                 showAuthAlert(editing ? "E'lon yangilandi!" : "E'lon muvaffaqiyatli joylandi!", 'success', productAlert);
                 setTimeout(function () {

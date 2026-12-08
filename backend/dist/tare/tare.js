@@ -5,9 +5,9 @@ exports.tareQuote = tareQuote;
 exports.tareSettlement = tareSettlement;
 const client_1 = require("@prisma/client");
 exports.TARE_CATALOG = {
-    PLASTIC_CRATE_600x400: { rentPerDay: 300, deposit: 25_000, gost: 'GOST 17812-72', capacityKg: 20 },
-    WOOD_CRATE_STD: { rentPerDay: 200, deposit: 15_000, gost: 'GOST 17812-72' },
-    EURO_PALLET_1200x800: { rentPerDay: 1_500, deposit: 90_000, gost: 'GOST 21133-87' },
+    PLASTIC_CRATE_600x400: { rentPerDay: 300, deposit: 10_000, gost: 'GOST 17812-72', capacityKg: 20 },
+    WOOD_CRATE_STD: { rentPerDay: 200, deposit: 7_000, gost: 'GOST 17812-72' },
+    EURO_PALLET_1200x800: { rentPerDay: 1_500, deposit: 45_000, gost: 'GOST 21133-87' },
 };
 class TareError extends Error {
 }

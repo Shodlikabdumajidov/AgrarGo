@@ -305,8 +305,8 @@
             // Standartlashtirish va Metrologiya Pasporti (nav, qadoq, Brutto/Tara/Netto, tarozi)
             var metro = null;
             if (window.Metrology) { metro = window.Metrology.formBlock({ onNet: function (n) { if (n !== null) q.value = n; } }); card.insertBefore(metro, photo); }
-            var ph = null;
-            if (window.PreHarvest) { ph = window.PreHarvest.formBlock(); card.insertBefore(ph.node, photo); if (window.Tare) card.insertBefore(window.Tare.rentButton(), photo); }
+            var ph = null, tr = null;
+            if (window.PreHarvest) { ph = window.PreHarvest.formBlock(); card.insertBefore(ph.node, photo); if (window.Tare) { tr = window.Tare.rentBlock(); card.insertBefore(tr.node, photo); } }
             var agentPanel = null;
             if (window.RegionalAgent) window.RegionalAgent.listingPanel({ form: card, getAmount: function () { return { qty: Number(q.value), price: Number(pr.value) }; } }).then(function (pnl) { if (pnl) { agentPanel = pnl; card.insertBefore(pnl, card.children[1] || null); } });
             var fn = async function () {
@@ -314,6 +314,7 @@
                 if (agentPanel && agentPanel.validate()) { toast(agentPanel.validate()); return; }
                 if (metro && metro.validate()) { toast(metro.validate()); return; }
                 if (ph && ph.validate()) { toast(ph.validate()); return; }
+                if (tr && tr.validate()) { toast(tr.validate()); return; }
                 Main.progress(true);
                 try {
                     var body = { name: name.value.trim(), category: cat.value, quantityKg: Number(q.value), pricePerKg: Number(pr.value) };
@@ -322,6 +323,7 @@
                     if (agentPanel && agentPanel.managedFarmerId()) body.managedFarmerId = agentPanel.managedFarmerId();
                     var p = await api('POST', '/products', body);
                     for (var i = 0; i < Math.min(photo.files.length, 5); i++) { var fd = new FormData(); fd.append('file', photo.files[i]); await api('POST', '/products/' + p.id + '/photos', fd, { form: true }); }
+                    if (tr && tr.enabled()) { try { await tr.submit(); } catch (e) { toast(errMsg(e)); } }
                     haptic('success'); toast(T("E'lon joylandi")); close(); renderMarket();
                 } catch (e) { toast(errMsg(e)); haptic('error'); }
                 Main.progress(false);

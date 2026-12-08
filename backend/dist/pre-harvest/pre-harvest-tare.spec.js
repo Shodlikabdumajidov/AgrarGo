@@ -26,10 +26,10 @@ describe('Pre-Harvest va Tara ijarasi hisob-kitoblari', () => {
         const p = (0, tare_1.tareQuote)('PLASTIC_CRATE_600x400', 100, 5);
         expect(p.dailyRent.toString()).toBe('30000');
         expect(p.totalRentFee.toString()).toBe('150000');
-        expect(p.depositAmount.toString()).toBe('2500000');
+        expect(p.depositAmount.toString()).toBe('1000000');
         expect((0, tare_1.tareQuote)('WOOD_CRATE_STD', 10, 3).totalRentFee.toString()).toBe('6000');
         const pal = (0, tare_1.tareQuote)('EURO_PALLET_1200x800', 2, 10);
-        expect([pal.totalRentFee.toString(), pal.depositAmount.toString()]).toEqual(['30000', '180000']);
+        expect([pal.totalRentFee.toString(), pal.depositAmount.toString()]).toEqual(['30000', '90000']);
         expect(() => (0, tare_1.tareQuote)('BAG', 1, 1)).toThrow(tare_1.TareError);
         expect(() => (0, tare_1.tareQuote)('WOOD_CRATE_STD', 0, 1)).toThrow(tare_1.TareError);
         expect(() => (0, tare_1.tareQuote)('WOOD_CRATE_STD', 1, 400)).toThrow(tare_1.TareError);
