@@ -36,6 +36,11 @@ html:not(.perf-lite) #auth-modal .auth-card.glass { backdrop-filter: blur(24px) 
 .otp-form.err .otp-row { animation: otp-shake .4s; }
 .otp-form.err .otp-box { border-color: #fb7185; box-shadow: 0 0 18px rgba(244,63,94,.4); }
 @keyframes otp-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.otp-tg { display: flex; flex-direction: column; gap: .5rem; align-items: stretch; }
+.otp-tg-btn { display: flex; align-items: center; justify-content: center; gap: .55rem; padding: .8rem 1rem; border-radius: 1rem; background: #229ed9; color: #fff; font-weight: 800; text-decoration: none; transition: transform .15s, filter .15s; }
+.otp-tg-btn:hover { filter: brightness(1.08); } .otp-tg-btn:active { transform: scale(.97); } .otp-tg-btn.hidden { display: none; }
+.otp-tg-note { margin: 0; font-size: .8rem; line-height: 1.35; text-align: center; color: #cbd5e1; }
+html[data-theme="light"] .otp-tg-note { color: #475569; }
 .otp-sim-note { display: flex; gap: .6rem; align-items: flex-start; padding: .65rem .9rem; border-radius: .9rem; background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.35); color: #fde68a; font-size: .75rem; }
 .otp-sim-code { font-size: 1.05rem; letter-spacing: .25em; color: #fff; }
 .otp-resend { display: flex; justify-content: center; align-items: center; gap: .5rem; font-size: .85rem; color: #94a3b8; flex-wrap: wrap; }

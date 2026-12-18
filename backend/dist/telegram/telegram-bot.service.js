@@ -108,6 +108,8 @@ let TelegramBotService = class TelegramBotService {
             case 'start': {
                 if (!arg)
                     return this.welcome(chatId);
+                if (arg.startsWith(telegram_service_1.OTP_START_PREFIX))
+                    return this.otpStart(chatId, arg.slice(telegram_service_1.OTP_START_PREFIX.length));
                 const r = await this.telegram.linkByToken(chatId, arg);
                 if (r.status === 'linked') {
                     return this.replyWithApp(chatId, `✅ <b>Ulandi!</b>\n${(0, telegram_api_1.escapeHtml)(r.fullName)}, endi bron, to'lov va yuk holati haqidagi xabarlar shu yerga keladi.\n\nUzish: /unlink`);
@@ -132,15 +134,55 @@ let TelegramBotService = class TelegramBotService {
     miniAppKeyboard() {
         return /^https:\/\//.test(this.env.WEBAPP_URL) ? [[{ text: '🌾 AgrarGo Ilovasini Ochish', webApp: this.env.WEBAPP_URL }]] : undefined;
     }
+    appUrl(hash = '') {
+        return /^https:\/\//.test(this.env.WEBAPP_URL) ? this.env.WEBAPP_URL.replace(/#.*$/, '') + hash : null;
+    }
+    mainMenu() {
+        const web = (text, hash = '') => { const u = this.appUrl(hash); return u ? [{ text, webApp: u }] : []; };
+        const rows = [
+            web('🌾 AgrarGo Ilovasini Ochish'),
+            [{ text: '🔐 Kod olish / Raqamni ulash', callback: 'lk:c' }],
+        ];
+        const market = web('🛒 Mahsulotlar bozori', '#market'), add = web("➕ E'lon joylash", '#add');
+        if (market.length || add.length)
+            rows.push([...market, ...add]);
+        const orders = web('📦 Buyurtmalarim', '#orders');
+        if (orders.length)
+            rows.push(orders);
+        rows.push([{ text: "📞 Qo'llab-quvvatlash", callback: 'sp:h' }]);
+        return rows.filter((r) => r.length);
+    }
     async welcome(chatId) {
         const user = await this.prisma.user.findFirst({ where: { telegramChatId: chatId, isActive: true }, select: { fullName: true } });
-        if (user)
-            return this.replyWithApp(chatId, `🌾 <b>Xush kelibsiz, ${(0, telegram_api_1.escapeHtml)(user.fullName)}!</b>\nAkkauntingiz ulangan.`);
-        const ask = [[{ text: '📱 Telefon raqamni ulashish', requestContact: true }]];
-        return this.reply(chatId, `${HELP}\n\n📱 Akkauntni ulash uchun pastdagi <b>«Telefon raqamni ulashish»</b> tugmasini bosing (raqam AgrarGo'da ro'yxatdan o'tgan bo'lishi kerak) yoki saytdagi <b>Profil → Telegram botni ulash</b> havolasidan foydalaning.`, undefined, ask);
+        const text = user
+            ? `🌾 <b>Xush kelibsiz, ${(0, telegram_api_1.escapeHtml)(user.fullName)}!</b>\nAkkauntingiz ulangan: bron, to'lov va yuk xabarlari shu yerga keladi. Quyidagi tugmalardan foydalaning 👇`
+            : "🌾 <b>AgrarGo botiga xush kelibsiz!</b>\nO'zbekiston fermerlari, marketlar va haydovchilari uchun agro-logistika platformasi.\n\n🔐 Ro'yxatdan o'tishda tasdiqlash kodini shu yerdan olasiz, akkauntingiz ulangach esa xabarnomalar ham keladi. Quyidagi tugmalardan boshlang 👇";
+        await this.reply(chatId, text, this.mainMenu(), 'remove');
+    }
+    async askContact(chatId) {
+        const ask = [[{ text: '📱 Raqamni yuborish', requestContact: true }]];
+        await this.reply(chatId, "📱 Telefon raqamingizni tasdiqlash uchun pastdagi <b>«Raqamni yuborish»</b> tugmasini bosing.\n\nRo'yxatdan o'tayotgan bo'lsangiz, avval saytda raqamingizni kiriting va <b>«📲 Telegram botdan kod olish»</b> tugmasi orqali shu botga keling.", undefined, ask);
+    }
+    async otpStart(chatId, token) {
+        const r = await this.telegram.otpStart(chatId, token);
+        switch (r.status) {
+            case 'sent': return this.reply(chatId, "✅ Kod yuborildi. Uni saytdagi oynaga kiriting.", undefined, 'remove');
+            case 'need_contact': return this.askContact(chatId);
+            case 'cooldown': return this.reply(chatId, "⏳ Kod hozirgina yuborilgan: yuqoridagi xabarni qarang yoki 15 soniyadan so'ng qayta urining.");
+            default: return this.reply(chatId, "❌ Havola yaroqsiz yoki muddati o'tgan. Saytda «Kodni qayta yuborish»ni bosing va yangi havoladan foydalaning.");
+        }
     }
     async handleContact(m) {
         const chatId = String(m.chat.id);
+        const o = await this.telegram.otpByContact(chatId, m.from?.id, m.contact);
+        if (o.status === 'sent')
+            return this.reply(chatId, "✅ Raqam tasdiqlandi, kod yuborildi. Uni saytdagi oynaga kiriting.", undefined, 'remove');
+        if (o.status === 'not_own')
+            return this.reply(chatId, "⚠️ Faqat o'zingizning raqamingizni yuborishingiz mumkin (pastdagi tugma orqali).");
+        if (o.status === 'phone_mismatch')
+            return this.reply(chatId, "⚠️ Bu raqam saytda kiritilgan raqamga mos kelmadi. Saytda to'g'ri raqamni kiriting va yangi havoladan foydalaning.", undefined, 'remove');
+        if (o.status === 'cooldown')
+            return this.reply(chatId, "⏳ Kod hozirgina yuborilgan: yuqoridagi xabarni qarang.");
         const r = await this.telegram.linkByContact(chatId, m.from?.id, m.contact);
         switch (r.status) {
             case 'linked': return this.replyWithApp(chatId, `✅ <b>Ulandi!</b>\n${(0, telegram_api_1.escapeHtml)(r.fullName)}, endi xabarlar shu yerga keladi.`);
@@ -175,6 +217,13 @@ let TelegramBotService = class TelegramBotService {
             return;
         const answer = (text, alert = true) => api.answerCallbackQuery(q.id, text, alert).catch((e) => this.logger.warn(`answerCallback: ${e.message}`));
         const chat = q.message?.chat;
+        if (chat?.type === 'private' && (q.data === 'lk:c' || q.data === 'sp:h')) {
+            await answer('', false);
+            if (q.data === 'lk:c')
+                return this.askContact(String(chat.id));
+            const web = this.env.TELEGRAM_WEB_URL;
+            return this.reply(String(chat.id), `📞 <b>Qo'llab-quvvatlash</b>\nSavol yoki muammo bo'lsa saytimizdagi «Profil» bo'limidan murojaat yuboring${web ? `: ${(0, telegram_api_1.escapeHtml)(web)}` : ''}.\n\n/unlink — akkauntni bu chatdan uzish\n/help — yordam`);
+        }
         const m = /^(bk|of|oc|cp|pa):([a-z]):([0-9a-f-]{36})$/.exec(q.data ?? '');
         if (!chat || chat.type !== 'private' || !m)
             return void (await answer("Noma'lum amal"));

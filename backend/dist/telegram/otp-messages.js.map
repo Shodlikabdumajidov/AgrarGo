@@ -1,0 +1,1 @@
+{"version":3,"file":"otp-messages.js","sourceRoot":"","sources":["../../src/telegram/otp-messages.ts"],"names":[],"mappings":";;AAGA,gCAEC;AALD,iDAA4C;AAG5C,SAAgB,UAAU,CAAC,IAAY,EAAE,UAAkB;IACzD,OAAO,8CAA8C,IAAA,yBAAU,EAAC,IAAI,CAAC,gBAAgB,IAAI,CAAC,GAAG,CAAC,CAAC,EAAE,IAAI,CAAC,KAAK,CAAC,UAAU,GAAG,EAAE,CAAC,CAAC,gDAAgD,CAAC;AAChL,CAAC"}

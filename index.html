@@ -1221,7 +1221,6 @@
     <link rel="stylesheet" href="css/pillar-gallery.css">
     <link rel="stylesheet" href="css/metrology.css">
     <link rel="stylesheet" href="css/pre-harvest.css">
-    <link rel="stylesheet" href="css/warehouse-3d.css">
     <link rel="stylesheet" href="css/legal.css">
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
@@ -1241,7 +1240,7 @@
                 <a href="#contact" data-scroll="#contact" class="top-link">Hamkorlik / Aloqa</a>
                 <a href="#tariffs" data-scroll="#tariffs" class="top-link">Logistika Tariflari</a>
                 <a href="#hub" data-scroll="#hub" class="top-link">Market.uz Zanjiri</a>
-                <button type="button" onclick="openWarehouse3D()" class="top-link transition whitespace-nowrap text-emerald-300 font-bold"><i class="fa-solid fa-warehouse mr-1.5"></i>Omborxona <span class="ph-new g s" style="margin-left:.3rem">NEW</span></button>
+                <button type="button" onclick="openWarehouse()" class="top-link transition whitespace-nowrap text-emerald-300 font-bold"><i class="fa-solid fa-warehouse mr-1.5"></i>Omborxona</button>
                 <a id="site-telegram" href="https://t.me/agrargobot" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 hover:text-emerald-400 transition whitespace-nowrap font-medium">
                     <i class="fa-brands fa-telegram text-emerald-400 text-base"></i> <span id="site-telegram-text" translate="no">@agrargobot</span>
                 </a>
@@ -1398,7 +1397,7 @@
                 <span class="text-base font-semibold text-slate-200 group-hover:text-emerald-400">ELD Tracking & Maps</span>
                 <span class="text-xs bg-purple-500/20 text-purple-400 px-3 py-1 rounded-full font-bold">Onlayn</span>
             </a>
-            <a href="#" onclick="openWarehouse3D(); return false;" class="flex justify-between items-center p-5 hover:bg-white/10 transition group">
+            <a href="#" onclick="openWarehouse(); return false;" class="flex justify-between items-center p-5 hover:bg-white/10 transition group">
                 <span class="text-base font-semibold text-slate-200 group-hover:text-emerald-400">Warehouse Storage (Ombor)</span>
                 <span class="text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full font-bold">Zaxira</span>
             </a>
@@ -1921,7 +1920,7 @@
                 <h4 class="font-bold text-white text-base">Texnologiyalar</h4>
                 <ul class="space-y-2.5 text-slate-400 text-sm font-medium">
                     <li><a href="#hub" data-scroll="#hub" class="hover:text-emerald-400 transition inline-block py-1">ELD GPS Tracking</a></li>
-                    <li><a href="#" onclick="openWarehouse3D(); return false;" class="hover:text-emerald-400 transition inline-block py-1">Warehouse Storage</a></li>
+                    <li><a href="#" onclick="openWarehouse(); return false;" class="hover:text-emerald-400 transition inline-block py-1">Warehouse Storage</a></li>
                 </ul>
             </div>
             <div class="space-y-4">
@@ -2204,6 +2203,10 @@
                 <div id="dev-code-note" class="hidden otp-sim-note">
                     <i class="fa-solid fa-flask"></i>
                     <span><b>Simulyatsiya rejimi:</b> SMS yuborilmaydi. Tasdiqlash kodi: <b id="dev-code" class="otp-sim-code"></b></span>
+                </div>
+                <div id="otp-tg" class="hidden otp-tg">
+                    <a id="otp-tg-btn" class="otp-tg-btn hidden" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i> <span>📲 Telegram botdan kod olish</span></a>
+                    <p id="otp-tg-note" class="otp-tg-note"></p>
                 </div>
                 <div class="otp-head">
                     <span class="otp-shield"><i class="fa-solid fa-shield-halved"></i></span>
@@ -2910,7 +2913,6 @@
     <script src="js/qr-code.js" defer></script>
     <script src="js/metrology.js" defer></script>
     <script src="js/pre-harvest-tare.js" defer></script>
-    <script src="js/warehouse-3d.js" defer></script>
     <script src="js/legal.js" defer></script>
     <script src="js/eco-hub.js" defer></script>
     <script src="js/pillar-gallery.js" defer></script>

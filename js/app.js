@@ -697,7 +697,7 @@
             document.getElementById('auth-role-icon').className = 'fa-solid ' + (reg ? 'fa-shield-halved' : 'fa-key');
             document.getElementById('auth-title').innerText = step === 'verify' && reg ? 'Telefonni tasdiqlang' : RESET_TEXT[step][0];
             document.getElementById('auth-subtitle').innerText = step === 'verify' ? '' : RESET_TEXT[step][1];
-            document.getElementById('otp-hint').innerText = step === 'verify' ? T('{0} raqamiga yuborilgan {1} xonali kodni kiriting.', maskPhone(resetFlow.phone), resetFlow.length) : '';
+            document.getElementById('otp-hint').innerText = step === 'verify' ? (resetFlow.channel === 'telegram' ? T('{0} raqami uchun Telegram botdan olgan {1} xonali kodni kiriting.', maskPhone(resetFlow.phone), resetFlow.length) : T('{0} raqamiga yuborilgan {1} xonali kodni kiriting.', maskPhone(resetFlow.phone), resetFlow.length)) : '';
             if (step !== 'verify') clearInterval(resetFlow.timer);
             hideAuthAlert();
             paneIn(RESET_FORMS[step], back);
@@ -730,7 +730,16 @@
         async function requestOtp(phone, purpose) {
             const data = await authRequest('/auth/send-otp', { phone: phone, purpose: purpose });
             resetFlow.phone = phone; resetFlow.purpose = purpose;
-            resetFlow.length = data.otpLength || 4;
+            resetFlow.length = data.otpLength || 6;
+            resetFlow.channel = data.delivery ? 'telegram' === data.delivery || 'telegram_link' === data.delivery ? 'telegram' : '' : data.channel === 'telegram' ? 'telegram' : '';
+            // Telegram bot orqali bepul OTP: ulanmagan bo'lsa «Telegram botdan kod olish» tugmasi (?start=otp_<token>)
+            const tg = document.getElementById('otp-tg'), tgBtn = document.getElementById('otp-tg-btn'), tgNote = document.getElementById('otp-tg-note');
+            tg.classList.toggle('hidden', !resetFlow.channel);
+            tgBtn.classList.toggle('hidden', !data.botUrl);
+            if (data.botUrl) tgBtn.href = data.botUrl;
+            tgNote.innerText = data.delivery === 'telegram_link' ? T("Botda «Start» bosing, so'ng «Raqamni yuborish» tugmasi bilan raqamingizni tasdiqlang: kod shu chatga keladi.")
+                : data.delivery === 'telegram' ? T('Kod Telegram botga yuborildi. Telegramni oching va kodni shu yerga kiriting.')
+                : resetFlow.channel ? T("Kod Telegram botga yuboriladi (akkauntingiz botga ulangan bo'lishi kerak).") : '';
             resetFlow.resendAt = Date.now() + (data.resendAfterSeconds || 60) * 1000;
             const note = document.getElementById('dev-code-note');
             note.classList.toggle('hidden', !data.devCode);

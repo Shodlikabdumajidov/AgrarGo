@@ -55,6 +55,7 @@ const public_user_1 = require("../common/public-user");
 const app_env_module_1 = require("../config/app-env.module");
 const prisma_service_1 = require("../prisma/prisma.service");
 const webapp_auth_1 = require("../telegram/webapp-auth");
+const telegram_service_1 = require("../telegram/telegram.service");
 const phone_otp_service_1 = require("./password/phone-otp.service");
 const offer_1 = require("../offer/offer");
 const subscription_logic_1 = require("../subscription/subscription.logic");
@@ -62,10 +63,11 @@ const TIMING_DUMMY_HASH = bcrypt.hashSync('timing-protection-dummy', 10);
 const OFFER_REQUIRED_MESSAGE = "Ro'yxatdan o'tish uchun Ommaviy offerta shartlarini qabul qilishingiz kerak";
 exports.USER_WITH_PROFILES = { farmer: true, driver: true, market: true, consumer: true };
 let AuthService = class AuthService {
-    constructor(prisma, jwt, phoneOtp, env) {
+    constructor(prisma, jwt, phoneOtp, telegram, env) {
         this.prisma = prisma;
         this.jwt = jwt;
         this.phoneOtp = phoneOtp;
+        this.telegram = telegram;
         this.env = env;
     }
     registerFarmer(dto, meta) {
@@ -134,6 +136,7 @@ let AuthService = class AuthService {
                     ...(offer ? { ...offer, offerAcceptances: { create: { version: offer.offerVersion, context: 'REGISTER', ip: offer.offerAcceptedIp, userAgent: meta?.userAgent?.slice(0, 300), acceptedAt: offer.offerAcceptedAt } } } : {}) },
                 include: exports.USER_WITH_PROFILES,
             });
+            await this.telegram.linkChatAfterRegister(user.id, base.otpToken);
             await this.phoneOtp.consume(base.otpToken);
             return this.buildResponse(user);
         }
@@ -160,9 +163,10 @@ let AuthService = class AuthService {
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([
     (0, common_1.Injectable)(),
-    __param(3, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
+    __param(4, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService,
         jwt_1.JwtService,
-        phone_otp_service_1.PhoneOtpService, Object])
+        phone_otp_service_1.PhoneOtpService,
+        telegram_service_1.TelegramService, Object])
 ], AuthService);
 //# sourceMappingURL=auth.service.js.map

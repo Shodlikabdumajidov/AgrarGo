@@ -8,6 +8,7 @@ import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
 import { PrismaService } from '../prisma/prisma.service';
 import { verifyInitData } from '../telegram/webapp-auth';
+import { TelegramService } from '../telegram/telegram.service';
 import { OTP_REQUIRED_MESSAGE, PhoneOtpService } from './password/phone-otp.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterBaseDto } from './dto/register-base.dto';
@@ -34,6 +35,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly phoneOtp: PhoneOtpService,
+    private readonly telegram: TelegramService,
     @Inject(APP_ENV) private readonly env: AppEnv,
   ) {}
 
@@ -114,6 +116,7 @@ export class AuthService {
           ...(offer ? { ...offer, offerAcceptances: { create: { version: offer.offerVersion, context: 'REGISTER', ip: offer.offerAcceptedIp, userAgent: meta?.userAgent?.slice(0, 300), acceptedAt: offer.offerAcceptedAt } } } : {}) },
         include: USER_WITH_PROFILES,
       });
+      await this.telegram.linkChatAfterRegister(user.id, base.otpToken); // kod olingan Telegram chat akkauntga ulanadi (xabarnomalar)
       await this.phoneOtp.consume(base.otpToken);
       return this.buildResponse(user);
     } catch (e) {

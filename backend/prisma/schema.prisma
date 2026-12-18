@@ -1582,6 +1582,13 @@ model PhoneVerification {
   tokenExpiresAt DateTime?
   usedAt         DateTime?
 
+  /// Telegram orqali yetkazish: botga o'tish havolasidagi bir martalik token (SHA-256), `?start=otp_<token>`
+  linkTokenHash String?   @unique
+  /// Kod yuboriladigan Telegram chat; chatVerified=true bo'lsa raqam request_contact bilan shu chatga tasdiqlangan
+  chatId        String?
+  chatVerified  Boolean   @default(false)
+  codeIssuedAt  DateTime?
+
   createdAt DateTime @default(now())
 
   @@index([phone, createdAt])

@@ -17,6 +17,6 @@ import { TelegramService } from './telegram.service';
     TelegramBotService,
     NotificationService,
   ],
-  exports: [NotificationService, TelegramService],
+  exports: [NotificationService, TelegramService, TELEGRAM_API],
 })
 export class TelegramModule {}

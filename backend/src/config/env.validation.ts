@@ -41,7 +41,8 @@ export interface AppEnv {
   DOCK_MAX_DAYS_AHEAD: number;
   DOCK_MAX_ACTIVE_PER_USER: number;
   DOCK_GRACE_MIN: number;
-  SMS_PROVIDER: 'simulated';
+  /** 'telegram' — kod Telegram bot orqali (bepul); 'simulated' — hech qayerga yuborilmaydi (faqat demo/test) */
+  SMS_PROVIDER: 'simulated' | 'telegram';
   SMS_ALLOW_SIMULATION: boolean;
   EBOL_OTP_TTL_MIN: number;
   EBOL_ENFORCE: boolean;
@@ -201,9 +202,14 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
     errors.push("Production'da simulyatsiya qilingan to'lov taqiqlangan: haqiqiy to'lov provayderini ulang (faqat demo uchun PAYMENT_ALLOW_SIMULATION=true)");
   }
 
-  const smsProvider = String(raw.SMS_PROVIDER ?? 'simulated');
-  if (smsProvider !== 'simulated') {
-    errors.push(`SMS_PROVIDER "${smsProvider}" qo'llab-quvvatlanmaydi (hozircha faqat "simulated")`);
+  // Asosiy rejim: Telegram bot (bepul). Bot tokeni berilgan bo'lsa standart "telegram", aks holda "simulated"
+  const smsProviderRaw = String(raw.SMS_PROVIDER ?? (String(raw.TELEGRAM_BOT_TOKEN ?? '').trim() ? 'telegram' : 'simulated'));
+  if (smsProviderRaw !== 'simulated' && smsProviderRaw !== 'telegram') {
+    errors.push(`SMS_PROVIDER "${smsProviderRaw}" qo'llab-quvvatlanmaydi ("telegram" yoki "simulated")`);
+  }
+  const smsProvider: 'simulated' | 'telegram' = smsProviderRaw === 'telegram' ? 'telegram' : 'simulated';
+  if (smsProvider === 'telegram' && !String(raw.TELEGRAM_BOT_TOKEN ?? '').trim()) {
+    errors.push("SMS_PROVIDER=telegram uchun TELEGRAM_BOT_TOKEN majburiy (BotFather'dan oling)");
   }
   const smsAllowRaw = String(raw.SMS_ALLOW_SIMULATION ?? 'false').toLowerCase();
   if (!['true', 'false'].includes(smsAllowRaw)) errors.push("SMS_ALLOW_SIMULATION true yoki false bo'lishi kerak");
@@ -285,12 +291,12 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
     THROTTLE_UPLOAD_LIMIT: intInRange(raw.THROTTLE_UPLOAD_LIMIT, 'THROTTLE_UPLOAD_LIMIT', 10, 1, 100000, errors),
     THROTTLE_BOOKING_LIMIT: intInRange(raw.THROTTLE_BOOKING_LIMIT, 'THROTTLE_BOOKING_LIMIT', 30, 1, 100000, errors),
     THROTTLE_PAYMENT_LIMIT: intInRange(raw.THROTTLE_PAYMENT_LIMIT, 'THROTTLE_PAYMENT_LIMIT', 20, 1, 100000, errors),
-    SMS_PROVIDER: 'simulated' as const,
+    SMS_PROVIDER: smsProvider,
     SMS_ALLOW_SIMULATION: smsAllowSimulation,
     EBOL_OTP_TTL_MIN: intInRange(raw.EBOL_OTP_TTL_MIN, 'EBOL_OTP_TTL_MIN', 15, 1, 120, errors),
     EBOL_ENFORCE: ebolEnforceRaw === 'true',
     PIN_ENFORCE: pinEnforceRaw === 'true',
-    OTP_LENGTH: intInRange(raw.OTP_LENGTH, 'OTP_LENGTH', 4, 4, 8, errors),
+    OTP_LENGTH: intInRange(raw.OTP_LENGTH, 'OTP_LENGTH', 6, 4, 8, errors),
     REGISTER_OTP_ENFORCE: regOtpRaw === 'true',
     OFFER_ENFORCE: offerEnforceRaw === 'true',
     ANTHROPIC_API_KEY: raw.ANTHROPIC_API_KEY ? String(raw.ANTHROPIC_API_KEY).trim() || undefined : undefined,
@@ -362,7 +368,7 @@ export function envWarnings(env: AppEnv): string[] {
     if (env.CORS_ORIGINS.length === 0) out.push("CORS_ORIGINS bo'sh: barcha manzillarga ruxsat (faqat development uchun)");
   }
   if (env.SMS_PROVIDER === 'simulated') {
-    out.push("SMS simulyatsiya rejimida: kodlar yuborilmaydi (development'da javobda va jurnalda ko'rinadi)");
+    out.push("Kodlar simulyatsiya rejimida: hech qayerga yuborilmaydi (development'da javobda va jurnalda ko'rinadi). Bepul Telegram bot uchun SMS_PROVIDER=telegram va TELEGRAM_BOT_TOKEN qo'ying");
   }
   if (env.LOCATION_ALLOW_SIMULATION && env.NODE_ENV === 'production') {
     out.push("LOCATION_ALLOW_SIMULATION yoqilgan: haydovchilar soxta (demo) joylashuv yubora oladi");

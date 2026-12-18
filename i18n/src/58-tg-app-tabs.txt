@@ -1,0 +1,20 @@
+# --- tg-app: 5 ta tab (Bozor, E'lon, Buyurtmalar, Logistika, Profil) ---
+QR-pasportni ko'rish ‖ Открыть QR-паспорт ‖ View QR passport
+Mahsulotingizni bir necha qadamda soting: Brutto − Tara = Netto avtomatik hisoblanadi ‖ Продайте товар за несколько шагов: Брутто − Тара = Нетто считается автоматически ‖ Sell your produce in a few steps: Gross − Tare = Net is calculated automatically
+E'lon faqat fermerlar uchun ‖ Объявления могут публиковать только фермеры ‖ Only farmers can post listings
+Mahsulotlar bozori ‖ Рынок продукции ‖ Produce market
+{0} × {1}/kg = {2} ‖ {0} × {1}/кг = {2} ‖ {0} × {1}/kg = {2}
+Avans {0}% ‖ Аванс {0}% ‖ Advance {0}%
+Hozircha bronlar yo'q ‖ Пока нет броней ‖ No bookings yet
+Tara kalkulyatori ‖ Калькулятор тары ‖ Tare calculator
+Yashik soni va muddatni kiriting: ijara va garov puli avtomatik hisoblanadi ‖ Введите количество ящиков и срок: аренда и залог считаются автоматически ‖ Enter the number of crates and days: rent and deposit are calculated automatically
+Ijara so'rovi yuborish ‖ Отправить заявку на аренду ‖ Send rental request
+Pasport kodini to'g'ri kiriting ‖ Введите корректный код паспорта ‖ Enter a valid passport code
+Pasportni ko'rish ‖ Открыть паспорт ‖ View passport
+Bildirishnomalar ‖ Уведомления ‖ Notifications
+Telegramni uzish ‖ Отвязать Telegram ‖ Unlink Telegram
+Telegram ulanmagan: xabarnomalarni olish uchun botni ulang ‖ Telegram не привязан: привяжите бота, чтобы получать уведомления ‖ Telegram is not linked: link the bot to receive notifications
+Telegramni ulash ‖ Привязать Telegram ‖ Link Telegram
+Offerta qabul qilingan ‖ Оферта принята ‖ Offer accepted
+Offerta qabul qilinmagan ‖ Оферта не принята ‖ Offer not accepted
+Offertani qabul qilish ‖ Принять оферту ‖ Accept the offer
