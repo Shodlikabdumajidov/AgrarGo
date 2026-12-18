@@ -88,10 +88,7 @@ let PasswordService = class PasswordService {
     }
     async forgotPassword(phone) {
         const generic = {
-            message: this.sms.name === 'telegram'
-                ? "Agar raqam ro'yxatdan o'tgan va Telegram botga ulangan bo'lsa, tasdiqlash kodi botga yuborildi"
-                : "Agar raqam ro'yxatdan o'tgan bo'lsa, tasdiqlash kodi SMS orqali yuborildi",
-            channel: this.sms.name,
+            message: "Agar raqam ro'yxatdan o'tgan bo'lsa, tasdiqlash kodi SMS orqali yuborildi",
             expiresInSeconds: this.env.OTP_TTL_SECONDS,
             resendAfterSeconds: this.env.OTP_RESEND_COOLDOWN_SECONDS,
             otpLength: this.env.OTP_LENGTH,

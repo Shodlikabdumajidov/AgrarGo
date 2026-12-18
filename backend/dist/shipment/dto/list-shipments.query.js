@@ -8,6 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AvailableDriversQuery = exports.AssignDriverDto = exports.AcknowledgeRiskDto = exports.AvailableShipmentsFilterQuery = exports.AvailableShipmentsQuery = exports.ListShipmentsQuery = void 0;
 const geo_search_1 = require("../../common/geo-search");
@@ -23,7 +24,7 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsEnum)(client_1.ShipmentStatus),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_a = typeof client_1.ShipmentStatus !== "undefined" && client_1.ShipmentStatus) === "function" ? _a : Object)
 ], ListShipmentsQuery.prototype, "status", void 0);
 class AvailableShipmentsQuery extends geo_search_1.RadiusQuery {
 }

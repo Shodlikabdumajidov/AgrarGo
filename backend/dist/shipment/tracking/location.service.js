@@ -19,19 +19,17 @@ const app_env_module_1 = require("../../config/app-env.module");
 const prisma_service_1 = require("../../prisma/prisma.service");
 const eld_1 = require("./eld");
 const geo_1 = require("./geo");
-const tracking_store_1 = require("./tracking.store");
 exports.MAX_FUTURE_MS = 30_000;
 exports.MAX_AGE_MS = 10 * 60_000;
 exports.MAX_PLAUSIBLE_KMH = 200;
 exports.TRAIL_LIMIT = 200;
 const ELD_ROW_CAP = 30_000;
 let LocationService = class LocationService {
-    constructor(prisma, env, store) {
+    constructor(prisma, env) {
         this.prisma = prisma;
         this.env = env;
-        this.store = store;
     }
-    async record(driverId, shipmentId, dto, meta = {}) {
+    async record(driverId, shipmentId, dto) {
         const source = dto.source ?? client_1.LocationSource.GPS;
         if (source === client_1.LocationSource.SIMULATED && !this.env.LOCATION_ALLOW_SIMULATION) {
             throw new common_1.ForbiddenException("Simulyatsiya (demo) rejimi bu serverda o'chirilgan");
@@ -46,7 +44,7 @@ let LocationService = class LocationService {
             throw new common_1.BadRequestException('timestamp juda eski (10 daqiqadan ortiq)');
         const shipment = await this.prisma.shipment.findFirst({
             where: { id: shipmentId, driverId },
-            select: { status: true, lastLat: true, lastLng: true, lastLocationAt: true, destRegion: true },
+            select: { status: true, lastLat: true, lastLng: true, lastLocationAt: true },
         });
         if (!shipment)
             throw new common_1.NotFoundException('Yuk topilmadi');
@@ -61,7 +59,7 @@ let LocationService = class LocationService {
             }
         }
         try {
-            const result = await this.prisma.$transaction(async (tx) => {
+            return await this.prisma.$transaction(async (tx) => {
                 const updated = await tx.shipment.updateMany({
                     where: {
                         id: shipmentId, driverId, status: client_1.ShipmentStatus.IN_TRANSIT,
@@ -85,13 +83,6 @@ let LocationService = class LocationService {
                 });
                 return { accepted: true, latest: updated.count === 1, recordedAt };
             });
-            if (result.latest) {
-                await this.store.upsertPoint({
-                    shipmentId, driverId, destRegion: shipment.destRegion, lat: dto.lat, lng: dto.lng, speedKmh: dto.speedKmh ?? null,
-                    heading: meta.heading ?? null, accuracyM: dto.accuracyM ?? null, livePeriod: meta.livePeriod ?? null, source: meta.via ?? 'app', recordedAt,
-                }).catch(() => undefined);
-            }
-            return result;
         }
         catch (e) {
             if (e instanceof client_1.Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
@@ -182,6 +173,6 @@ exports.LocationService = LocationService;
 exports.LocationService = LocationService = __decorate([
     (0, common_1.Injectable)(),
     __param(1, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService, Object, tracking_store_1.TrackingStore])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService, Object])
 ], LocationService);
 //# sourceMappingURL=location.service.js.map

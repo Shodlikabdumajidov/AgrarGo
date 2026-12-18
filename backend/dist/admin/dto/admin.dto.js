@@ -8,6 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var _a, _b, _c, _d, _e, _f, _g;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuditQuery = exports.ShipmentsQuery = exports.UpdateProductDto = exports.ProductsQuery = exports.SetPasswordDto = exports.SetAdminRoleDto = exports.CreateStaffDto = exports.SetStatusDto = exports.UsersQuery = exports.STAFF_ADMIN_ROLES = void 0;
 const client_1 = require("@prisma/client");
@@ -42,7 +43,7 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsEnum)(client_1.Role),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_a = typeof client_1.Role !== "undefined" && client_1.Role) === "function" ? _a : Object)
 ], UsersQuery.prototype, "role", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -91,19 +92,19 @@ __decorate([
 ], CreateStaffDto.prototype, "fullName", void 0);
 __decorate([
     (0, class_validator_1.IsIn)([client_1.Role.DISPATCHER, client_1.Role.ADMIN]),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_b = typeof client_1.Role !== "undefined" && client_1.Role) === "function" ? _b : Object)
 ], CreateStaffDto.prototype, "role", void 0);
 __decorate([
     (0, class_validator_1.ValidateIf)((o) => o.role === client_1.Role.ADMIN),
     (0, class_validator_1.IsIn)(exports.STAFF_ADMIN_ROLES, { message: "adminRole: SUPER_ADMIN, SAFETY_ADMIN, FINANCE_ADMIN yoki HUB_ADMIN bo'lishi kerak" }),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_c = typeof client_1.AdminRole !== "undefined" && client_1.AdminRole) === "function" ? _c : Object)
 ], CreateStaffDto.prototype, "adminRole", void 0);
 class SetAdminRoleDto {
 }
 exports.SetAdminRoleDto = SetAdminRoleDto;
 __decorate([
     (0, class_validator_1.IsIn)(exports.STAFF_ADMIN_ROLES, { message: "adminRole: SUPER_ADMIN, SAFETY_ADMIN, FINANCE_ADMIN yoki HUB_ADMIN bo'lishi kerak" }),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_d = typeof client_1.AdminRole !== "undefined" && client_1.AdminRole) === "function" ? _d : Object)
 ], SetAdminRoleDto.prototype, "adminRole", void 0);
 class SetPasswordDto {
 }
@@ -119,7 +120,7 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsEnum)(client_1.ProductStatus),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_e = typeof client_1.ProductStatus !== "undefined" && client_1.ProductStatus) === "function" ? _e : Object)
 ], ProductsQuery.prototype, "status", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -164,7 +165,7 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.ProductStatus),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_f = typeof client_1.ProductStatus !== "undefined" && client_1.ProductStatus) === "function" ? _f : Object)
 ], UpdateProductDto.prototype, "status", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -180,7 +181,7 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsEnum)(client_1.ShipmentStatus),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_g = typeof client_1.ShipmentStatus !== "undefined" && client_1.ShipmentStatus) === "function" ? _g : Object)
 ], ShipmentsQuery.prototype, "status", void 0);
 class AuditQuery extends PageQuery {
 }

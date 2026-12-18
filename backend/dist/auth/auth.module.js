@@ -12,7 +12,6 @@ const jwt_1 = require("@nestjs/jwt");
 const passport_1 = require("@nestjs/passport");
 const app_env_module_1 = require("../config/app-env.module");
 const auth_controller_1 = require("./auth.controller");
-const telegram_webapp_controller_1 = require("./telegram-webapp.controller");
 const auth_service_1 = require("./auth.service");
 const password_service_1 = require("./password/password.service");
 const phone_otp_service_1 = require("./password/phone-otp.service");
@@ -32,7 +31,7 @@ exports.AuthModule = AuthModule = __decorate([
                 }),
             }),
         ],
-        controllers: [auth_controller_1.AuthController, telegram_webapp_controller_1.TelegramWebAppController],
+        controllers: [auth_controller_1.AuthController],
         providers: [auth_service_1.AuthService, password_service_1.PasswordService, phone_otp_service_1.PhoneOtpService, jwt_strategy_1.JwtStrategy],
     })
 ], AuthModule);

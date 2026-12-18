@@ -8,6 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var _a, _b, _c, _d, _e, _f, _g, _h, _j;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateOfferDto = exports.ListDriverPostsQuery = exports.UpdateDriverPostDto = exports.CreateDriverPostDto = void 0;
 const client_1 = require("@prisma/client");
@@ -22,11 +23,11 @@ class CreateDriverPostDto {
 exports.CreateDriverPostDto = CreateDriverPostDto;
 __decorate([
     (0, class_validator_1.IsEnum)(client_1.DriverPostStatus, { message: "Holat AVAILABLE yoki ON_ROUTE bo'lishi kerak" }),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_a = typeof client_1.DriverPostStatus !== "undefined" && client_1.DriverPostStatus) === "function" ? _a : Object)
 ], CreateDriverPostDto.prototype, "status", void 0);
 __decorate([
     (0, class_validator_1.IsEnum)(client_1.TrailerType, { message: "Tirkama turi noto'g'ri" }),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_b = typeof client_1.TrailerType !== "undefined" && client_1.TrailerType) === "function" ? _b : Object)
 ], CreateDriverPostDto.prototype, "trailerType", void 0);
 __decorate([
     (0, class_transformer_1.Type)(() => Number),
@@ -53,7 +54,7 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.LoadMode, { message: "Yuk tashish rejimi FTL yoki LTL bo'lishi kerak" }),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_c = typeof client_1.LoadMode !== "undefined" && client_1.LoadMode) === "function" ? _c : Object)
 ], CreateDriverPostDto.prototype, "loadMode", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -154,12 +155,12 @@ exports.UpdateDriverPostDto = UpdateDriverPostDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.DriverPostStatus),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_d = typeof client_1.DriverPostStatus !== "undefined" && client_1.DriverPostStatus) === "function" ? _d : Object)
 ], UpdateDriverPostDto.prototype, "status", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.TrailerType),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_e = typeof client_1.TrailerType !== "undefined" && client_1.TrailerType) === "function" ? _e : Object)
 ], UpdateDriverPostDto.prototype, "trailerType", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -195,7 +196,7 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.LoadMode),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_f = typeof client_1.LoadMode !== "undefined" && client_1.LoadMode) === "function" ? _f : Object)
 ], UpdateDriverPostDto.prototype, "loadMode", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -290,7 +291,7 @@ exports.ListDriverPostsQuery = ListDriverPostsQuery;
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.LoadMode),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_g = typeof client_1.LoadMode !== "undefined" && client_1.LoadMode) === "function" ? _g : Object)
 ], ListDriverPostsQuery.prototype, "loadMode", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -302,12 +303,12 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.DriverPostStatus),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_h = typeof client_1.DriverPostStatus !== "undefined" && client_1.DriverPostStatus) === "function" ? _h : Object)
 ], ListDriverPostsQuery.prototype, "status", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.TrailerType),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_j = typeof client_1.TrailerType !== "undefined" && client_1.TrailerType) === "function" ? _j : Object)
 ], ListDriverPostsQuery.prototype, "trailerType", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),

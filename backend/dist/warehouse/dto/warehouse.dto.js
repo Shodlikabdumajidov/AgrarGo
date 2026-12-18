@@ -8,6 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var _a, _b, _c, _d, _e, _f, _g, _h;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrdersQuery = exports.ItemsQuery = exports.FeedQuery = exports.DispatchDto = exports.CreateOrderDto = exports.ReadingDto = exports.CreateUnitDto = exports.CountDto = exports.SortDto = exports.MoveDto = exports.InspectDto = exports.ReceiveDto = exports.AnnounceItemDto = void 0;
 const client_1 = require("@prisma/client");
@@ -76,7 +77,7 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.QualityGrade),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_a = typeof client_1.QualityGrade !== "undefined" && client_1.QualityGrade) === "function" ? _a : Object)
 ], InspectDto.prototype, "grade", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -97,7 +98,7 @@ class MoveDto {
 exports.MoveDto = MoveDto;
 __decorate([
     (0, class_validator_1.IsIn)(['STORAGE', 'SORTING', 'OUTBOUND']),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_b = typeof client_1.WarehouseZone !== "undefined" && client_1.WarehouseZone) === "function" ? _b : Object)
 ], MoveDto.prototype, "zone", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -115,7 +116,7 @@ exports.SortDto = SortDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.SizeClass),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_c = typeof client_1.SizeClass !== "undefined" && client_1.SizeClass) === "function" ? _c : Object)
 ], SortDto.prototype, "sizeClass", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -167,7 +168,7 @@ __decorate([
 ], CreateUnitDto.prototype, "name", void 0);
 __decorate([
     (0, class_validator_1.IsEnum)(client_1.StorageType),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_d = typeof client_1.StorageType !== "undefined" && client_1.StorageType) === "function" ? _d : Object)
 ], CreateUnitDto.prototype, "type", void 0);
 __decorate([
     (0, class_validator_1.IsNumber)(KG),
@@ -284,7 +285,7 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsEnum)(client_1.StorageType),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_e = typeof client_1.StorageType !== "undefined" && client_1.StorageType) === "function" ? _e : Object)
 ], FeedQuery.prototype, "storageType", void 0);
 class ItemsQuery extends PageQuery {
 }
@@ -300,13 +301,13 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsEnum)(client_1.WarehouseZone),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_f = typeof client_1.WarehouseZone !== "undefined" && client_1.WarehouseZone) === "function" ? _f : Object)
 ], ItemsQuery.prototype, "zone", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsEnum)(client_1.WarehouseItemStatus),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_g = typeof client_1.WarehouseItemStatus !== "undefined" && client_1.WarehouseItemStatus) === "function" ? _g : Object)
 ], ItemsQuery.prototype, "status", void 0);
 class OrdersQuery {
 }
@@ -315,6 +316,6 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsEnum)(client_1.WarehouseOrderStatus),
-    __metadata("design:type", String)
+    __metadata("design:type", typeof (_h = typeof client_1.WarehouseOrderStatus !== "undefined" && client_1.WarehouseOrderStatus) === "function" ? _h : Object)
 ], OrdersQuery.prototype, "status", void 0);
 //# sourceMappingURL=warehouse.dto.js.map

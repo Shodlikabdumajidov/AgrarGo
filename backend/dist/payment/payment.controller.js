@@ -17,7 +17,6 @@ const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const admin_roles_decorator_1 = require("../common/admin-roles.decorator");
 const audit_service_1 = require("../admin/audit.service");
-const offer_guard_1 = require("../offer/offer.guard");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../common/current-user.decorator");
 const roles_decorator_1 = require("../common/roles.decorator");
@@ -38,12 +37,6 @@ let PaymentController = class PaymentController {
     refund(user, dto) {
         return this.payments.refund(user, dto.bookingId, dto.reason);
     }
-    payBalance(user, dto) {
-        return this.payments.payBalance(user, dto.bookingId);
-    }
-    preHarvestDefault(user, dto) {
-        return this.payments.defaultPreHarvest(user, dto.bookingId, !!dto.forceMajeure, dto.reason);
-    }
     list(user, query) {
         return this.payments.list(user, query);
     }
@@ -54,7 +47,6 @@ let PaymentController = class PaymentController {
 exports.PaymentController = PaymentController;
 __decorate([
     (0, common_1.Post)('init'),
-    (0, common_1.UseGuards)(offer_guard_1.OfferAcceptedGuard),
     (0, common_1.HttpCode)(200),
     (0, throttle_profile_1.ThrottleProfile)('payment'),
     (0, roles_decorator_1.Roles)(client_1.Role.MARKET),
@@ -86,28 +78,6 @@ __decorate([
     __metadata("design:paramtypes", [Object, payment_dto_1.RefundPaymentDto]),
     __metadata("design:returntype", void 0)
 ], PaymentController.prototype, "refund", null);
-__decorate([
-    (0, common_1.Post)('pre-harvest/balance'),
-    (0, common_1.HttpCode)(200),
-    (0, throttle_profile_1.ThrottleProfile)('payment'),
-    (0, roles_decorator_1.Roles)(client_1.Role.MARKET, client_1.Role.ADMIN),
-    __param(0, (0, current_user_decorator_1.CurrentUser)()),
-    __param(1, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, payment_dto_1.ReleasePaymentDto]),
-    __metadata("design:returntype", void 0)
-], PaymentController.prototype, "payBalance", null);
-__decorate([
-    (0, common_1.Post)('pre-harvest/default'),
-    (0, common_1.HttpCode)(200),
-    (0, throttle_profile_1.ThrottleProfile)('payment'),
-    (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
-    __param(0, (0, current_user_decorator_1.CurrentUser)()),
-    __param(1, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, payment_dto_1.PreHarvestDefaultDto]),
-    __metadata("design:returntype", void 0)
-], PaymentController.prototype, "preHarvestDefault", null);
 __decorate([
     (0, common_1.Get)(),
     (0, roles_decorator_1.Roles)(client_1.Role.MARKET, client_1.Role.FARMER, client_1.Role.ADMIN),

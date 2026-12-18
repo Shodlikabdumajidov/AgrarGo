@@ -17,7 +17,6 @@ const common_1 = require("@nestjs/common");
 const platform_express_1 = require("@nestjs/platform-express");
 const multer_1 = require("multer");
 const client_1 = require("@prisma/client");
-const offer_guard_1 = require("../offer/offer.guard");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../common/current-user.decorator");
 const subscription_guard_1 = require("../subscription/subscription.guard");
@@ -32,16 +31,13 @@ let ProductController = class ProductController {
         this.products = products;
     }
     create(user, dto) {
-        return this.products.create(this.farmerId(user), dto, user.id);
+        return this.products.create(this.farmerId(user), dto);
     }
     findMine(user, query) {
         return this.products.findAllByFarmer(this.farmerId(user), query);
     }
     findOne(user, id) {
         return this.products.findOneByFarmer(this.farmerId(user), id);
-    }
-    passport(user, id) {
-        return this.products.passport(this.farmerId(user), id);
     }
     update(user, id, dto) {
         return this.products.update(this.farmerId(user), id, dto);
@@ -64,7 +60,7 @@ let ProductController = class ProductController {
 exports.ProductController = ProductController;
 __decorate([
     (0, common_1.Post)(),
-    (0, common_1.UseGuards)(subscription_guard_1.SubscriptionGuard, offer_guard_1.OfferAcceptedGuard),
+    (0, common_1.UseGuards)(subscription_guard_1.SubscriptionGuard),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -87,14 +83,6 @@ __decorate([
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], ProductController.prototype, "findOne", null);
-__decorate([
-    (0, common_1.Get)(':id/passport'),
-    __param(0, (0, current_user_decorator_1.CurrentUser)()),
-    __param(1, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
-    __metadata("design:returntype", void 0)
-], ProductController.prototype, "passport", null);
 __decorate([
     (0, common_1.Put)(':id'),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),

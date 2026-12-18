@@ -87,13 +87,6 @@ describe('validateEnv', () => {
                 THROTTLE_FORGOT_IP_LIMIT: 5, THROTTLE_FORGOT_PHONE_LIMIT: 3, THROTTLE_VERIFY_PHONE_LIMIT: 10, THROTTLE_CHANGE_PASSWORD_LIMIT: 5,
             });
         });
-        it("SMS_PROVIDER=telegram: token majburiy; token bo'lsa standart ham telegram; OTP uzunligi 6", () => {
-            const tok = '1234567890:AAFakeTokenFakeTokenFakeTokenFake_12';
-            expect(() => (0, env_validation_1.validateEnv)({ ...dev, SMS_PROVIDER: 'telegram' })).toThrow(/TELEGRAM_BOT_TOKEN/);
-            expect((0, env_validation_1.validateEnv)({ ...dev, SMS_PROVIDER: 'telegram', TELEGRAM_BOT_TOKEN: tok })).toMatchObject({ SMS_PROVIDER: 'telegram', OTP_LENGTH: 6 });
-            expect((0, env_validation_1.validateEnv)({ ...dev, TELEGRAM_BOT_TOKEN: tok }).SMS_PROVIDER).toBe('telegram');
-            expect(() => (0, env_validation_1.validateEnv)({ ...prod, SMS_ALLOW_SIMULATION: undefined, SMS_PROVIDER: 'telegram', TELEGRAM_BOT_TOKEN: tok })).not.toThrow();
-        });
         it("production'da simulyatsiya qilingan SMS ochiq ruxsatsiz rad etiladi", () => {
             expect(() => (0, env_validation_1.validateEnv)({ ...prod, SMS_ALLOW_SIMULATION: undefined })).toThrow(/simulyatsiya qilingan SMS/);
             expect(() => (0, env_validation_1.validateEnv)({ ...prod, SMS_ALLOW_SIMULATION: 'false' })).toThrow(/SMS_ALLOW_SIMULATION=true/);
@@ -121,7 +114,7 @@ describe('envWarnings', () => {
     it("production'da faqat to'lov va SMS simulyatsiyasi haqida ogohlantiradi", () => {
         const warnings = (0, env_validation_1.envWarnings)((0, env_validation_1.validateEnv)(prod));
         expect(warnings).toHaveLength(3);
-        expect(warnings.join(' ')).toMatch(/Kodlar simulyatsiya[\s\S]*Telegram[\s\S]*To'lovlar simulyatsiya/);
+        expect(warnings.join(' ')).toMatch(/SMS simulyatsiya[\s\S]*Telegram[\s\S]*To'lovlar simulyatsiya/);
     });
 });
 describe('Telegram sozlamalari', () => {
