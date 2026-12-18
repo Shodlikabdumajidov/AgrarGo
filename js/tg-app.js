@@ -97,17 +97,19 @@
     function fieldLabel(text, input) { var l = el('label', 'tg-label'); l.appendChild(el('span', '', text)); l.appendChild(input); return l; }
     function input(type, ph, extra) { var i = el('input', 'tg-input'); i.type = type; if (ph) i.placeholder = ph; if (extra) Object.keys(extra).forEach(function (k) { i[k] = extra[k]; }); return i; }
 
-    function showLogin(note) {
+    function showLogin(note, phone) {
+        S.backStack.length = 0; syncBack(); clearInterval(S.otpTimer);
         S.user = null; $('tg-tabs').hidden = true; $('tg-who').hidden = true; Main.clear(); stopMaps();
         var v = $('tg-view'); v.replaceChildren();
         var box = el('div', 'tg-login');
         var hero = el('div', 'tg-hero'); hero.appendChild(el('h2', '', T('AgrarGo ilovasiga kirish'))); hero.appendChild(el('p', 'tg-muted', note || T('Telefon raqam va parol bilan kiring')));
         box.appendChild(hero);
         var card = el('form', 'tg-card tg-col'); card.id = 'tg-login-form'; card.noValidate = true;
-        var ph = input('tel', '+998901234567', { autocomplete: 'tel', inputMode: 'tel', id: 'tg-phone', value: '+998' }); var pw = input('password', '••••••••', { autocomplete: 'current-password', id: 'tg-pass' });
+        var ph = input('tel', '+998901234567', { autocomplete: 'tel', inputMode: 'tel', id: 'tg-phone', value: phone || '+998' }); var pw = input('password', '••••••••', { autocomplete: 'current-password', id: 'tg-pass' });
         var msg = el('p', 'tg-muted'); msg.id = 'tg-login-msg'; msg.setAttribute('role', 'alert');
         var go = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Kirish')); go.type = 'submit'; go.id = 'tg-login-go';
         card.appendChild(fieldLabel(T('Telefon raqam'), ph)); card.appendChild(fieldLabel(T('Parol'), pw)); card.appendChild(msg); card.appendChild(go);
+        var fg = el('button', 'tg-link', T('Parolni unutdingizmi?')); fg.type = 'button'; fg.onclick = function () { showForgot(ph.value); }; card.appendChild(fg);
         card.addEventListener('submit', async function (e) {
             e.preventDefault(); go.disabled = true; msg.textContent = '';
             try { var r = await api('POST', '/auth/login', { phone: ph.value.trim(), password: pw.value }, { anon: true }); S.token = r.accessToken; sessionStorage.setItem('tg_token', S.token); S.user = r.user; enter(); }
@@ -116,6 +118,98 @@
         });
         box.appendChild(card); v.appendChild(box);
         if (tg) { var hint = el('p', 'tg-muted', T("Akkauntni Telegram'ga ulash uchun botda /start bosing.")); hint.style.textAlign = 'center'; box.appendChild(hint); }
+    }
+
+    // ---------- Parolni tiklash: Telegram/SMS kodi (6 katak, js/otp.js + css/otp.css) ----------
+    function normPhone(v) { var d = String(v || '').replace(/\D/g, ''); if (d.length === 9) d = '998' + d; return d ? '+' + d : ''; }
+    function maskPhone(p) { return String(p).replace(/^(\+998)(\d{2})\d{3}(\d{2})(\d{2})$/, '$1 $2 *** $3 $4'); }
+    function mmss(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+    function openBot(url) { if (tg && typeof tg.openTelegramLink === 'function' && /^https:\/\/t\.me\//.test(url)) { try { tg.openTelegramLink(url); return; } catch (e) { /* */ } } window.open(url, '_blank', 'noopener'); }
+    /** Kirishdan oldingi ekran qobig'i: sarlavha + pastki panellarsiz; Orqaga tugmasi (Telegram BackButton ham) parent'ga qaytaradi */
+    function authScreen(title, sub, parent) {
+        S.user = null; $('tg-tabs').hidden = true; $('tg-who').hidden = true; Main.clear(); stopMaps(); clearInterval(S.otpTimer);
+        S.backStack.length = 0; if (parent) pushBack(parent); else syncBack();
+        var v = $('tg-view'); v.replaceChildren(); var box = el('div', 'tg-login');
+        var hero = el('div', 'tg-hero'); hero.appendChild(el('h2', '', title)); if (sub) hero.appendChild(el('p', 'tg-muted', sub)); box.appendChild(hero); v.appendChild(box);
+        window.scrollTo(0, 0); return box;
+    }
+
+    function showForgot(prefill) {
+        var box = authScreen(T('Parolni tiklash'), T('Telefon raqamingizga tasdiqlash kodi yuboramiz.'), function () { showLogin(null, prefill); });
+        var card = el('form', 'tg-card tg-col'); card.noValidate = true;
+        var ph = input('tel', '+998901234567', { autocomplete: 'tel', inputMode: 'tel', id: 'tg-forgot-phone', value: prefill || '+998' });
+        var msg = el('p', 'tg-muted'); msg.setAttribute('role', 'alert');
+        var go = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Kod yuborish')); go.type = 'submit';
+        card.appendChild(fieldLabel(T('Telefon raqam'), ph)); card.appendChild(msg); card.appendChild(go);
+        card.addEventListener('submit', async function (e) {
+            e.preventDefault(); msg.textContent = '';
+            var phone = normPhone(ph.value);
+            if (!/^\+998\d{9}$/.test(phone)) { msg.textContent = T('Telefon raqamni +998XXXXXXXXX formatida kiriting'); haptic('error'); return; }
+            go.disabled = true;
+            try { var d = await api('POST', '/auth/send-otp', { phone: phone, purpose: 'RESET' }, { anon: true }); showOtp(phone, d); return; }
+            catch (err) { msg.textContent = errMsg(err); haptic('error'); }
+            go.disabled = false;
+        });
+        box.appendChild(card); setTimeout(function () { ph.focus(); }, 60);
+    }
+
+    function showOtp(phone, d) {
+        var len = d.otpLength || 6, viaTg = d.delivery === 'telegram' || d.delivery === 'telegram_link' || d.channel === 'telegram';
+        var hint = viaTg ? T('{0} raqami uchun Telegram botdan olgan {1} xonali kodni kiriting.', maskPhone(phone), len) : T('{0} raqamiga yuborilgan {1} xonali kodni kiriting.', maskPhone(phone), len);
+        var box = authScreen(T('Kodni tasdiqlang'), hint, function () { showForgot(phone); });
+        var card = el('form', 'tg-card tg-col tg-otp'); card.noValidate = true;
+        if (d.devCode) card.appendChild(el('p', 'tg-chip tg-chip-gold', T('Simulyatsiya: SMS kodi {0}', d.devCode)));
+        if (d.botUrl) { var bot = el('button', 'tg-btn tg-btn-block', T('Telegram botdan kod olish')); bot.type = 'button'; bot.onclick = function () { openBot(d.botUrl); }; card.appendChild(bot); }
+        if (viaTg) card.appendChild(el('p', 'tg-muted', d.delivery === 'telegram_link' ? T("Botda «Start» bosing, so'ng «Raqamni yuborish» tugmasi bilan raqamingizni tasdiqlang: kod shu chatga keladi.") : d.delivery === 'telegram' ? T('Kod Telegram botga yuborildi. Telegramni oching va kodni shu yerga kiriting.') : T("Kod Telegram botga yuboriladi (akkauntingiz botga ulangan bo'lishi kerak).")));
+        var row = el('div'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', T('Tasdiqlash kodi'));
+        var msg = el('p', 'tg-muted tg-otp-msg'); msg.setAttribute('role', 'alert');
+        var go = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Tasdiqlash')); go.type = 'submit';
+        var re = el('button', 'tg-btn tg-btn-block', ''); re.type = 'button'; re.disabled = true;
+        card.appendChild(row); card.appendChild(msg); card.appendChild(go); card.appendChild(re); box.appendChild(card);
+        var busy = false;
+        var otp = window.AgrarOtp.mount(row, { length: len, label: function (k) { return T('{0}-raqam', k + 1); }, stamp: T('Tasdiqlandi'), onChange: function () { msg.textContent = ''; }, onComplete: function () { verify(); } });
+        function timer(sec) {
+            var until = Date.now() + sec * 1000; clearInterval(S.otpTimer);
+            function tick() { var left = Math.max(0, Math.ceil((until - Date.now()) / 1000)); if (!card.isConnected) return clearInterval(S.otpTimer); re.disabled = left > 0; re.textContent = left > 0 ? T('Kodni qayta yuborish: {0}', mmss(left)) : T('Kodni qayta yuborish'); if (!left) clearInterval(S.otpTimer); }
+            tick(); S.otpTimer = setInterval(tick, 1000);
+        }
+        timer(d.resendAfterSeconds || 60);
+        async function verify() {
+            if (busy) return;
+            var code = otp.value();
+            if (code.length !== len) { msg.textContent = T("Kodni to'liq kiriting ({0} ta raqam).", len); otp.fail({ clear: false }); return; }
+            busy = true; go.disabled = true; msg.textContent = '';
+            try {
+                var r = await api('POST', '/auth/verify-otp', { phone: phone, code: code, purpose: 'RESET' }, { anon: true });
+                await otp.pass(); showNewPass(phone, r.resetToken); return;
+            } catch (err) { msg.textContent = errMsg(err); otp.fail(); }
+            busy = false; go.disabled = false;
+        }
+        card.addEventListener('submit', function (e) { e.preventDefault(); verify(); });
+        re.onclick = async function () {
+            re.disabled = true; msg.textContent = '';
+            try { var nd = await api('POST', '/auth/send-otp', { phone: phone, purpose: 'RESET' }, { anon: true }); timer(nd.resendAfterSeconds || 60); otp.clear(true); toast(nd.message || T('Kod qayta yuborildi')); }
+            catch (err) { msg.textContent = errMsg(err); haptic('error'); timer(5); }
+        };
+        setTimeout(function () { otp.focus(); }, 80);
+    }
+
+    function showNewPass(phone, token) {
+        var box = authScreen(T("Yangi parol o'rnating"), T('Kod tasdiqlandi. Endi yangi parol tanlang.'), function () { showLogin(null, phone); });
+        var card = el('form', 'tg-card tg-col'); card.noValidate = true;
+        var p1 = input('password', T('Kamida 8 ta belgi'), { autocomplete: 'new-password', id: 'tg-np1' }), p2 = input('password', T('Yana bir bor kiriting'), { autocomplete: 'new-password', id: 'tg-np2' });
+        var msg = el('p', 'tg-muted'); msg.setAttribute('role', 'alert');
+        var go = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Parolni yangilash')); go.type = 'submit';
+        card.appendChild(fieldLabel(T('Yangi parol'), p1)); card.appendChild(fieldLabel(T('Yangi parolni takrorlang'), p2)); card.appendChild(msg); card.appendChild(go);
+        card.addEventListener('submit', async function (e) {
+            e.preventDefault(); msg.textContent = '';
+            if (p1.value !== p2.value) { msg.textContent = T('Parollar mos kelmadi'); haptic('error'); return; }
+            go.disabled = true;
+            try { await api('POST', '/auth/reset-password', { resetToken: token, newPassword: p1.value }, { anon: true }); haptic('success'); showLogin(T('Parol yangilandi. Yangi parol bilan kiring.'), phone); return; }
+            catch (err) { msg.textContent = errMsg(err); haptic('error'); }
+            go.disabled = false;
+        });
+        box.appendChild(card); setTimeout(function () { p1.focus(); }, 60);
     }
 
     /** initData imzolangan, lekin Telegram akkaunti AgrarGo'ga ulanmagan */
@@ -178,7 +272,6 @@
         S.tab = tab; sessionStorage.setItem('tg_tab', tab);
         S.backStack.length = 0; syncBack(); stopMaps(); Main.clear(); $('tg-sheet').hidden = true;
         document.querySelectorAll('.tg-tab').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
-        (function () { var nav = document.getElementById('tg-tabs'); if (nav) nav.style.setProperty('--i', String(Math.max(0, TABS.findIndex(function (t) { return t[0] === tab; })))); })();
         var v = $('tg-view'); v.replaceChildren(el('div', 'tg-skel'), el('div', 'tg-skel'));
         window.scrollTo(0, 0);
         ({ market: renderMarket, add: renderAdd, orders: renderOrders, logistics: renderLoads, me: renderMe })[tab]();
@@ -188,6 +281,26 @@
     function empty(text) { return el('div', 'tg-empty', text); }
     function failed(retry) { var d = el('div', 'tg-empty'); d.appendChild(el('p', '', T("Ma'lumotni yuklab bo'lmadi"))); var b = el('button', 'tg-btn', T('Qayta urinish')); b.type = 'button'; b.onclick = retry; d.appendChild(b); return d; }
     function chip(text, tone) { return el('span', 'tg-chip' + (tone ? ' tg-chip-' + tone : ''), text); }
+    // ---------- Holat shtampi: OTP'dagi "✓ TASDIQLANDI" bilan bir xil mikro-animatsiya (scale 1.2 → 1, ~200ms; css: .tg-chip-stamp, .tg-stamp-flash) ----------
+    var CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+    /** Amal tugagach yangilangan ro'yxatda shu id'li kartochka holat chipi shtamp bilan almashadi */
+    function markStamp(id) { S.stampId = String(id); }
+    function statusChip(id, text, tone) {
+        var c = chip(text, tone);
+        if (S.stampId && String(id) === S.stampId) {
+            S.stampId = null;
+            var ico = svg(CHECK); ico.setAttribute('stroke-width', '3'); c.insertBefore(ico, c.firstChild);
+            c.classList.add('tg-chip-stamp');
+            if (tone && tone !== 'gold') { c.classList.remove('tg-chip-' + tone); c.classList.add('tg-chip-gold'); requestAnimationFrame(function () { requestAnimationFrame(function () { c.classList.remove('tg-chip-gold'); c.classList.add('tg-chip-' + tone); }); }); } // oltin → yashil
+        }
+        return c;
+    }
+    /** Ekran markazida qisqa shtamp (xarid, PIN, topshirish muvaffaqiyati) */
+    function flashStamp(text) {
+        var f = el('div', 'tg-stamp-flash'); f.setAttribute('role', 'status');
+        var ico = svg(CHECK); ico.setAttribute('stroke-width', '3'); f.appendChild(ico); f.appendChild(el('span', '', text));
+        document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1300);
+    }
     var STATUS = { OPEN: ['Ochiq', 'gold'], LOADING: ['Yuklanmoqda', 'gold'], IN_TRANSIT: ["Yo'lda", 'green'], DELIVERED: ['Yetkazildi', 'green'], PARTIALLY_COMPLETED: ['Qisman qabul qilindi', 'gold'], CANCELLED: ['Bekor qilindi', 'red'] };
 
     // =========================================================
@@ -244,8 +357,8 @@
         if (S.user.role === 'FARMER') { var add = el('button', 'tg-btn tg-btn-gold', ''); add.type = 'button'; add.id = 'tg-add'; add.appendChild(svg(ICON.plus)); add.appendChild(el('span', '', T("E'lon joylash"))); add.onclick = openPostSheet; h.appendChild(add); }
         v.appendChild(h); v.appendChild(el('p', 'tg-sub', T("Yangi uzilgan meva-sabzavotlar: to'g'ridan-to'g'ri fermerdan"))); v.appendChild(heroCard());
         var sw = el('div', 'tg-search'); var q = input('search', T('Mahsulot yoki fermer nomi...'), { id: 'tg-q', value: S.market.q, maxLength: 80, autocomplete: 'off' }); sw.appendChild(q); v.appendChild(sw);
-        var chips = el('div', 'tg-chips'); chips.setAttribute('role', 'group');
-        CATS.forEach(function (c) { var b = el('button', 'tg-fc', T(c[1])); b.type = 'button'; b.dataset.cat = c[0]; b.setAttribute('aria-pressed', String(S.market.cat === c[0])); b.onclick = function () { S.market.cat = c[0]; chips.querySelectorAll('.tg-fc').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.cat === c[0])); }); load(); }; chips.appendChild(b); });
+        var chips = el('div', 'tg-chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', T('Kategoriya'));
+        CATS.forEach(function (c) { var b = el('button', 'tg-fc', T(c[1])); b.type = 'button'; b.dataset.cat = c[0]; b.setAttribute('aria-pressed', String(S.market.cat === c[0])); b.onclick = function () { S.market.cat = c[0]; chips.querySelectorAll('.tg-fc').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.cat === c[0])); }); if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.selectionChanged(); } catch (e) { /* */ } } try { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) { /* */ } load(); }; chips.appendChild(b); });
         v.appendChild(chips);
         var list = el('div', 'tg-grid'); list.id = 'tg-list'; v.appendChild(list);
         var timer = null; q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.market.q = q.value.trim(); load(); }, 300); });
@@ -260,10 +373,11 @@
     }
     function productCard(p) {
         var c = el('article', 'tg-card tg-prod'); c.dataset.id = p.id;
-        var ph = p.photos && p.photos[0];
-        if (ph) { var img = el('img', 'tg-photo'); img.alt = p.name; img.loading = 'lazy'; img.src = /^https?:/.test(ph) ? ph : API + ph; img.onerror = function () { img.replaceWith(photoPh()); }; c.appendChild(img); } else c.appendChild(photoPh());
-        var b = el('div', 'tg-col');
-        var top = el('div', 'tg-row'); top.appendChild(el('div', 'tg-title', p.name)); top.appendChild(el('div', 'tg-price', money(p.pricePerKg) + '/kg')); b.appendChild(top);
+        var ph = p.photos && p.photos[0], fig = el('div', 'tg-prod-fig');
+        if (ph) { var img = el('img', 'tg-photo'); img.alt = p.name; img.loading = 'lazy'; img.decoding = 'async'; img.onload = function () { img.classList.add('is-in'); }; img.onerror = function () { img.replaceWith(photoPh()); }; img.src = /^https?:/.test(ph) ? ph : API + ph; if (img.complete && img.naturalWidth) img.classList.add('is-in'); fig.appendChild(img); } else fig.appendChild(photoPh());
+        fig.appendChild(el('span', 'tg-prod-price', money(p.pricePerKg) + '/kg')); c.appendChild(fig);
+        var b = el('div', 'tg-col tg-prod-body');
+        b.appendChild(el('h3', 'tg-prod-name', p.name));
         b.appendChild(el('div', 'tg-muted', (p.farmer && (p.farmer.farmName || p.farmer.fullName) || '') + ' · ' + (p.farmer ? p.farmer.region : '')));
         if (p.agent && window.RegionalAgent) b.appendChild(window.RegionalAgent.badge(p.agent));
         if (window.Metrology) { var mtb = window.Metrology.badges(p); if (mtb) b.appendChild(mtb); }
@@ -273,8 +387,8 @@
         if (S.user.role === 'MARKET') { var buy = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); buy.type = 'button'; buy.dataset.buy = p.id; buy.appendChild(svg(ICON.shield)); if (p.isPreHarvest && window.PreHarvest) buy.appendChild(window.PreHarvest.bookLabel(p)); else buy.appendChild(el('span', '', T('Sotib olish (Escrow)'))); buy.onclick = function () { openBuySheet(p); }; b.appendChild(buy); }
         c.appendChild(b); return c;
     }
-    function photoPh() { var d = el('div', 'tg-photo tg-photo-ph'); d.appendChild(svg(ICON.leaf)); return d; }
-    function paintList(list, items) { if (!items.length) return list.replaceChildren(empty(T("E'lonlar topilmadi"))); list.replaceChildren.apply(list, items.map(productCard)); }
+    function photoPh() { var d = el('div', 'tg-photo tg-photo-ph'); d.setAttribute('aria-hidden', 'true'); d.appendChild(svg(ICON.leaf)); return d; }
+    function paintList(list, items) { if (!items.length) return list.replaceChildren(empty(T("E'lonlar topilmadi"))); list.replaceChildren.apply(list, items.map(function (p, i) { var c = productCard(p); c.style.setProperty('--i', String(Math.min(i, 7))); return c; })); }
 
     function openBuySheet(p) {
         openSheet(function (card, close) {
@@ -286,7 +400,7 @@
             var fn = async function () {
                 var n = Number(qty.value); if (!(n > 0) || n > Number(p.quantityKg)) { toast(T("Miqdorni to'g'ri kiriting")); return; }
                 Main.progress(true);
-                try { await api('POST', '/bookings', { productId: p.id, quantityKg: n }); haptic('success'); toast(T("Buyurtma yuborildi. Fermer tasdiqlagach Bitimlar bo'limida Escrow'ga to'laysiz.")); close(); }
+                try { await api('POST', '/bookings', { productId: p.id, quantityKg: n }); haptic('success'); flashStamp(T('Tasdiqlandi')); toast(T("Buyurtma yuborildi. Fermer tasdiqlagach Bitimlar bo'limida Escrow'ga to'laysiz.")); close(); }
                 catch (e) { toast(errMsg(e)); haptic('error'); }
                 Main.progress(false);
             };
@@ -451,7 +565,7 @@
             var items = await api('GET', '/shipments/mine');
             if (!items.length) return list.replaceChildren(empty(T("Hozircha yuklar yo'q")));
             list.replaceChildren.apply(list, items.map(function (s) {
-                var c = el('article', 'tg-card'); var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', s.cargoName)); var st = STATUS[s.status] || [s.status, '']; r.appendChild(chip(T(st[0]), st[1])); c.appendChild(r);
+                var c = el('article', 'tg-card'); var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', s.cargoName)); var st = STATUS[s.status] || [s.status, '']; r.appendChild(statusChip(s.id, T(st[0]), st[1])); c.appendChild(r);
                 c.appendChild(el('div', 'tg-muted', s.origin.region + ' → ' + s.destination.region + ' · ' + kg(s.weightKg))); return c;
             }));
         } catch (e) { list.replaceChildren(failed(function () { go('logistics'); })); }
@@ -487,7 +601,7 @@
     var BK = { PENDING: ['Kutilmoqda', 'gold'], APPROVED: ['Tasdiqlandi', 'green'], REJECTED: ['Rad etildi', 'red'], CANCELLED: ['Bekor qilindi', 'red'] };
     function bookingCard(b, reload) {
         var c = el('article', 'tg-card'); var pr = b.product || {};
-        var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', pr.name || '—')); var st = BK[b.status] || [b.status, '']; r.appendChild(chip(T(st[0]), st[1])); c.appendChild(r);
+        var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', pr.name || '—')); var st = BK[b.status] || [b.status, '']; r.appendChild(statusChip(b.id, T(st[0]), st[1])); c.appendChild(r);
         c.appendChild(el('div', 'tg-muted', T('{0} × {1}/kg = {2}', kg(b.quantityKg), money(b.pricePerKg), money(Number(b.quantityKg) * Number(b.pricePerKg)))));
         var who = S.user.role === 'FARMER' ? (b.market && b.market.companyName) : (pr.farmer && (pr.farmer.farmName || (pr.farmer.user && pr.farmer.user.fullName)));
         if (who) c.appendChild(el('div', 'tg-muted', who));
@@ -499,7 +613,7 @@
         if (b.status === 'PENDING') {
             var act = el('div', 'tg-row'); act.style.gap = '.5rem';
             var mk = function (label, path, tone) { var x = el('button', 'tg-btn' + (tone ? ' tg-btn-primary' : ''), T(label)); x.type = 'button'; x.style.flex = '1';
-                x.onclick = async function () { x.disabled = true; try { await api('PATCH', '/bookings/' + b.id + '/' + path); haptic('success'); toast(T('Bajarildi')); reload(); } catch (e) { toast(errMsg(e)); haptic('error'); x.disabled = false; } }; act.appendChild(x); };
+                x.onclick = async function () { x.disabled = true; try { await api('PATCH', '/bookings/' + b.id + '/' + path); haptic('success'); markStamp(b.id); flashStamp(T('Tasdiqlandi')); toast(T('Bajarildi')); reload(); } catch (e) { toast(errMsg(e)); haptic('error'); x.disabled = false; } }; act.appendChild(x); };
             if (S.user.role === 'FARMER') { mk('Tasdiqlash', 'approve', true); mk('Rad etish', 'reject', false); } else if (S.user.role === 'MARKET') mk('Bekor qilish', 'cancel', false);
             c.appendChild(act);
         }
@@ -550,7 +664,7 @@
         var total = b.breakdown && b.breakdown.totalPrice ? b.breakdown.totalPrice : b.totalPrice;
         c.appendChild(el('div', 'tg-muted', kg(b.quantityKg) + ' · ' + b.farmer.farmName)); var k = el('div', 'tg-row'); k.style.margin = '.5rem 0'; k.appendChild(el('span', 'tg-muted', T("To'lov summasi"))); k.appendChild(el('span', 'tg-price', money(total))); c.appendChild(k);
         var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); btn.type = 'button'; btn.dataset.pay = b.id; btn.appendChild(svg(ICON.shield)); btn.appendChild(el('span', '', T("Escrow'ga to'lash")));
-        btn.onclick = async function () { btn.disabled = true; try { await api('POST', '/payments/init', { bookingId: b.id }); haptic('success'); toast(T("Pul Escrow'da ushlab turiladi")); go('orders'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } };
+        btn.onclick = async function () { btn.disabled = true; try { await api('POST', '/payments/init', { bookingId: b.id }); haptic('success'); markStamp(b.id); flashStamp(T('Tasdiqlandi')); toast(T("Pul Escrow'da ushlab turiladi")); go('orders'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } };
         c.appendChild(btn); return c;
     }
     /** Xaridor: «Qisman qabul qilish / Muammo bor» — pastki oyna; Telegram MainButton shaklni yuboradi */
@@ -575,7 +689,7 @@
         if (S.user.role === 'DRIVER' && s.pin && s.pin.pickup) { c.appendChild(el('div', 'tg-muted', T('Yuklash PIN-kodingiz (fermerga ayting)'))); c.appendChild(el('div', 'tg-pin', s.pin.pickup)); }
         if (S.user.role === 'FARMER') {
             c.appendChild(el('div', 'tg-muted', T("Yuklashdan oldin haydovchidan 4 xonali PIN-kodni so'rang"))); var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('PIN bilan yuklashni tasdiqlash')); btn.type = 'button'; btn.disabled = true;
-            var fn = async function (pin) { btn.disabled = true; Main.progress(true); try { await api('POST', '/shipments/' + s.id + '/confirm-pickup', { pin: pin }); haptic('success'); toast(T("Yuk yo'lga chiqdi")); Main.clear(); go('orders'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } Main.progress(false); };
+            var fn = async function (pin) { btn.disabled = true; Main.progress(true); try { await api('POST', '/shipments/' + s.id + '/confirm-pickup', { pin: pin }); haptic('success'); markStamp(s.id); flashStamp(T('Tasdiqlandi')); toast(T("Yuk yo'lga chiqdi")); Main.clear(); go('orders'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } Main.progress(false); };
             var cur = null; var pinEl = pinInput(function (p) { cur = p; btn.disabled = !p; if (p) Main.set(T('✅ PIN bilan tasdiqlash'), function () { fn(cur); }); else Main.clear(); }); btn.onclick = function () { if (cur) fn(cur); };
             c.appendChild(pinEl); c.appendChild(btn);
         }
@@ -583,7 +697,7 @@
     }
     function dealCard(a, expanded) {
         var c = el('article', 'tg-card'); c.dataset.shipment = a.id;
-        var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', a.cargoName)); r.appendChild(chip(T("Yo'lda"), 'green')); c.appendChild(r);
+        var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', a.cargoName)); r.appendChild(statusChip(a.id, T("Yo'lda"), 'green')); c.appendChild(r);
         c.appendChild(el('div', 'tg-muted', a.origin.region + ' → ' + a.destination.region + ' · ' + kg(a.weightKg) + (a.driver ? ' · ' + a.driver.name + ' (' + a.driver.plate + ')' : '')));
         var mapHost = el('div'); mapHost.style.marginTop = '.7rem'; c.appendChild(mapHost);
         function openMap() { var m = new window.LiveTrackingMap(mapHost, { shipmentId: a.id, apiBase: API, getToken: function () { return S.token; }, t: T, height: 260 }); S.maps.push(m); m.start(); }
@@ -601,7 +715,7 @@
             var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); btn.type = 'button'; btn.disabled = true; btn.dataset.deliver = a.id; btn.appendChild(svg(ICON.shield)); btn.appendChild(el('span', '', T("Yetkazdim — Escrow'ni yechish")));
             var cur = null; var go2 = async function (pin) {
                 btn.disabled = true; Main.progress(true);
-                try { await api('POST', '/shipments/' + a.id + '/deliver', { pin: pin }); haptic('success'); toast(T("Yuk topshirildi. Escrow puli chiqarildi.")); Main.clear(); go('orders'); }
+                try { await api('POST', '/shipments/' + a.id + '/deliver', { pin: pin }); haptic('success'); markStamp(a.id); flashStamp(T('Yetkazildi')); toast(T("Yuk topshirildi. Escrow puli chiqarildi.")); Main.clear(); go('orders'); }
                 catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; }
                 Main.progress(false);
             };

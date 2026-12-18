@@ -1,7 +1,7 @@
 /* ===== AgrarGo Telegram Mini App: Soft Claymorphism, mobile-first (360–430px) ===== */
 :root { --bg: #F7F5EE; --card: #FBF9F6; --ink: #2D3436; --muted: #636E72; --green: #0B7A0A; --sage: #16DD11; --gold: #D9A425; --gold-ink: #7C532C; --line: #e7e1d3;
     --out: 8px 8px 16px #e2dcd0, -8px -8px 16px #ffffff; --out-sm: 5px 5px 10px #e2dcd0, -5px -5px 10px #ffffff; --in: inset 4px 4px 8px #e2dcd0, inset -4px -4px 8px #ffffff;
-    --tabs-h: 78px; --safe-b: env(safe-area-inset-bottom, 0px); --r: 1.25rem; }
+    --tabs-h: 64px; --safe-b: env(safe-area-inset-bottom, 0px); --r: 1.25rem; }
 html { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; --bg: #0f172a; --card: #1b2433; --ink: #f1f5f9; --muted: #94a3b8; --green: #16DD11; --sage: #16DD11; --gold: #fbbf24; --gold-ink: #fcd34d; --line: rgba(255,255,255,.1);
     --out: 0 14px 30px -18px rgba(0,0,0,.7); --out-sm: 0 8px 18px -12px rgba(0,0,0,.7); --in: inset 0 0 0 1px rgba(255,255,255,.08); }
@@ -27,14 +27,12 @@ html[data-theme="dark"] .tg-who { color: var(--green); border-color: var(--line)
 .tg-sub { color: var(--muted); font-size: .82rem; font-weight: 500; margin: -.5rem 0 .8rem; }
 
 /* Pastki navigatsiya */
-.tg-tabs { position: fixed; left: 10px; right: 10px; bottom: calc(8px + var(--safe-b)); z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 6px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 28px -12px rgba(120,110,90,.45), 0 2px 6px rgba(120,110,90,.12); }
-.tg-tabs::before { content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5); border-radius: 18px; background: rgba(22,221,17,.17); box-shadow: inset 0 0 0 1px rgba(11,122,10,.18); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .32s cubic-bezier(.34,1.3,.5,1); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .tg-tabs::before { transition: none; } }
+.tg-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .15rem; padding: .4rem .5rem calc(.4rem + var(--safe-b)); background: var(--bg); box-shadow: 0 -8px 18px -14px #cfc8b8; }
 .tg-tabs[hidden] { display: none; }
-.tg-tab { position: relative; z-index: 1; min-height: 52px; border: 0; border-radius: 18px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .64rem; font-weight: 700; color: var(--muted); padding: .2rem 0; min-width: 0; }
+.tg-tab { min-height: 52px; border: 0; border-radius: 1rem; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .64rem; font-weight: 700; color: var(--muted); padding: .2rem 0; min-width: 0; }
 .tg-tab svg { width: 22px; height: 22px; }
 .tg-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 .1rem; }
-.tg-tab[aria-selected="true"] { color: var(--green); background: transparent; }
+.tg-tab[aria-selected="true"] { color: var(--green); background: var(--card); box-shadow: var(--in); }
 
 /* Kartochkalar, tugmalar, maydonlar */
 .tg-card { background: var(--card); border-radius: var(--r); box-shadow: var(--out); padding: 1rem; margin-bottom: .9rem; border: 1px solid rgba(255,255,255,.8); min-width: 0; }
@@ -140,13 +138,43 @@ html[data-theme="dark"] .tg-btn-ghost { border-color: rgba(255,255,255,.4); colo
 .tg-qr { margin-top: .4rem; min-height: 40px; font-size: .85rem; }
 .tg-tab { padding: 0 .05rem; font-size: .6rem; }
 
-/* ===== Fluid: 360px -> 1280px bir xil ko'rinish, proporsional ===== */
-.tg-view, .tg-top > *:first-child { max-width: 1040px; margin-left: auto; margin-right: auto; }
-.tg-view { width: 100%; padding-left: clamp(.75rem, .4rem + 1.6vw, 1.4rem); padding-right: clamp(.75rem, .4rem + 1.6vw, 1.4rem); box-sizing: border-box; }
-.tg-grid, .tg-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(.65rem, .4rem + 1vw, 1rem); }
-@media (min-width: 440px) { .tg-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); } }
-.tg-prod { grid-template-columns: clamp(64px, 22vw, 96px) minmax(0, 1fr); }
-.tg-rh .cs-stage { height: clamp(200px, 62vw, 250px); }
-.tg-rh h2, .tg-hero h2 { font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem); }
-.tg-tabs { max-width: 560px; margin: 0 auto; }
-.tg-main { max-width: 720px; margin: 0 auto; }
+/* Matnli havola-tugma (Parolni unutdingizmi?): 44px tegish maydoni */
+.tg-link { justify-self: center; min-height: 44px; padding: .4rem .8rem; border: 0; background: none; color: var(--green); font-weight: 800; font-size: .86rem; text-decoration: underline; text-underline-offset: 3px; }
+.tg-link:active { opacity: .6; }
+.tg-otp { grid-template-columns: minmax(0, 1fr); }
+.tg-otp .tg-otp-msg { min-height: 1.2em; text-align: center; margin: 0; color: var(--muted); }
+.tg-otp .tg-otp-msg:not(:empty) { color: #b91c1c; font-weight: 700; }
+html[data-theme="dark"] .tg-otp .tg-otp-msg:not(:empty) { color: #fda4af; }
+
+/* ===== Bozor: poster kartalar va pill tablar (video g'oyasi: katta rasm, zich sarlavha, narx rasm ustida, pill filtr) ===== */
+.tg-chips { gap: .3rem; padding: .3rem; margin: 0 0 .85rem; border-radius: 9999px; background: var(--bg); box-shadow: var(--in); scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.tg-fc { scroll-snap-align: center; background: transparent; box-shadow: none; color: var(--muted); padding: .35rem 1.05rem; transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, transform .12s ease; }
+.tg-fc:active { transform: scale(.96); }
+.tg-fc[aria-pressed="true"] { background: var(--sage); color: #10261f; box-shadow: 0 7px 12px -7px rgba(11,122,10,.6); }
+.tg-fc:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.tg-prod { display: block; padding: 0; overflow: hidden; animation: tgRise .45s cubic-bezier(.22,.8,.3,1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes tgRise { from { opacity: 0; transform: translateY(14px); } }
+.tg-prod-fig { position: relative; aspect-ratio: 16 / 10; background: var(--bg); }
+.tg-prod .tg-photo { display: block; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+.tg-prod img.tg-photo { opacity: 0; transition: opacity .4s ease; }
+.tg-prod img.tg-photo.is-in { opacity: 1; }
+/* Rasmsiz e'lon: halftone nuqtali zaxira fon */
+.tg-prod .tg-photo-ph { background: radial-gradient(circle, color-mix(in srgb, var(--sage) 45%, transparent) 1.5px, transparent 1.8px) 0 0 / 11px 11px, var(--bg); }
+.tg-prod .tg-photo-ph svg { width: 44px; height: 44px; color: var(--green); }
+.tg-prod-price { position: absolute; left: .7rem; bottom: .7rem; padding: .32rem .75rem; border-radius: 9999px; background: rgba(17,24,39,.9); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: .9rem; letter-spacing: -.01em; white-space: nowrap; }
+.tg-prod-body { padding: .95rem 1rem 1rem; }
+.tg-prod-name { margin: 0; font-size: 1.2rem; line-height: 1.12; font-weight: 800; letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance; }
+@media (min-width: 560px) { .tg-grid:has(> .tg-prod) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .tg-prod { animation: none; } .tg-fc, .tg-prod img.tg-photo { transition: none; } }
+.tg-prod .tg-photo-ph { display: flex; }
+
+/* ===== Holat shtampi (OTP "✓ TASDIQLANDI" bilan bir xil til): chip va markaziy flash ===== */
+.tg-chip { transition: background-color .3s ease, color .3s ease; }
+.tg-chip svg { width: 13px; height: 13px; flex: none; }
+.tg-chip-stamp { animation: tgStamp .2s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes tgStamp { from { transform: scale(1.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.tg-stamp-flash { position: fixed; left: 50%; top: 40%; z-index: 70; display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1.1rem; border: 2px solid var(--green); border-radius: .65rem; background: var(--card); color: var(--green); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 14px 24px -12px rgba(11,122,10,.6); pointer-events: none; transform: translate(-50%, -50%) rotate(-5deg); animation: tgFlash 1.2s ease both; }
+.tg-stamp-flash svg { width: 18px; height: 18px; }
+@keyframes tgFlash { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-5deg) scale(1.2); } 17% { opacity: 1; transform: translate(-50%, -50%) rotate(-5deg) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tg-chip-stamp, .tg-stamp-flash { animation: none; } .tg-chip { transition: none; } }

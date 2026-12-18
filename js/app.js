@@ -619,60 +619,22 @@
             if (back) node.classList.add('back');
         }
 
-        // ----- Glassy OTP V2 -----
+        // ----- OTP katakchalari: js/otp.js + css/otp.css (asosiy sayt va /tg-app uchun umumiy) -----
         const otpRow = document.getElementById('otp-box-row');
         const otpOverlay = document.getElementById('otp-overlay');
-        const otpBoxes = function () { return Array.prototype.slice.call(otpRow.querySelectorAll('.otp-box')); };
-        function otpBuild(n) {
-            otpRow.replaceChildren();
-            for (let k = 0; k < n; k++) {
-                const b = document.createElement('input');
-                b.type = 'text'; b.className = 'otp-box'; b.inputMode = 'numeric'; b.maxLength = 1;
-                b.autocomplete = k === 0 ? 'one-time-code' : 'off';
-                b.setAttribute('aria-label', T('{0}-raqam', k + 1));
-                b.dataset.i = String(k);
-                otpRow.appendChild(b);
-            }
-        }
-        function otpSync() {
-            const boxes = otpBoxes();
-            verifyForm.code.value = boxes.map(function (b) { return b.value; }).join('');
-            boxes.forEach(function (b) { b.classList.toggle('filled', !!b.value); });
-            return verifyForm.code.value;
-        }
-        function otpState(state) { otpOverlay.dataset.state = state; }
-        function otpClear(focus) {
-            otpBoxes().forEach(function (b) { b.value = ''; b.classList.remove('filled'); });
-            verifyForm.code.value = '';
-            verifyForm.classList.remove('err');
-            otpState('idle');
-            if (focus !== false) { const f = otpBoxes()[0]; if (f) f.focus(); }
-        }
-        function otpFill(from, digits) {
-            const boxes = otpBoxes();
-            for (let k = 0; k < digits.length && from + k < boxes.length; k++) boxes[from + k].value = digits[k];
-            const next = boxes[Math.min(from + digits.length, boxes.length - 1)];
-            if (next) next.focus();
-            if (otpSync().length === boxes.length) setTimeout(function () { verifyForm.requestSubmit(); }, 120);
-        }
-        otpRow.addEventListener('input', function (e) {
-            const box = e.target, k = Number(box.dataset.i);
-            const digits = box.value.replace(/\D/g, '');
-            box.value = '';
-            verifyForm.classList.remove('err');
-            if (digits) otpFill(k, digits.slice(0, otpBoxes().length - k)); else otpSync();
+        const otp = window.AgrarOtp.mount(otpRow, {
+            length: 6,
+            label: function (k) { return T('{0}-raqam', k + 1); },
+            stamp: T('Tasdiqlandi'),
+            onChange: function (code) { verifyForm.code.value = code; },
+            onComplete: function () { verifyForm.requestSubmit(); }
         });
-        otpRow.addEventListener('keydown', function (e) {
-            const boxes = otpBoxes(), k = Number(e.target.dataset.i);
-            if (e.key === 'Backspace' && !e.target.value && k > 0) { boxes[k - 1].value = ''; boxes[k - 1].focus(); otpSync(); e.preventDefault(); }
-            else if (e.key === 'ArrowLeft' && k > 0) { boxes[k - 1].focus(); e.preventDefault(); }
-            else if (e.key === 'ArrowRight' && k < boxes.length - 1) { boxes[k + 1].focus(); e.preventDefault(); }
-        });
-        otpRow.addEventListener('paste', function (e) {
-            e.preventDefault();
-            const text = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
-            if (text) otpFill(0, text.slice(0, otpBoxes().length));
-        });
+        const otpBoxes = function () { return otp.boxes(); };
+        function otpBuild(n) { otp.build(n); }
+        function otpSync() { return otp.value(); }
+        // 'loading' — aylanuvchi halqa qatlami; 'success' — qatlamsiz: yashil to'lqin va shtamp katakchalarning o'zida
+        function otpState(state) { otpOverlay.dataset.state = state === 'loading' ? 'loading' : 'idle'; if (state === 'success') { otp.setStamp(T('Tasdiqlandi')); otp.pass(); } }
+        function otpClear(focus) { otp.clear(focus); verifyForm.code.value = ''; otpOverlay.dataset.state = 'idle'; }
 
         function clearResetFlow() {
             clearInterval(resetFlow.timer);
@@ -777,7 +739,7 @@
             if (resetFlow.busy) return;
             hideAuthAlert();
             const code = otpSync();
-            if (code.length !== resetFlow.length) { verifyForm.classList.add('err'); return showAuthAlert(T("Kodni to'liq kiriting ({0} ta raqam).", resetFlow.length)); }
+            if (code.length !== resetFlow.length) { otp.fail({ clear: false }); return showAuthAlert(T("Kodni to'liq kiriting ({0} ta raqam).", resetFlow.length)); }
             resetFlow.busy = true;
             const t0 = Date.now();
             otpState('loading'); // aylanuvchi neon halqa
@@ -786,7 +748,7 @@
                 await sleep(Math.max(0, 900 - (Date.now() - t0))); // animatsiya ko'rinishi uchun
                 otpState('success'); // yashil nurlanuvchi ✓
                 sfx.play('success');
-                await sleep(1250);
+                await sleep(1500); // to'lqin + shtamp ko'rinishi uchun
                 if (resetFlow.purpose === 'REGISTER') {
                     const pend = resetFlow.pending;
                     if (!pend) throw { messages: ["Ro'yxatdan o'tish ma'lumotlari topilmadi. Qaytadan urinib ko'ring."] };
@@ -801,8 +763,7 @@
                 }
             } catch (err) {
                 otpState('idle');
-                verifyForm.classList.add('err');
-                setTimeout(function () { otpClear(true); verifyForm.classList.add('err'); }, 0);
+                otp.fail(); // domino qulaydi, so'ng katakchalar tozalanib fokus birinchisiga qaytadi
                 showAuthAlert(err.messages);
                 // Ro'yxatdan o'tish bosqichida xato (band raqam, STIR...): formaga qaytariladi
                 if (resetFlow.purpose === 'REGISTER' && err.status && err.status !== 400) {
@@ -1880,7 +1841,6 @@
                 b.addEventListener('click', function () { dashBookingFilter = 'ALL'; dashShipFilter = 'ALL'; dashPayFilter = 'ALL'; payConfirm = null; selectDashTab(t[0]); });
                 return b;
             }));
-            buildDashDock(user);
             dashboardView.classList.add('open');
             dashboardView.setAttribute('aria-hidden', 'false');
             syncScrollLock();
@@ -1890,108 +1850,7 @@
             setTimeout(function () { maybeStartTour(user); }, 1500); // birinchi kirishda interaktiv qo'llanma
         }
 
-
-        /**
-         * Mobil pastki «Dock»: 5 ta qisqa tab (4 asosiy + «Yana»). Faol tab ostida yumshoq yashil «kapsula» transform bilan sirpanadi.
-         * Qolgan bo'limlar «Yana» bottom-sheet'ida. Desktop (≥1024px) yon panel o'zgarmaydi: dock CSS bilan yashirin.
-         */
-        const DOCK_SHORT = { overview: 'Asosiy', products: "E'lonlar", bookings: 'Zakazlar', agrostore: "Do'kon", loads: 'Yuklar', myloads: "Yo'lim", dfinance: 'Moliya', payments: 'Moliya', profile: 'Profil', news: 'Yangiliklar', tare: 'Tara', agent: 'Agent', asposts: "E'lonlar", lmarket: 'Bozor', dispatch: 'Asosiy', whboard: 'Zonalar', whunits: 'Kameralar', whorders: 'Zakazlar', 'adm-dashboard': 'Panel', 'adm-users': 'Foydalanuvchi', 'adm-products': 'Mahsulot' };
-        let dockMore = [];
-        function dockLabel(t) { return DOCK_SHORT[t[0]] ? T(DOCK_SHORT[t[0]]) : String(T(t[2]) || '').split(/[\s\/(&]+/)[0]; }
-        function buildDashDock(user) {
-            let dock = document.getElementById('dash-dock');
-            if (!dock) {
-                dock = el('nav', 'dash-dock');
-                dock.id = 'dash-dock';
-                dock.setAttribute('aria-label', 'Kabinet bo\'limlari');
-                dashboardView.appendChild(dock);
-            }
-            const tabs = dashTabsFor(user).filter(function (t) { return t[3] !== 'soon'; });
-            const more = tabs.length > 5;
-            const main = more ? tabs.slice(0, 4) : tabs;
-            dockMore = more ? tabs.slice(4) : [];
-            const inner = el('div', 'dock-in');
-            inner.style.setProperty('--n', String(main.length + (more ? 1 : 0)));
-            inner.appendChild(el('span', 'dock-pill'));
-            main.forEach(function (t) {
-                const b = el('button', 'dock-btn');
-                b.type = 'button';
-                b.dataset.tab = t[0];
-                b.appendChild(el('i', 'fa-solid ' + t[1]));
-                b.appendChild(el('span', 'dock-lbl', dockLabel(t)));
-                b.appendChild(el('span', 'dock-badge hidden'));
-                b.addEventListener('click', function () { dashBookingFilter = 'ALL'; dashShipFilter = 'ALL'; dashPayFilter = 'ALL'; payConfirm = null; selectDashTab(t[0]); });
-                inner.appendChild(b);
-            });
-            if (more) {
-                const b = el('button', 'dock-btn');
-                b.type = 'button';
-                b.dataset.tab = '__more';
-                b.setAttribute('aria-haspopup', 'dialog');
-                b.appendChild(el('i', 'fa-solid fa-ellipsis'));
-                b.appendChild(el('span', 'dock-lbl', T('Yana')));
-                b.addEventListener('click', openDockSheet);
-                inner.appendChild(b);
-            }
-            dock.replaceChildren(inner);
-            try { new MutationObserver(function () { dockBadges(); }).observe(document.getElementById('dash-tabs'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] }); } catch (e) {}
-            dockSync(dashGroupOf(user.role, dashTab));
-        }
-        function dockBadges() {
-            document.querySelectorAll('#dash-dock .dock-btn').forEach(function (b) {
-                const src = document.getElementById('dash-badge-' + b.dataset.tab);
-                const dst = b.querySelector('.dock-badge');
-                if (!dst) return;
-                const n = src && !src.classList.contains('hidden') ? src.textContent : '';
-                dst.textContent = n;
-                dst.classList.toggle('hidden', !n);
-            });
-        }
-        function dockSync(menuTab) {
-            const inner = document.querySelector('#dash-dock .dock-in');
-            if (!inner) return;
-            const btns = Array.prototype.slice.call(inner.querySelectorAll('.dock-btn'));
-            let idx = btns.findIndex(function (b) { return b.dataset.tab === menuTab; });
-            if (idx < 0) idx = btns.findIndex(function (b) { return b.dataset.tab === '__more'; });
-            btns.forEach(function (b, i) { b.classList.toggle('active', i === idx); if (i === idx) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-            inner.style.setProperty('--i', String(Math.max(0, idx)));
-            inner.classList.toggle('dock-none', idx < 0);
-            dockBadges();
-        }
-        function closeDockSheet() { const s = document.getElementById('dock-sheet'); if (s) s.remove(); }
-        function openDockSheet() {
-            closeDockSheet();
-            const cur = dashGroupOf((currentUser() || {}).role, dashTab);
-            const wrap = el('div', 'dock-sheet');
-            wrap.id = 'dock-sheet';
-            const back = el('div', 'dock-sheet-bg');
-            back.addEventListener('click', closeDockSheet);
-            const panel = el('div', 'dock-sheet-panel');
-            panel.setAttribute('role', 'dialog');
-            panel.setAttribute('aria-label', T('Yana'));
-            panel.appendChild(el('div', 'dock-sheet-grip'));
-            panel.appendChild(el('div', 'dock-sheet-title', T('Boshqa bo\'limlar')));
-            const grid = el('div', 'dock-sheet-grid');
-            dockMore.forEach(function (t) {
-                const b = el('button', 'dock-sheet-item' + (t[0] === cur ? ' active' : ''));
-                b.type = 'button';
-                b.appendChild(el('span', 'dock-sheet-ic', ''));
-                b.firstChild.appendChild(el('i', 'fa-solid ' + t[1]));
-                b.appendChild(el('span', 'dock-sheet-tx', T(t[2])));
-                b.addEventListener('click', function () { closeDockSheet(); dashBookingFilter = 'ALL'; dashShipFilter = 'ALL'; dashPayFilter = 'ALL'; payConfirm = null; selectDashTab(t[0]); });
-                grid.appendChild(b);
-            });
-            panel.appendChild(grid);
-            wrap.appendChild(back);
-            wrap.appendChild(panel);
-            document.body.appendChild(wrap);
-            const first = grid.querySelector('button'); if (first) first.focus();
-        }
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDockSheet(); });
-        document.addEventListener('i18n:change', function () { const u = currentUser(); if (u && document.getElementById('dash-dock')) { closeDockSheet(); buildDashDock(u); } });
-
         function closeDashboard() {
-            closeDockSheet();
             stopPricesBg();
             dashboardView.classList.remove('open');
             dashboardView.setAttribute('aria-hidden', 'true');
@@ -2013,7 +1872,6 @@
                 b.classList.toggle('active', on);
                 if (on) b.scrollIntoView({ inline: 'center', block: 'nearest' }); // pastki panelda (mobil) / Sidebar'da (desktop) faol tab ko'rinib turadi
             });
-            dockSync(menuTab);
             dashScroll.scrollTo({ top: 0, behavior: 'auto' }); // faqat Main tepaga qaytadi, Sidebar o'z joyida
             renderSubBanner();
             if (tab === 'products') renderFarmerListings(user);
@@ -3064,7 +2922,7 @@
             head.appendChild(chips);
             const nodes = [head];
             if (data.items.length) {
-                const grid = el('div', 'fluid-cards-lg');
+                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-5');
                 data.items.forEach(function (it) { grid.appendChild(buildWhPost(it, 'owner')); });
                 nodes.push(grid);
                 if (data.total > data.items.length) nodes.push(el('p', 'text-xs text-slate-500 text-center', 'Eng so\'nggi ' + data.items.length + ' ta yuk ko\'rsatildi (jami ' + data.total + ').'));
@@ -3109,7 +2967,7 @@
             head.appendChild(filters);
             const nodes = [head];
             if (data.items.length) {
-                const grid = el('div', 'fluid-cards-lg');
+                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-5');
                 data.items.forEach(function (it) { grid.appendChild(buildWhPost(it, 'market')); });
                 nodes.push(grid);
                 const pager = el('div', 'flex items-center justify-center gap-3');
@@ -3295,7 +3153,7 @@
             const items = list.filter(function (o) { return whOrderFilter === 'ALL' || (whOrderFilter === 'OPEN' ? open(o) : !open(o)); });
             const nodes = [head];
             if (items.length) {
-                const grid = el('div', 'fluid-cards-lg');
+                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-4');
                 items.forEach(function (o) { grid.appendChild(buildWhOrderCard(o, viewer)); });
                 nodes.push(grid);
             } else nodes.push(list.length
@@ -3633,7 +3491,7 @@
             head.appendChild(bt);
             const nodes = [head];
             if (units.length) {
-                const grid = el('div', 'fluid-cards-lg');
+                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-4');
                 units.forEach(function (u) { grid.appendChild(whUnitCard(u)); });
                 nodes.push(grid);
             } else {
@@ -6958,7 +6816,7 @@
             const list = document.getElementById('rp-review-list');
             if (!list || rpRole !== role) return;
             if (!list.childNodes.length) {
-                const g = el('div', 'fluid-cards');
+                const g = el('div', 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5');
                 reviewSkeletonCards(3).forEach(function (c) { g.appendChild(c); });
                 list.appendChild(g);
             }
@@ -6968,7 +6826,7 @@
             if (rpRole !== role) return;
             const nodes = [buildRatingSummary(data.stats, role)];
             if (data.items.length) {
-                const grid = el('div', 'fluid-cards');
+                const grid = el('div', 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5');
                 data.items.forEach(function (r) { grid.appendChild(buildReviewCard(r, false)); });
                 nodes.push(grid);
                 if (data.stats.byRole[role].count > data.items.length) {
@@ -7981,7 +7839,7 @@
                 const chips = el('div', 'flex gap-2 flex-wrap');
                 for (let i = 0; i < 4; i++) chips.appendChild(sk(i % 2 ? 'sk-round h-9 w-28' : 'sk-round h-9 w-24'));
                 root.appendChild(chips);
-                const g = el('div', 'fluid-cards-lg');
+                const g = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-4');
                 for (let i = 0; i < 4; i++) g.appendChild(skCardRow());
                 root.appendChild(g);
             } else if (kind === 'table') {
@@ -11594,15 +11452,11 @@
         }
         function bnSync() {
             const cur = bnActive();
-            let bnIdx = -1;
-            bottomNav.querySelectorAll('.bn-item').forEach(function (b, i) {
+            bottomNav.querySelectorAll('.bn-item').forEach(function (b) {
                 const on = b.dataset.bn === cur;
-                if (on) bnIdx = i;
                 b.classList.toggle('active', on);
                 if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
             });
-            bottomNav.style.setProperty('--i', String(Math.max(0, bnIdx)));
-            bottomNav.classList.toggle('bn-none', bnIdx < 0);
             document.getElementById('bn-cabinet-label').textContent = T(currentUser() ? 'Kabinet' : 'Kirish');
             document.body.classList.toggle('bn-hide', notFoundView.classList.contains('open'));
         }

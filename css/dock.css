@@ -1,0 +1,47 @@
+/* ===== Mobil #bottom-nav → suzuvchi Segmented/Magnetic Dock (≤768px) =====
+ * Panel chetlardan ajralgan, 24px radius. Faol element ortidagi "pill" (nav::before) bosilgan bandga sirpanib o'tadi
+ * (:has() orqali, JS o'zgarmaydi); :has() yo'q brauzerda faol band o'z fonini saqlaydi. Magnetic: bosilgan band 1.1x,
+ * qo'shnilari 1.04x "tortiladi". Yuklash tartibi: light.css va clay.css'dan keyin. */
+@media (max-width: 768px) {
+    html[data-theme] #bottom-nav {
+        --bn-pad: .35rem; --bn-pill: rgba(22,221,17,.16); --bn-ring: rgba(22,221,17,.38);
+        left: 0; right: 0; margin-inline: auto; width: min(calc(100% - 24px), 460px);
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        gap: 0; padding: var(--bn-pad); border-radius: 24px; isolation: isolate;
+        background: rgba(8,31,24,.9); border: 1px solid rgba(255,255,255,.14);
+        box-shadow: 0 20px 32px -16px rgba(0,0,0,.75), 0 2px 6px rgba(0,0,0,.3);
+        -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    }
+    html[data-theme="light"] #bottom-nav {
+        --bn-pill: rgba(22,221,17,.2); --bn-ring: rgba(11,122,10,.35);
+        background: rgba(251,249,246,.94); border-color: rgba(11,122,10,.2);
+        box-shadow: 0 20px 30px -16px rgba(120,100,80,.5), 0 2px 6px rgba(120,100,80,.18);
+    }
+    /* Sirpanuvchi faol pill: 5 teng ustun → siljish = indeks × 100% */
+    #bottom-nav::before {
+        content: ''; position: absolute; z-index: -1; top: var(--bn-pad); bottom: var(--bn-pad); left: var(--bn-pad);
+        width: calc((100% - 2 * var(--bn-pad)) / 5); border-radius: 18px; background: var(--bn-pill); box-shadow: inset 0 0 0 1px var(--bn-ring);
+        opacity: 0; transform: translateX(calc(var(--bn-i, 0) * 100%));
+        transition: transform .38s cubic-bezier(.22,1.15,.36,1), opacity .2s ease;
+    }
+    #bottom-nav:has(.bn-item.active)::before { opacity: 1; }
+    #bottom-nav:has(.bn-item:nth-child(1).active) { --bn-i: 0; }
+    #bottom-nav:has(.bn-item:nth-child(2).active) { --bn-i: 1; }
+    #bottom-nav:has(.bn-item:nth-child(3).active) { --bn-i: 2; }
+    #bottom-nav:has(.bn-item:nth-child(4).active) { --bn-i: 3; }
+    #bottom-nav:has(.bn-item:nth-child(5).active) { --bn-i: 4; }
+
+    html[data-theme] .bn-item { min-height: 52px; border-radius: 18px; transition: color .2s ease, transform .2s cubic-bezier(.22,1.15,.36,1); }
+    html[data-theme] .bn-item.active::before { display: none; }
+    @supports selector(:has(a)) { html[data-theme] .bn-item.active { background: transparent; } }
+    html[data-theme] .bn-item.active svg { filter: none; transform: translateY(-2px) scale(1.12); }
+    html[data-theme] .bn-item:active { transform: scale(1.1); }
+    .bn-item:active + .bn-item, .bn-item:has(+ .bn-item:active) { transform: scale(1.04); }
+    .bn-item:focus-visible { outline: 2px solid #16DD11; outline-offset: -2px; }
+
+    /* Kontent va suzuvchi xabarlar dock ostida qolmasin */
+    html body { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+    #dashboard-view, #role-page { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+    .toast-stack, .oq-pill { bottom: calc(6.2rem + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { #bottom-nav::before, html[data-theme] .bn-item { transition: none; } }
