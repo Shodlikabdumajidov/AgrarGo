@@ -3064,7 +3064,7 @@
             head.appendChild(chips);
             const nodes = [head];
             if (data.items.length) {
-                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-5');
+                const grid = el('div', 'fluid-cards-lg');
                 data.items.forEach(function (it) { grid.appendChild(buildWhPost(it, 'owner')); });
                 nodes.push(grid);
                 if (data.total > data.items.length) nodes.push(el('p', 'text-xs text-slate-500 text-center', 'Eng so\'nggi ' + data.items.length + ' ta yuk ko\'rsatildi (jami ' + data.total + ').'));
@@ -3109,7 +3109,7 @@
             head.appendChild(filters);
             const nodes = [head];
             if (data.items.length) {
-                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-5');
+                const grid = el('div', 'fluid-cards-lg');
                 data.items.forEach(function (it) { grid.appendChild(buildWhPost(it, 'market')); });
                 nodes.push(grid);
                 const pager = el('div', 'flex items-center justify-center gap-3');
@@ -3295,7 +3295,7 @@
             const items = list.filter(function (o) { return whOrderFilter === 'ALL' || (whOrderFilter === 'OPEN' ? open(o) : !open(o)); });
             const nodes = [head];
             if (items.length) {
-                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-4');
+                const grid = el('div', 'fluid-cards-lg');
                 items.forEach(function (o) { grid.appendChild(buildWhOrderCard(o, viewer)); });
                 nodes.push(grid);
             } else nodes.push(list.length
@@ -3633,7 +3633,7 @@
             head.appendChild(bt);
             const nodes = [head];
             if (units.length) {
-                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-4');
+                const grid = el('div', 'fluid-cards-lg');
                 units.forEach(function (u) { grid.appendChild(whUnitCard(u)); });
                 nodes.push(grid);
             } else {
@@ -6958,7 +6958,7 @@
             const list = document.getElementById('rp-review-list');
             if (!list || rpRole !== role) return;
             if (!list.childNodes.length) {
-                const g = el('div', 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5');
+                const g = el('div', 'fluid-cards');
                 reviewSkeletonCards(3).forEach(function (c) { g.appendChild(c); });
                 list.appendChild(g);
             }
@@ -6968,7 +6968,7 @@
             if (rpRole !== role) return;
             const nodes = [buildRatingSummary(data.stats, role)];
             if (data.items.length) {
-                const grid = el('div', 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5');
+                const grid = el('div', 'fluid-cards');
                 data.items.forEach(function (r) { grid.appendChild(buildReviewCard(r, false)); });
                 nodes.push(grid);
                 if (data.stats.byRole[role].count > data.items.length) {
@@ -7981,7 +7981,7 @@
                 const chips = el('div', 'flex gap-2 flex-wrap');
                 for (let i = 0; i < 4; i++) chips.appendChild(sk(i % 2 ? 'sk-round h-9 w-28' : 'sk-round h-9 w-24'));
                 root.appendChild(chips);
-                const g = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-4');
+                const g = el('div', 'fluid-cards-lg');
                 for (let i = 0; i < 4; i++) g.appendChild(skCardRow());
                 root.appendChild(g);
             } else if (kind === 'table') {
@@ -11594,11 +11594,15 @@
         }
         function bnSync() {
             const cur = bnActive();
-            bottomNav.querySelectorAll('.bn-item').forEach(function (b) {
+            let bnIdx = -1;
+            bottomNav.querySelectorAll('.bn-item').forEach(function (b, i) {
                 const on = b.dataset.bn === cur;
+                if (on) bnIdx = i;
                 b.classList.toggle('active', on);
                 if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
             });
+            bottomNav.style.setProperty('--i', String(Math.max(0, bnIdx)));
+            bottomNav.classList.toggle('bn-none', bnIdx < 0);
             document.getElementById('bn-cabinet-label').textContent = T(currentUser() ? 'Kabinet' : 'Kirish');
             document.body.classList.toggle('bn-hide', notFoundView.classList.contains('open'));
         }

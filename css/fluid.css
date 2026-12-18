@@ -1,0 +1,54 @@
+/* ===== Yagona proporsional (fluid) dizayn: 1280px -> 360px bir xil ko'rinish, faqat kichrayib boradi =====
+   Barcha qiymatlarning yuqori chegarasi avvalgi desktop o'lchamiga teng, shuning uchun desktop ko'rinishi o'zgarmaydi. */
+
+/* --- Fluid tipografiya (Tailwind CDN sinflari ustidan: html .x o'zgartirish kuchi yuqori) --- */
+html .text-2xl { font-size: clamp(1.25rem, 1.05rem + .9vw, 1.5rem); }
+html .text-3xl { font-size: clamp(1.5rem, 1.15rem + 1.5vw, 1.875rem); }
+html .text-4xl { font-size: clamp(1.7rem, 1.2rem + 2vw, 2.25rem); }
+html .text-5xl { font-size: clamp(2rem, 1.3rem + 3vw, 3rem); }
+html .text-6xl { font-size: clamp(2.2rem, 1.3rem + 3.8vw, 3.75rem); }
+html .text-7xl { font-size: clamp(2.4rem, 1.3rem + 4.6vw, 4.5rem); }
+
+/* --- Fluid oraliqlar (padding / gap / section) --- */
+html .py-24 { padding-top: clamp(3rem, 2rem + 4vw, 6rem); padding-bottom: clamp(3rem, 2rem + 4vw, 6rem); }
+html .py-20 { padding-top: clamp(2.5rem, 1.6rem + 3.6vw, 5rem); padding-bottom: clamp(2.5rem, 1.6rem + 3.6vw, 5rem); }
+html .py-16 { padding-top: clamp(2rem, 1.4rem + 2.6vw, 4rem); padding-bottom: clamp(2rem, 1.4rem + 2.6vw, 4rem); }
+html .p-10 { padding: clamp(1.25rem, .8rem + 2vw, 2.5rem); }
+html .p-8 { padding: clamp(1.1rem, .75rem + 1.5vw, 2rem); }
+html .p-6 { padding: clamp(1rem, .75rem + 1.1vw, 1.5rem); }
+html .px-8 { padding-left: clamp(1rem, .6rem + 1.6vw, 2rem); padding-right: clamp(1rem, .6rem + 1.6vw, 2rem); }
+html .gap-12 { gap: clamp(1.25rem, .6rem + 2.8vw, 3rem); }
+html .gap-10 { gap: clamp(1.1rem, .6rem + 2.2vw, 2.5rem); }
+html .gap-8 { gap: clamp(1rem, .55rem + 1.8vw, 2rem); }
+html .gap-6 { gap: clamp(.8rem, .5rem + 1.2vw, 1.5rem); }
+html .gap-5 { gap: clamp(.75rem, .5rem + 1vw, 1.25rem); }
+
+/* --- Kartochka setkalari: auto-fit, qat'iy ustun soni yo'q --- */
+#market-grid, #reviews-feed, #news-grid, #lb-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(.75rem, .45rem + 1.3vw, 1.5rem); align-items: stretch;
+}
+#lb-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.fluid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important; gap: clamp(.75rem, .45rem + 1.2vw, 1.25rem); }
+.fluid-cards-lg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) !important; gap: clamp(.75rem, .45rem + 1.2vw, 1.25rem); }
+#market-grid > *, #reviews-feed > *, #news-grid > *, .fluid-cards > *, .fluid-cards-lg > * { min-width: 0; max-width: 100%; }
+
+/* --- Post / mahsulot kartochkasi: rasm aspect-ratio bilan, matn kesilmaydi --- */
+.dp-slider { height: auto; aspect-ratio: 16 / 10; max-height: 15rem; width: 100%; }
+.dp-slides > * { width: 100%; height: 100%; object-fit: cover; }
+#market-grid article h3, #market-grid article p, .fluid-cards article h3 { overflow-wrap: anywhere; }
+#market-grid article { min-width: 0; }
+
+/* --- Qidiruv maydoni va boshqa qat'iy min-width'lar moslashuvchan --- */
+#main-nav #nav-search { min-width: min(180px, 100%); }
+@media (max-width: 640px) { #hero-header .cs-card { width: clamp(120px, 40vw, 172px); margin-left: calc(clamp(120px, 40vw, 172px) / -2); } }
+.eco-card { grid-template-columns: clamp(96px, 18vw, 150px) minmax(0, 1fr); }
+.mt-lab-body { grid-template-columns: minmax(0, 1fr) clamp(110px, 24vw, 150px); }
+.pg-sec { grid-template-columns: minmax(min(100%, 240px), 330px) minmax(0, 1fr); }
+.wx-days { grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr)); }
+
+/* --- Umumiy himoya: rasm/video/jadval konteynerdan chiqmasin, badge va tugmalar siqilmasin --- */
+img, video, canvas, iframe { max-width: 100%; }
+.dash-main { overflow-x: hidden; }
+button, .badge, [class*="rounded-full"] { flex-shrink: 0; }
+h1, h2, h3, h4 { overflow-wrap: anywhere; }
+@media (max-width: 400px) { .toast-stack { max-width: calc(100vw - 1.5rem); } }

@@ -125,3 +125,24 @@ html[data-theme="light"] .dock-sheet-ic { color: #0B7A0A; }
 @keyframes dsfade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dock-sheet-panel, .dock-sheet-bg { animation: none; } }
 @media (min-width: 1024px) { .dock-sheet { display: none; } }
+
+/* ===== Sayt pastki paneli: kabinet bilan bir xil suzuvchi Dock (≤768px) ===== */
+.bn-pill { display: none; }
+@media (max-width: 768px) {
+    html #bottom-nav { position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding: 6px; gap: 0; border-radius: 24px; border: 1px solid rgba(255,255,255,.1); background: rgba(15,23,42,.96); box-shadow: 0 12px 28px -10px rgba(0,0,0,.65); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    html[data-theme="light"] #bottom-nav { background: #FBF9F6; border: 1px solid #e7e1d3; box-shadow: 0 12px 28px -12px rgba(120,110,90,.5), 0 2px 6px rgba(120,110,90,.12); }
+    #bottom-nav .bn-pill { display: block; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5); border-radius: 18px; background: rgba(22,221,17,.18); box-shadow: inset 0 0 0 1px rgba(22,221,17,.28); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .32s cubic-bezier(.34,1.3,.5,1); pointer-events: none; }
+    html[data-theme="light"] #bottom-nav .bn-pill { background: rgba(22,221,17,.17); box-shadow: inset 0 0 0 1px rgba(11,122,10,.2); }
+    #bottom-nav.bn-none .bn-pill { opacity: 0; }
+    #bottom-nav .bn-item { z-index: 1; min-height: 52px; border-radius: 18px; background: transparent !important; font-size: .66rem; }
+    #bottom-nav .bn-item > span { max-width: 100%; padding: 0 .1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #bottom-nav .bn-item::before { display: none !important; }
+    #bottom-nav .bn-item.active svg { filter: none; transform: translateY(-1px) scale(1.1); }
+    html #bottom-nav .bn-item.active { color: #4ade80; }
+    html[data-theme="light"] #bottom-nav .bn-item { color: #636E72; }
+    html[data-theme="light"] #bottom-nav .bn-item.active { color: #0B7A0A; }
+    body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    #dashboard-view, #role-page { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    .toast-stack, .oq-pill { bottom: calc(5.8rem + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { #bottom-nav .bn-pill { transition: none; } }

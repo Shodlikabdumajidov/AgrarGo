@@ -139,3 +139,14 @@ html[data-theme="dark"] .tg-btn-ghost { border-color: rgba(255,255,255,.4); colo
 .tg-tools .tg-btn { min-width: 0; justify-content: center; }
 .tg-qr { margin-top: .4rem; min-height: 40px; font-size: .85rem; }
 .tg-tab { padding: 0 .05rem; font-size: .6rem; }
+
+/* ===== Fluid: 360px -> 1280px bir xil ko'rinish, proporsional ===== */
+.tg-view, .tg-top > *:first-child { max-width: 1040px; margin-left: auto; margin-right: auto; }
+.tg-view { width: 100%; padding-left: clamp(.75rem, .4rem + 1.6vw, 1.4rem); padding-right: clamp(.75rem, .4rem + 1.6vw, 1.4rem); box-sizing: border-box; }
+.tg-grid, .tg-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(.65rem, .4rem + 1vw, 1rem); }
+@media (min-width: 440px) { .tg-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); } }
+.tg-prod { grid-template-columns: clamp(64px, 22vw, 96px) minmax(0, 1fr); }
+.tg-rh .cs-stage { height: clamp(200px, 62vw, 250px); }
+.tg-rh h2, .tg-hero h2 { font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem); }
+.tg-tabs { max-width: 560px; margin: 0 auto; }
+.tg-main { max-width: 720px; margin: 0 auto; }
