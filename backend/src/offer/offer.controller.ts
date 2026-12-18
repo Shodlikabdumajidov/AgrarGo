@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Ip, Post, Headers, UseGuards, BadRequestException } from '@nestjs/common';
 import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { ThrottleProfile } from '../security/throttle-profile';
 import { CurrentUser } from '../common/current-user.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { OfferService } from './offer.service';
@@ -27,6 +28,7 @@ export class OfferController {
 
   /** Joriy versiyani qabul qilish (yangi versiya chiqqanda qayta aksept ham shu orqali). IP va vaqt qayd etiladi. */
   @UseGuards(JwtAuthGuard)
+  @ThrottleProfile('pwchange') // foydalanuvchi bo'yicha 15 daqiqada cheklangan (aksept tarixi jadvalini to'ldirib yuborishdan himoya)
   @Post('accept')
   @HttpCode(200)
   accept(@CurrentUser() user: { id: string }, @Body() dto: AcceptOfferDto, @Ip() ip: string, @Headers('user-agent') ua?: string) {

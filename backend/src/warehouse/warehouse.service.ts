@@ -1,5 +1,5 @@
 import {
-  BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException,
+  BadRequestException, ConflictException, Injectable, NotFoundException,
 } from '@nestjs/common';
 import { Prisma, Role, StorageType, StockMovementType, WarehouseItemStatus, WarehouseZone } from '@prisma/client';
 import { randomBytes, randomInt } from 'crypto';

@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
-import { AgroNews, NewsCategory, Role } from '@prisma/client';
+import { AgroNews, Role } from '@prisma/client';
 import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
 import { PrismaService } from '../prisma/prisma.service';

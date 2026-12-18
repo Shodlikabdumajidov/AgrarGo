@@ -5,7 +5,7 @@ import { regionCenter } from '../trust/geo';
 import { AdjustStockDto, AnnounceIntakeDto, CreateHubDto, ListIntakesQuery, ReceiveIntakeDto, RejectIntakeDto, SetRetailDto, UpdateHubDto } from './dto/hub.dto';
 import { DockService } from './dock.service';
 import { addStock, adjustStock } from './hub-stock';
-import { generateMasterQr, osdSplit, packagingFee } from './osd';
+import { generateMasterQr, packagingFee } from './osd';
 
 export interface HubUser { id: string; role: Role; hubId?: string | null; farmer?: { id: string } | null }
 

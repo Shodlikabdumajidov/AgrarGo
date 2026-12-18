@@ -1,10 +1,11 @@
 /* ===== AgrarGo Standartlashtirilgan Sovutkich Ombori (120×64 m): interaktiv 3D maket =====
- * Three.js CDN'dan faqat maket ochilganda yuklanadi (sayt tezligiga ta'sir qilmaydi). 1 birlik = 2 m (bino 60×32 birlik).
+ * Three.js (vendor/three.module.min.js) faqat maket ochilganda yuklanadi (sayt tezligiga ta'sir qilmaydi). 1 birlik = 2 m (bino 60×32 birlik).
  * Zonalar: Qabul va Metrologik Nazorat · Sovutkichli Saqlash · Karantin · Jo'natish rampasi. Zona bosilsa kamera silliq yaqinlashadi, yon panelda rasmiy standart chiqadi.
  */
 (function () {
     'use strict';
-    var THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+    // Three.js r160 (MIT) o'zimizning serverdan beriladi (tashqi CDN va SRI'siz yuklash xavfi yo'q); faqat maket ochilganda import qilinadi
+    var THREE_URL = new URL('vendor/three.module.min.js', document.baseURI).href;
     var T = function (s) { var a = Array.prototype.slice.call(arguments, 1); var f = window.T; if (f) return f.apply(null, [s].concat(a)); return String(s); };
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
 
@@ -41,14 +42,16 @@
         var scene = new THREE.Scene(); scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 150, 300);
         var camera = new THREE.PerspectiveCamera(40, 1, 0.5, 500);
         var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        // Past quvvatli qurilma (<=4 yadro): soyasiz yengil rejim. DPR hamma joyda 1.5 bilan cheklanadi (lite'da 1).
+        var LITE = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LITE ? 1 : 1.5));
+        renderer.shadowMap.enabled = !LITE; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
         host.appendChild(renderer.domElement); renderer.domElement.style.touchAction = 'none';
         // Yorug'lik: yumshoq quyosh + atrof-muhit + osmon/yer gemisferasi
         scene.add(new THREE.AmbientLight(0xffffff, 0.35));
         scene.add(new THREE.HemisphereLight(0xeaf3ff, 0xcfc6b2, 0.75));
-        var sun = new THREE.DirectionalLight(0xfff3dc, 1.35); sun.position.set(38, 64, 34); sun.castShadow = true;
+        var sun = new THREE.DirectionalLight(0xfff3dc, 1.35); sun.position.set(38, 64, 34); sun.castShadow = !LITE;
         sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; sun.shadow.radius = 3;
         var sc = sun.shadow.camera; sc.left = -62; sc.right = 62; sc.top = 42; sc.bottom = -42; sc.near = 10; sc.far = 170; scene.add(sun);
 
@@ -265,6 +268,45 @@
 
         // ---------- Belgilar ----------
         label(T('QABUL'), "O'z DSt 8.003:2005", -22, 9.5, -1.5, 'reception'); label(T('SAQLASH'), '+2.0°C | RH 90%', -2, 10, -9, 'storage'); label(T('KARANTIN'), 'SanPIN / GOST 12.1.004', -2, 5, 12, 'quarantine'); label(T("JO'NATISH"), 'FIFO · Dock', 21, 7, 9.5, 'dispatch'); label(T('SIFAT LABORATORIYASI'), T('QC Lab'), 15.3, 6.2, -12.5, 'lab'); label('ADMIN', 'Office', 25.2, 6.2, -12.5, 'lab'); label(T("FIFO YO'NALISHI"), T('FIFO FLOW'), -4, 3, -3.6, 'dispatch');
+
+        // ---------- Statik meshlarni birlashtirish (draw call'ni kamaytirish) ----------
+        // Bir xil material + zona + soya bayrog'iga ega oddiy meshlar bitta BufferGeometry'ga yig'iladi (dunyo matritsasi geometriyaga yoziladi).
+        // Sahna statik (kadr faqat kamera o'zgarganda chiziladi), shuning uchun animatsiya buzilmaydi; zona bo'yicha tanlash (pick) saqlanadi.
+        (function mergeStatic() {
+            scene.updateMatrixWorld(true);
+            var groups = {}, order = [];
+            scene.traverse(function (o) {
+                if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || !o.geometry || !o.geometry.attributes.position) return;
+                var key = [o.material.uuid, o.userData.zone || '', o.castShadow ? 1 : 0, o.receiveShadow ? 1 : 0, o.renderOrder].join('|');
+                if (!groups[key]) { groups[key] = []; order.push(key); }
+                groups[key].push(o);
+            });
+            order.forEach(function (key) {
+                var list = groups[key]; if (list.length < 2) return;
+                var first = list[0], nv = 0, ni = 0, geos = list.map(function (m) {
+                    var g = m.geometry.clone(); g.applyMatrix4(m.matrixWorld);
+                    nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; return g;
+                });
+                var pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), vo = 0, io = 0;
+                geos.forEach(function (g) {
+                    var c = g.attributes.position.count; pos.set(g.attributes.position.array, vo * 3);
+                    if (g.attributes.normal) nor.set(g.attributes.normal.array, vo * 3);
+                    if (g.attributes.uv) uv.set(g.attributes.uv.array, vo * 2);
+                    if (g.index) { for (var k = 0; k < g.index.count; k++) idx[io + k] = g.index.array[k] + vo; io += g.index.count; }
+                    else { for (var j = 0; j < c; j++) idx[io + j] = vo + j; io += c; }
+                    vo += c; g.dispose();
+                });
+                var mg = new THREE.BufferGeometry();
+                mg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); mg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); mg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); mg.setIndex(new THREE.BufferAttribute(idx, 1));
+                var mesh = new THREE.Mesh(mg, first.material); mesh.castShadow = first.castShadow; mesh.receiveShadow = first.receiveShadow; mesh.renderOrder = first.renderOrder;
+                if (first.userData.zone) mesh.userData.zone = first.userData.zone;
+                list.forEach(function (m) {
+                    var ti = targets.indexOf(m); if (ti >= 0) targets.splice(ti, 1);
+                    if (m.parent) m.parent.remove(m); m.geometry.dispose();
+                });
+                scene.add(mesh); if (mesh.userData.zone) targets.push(mesh);
+            });
+        })();
 
         // kamera: orbit + tween
         var cam = { t: new THREE.Vector3(0, 1, 0), r: 76, phi: 0.98, th: -0.5 }, tw = null, dirty = true, raf = 0, dead = false;

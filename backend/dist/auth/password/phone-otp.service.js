@@ -51,7 +51,7 @@ let PhoneOtpService = class PhoneOtpService {
             otpLength: this.env.OTP_LENGTH,
         };
         const simulated = this.sms.name === 'simulated' || this.env.NODE_ENV !== 'production';
-        return simulated ? { ...generic, simulated: true, devCode: code } : generic;
+        return simulated && this.env.NODE_ENV !== 'production' ? { ...generic, simulated: true, devCode: code } : generic;
     }
     async verify(phone, code) {
         const expected = (0, otp_1.hashOtp)(this.env.JWT_SECRET, phone, code);

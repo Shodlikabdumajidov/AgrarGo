@@ -10,7 +10,7 @@ import { NotificationService } from '../telegram/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ListPaymentsQuery } from './dto/payment.dto';
 import { PricingService } from '../pricing/pricing.service';
-import { breakdownOf, paymentBreakdown } from '../pricing/pricing';
+import { paymentBreakdown } from '../pricing/pricing';
 import {
   Decision, PaymentActor, PolicyContext, payDecision, refundDecision, releaseDecision,
 } from './payment.policy';

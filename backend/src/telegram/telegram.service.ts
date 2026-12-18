@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { createHash, randomBytes } from 'crypto';
 import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
@@ -28,7 +28,6 @@ export type LinkResult =
 /** Foydalanuvchi akkauntini Telegram chat bilan bog'lash (bir martalik token orqali). */
 @Injectable()
 export class TelegramService {
-  private readonly logger = new Logger('Telegram');
 
   constructor(
     private readonly prisma: PrismaService,

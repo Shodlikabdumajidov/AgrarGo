@@ -31,7 +31,6 @@ let TelegramService = class TelegramService {
         this.prisma = prisma;
         this.env = env;
         this.api = api;
-        this.logger = new common_1.Logger('Telegram');
     }
     get enabled() {
         return !!this.api;

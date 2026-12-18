@@ -6,7 +6,7 @@ import { UPLOADS_DIR, detectImageExt } from '../profile/profile.service';
 import { BookingStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { PreHarvestError, preHarvestData } from '../pre-harvest/pre-harvest';
-import { MetrologyError, genPassportCode, metrologyData, passportView, DEFAULT_TEMP_C } from './metrology';
+import { MetrologyError, genPassportCode, metrologyData, passportView } from './metrology';
 import { CreateProductDto } from './dto/create-product.dto';
 import { ListProductsQuery } from './dto/list-products.query';
 import { UpdateProductDto } from './dto/update-product.dto';

@@ -44,4 +44,19 @@ describe("Ommaviy offerta aksepti va versiya nazorati (e2e)", () => {
     expect((await post(token)).status).toBe(201);
     expect(await t.prisma.offerAcceptance.count({ where: { userId: reg.body.user.id } })).toBe(2);
   });
+  it("POST /bookings: offerta qabul qilinmagan (eski versiya) market buyurtma bera olmaydi (403 OFFER_REQUIRED); qabul qilingach guard o'tkazadi", async () => {
+    const reg = await t.http().post('/auth/market/register').send({
+      phone: nextPhone(), password: PASSWORD, fullName: 'Sardor Menejer', companyName: 'Korzinka Market', region: 'Toshkent shahri', district: 'Chilonzor', address: 'Bunyodkor 12', acceptOffer: true,
+    });
+    expect(reg.status).toBe(201);
+    const token = reg.body.accessToken as string;
+    const book = () => t.http().post('/bookings').set('Authorization', `Bearer ${token}`).send({});
+    await t.prisma.user.update({ where: { id: reg.body.user.id }, data: { offerVersion: 'v0.9-old' } });
+    const blocked = await book();
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.code).toBe('OFFER_REQUIRED');
+    expect((await t.http().post('/offer/accept').set('Authorization', `Bearer ${token}`).send({ version: 'v1.0-2026', accept: true, context: 'ACTION' })).status).toBe(200);
+    const after = await book();
+    expect(after.status).not.toBe(403); // guard o'tdi (bo'sh tana DTO validatsiyasidan o'tmaydi: 400)
+  });
 });

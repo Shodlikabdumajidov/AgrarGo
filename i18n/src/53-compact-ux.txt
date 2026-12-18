@@ -16,7 +16,7 @@ O'lchov birliklari ‖ Единицы измерения ‖ Units of measuremen
 Brutto / Tara / Netto ‖ Брутто / Тара / Нетто ‖ Gross / Tare / Net
 Brutto {0} kg − Tara {1} kg = Netto {2} kg ‖ Брутто {0} кг − Тара {1} кг = Нетто {2} кг ‖ Gross {0} kg − Tare {1} kg = Net {2} kg
 Netto {0} kg ‖ Нетто {0} кг ‖ Net {0} kg
-Qiyoslangan (±0.5%) · O'z DSt 8.003:2005 ‖ Поверены (±0.5%) · O'z DSt 8.003:2005 ‖ Verified (±0.5%) · O'z DSt 8.003:2005
+Sertifikat raqami kiritilgan, reestrda tekshirilmagan (±0.5% hisoblanadi) · O'z DSt 8.003:2005 ‖ Номер сертификата указан, в реестре не проверен (учитывается ±0,5%) · O'z DSt 8.003:2005 ‖ Certificate number entered, not checked against a registry (±0.5% applied) · O'z DSt 8.003:2005
 Qiyoslanmagan (±2.0% zaxira) · O'z DSt 8.003:2005 ‖ Не поверены (запас ±2.0%) · O'z DSt 8.003:2005 ‖ Not verified (±2.0% margin) · O'z DSt 8.003:2005
 Yashik ijarasi ‖ Аренда ящиков ‖ Crate rental
 Yashik turi ‖ Тип ящика ‖ Crate type

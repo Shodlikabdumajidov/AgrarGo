@@ -19,7 +19,7 @@ export class BookingController {
   // --- Supermarket (MARKET) ---
   @Post()
   @ThrottleProfile('booking')
-  @UseGuards(SubscriptionGuard)
+  @UseGuards(SubscriptionGuard, OfferAcceptedGuard)
   @Roles(Role.MARKET)
   create(@CurrentUser() user: any, @Body() dto: CreateBookingDto) {
     return this.bookings.create(this.marketId(user), dto);

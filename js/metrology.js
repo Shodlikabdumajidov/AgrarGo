@@ -92,7 +92,7 @@
             var v = cert.value.trim();
             cb.hidden = !v;
             if (!v) { cb.textContent = ''; }
-            else if (CERT_RE.test(v)) { cb.className = 'mt-cert-badge mt-cert-ok'; cb.textContent = '✅ ' + T('Halol tarozi'); }
+            else if (CERT_RE.test(v)) { cb.className = 'mt-cert-badge mt-cert-ok'; cb.textContent = '📝 ' + T('Sertifikat raqami kiritilgan (tasdiqlash kutilmoqda)'); }
             else { cb.className = 'mt-cert-badge mt-cert-bad'; cb.textContent = T("Qiyoslash sertifikati raqami noto'g'ri (masalan: UZ-NIM-2026-4812)"); }
         }
         sel.addEventListener('change', paintNet); crates.addEventListener('input', paintNet); gross.addEventListener('input', paintNet); cert.addEventListener('input', paintCert);
@@ -133,7 +133,7 @@
         if (p.netWeightKg) chips.appendChild(chip('⚖️ ' + T('Sof vazn: {0} kg', fmt(Number(p.netWeightKg))), 'mt-chip-net'));
         if (p.packagingType && PACKAGING[p.packagingType] && p.packagingType !== 'BULK_NO_TARE' && p.crateCount) chips.appendChild(chip('📦 ' + T('{0} ta yashik', p.crateCount), 'mt-chip-crate'));
         else if (p.packagingType === 'BULK_NO_TARE') chips.appendChild(chip('📦 ' + T("Idishsiz / to'kma yuk"), 'mt-chip-crate'));
-        chips.appendChild(p.isMetrologicallyVerified ? chip('✅ ' + T('Halol tarozi'), 'mt-chip-ok') : chip('⚠️ ' + T('Tarozi tekshirilmagan'), 'mt-chip-warn'));
+        chips.appendChild(p.isMetrologicallyVerified ? chip('📝 ' + T('Sertifikat raqami kiritilgan (tasdiqlash kutilmoqda)'), 'mt-chip-ok') : chip('⚠️ ' + T('Tarozi tekshirilmagan'), 'mt-chip-warn'));
         box.appendChild(chips);
         var btn = el('button', 'mt-qr-btn'); btn.type = 'button'; btn.setAttribute('data-mt', 'qr'); btn.appendChild(el('span', '', '▦ ' + T("QR-Markirovka Pasportini ko'rish"))); btn.appendChild(newPill(true));
         btn.addEventListener('click', function (e) { e.stopPropagation(); (opts.onPassport || openPassport)(p); }); box.appendChild(btn);
@@ -157,7 +157,7 @@
         if (false) row('Netto / Brutto', d.netWeightKg ? T('Netto {0} kg / Brutto {1} kg', fmt(Number(d.netWeightKg)), d.grossWeightKg ? fmt(Number(d.grossWeightKg)) : '—') : T('Miqdor: {0} kg', fmt(Number(d.quantityKg))));
         row('Qadoq standarti', d.packaging ? T(PACKAGING[d.packagingType] ? PACKAGING[d.packagingType].short : d.packaging.label) + ' · ' + d.packaging.standard + (d.crateCount ? ' · ' + T('{0} ta', d.crateCount) : '') : null);
         row('Saqlash harorati', d.recommendedTempC);
-        row('Tarozi', d.isMetrologicallyVerified ? T("Qiyoslangan (±0.5%) · O'z DSt 8.003:2005") + (d.scaleCertNumber ? ' · ' + d.scaleCertNumber : '') : T("Qiyoslanmagan (±2.0% zaxira) · O'z DSt 8.003:2005"));
+        row('Tarozi', d.isMetrologicallyVerified ? T("Sertifikat raqami kiritilgan, reestrda tekshirilmagan (±0.5% hisoblanadi) · O'z DSt 8.003:2005") + (d.scaleCertNumber ? ' · ' + d.scaleCertNumber : '') : T("Qiyoslanmagan (±2.0% zaxira) · O'z DSt 8.003:2005"));
         row('Pasport kodi', d.passportCode); body.appendChild(tbl);
         var qr = el('div', 'mt-qr'); qr.setAttribute('data-mt', 'qr-img'); try { qr.innerHTML = window.QRCode ? window.QRCode.svg(url, { label: 'QR ' + d.passportCode, fg: '#111827', bg: '#ffffff', quiet: 3 }) : ''; } catch (e) { qr.textContent = d.passportCode || ''; }
         var cap = el('div', 'mt-qr-cap', d.passportCode || ''); qr.appendChild(cap); body.appendChild(qr); wrap.appendChild(body);

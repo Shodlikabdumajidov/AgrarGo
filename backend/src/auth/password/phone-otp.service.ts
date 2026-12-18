@@ -42,9 +42,10 @@ export class PhoneOtpService {
       resendAfterSeconds: this.env.OTP_RESEND_COOLDOWN_SECONDS,
       otpLength: this.env.OTP_LENGTH,
     };
-    // Simulyatsiya (haqiqiy SMS provayder yo'q) yoki development: kod javobda qaytariladi, interfeysda toast/modalda ko'rsatiladi
+    // Kod javobda FAQAT production bo'lmaganda qaytadi (development/test). Production'da SMS_ALLOW_SIMULATION yoqilgan bo'lsa ham hech qachon:
+    // aks holda har kim kodni javobdan o'qib, telefon tasdig'ini aylanib o'tardi.
     const simulated = this.sms.name === 'simulated' || this.env.NODE_ENV !== 'production';
-    return simulated ? { ...generic, simulated: true, devCode: code } : generic;
+    return simulated && this.env.NODE_ENV !== 'production' ? { ...generic, simulated: true, devCode: code } : generic;
   }
 
   /** Kodni tasdiqlaydi va bir martalik otpToken beradi (ro'yxatdan o'tish so'roviga qo'shiladi) */

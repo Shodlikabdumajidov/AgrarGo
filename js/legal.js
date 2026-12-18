@@ -22,20 +22,20 @@
             "Xaridor (Market / Ulgurji savdogar) — mahsulotni platforma orqali xarid qiluvchi foydalanuvchi.",
             "Haydovchi / Logistika ijrochisi — yukni tashishni amalga oshiruvchi foydalanuvchi.",
             "Hududiy Agent — platforma nomidan hududda mahsulotni qabul qilish, tekshirish va hujjatlashtirishda ishtirok etuvchi vakil.",
-            "Escrow hisob — xaridor to'lagan mablag'ni bitim shartlari bajarilguncha xavfsiz saqlab turuvchi hisob.",
+            "Escrow hisob — xaridor to'lagan mablag'ni bitim shartlari bajarilguncha ushlab turish uchun mo'ljallangan hisob (hozircha sinov/demo rejimida simulyatsiya qilinadi).",
             "Pre-Harvest (Forvard buyurtma) — hosil yig'ilishidan oldin kelishilgan narxda avans to'lab mahsulotni oldindan bron qilish.",
             "Tara ijarasi — standart yashik va poddonlarni garov (depozit) evaziga vaqtincha ijaraga olish xizmati.",
             "QR-Markirovka Pasporti — partiyaning Brutto/Tara/Netto vazni, navi va tarozi ma'lumotlarini o'z ichiga olgan QR-kodli elektron pasport."] },
         { id: 'subject', title: '3. Platforma xizmatlari predmeti', p: [
-            "AgrarGo qishloq xo'jaligi mahsulotlarini ishlab chiqaruvchi va xaridor o'rtasida vositachilarsiz elektron savdo, yuk tashish logistikasi, standartlashtirilgan qadoq (tara) ijarasi va xavfsiz to'lov (Escrow) infratuzilmasini taqdim etadi."] },
+            "AgrarGo qishloq xo'jaligi mahsulotlarini ishlab chiqaruvchi va xaridor o'rtasida vositachilarsiz elektron savdo, yuk tashish logistikasi, standartlashtirilgan qadoq (tara) ijarasi va to'lov (Escrow) hisob-kitobi xizmatlarini taqdim etadi. Hozirgi sinov/demo rejimida to'lovlar va Escrow hisob-kitobi simulyatsiya qilinadi."] },
         { id: 'metrology', title: '4. Standartlashtirish, metrologiya va sifat talablari', p: [
             "Platformada barcha o'lchovlar faqat Xalqaro birliklar tizimi (kg, tonna, mm — GOST 8.417) asosida yuritiladi.",
             "Sotuvchi mahsulotning Brutto va Netto vazni, navdorligi (Oliy, 1-nav, 2-nav) hamda tarozi qiyoslash ma'lumotlari (O'z DSt 8.003:2005) to'g'riligi uchun javobgardir."] },
         { id: 'payments', title: "5. To'lovlar va Escrow (xavfsiz bitim) tartibi", p: [
-            "Xaridor to'lagan mablag' mahsulot kelishilgan sifat va vaznda yetkazib berilgunga qadar Escrow tizimida saqlanadi.",
+            "Sinov/demo rejimida to'lovlar va Escrow hisob-kitobi simulyatsiya qilinadi: haqiqiy pul mablag'lari ko'chirilmaydi va haqiqiy to'lov provayderi ulanmagan. Haqiqiy to'lov provayderi ulangach, xaridor to'lagan mablag' mahsulot kelishilgan sifat va vaznda yetkazib berilgunga qadar Escrow hisobida saqlanadi.",
             "Pre-Harvest (oldindan bron qilish): xaridor kelishilgan summaning 10%–30% miqdorida avans kiritadi, qoldiq summa yuk ortilganda to'lanadi. Fors-major holatlaridan tashqari sotuvchi aybi bilan mahsulot yetkazilmasa, avans xaridorga 100% qaytariladi."] },
         { id: 'tare', title: "6. Tara (yashik va poddon) ijarasi qoidalari (GOST 17812-72 / GOST 21133-87)", p: [
-            "Ijaraga olingan standart tara uchun garov (depozit) Escrow'da muzlatiladi. Tara butun holatda qaytarilganda yoki qabul qiluvchi tomon (Market) balansiga o'tkazilganda garov summasi 100% qaytariladi; shikastlanganda yoki yo'qotilganda zarar garov hisobidan qoplanadi."] },
+            "Ijaraga olingan standart tara uchun garov (depozit) ijara davomida muzlatiladi (sinov rejimida simulyatsiya qilinadi). Tara butun holatda qaytarilganda garov summasi 100% qaytariladi. Tara shikastlangan yoki yo'qolgan deb belgilansa, garov summasi to'liq ushlab qolinadi va tara provayderiga o'tadi; zarar miqdoriga qarab qisman hisob-kitob qilish hozircha mavjud emas."] },
         { id: 'duties', title: "7. Tomonlarning huquq, majburiyatlari va javobgarligi", list: true, p: [
             "Foydalanuvchi platformaga kiritgan ma'lumotlarning (mahsulot, vazn, nav, hujjatlar, manzil) haqqoniyligi uchun javobgardir.",
             "Tomonlar yukni kelishilgan muddatda ortish, tashish va qabul qilish majburiyatini oladilar.",
@@ -211,7 +211,7 @@
     function showBanner() {
         hideBanner();
         banner = el('div', 'lg-ck'); banner.setAttribute('role', 'region'); banner.setAttribute('aria-label', 'Cookie');
-        banner.appendChild(el('p', 'lg-ck-t', tr("🍪 Biz sayt barqaror ishlashi, savat va til sozlamalaringizni saqlash hamda xizmat sifatini yaxshilash uchun Cookie fayllaridan foydalanamiz («Shaxsga doir ma'lumotlar to'g'risida»gi Qonun, O'RQ-547).")));
+        banner.appendChild(el('p', 'lg-ck-t', tr("🍪 Sayt ishlashi uchun zarur ma'lumotlar (kirish tokeni, til, savat) brauzeringizda saqlanadi, roziligingiz bilan esa tanlagan hududingiz ham eslab qolinadi. Hozircha analitika skripti ishlatilmaydi («Shaxsga doir ma'lumotlar to'g'risida»gi Qonun, O'RQ-547).")));
         var row = el('div', 'lg-ck-r');
         var all = el('button', 'lg-btn lg-btn-primary', tr('Barchasini qabul qilish')); all.type = 'button';
         all.onclick = function () { writeConsent({ analytics: true, functional: true }); hideBanner(); };
@@ -236,9 +236,9 @@
             }
             return r;
         }
-        body.appendChild(row('Zaruriy Cookie fayllar', "Avtorizatsiya tokeni, til (uz/ru/en), savat va xavfsizlik uchun. Doim yoqilgan, o'chirib bo'lmaydi.", null));
-        body.appendChild(row('Tahliliy (Analytics) Cookie fayllar', 'Sahifalar tezligi va xatolarni aniqlash uchun.', 'analytics'));
-        body.appendChild(row('Funksional va afzallik Cookie fayllari', 'Oxirgi tanlangan hudud, filtrlar va qadoq turini eslab qolish uchun.', 'functional'));
+        body.appendChild(row('Zaruriy Cookie fayllar', "Avtorizatsiya tokeni, til (uz/ru/en), savat va xavfsizlik uchun. Doim yoqilgan, o'chirib bo'lmaydi. Eslatma: sahifa ko'rinishi uchun uslub, shrift va ikonkalar uchinchi tomon CDN serverlaridan yuklanadi.", null));
+        body.appendChild(row('Tahliliy (Analytics) Cookie fayllar', "Hozircha analitika skripti ulanmagan, shuning uchun bu tanlov hech qanday ma'lumot yig'maydi. Kelajakda ulansa, faqat roziligingiz bilan ishlaydi.", 'analytics'));
+        body.appendChild(row('Funksional va afzallik Cookie fayllari', 'Faqat oxirgi tanlangan hududni eslab qolish uchun (brauzeringizda saqlanadi).', 'functional'));
         var foot = el('div', 'lg-foot lg-foot-row');
         var all = el('button', 'lg-btn', tr('Barchasini qabul qilish')); all.type = 'button';
         all.onclick = function () { writeConsent({ analytics: true, functional: true }); done(); };
