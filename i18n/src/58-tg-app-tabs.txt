@@ -18,3 +18,21 @@ Telegramni ulash ‖ Привязать Telegram ‖ Link Telegram
 Offerta qabul qilingan ‖ Оферта принята ‖ Offer accepted
 Offerta qabul qilinmagan ‖ Оферта не принята ‖ Offer not accepted
 Offertani qabul qilish ‖ Принять оферту ‖ Accept the offer
+# --- mobil Dock ---
+Asosiy ‖ Главная ‖ Home
+E'lonlar ‖ Объявления ‖ Listings
+Zakazlar ‖ Заказы ‖ Orders
+Do'kon ‖ Магазин ‖ Shop
+Yana ‖ Ещё ‖ More
+Yo'lim ‖ Мой путь ‖ My route
+Moliya ‖ Финансы ‖ Finance
+Profil ‖ Профиль ‖ Profile
+Yangiliklar ‖ Новости ‖ News
+Tara ‖ Тара ‖ Tare
+Agent ‖ Агент ‖ Agent
+Bozor ‖ Рынок ‖ Market
+Zonalar ‖ Зоны ‖ Zones
+Kameralar ‖ Камеры ‖ Chambers
+Panel ‖ Панель ‖ Panel
+Foydalanuvchi ‖ Пользователь ‖ User
+Boshqa bo'limlar ‖ Другие разделы ‖ Other sections

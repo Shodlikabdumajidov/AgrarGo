@@ -1,7 +1,7 @@
 /* ===== AgrarGo Telegram Mini App: Soft Claymorphism, mobile-first (360–430px) ===== */
 :root { --bg: #F7F5EE; --card: #FBF9F6; --ink: #2D3436; --muted: #636E72; --green: #0B7A0A; --sage: #16DD11; --gold: #D9A425; --gold-ink: #7C532C; --line: #e7e1d3;
     --out: 8px 8px 16px #e2dcd0, -8px -8px 16px #ffffff; --out-sm: 5px 5px 10px #e2dcd0, -5px -5px 10px #ffffff; --in: inset 4px 4px 8px #e2dcd0, inset -4px -4px 8px #ffffff;
-    --tabs-h: 64px; --safe-b: env(safe-area-inset-bottom, 0px); --r: 1.25rem; }
+    --tabs-h: 78px; --safe-b: env(safe-area-inset-bottom, 0px); --r: 1.25rem; }
 html { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; --bg: #0f172a; --card: #1b2433; --ink: #f1f5f9; --muted: #94a3b8; --green: #16DD11; --sage: #16DD11; --gold: #fbbf24; --gold-ink: #fcd34d; --line: rgba(255,255,255,.1);
     --out: 0 14px 30px -18px rgba(0,0,0,.7); --out-sm: 0 8px 18px -12px rgba(0,0,0,.7); --in: inset 0 0 0 1px rgba(255,255,255,.08); }
@@ -27,12 +27,14 @@ html[data-theme="dark"] .tg-who { color: var(--green); border-color: var(--line)
 .tg-sub { color: var(--muted); font-size: .82rem; font-weight: 500; margin: -.5rem 0 .8rem; }
 
 /* Pastki navigatsiya */
-.tg-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .15rem; padding: .4rem .5rem calc(.4rem + var(--safe-b)); background: var(--bg); box-shadow: 0 -8px 18px -14px #cfc8b8; }
+.tg-tabs { position: fixed; left: 10px; right: 10px; bottom: calc(8px + var(--safe-b)); z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 6px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 28px -12px rgba(120,110,90,.45), 0 2px 6px rgba(120,110,90,.12); }
+.tg-tabs::before { content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5); border-radius: 18px; background: rgba(22,221,17,.17); box-shadow: inset 0 0 0 1px rgba(11,122,10,.18); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .32s cubic-bezier(.34,1.3,.5,1); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .tg-tabs::before { transition: none; } }
 .tg-tabs[hidden] { display: none; }
-.tg-tab { min-height: 52px; border: 0; border-radius: 1rem; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .64rem; font-weight: 700; color: var(--muted); padding: .2rem 0; min-width: 0; }
+.tg-tab { position: relative; z-index: 1; min-height: 52px; border: 0; border-radius: 18px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .64rem; font-weight: 700; color: var(--muted); padding: .2rem 0; min-width: 0; }
 .tg-tab svg { width: 22px; height: 22px; }
 .tg-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 .1rem; }
-.tg-tab[aria-selected="true"] { color: var(--green); background: var(--card); box-shadow: var(--in); }
+.tg-tab[aria-selected="true"] { color: var(--green); background: transparent; }
 
 /* Kartochkalar, tugmalar, maydonlar */
 .tg-card { background: var(--card); border-radius: var(--r); box-shadow: var(--out); padding: 1rem; margin-bottom: .9rem; border: 1px solid rgba(255,255,255,.8); min-width: 0; }

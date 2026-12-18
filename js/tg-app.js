@@ -178,6 +178,7 @@
         S.tab = tab; sessionStorage.setItem('tg_tab', tab);
         S.backStack.length = 0; syncBack(); stopMaps(); Main.clear(); $('tg-sheet').hidden = true;
         document.querySelectorAll('.tg-tab').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
+        (function () { var nav = document.getElementById('tg-tabs'); if (nav) nav.style.setProperty('--i', String(Math.max(0, TABS.findIndex(function (t) { return t[0] === tab; })))); })();
         var v = $('tg-view'); v.replaceChildren(el('div', 'tg-skel'), el('div', 'tg-skel'));
         window.scrollTo(0, 0);
         ({ market: renderMarket, add: renderAdd, orders: renderOrders, logistics: renderLoads, me: renderMe })[tab]();

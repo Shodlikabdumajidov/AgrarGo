@@ -22,7 +22,8 @@
 @media (max-width: 1023px) {
     .dash-shell { flex-direction: column; gap: 0; padding: 0 1rem; }
     .dash-main { padding: 1rem 0 calc(5.4rem + env(safe-area-inset-bottom, 0px)); }
-    .dash-side { position: fixed; left: 0; right: 0; bottom: 0; z-index: 48; flex-direction: row; gap: .1rem; align-items: stretch; padding: .3rem .4rem calc(.3rem + env(safe-area-inset-bottom, 0px)); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; background: rgba(2,6,23,.98); border-top: 1px solid rgba(255,255,255,.14); box-shadow: 0 -8px 24px -12px rgba(0,0,0,.7); transform: translateZ(0); scrollbar-width: none; }
+    .dash-side { display: none !important; }
+    .dash-side-old { position: fixed; left: 0; right: 0; bottom: 0; z-index: 48; flex-direction: row; gap: .1rem; align-items: stretch; padding: .3rem .4rem calc(.3rem + env(safe-area-inset-bottom, 0px)); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; background: rgba(2,6,23,.98); border-top: 1px solid rgba(255,255,255,.14); box-shadow: 0 -8px 24px -12px rgba(0,0,0,.7); transform: translateZ(0); scrollbar-width: none; }
     .dash-side::-webkit-scrollbar { display: none; }
     .dash-side .dash-tab { position: relative; flex-direction: column; justify-content: center; gap: .18rem; flex: 1 0 4.4rem; min-width: 4.4rem; max-width: 6rem; min-height: 3.5rem; padding: .3rem .2rem; border: 0 !important; border-radius: .85rem; font-size: .62rem; line-height: 1.1; text-align: center; white-space: normal; scroll-snap-align: center; color: #94a3b8; }
     .dash-side .dash-tab > i { width: auto !important; font-size: 1.15rem; margin: 0; }
@@ -75,3 +76,52 @@ html.perf-lite .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image
 html.perf-lite [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
 html.perf-lite .logo-3d { will-change: auto; }
 html.perf-lite #sidebar-overlay, html.perf-lite [class*="backdrop-blur"] { background-color: rgba(0,0,0,.82); }
+
+/* ===== Mobil Dock (Magnetic Dock + Segmented bar): 5 qisqa tab, sirpanuvchi yashil kapsula ===== */
+.dash-dock { display: none; }
+@media (max-width: 1023px) {
+    .dash-dock { display: block; position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 48; padding: 6px; border-radius: 24px; background: rgba(15,23,42,.96); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 12px 28px -10px rgba(0,0,0,.65); }
+    .dock-in { position: relative; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+    .dock-pill { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / var(--n, 5)); border-radius: 18px; background: rgba(22,221,17,.18); box-shadow: inset 0 0 0 1px rgba(22,221,17,.28); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .32s cubic-bezier(.34,1.3,.5,1); pointer-events: none; }
+    .dock-in.dock-none .dock-pill { opacity: 0; }
+    .dock-in .dock-btn { position: relative; z-index: 1; min-height: 52px; min-width: 44px; padding: .25rem 0; border: 0; background: transparent; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #94a3b8; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .dock-btn > i { font-size: 1.15rem; line-height: 1; transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+    .dock-lbl { max-width: 100%; padding: 0 .1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .66rem; line-height: 1.1; }
+    .dock-in .dock-btn.active { color: #4ade80; }
+    .dock-btn.active > i { transform: translateY(-1px) scale(1.12); }
+    .dock-btn:focus-visible { outline: 2px solid #16DD11; outline-offset: -2px; }
+    .dock-badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 1rem; height: 1rem; padding: 0 .25rem; border-radius: 9999px; background: #fbbf24; color: #1f2937; font-size: .6rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .dock-badge.hidden { display: none; }
+    .dash-main { padding-bottom: calc(6.4rem + env(safe-area-inset-bottom, 0px)) !important; }
+    html.dash-open .toast-stack, html.dash-open .oq-pill { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)); }
+    html[data-theme="light"] .dash-dock { background: #FBF9F6; border-color: #e7e1d3; box-shadow: 0 12px 28px -12px rgba(120,110,90,.5), 0 2px 6px rgba(120,110,90,.12); }
+    html[data-theme="light"] .dock-btn { color: #636E72; }
+    html[data-theme="light"] .dock-btn.active { color: #0B7A0A; }
+    html[data-theme="light"] .dock-pill { background: rgba(22,221,17,.17); box-shadow: inset 0 0 0 1px rgba(11,122,10,.2); }
+    /* Reyting belgisi sarlavhada siqilmasin */
+    .my-rating-chip { flex: 0 0 auto; white-space: nowrap; min-height: 36px; padding: .3rem .65rem; }
+    .my-rating-chip b { white-space: nowrap; }
+    #dash-user-chip { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+}
+@media (max-width: 400px) { #dash-user-chip { max-width: 5.2rem; } }
+@media (prefers-reduced-motion: reduce) { .dock-pill, .dock-btn > i { transition: none !important; } }
+
+/* «Yana» bottom-sheet */
+.dock-sheet { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; }
+.dock-sheet-bg { position: absolute; inset: 0; background: rgba(15,23,42,.45); animation: dsfade .2s ease; }
+.dock-sheet-panel { position: relative; width: 100%; max-height: 78vh; overflow-y: auto; padding: .6rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); border-radius: 26px 26px 0 0; background: #111c2e; color: #e2e8f0; box-shadow: 0 -16px 40px -12px rgba(0,0,0,.6); animation: dsup .3s cubic-bezier(.16,1,.3,1); }
+.dock-sheet-grip { width: 42px; height: 5px; border-radius: 9999px; background: rgba(148,163,184,.4); margin: 0 auto .7rem; }
+.dock-sheet-title { font-weight: 900; font-size: 1rem; margin-bottom: .7rem; }
+.dock-sheet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.dock-sheet-item { display: flex; align-items: center; gap: .6rem; min-height: 52px; padding: .5rem .7rem; border-radius: 18px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: inherit; text-align: left; font-weight: 700; font-size: .82rem; line-height: 1.2; cursor: pointer; }
+.dock-sheet-item.active { background: rgba(22,221,17,.16); border-color: rgba(22,221,17,.4); }
+.dock-sheet-ic { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(22,221,17,.14); color: #4ade80; }
+.dock-sheet-tx { min-width: 0; overflow-wrap: anywhere; }
+html[data-theme="light"] .dock-sheet-panel { background: #FBF9F6; color: #2D3436; box-shadow: 0 -16px 40px -14px rgba(120,110,90,.55); }
+html[data-theme="light"] .dock-sheet-item { background: #fff; border-color: #e7e1d3; }
+html[data-theme="light"] .dock-sheet-item.active { background: rgba(22,221,17,.17); border-color: rgba(11,122,10,.35); }
+html[data-theme="light"] .dock-sheet-ic { color: #0B7A0A; }
+@keyframes dsup { from { transform: translateY(100%); } }
+@keyframes dsfade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dock-sheet-panel, .dock-sheet-bg { animation: none; } }
+@media (min-width: 1024px) { .dock-sheet { display: none; } }
