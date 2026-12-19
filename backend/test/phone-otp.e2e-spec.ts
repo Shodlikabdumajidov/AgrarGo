@@ -11,14 +11,14 @@ describe('SMS OTP: ro\'yxatdan o\'tish va parolni tiklash (send-otp / verify-otp
   const consumer = (phone: string, extra: Record<string, unknown> = {}) =>
     t.http().post('/auth/consumer/register').send({ phone, password: PASSWORD, fullName: 'Dilnoza Xaridor', region: 'Samarqand', district: 'Siyob', ...extra });
   const cooldown = () => new Promise((r) => setTimeout(r, 5300)); // testlarda qayta yuborish kutishi 5 s
-  const wrong = (code: string) => String((Number(code) + 1) % 10000).padStart(4, '0');
+  const wrong = (code: string) => String((Number(code) + 1) % 1000000).padStart(6, '0');
 
-  it("send-otp (REGISTER): 4 xonali kod, simulyatsiya rejimida devCode qaytadi; band raqam 409; noto'g'ri purpose/raqam 400", async () => {
+  it("send-otp (REGISTER): 6 xonali kod, simulyatsiya rejimida devCode qaytadi; band raqam 409; noto'g'ri purpose/raqam 400", async () => {
     const phone = nextPhone();
     const res = await send(phone);
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ otpLength: 4, simulated: true, resendAfterSeconds: expect.any(Number) });
-    expect(res.body.devCode).toMatch(/^\d{4}$/);
+    expect(res.body).toMatchObject({ otpLength: 6, simulated: true, resendAfterSeconds: expect.any(Number) });
+    expect(res.body.devCode).toMatch(/^\d{6}$/);
     const row = await t.prisma.phoneVerification.findFirstOrThrow({ where: { phone } });
     expect(row.codeHash).not.toContain(res.body.devCode); // kod ochiq saqlanmaydi
     await cooldown();
@@ -84,8 +84,8 @@ describe('SMS OTP: ro\'yxatdan o\'tish va parolni tiklash (send-otp / verify-otp
     await cooldown();
     const sent = await send(acc.phone, 'RESET');
     expect(sent.status).toBe(200);
-    expect(sent.body.devCode).toMatch(/^\d{4}$/);
-    expect(sent.body.otpLength).toBe(4);
+    expect(sent.body.devCode).toMatch(/^\d{6}$/);
+    expect(sent.body.otpLength).toBe(6);
     const unknown = await send(nextPhone(), 'RESET');
     expect(unknown.status).toBe(200);
     expect(unknown.body.devCode).toBeUndefined();

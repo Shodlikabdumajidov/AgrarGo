@@ -27,12 +27,20 @@ enum AdminRole {
 }
 
 model User {
-  id                         String    @id @default(uuid())
-  phone                      String    @unique
-  email                      String?   @unique
+  // Ommaviy offerta aksepti (joriy holat); tarix — OfferAcceptance jadvalida
+  offerAccepted              Boolean           @default(false)
+  offerVersion               String?
+  offerAcceptedAt            DateTime?
+  offerAcceptedIp            String?
+  offerAcceptances           OfferAcceptance[]
+  tareRented                 TareRental[]      @relation("TareRenter")
+  tareProvided               TareRental[]      @relation("TareProvider")
+  id                         String            @id @default(uuid())
+  phone                      String            @unique
+  email                      String?           @unique
   passwordHash               String
-  role                       Role      @default(FARMER)
-  adminRole                  AdminRole @default(USER)
+  role                       Role              @default(FARMER)
+  adminRole                  AdminRole         @default(USER)
   fullName                   String
   avatarUrl                  String?
   // Fermer va market uchun shaxsiy orqa fon muqovasi (cover banner), /uploads/covers/... yo'li
@@ -42,29 +50,44 @@ model User {
   trialEndsAt                DateTime?
   subscriptionEndsAt         DateTime?
   // Shaxsni tasdiqlash (KYC): haydovchida hujjatlar+Face ID, fermer/marketda administrator tasdig'i
-  isVerified                 Boolean   @default(false)
+  isVerified                 Boolean           @default(false)
   verifiedAt                 DateTime?
-  kycStatus                  KycStatus @default(NONE)
+  kycStatus                  KycStatus         @default(NONE)
   kycRejectReason            String?
   // Parol o'zgarganda/tiklanganda oshiriladi: eski JWT tokenlar darhol yaroqsiz bo'ladi
-  tokenVersion               Int       @default(0)
-  isActive                   Boolean   @default(true)
+  tokenVersion               Int               @default(0)
+  isActive                   Boolean           @default(true)
   // Qizil yulduzcha (penalty) reyting: asosli shikoyatlar uchun 0.5 / 1 ball; 5.0 ga yetsa akkaunt avtomatik BANNED (isActive=false, bannedAt)
-  penaltyPoints              Float     @default(0)
+  penaltyPoints              Float             @default(0)
   // Oylik reyting g'olibiga berilgan bepul PRO obuna tugaydigan sana
   proUntil                   DateTime?
   bannedAt                   DateTime?
   banReason                  String?
   // Telegram bot: chat ID (bitta chat — bitta akkaunt) va bog'lash uchun vaqtinchalik bir martalik token.
   // Tokenning faqat SHA-256 xeshi saqlanadi; ochiq ko'rinishi faqat foydalanuvchiga (havolada) beriladi.
-  telegramChatId             String?   @unique
-  telegramAuthToken          String?   @unique
+  telegramChatId             String?           @unique
+  telegramAuthToken          String?           @unique
   telegramAuthTokenExpiresAt DateTime?
   telegramLinkedAt           DateTime?
   // Ommaviy Telegram username (@ siz): mijozlar to'g'ridan-to'g'ri yozishi uchun; ixtiyoriy
   telegramUsername           String?
-  createdAt                  DateTime  @default(now())
-  updatedAt                  DateTime  @updatedAt
+  /// Interfeys / bildirishnoma tili (uz | ru | en): Telegram xabarlari shu tilda yuboriladi
+  language                   String            @default("uz")
+  // Hududiy Agent (Proxy-Listing): faqat admin tasdiqlagan agent ko'p dehqon nomidan e'lon joylay oladi
+  isVerifiedAgent            Boolean           @default(false)
+  agentRegion                String?
+  // Agentlik komissiyasi ulushi (0.005 – 0.05): fermerga tegishli mahsulot summasidan ushlanadi
+  agentCommissionRate        Decimal           @default(0.02) @db.Decimal(6, 4)
+  agentVerifiedAt            DateTime?
+  // Agentning platformadagi balansi (yig'ilgan komissiya)
+  agentBalance               Decimal           @default(0) @db.Decimal(20, 2)
+  createdAt                  DateTime          @default(now())
+  updatedAt                  DateTime          @updatedAt
+
+  managedFarmers    ManagedFarmer[]
+  agentApplications AgentApplication[] @relation("AgentApplicant")
+  agentEarnings     AgentEarning[]
+  agentProducts     Product[]          @relation("AgentProducts")
 
   farmer Farmer?
   driver Driver?
@@ -121,24 +144,25 @@ model Driver {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   vehicleType     String
-  plateNumber     String           @unique
-  capacityKg      Decimal          @db.Decimal(12, 2)
+  plateNumber     String             @unique
+  capacityKg      Decimal            @db.Decimal(12, 2)
   region          String
   licenseNumber   String?
   shipments       Shipment[]
   bids            ShipmentBid[]
   locationLogs    LocationLog[]
+  trackings       ShipmentTracking[]
   warehouseOrders WarehouseOrder[]
   posts           DriverPost[]
   // Shahar ichi kuryeri rejimi: yoqilgan bo'lsa shu Hub'ning chakana buyurtmalarini yetkazadi
   // Oylik reyting: shu oyda yetkazilgan yuklar bo'yicha bosib o'tilgan masofa (km); oy yakunida 0 ga qaytariladi
-  monthlyKm       Float            @default(0)
-  courierMode     Boolean          @default(false)
+  monthlyKm       Float              @default(0)
+  courierMode     Boolean            @default(false)
   courierHubId    String?
-  courierHub      Hub?             @relation("HubCouriers", fields: [courierHubId], references: [id], onDelete: SetNull)
+  courierHub      Hub?               @relation("HubCouriers", fields: [courierHubId], references: [id], onDelete: SetNull)
   localOrders     LocalOrder[]
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
   ebols           EBolContract[]
 }
 
@@ -204,6 +228,8 @@ model Booking {
   urgent        Boolean       @default(false) // shoshilinch bron
   deliveryPayer DeliveryPayer @default(BUYER)
   priceOffer    PriceOffer?
+  // Raqamli yuk yorlig'i (QR-pasport) kodi: har bir buyurtma uchun unikal
+  passportCode  String?       @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -239,16 +265,21 @@ model Product {
   farmerId String
   farmer   Farmer @relation(fields: [farmerId], references: [id], onDelete: Cascade)
 
-  name          String
-  category      String
-  quantityKg    Decimal       @db.Decimal(12, 2)
-  pricePerKg    Decimal       @db.Decimal(12, 2)
-  harvestDate   DateTime?
-  description   String?
-  status        ProductStatus @default(ACTIVE)
+  name                String
+  category            String
+  quantityKg          Decimal       @db.Decimal(12, 2)
+  pricePerKg          Decimal       @db.Decimal(12, 2)
+  harvestDate         DateTime?
+  description         String?
+  status              ProductStatus @default(ACTIVE)
+  // Pre-Harvest (forvard shartnoma): hosil pishmasdan oldin bron; narx qotiriladi, bron paytida faqat avans escrow'ga o'tadi
+  isPreHarvest        Boolean       @default(false)
+  expectedHarvestDate DateTime?
+  advancePercent      Int?
+  lockedPricePerKg    Decimal?      @db.Decimal(12, 2)
   // E'lon rasmlari (1-5 ta, /uploads/products/...) va yetkazib berish kimning hisobidan ekanligi (Incoterms)
-  photos        String[]
-  deliveryPayer DeliveryPayer @default(BUYER)
+  photos              String[]
+  deliveryPayer       DeliveryPayer @default(BUYER)
 
   bookings    Booking[]
   priceOffers PriceOffer[]
@@ -263,9 +294,34 @@ model Product {
   hubIntakes       HubIntake[]
   localOrders      LocalOrder[]
 
+  // Proxy-Listing: e'lonni hududiy agent kiritgan bo'lsa (farmerId = agentning o'z fermer profili), haqiqiy egasi — ManagedFarmer
+  createdByAgentId    String?
+  createdByAgent      User?          @relation("AgentProducts", fields: [createdByAgentId], references: [id], onDelete: SetNull)
+  managedFarmerId     String?
+  managedFarmer       ManagedFarmer? @relation(fields: [managedFarmerId], references: [id], onDelete: SetNull)
+  // E'lon joylangan paytdagi komissiya ulushi (keyin admin o'zgartirsa ham shu e'lon uchun saqlanadi)
+  agentCommissionRate Decimal?       @db.Decimal(6, 4)
+
+  // Raqamli Metrologiya va Standartlashtirish Pasporti (GOST 8.417 / 17812-72 / 21133-87, O'z DSt 8.003:2005)
+  qualityGrade             StdQualityGrade?
+  caliberMm                Int? // kalibr (o'lcham), mm
+  defectPercent            Decimal?         @db.Decimal(4, 2)
+  recommendedTempC         String? // harorat rejimi, masalan "+2°C ... +6°C"
+  packagingType            PackagingType?
+  crateCount               Int?
+  unitTareKg               Decimal?         @db.Decimal(6, 2) // bitta idishning tara og'irligi
+  grossWeightKg            Decimal?         @db.Decimal(12, 2) // Brutto
+  netWeightKg              Decimal?         @db.Decimal(12, 2) // Netto = Brutto - crateCount x unitTareKg (narx faqat shu bo'yicha)
+  scaleCertNumber          String? // O'zNIM qiyoslash sertifikati
+  isMetrologicallyVerified Boolean          @default(false)
+  tolerancePercent         Decimal          @default(2.0) @db.Decimal(4, 2) // 0.5 (qiyoslangan) yoki 2.0
+  passportCode             String?          @unique // GS1 uslubidagi: AGR-STD-YYYY-XXXX
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([createdByAgentId])
+  @@index([managedFarmerId])
   @@index([farmerId])
   @@index([status, category])
   @@index([isRetail, hubId])
@@ -278,6 +334,7 @@ enum ShipmentStatus {
   IN_TRANSIT // yo'lda
   DELIVERED // yetkazib berildi
   CANCELLED // buyurtma bekor qilingan (to'lov qaytarilgan yoki to'lanmagan)
+  PARTIALLY_COMPLETED // qisman qabul qilindi: escrow qabul qilingan va qaytarilgan qismlarga taqsimlandi
 }
 
 enum BidStatus {
@@ -341,27 +398,45 @@ model Shipment {
   // e-BOL: haydovchi yetib kelganda fermer telefoniga 4 xonali kod yuboriladi (faqat HMAC xeshi saqlanadi); to'g'ri kiritilsa isSigned=true
   pickupOtp             String?
   pickupOtpExpiresAt    DateTime?
-  pickupOtpAttempts     Int           @default(0)
-  isSigned              Boolean       @default(false)
+  pickupOtpAttempts     Int                  @default(0)
+  isSigned              Boolean              @default(false)
   // PIN-kod tasdiqlash: haydovchi biriktirilganda yaratiladi. pickupPin — haydovchi ko'radi, fermer yuklashda kiritadi;
   // deliveryPin — market ko'radi, haydovchi topshirishda kiritadi (to'g'ri kiritilgach DELIVERED va escrow chiqariladi)
   // Oylik reyting statistikasi shu yuk uchun allaqachon hisoblanganmi (takroriy hisoblashdan himoya)
-  statsCounted          Boolean       @default(false)
+  statsCounted          Boolean              @default(false)
   // BOL (Bill of Lading) tartib raqami (B2B): hujjatda AGB2B-YYYY-NNNNNN ko'rinishida chiqadi
-  bolNo                 Int           @unique @default(autoincrement())
+  bolNo                 Int                  @unique @default(autoincrement())
   // PIN-kod elektron imzolari (BOL imzo bloki): yuklashda fermer haydovchi PIN'ini kiritgan va topshirishda haydovchi market PIN'ini kiritgan vaqt
   pickupPinVerifiedAt   DateTime?
   // Haydovchi narx taklifi (bidding): qabul qilingan taklif bo'yicha kelishilgan yo'l haqi; nizo (Dispute): sifatsiz yuk / rad etish
-  agreedDeliveryFee     Decimal?        @db.Decimal(14, 2)
+  agreedDeliveryFee     Decimal?             @db.Decimal(14, 2)
   disputedAt            DateTime?
   disputeReason         String?
   disputedByRole        Role?
+  // Qisman qabul qilish va foto-dalil (Partial Escrow): xaridor yetib kelgan yukning bir qismini qabul qiladi, fermer tasdiqlaydi yoki e'tiroz bildiradi
+  disputeStatus         PartialDisputeStatus @default(NONE)
+  acceptedQuantity      Decimal?             @db.Decimal(14, 2) // haqiqiy qabul qilingan miqdor (kg)
+  rejectedQuantity      Decimal?             @db.Decimal(14, 2) // brak / ezilgan / yetishmayotgan miqdor (kg)
+  rejectionReason       RejectionReason?
+  rejectionComment      String?
+  evidencePhotos        String[]             @default([])
+  partialProposedAt     DateTime?
+  partialDeadlineAt     DateTime? // fermer javobi muddati (24 soat), keyin avtomatik DISPUTED
+  partialResolvedAt     DateTime?
+  partialResolvedBy     String? // FARMER | ADMIN
+  partialDisputeNote    String?
+  adminFarmerPercent    Int?
+  fermerPayout          Decimal?             @db.Decimal(20, 2)
+  buyerRefund           Decimal?             @db.Decimal(20, 2)
+  driverPayout          Decimal?             @db.Decimal(20, 2)
+  driverHoldAmount      Decimal?             @db.Decimal(20, 2) // DAMAGED_IN_TRANSIT: yo'l haqining ushlanmasi (moderator qaroriga qadar muzlatilgan)
+  driverHoldStatus      HoldStatus?
   bids                  ShipmentBid[]
   deliveryPinVerifiedAt DateTime?
   pickupPin             String?
   deliveryPin           String?
-  pickupPinAttempts     Int           @default(0)
-  deliveryPinAttempts   Int           @default(0)
+  pickupPinAttempts     Int                  @default(0)
+  deliveryPinAttempts   Int                  @default(0)
   ebol                  EBolContract?
 
   // Yuk olinadigan joyning taxminiy nuqtasi (aniq manzil emas): radiusli qidiruv uchun
@@ -382,6 +457,7 @@ model Shipment {
   lastLocationAt     DateTime?
   lastLocationSource LocationSource?
   locationLogs       LocationLog[]
+  tracking           ShipmentTracking?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -443,38 +519,46 @@ enum PaymentStatus {
 }
 
 model Payment {
-  id               String              @id @default(uuid())
+  id                    String              @id @default(uuid())
   // Manba: bron yoki ombor buyurtmasi (aynan bittasi; CHECK)
-  bookingId        String?             @unique
-  booking          Booking?            @relation(fields: [bookingId], references: [id], onDelete: Restrict)
-  warehouseOrderId String?             @unique
-  warehouseOrder   WarehouseOrder?     @relation(fields: [warehouseOrderId], references: [id], onDelete: Restrict)
-  localOrderId     String?             @unique
-  localOrder       LocalOrder?         @relation(fields: [localOrderId], references: [id], onDelete: Restrict)
+  bookingId             String?             @unique
+  booking               Booking?            @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  warehouseOrderId      String?             @unique
+  warehouseOrder        WarehouseOrder?     @relation(fields: [warehouseOrderId], references: [id], onDelete: Restrict)
+  localOrderId          String?             @unique
+  localOrder            LocalOrder?         @relation(fields: [localOrderId], references: [id], onDelete: Restrict)
   // Hub omboriga saqlash va qadoqlash haqi (chakana buyurtmalarda mahsulot summasiga QO'SHIMCHA); jami = amount + deliveryFee + serviceFee + hubFee
-  hubFee           Decimal             @default(0) @db.Decimal(20, 2)
+  hubFee                Decimal             @default(0) @db.Decimal(20, 2)
   // Keshbek hisobidan qoplangan qism (faqat platforma xizmat haqidan oshmaydi): xaridordan yechiladigan summa = jami - cashbackUsed
-  cashbackUsed     Decimal             @default(0) @db.Decimal(20, 2)
+  cashbackUsed          Decimal             @default(0) @db.Decimal(20, 2)
   // Ziyon/nizo tufayli xaridorga qaytarilgan jami (qisman qaytarish); to'liq qaytarish status = REFUNDED bilan belgilanadi
-  refundedAmount   Decimal             @default(0) @db.Decimal(20, 2)
-  adjustments      PaymentAdjustment[]
-  splits           PaymentSplit[]
-  feeAmount        Decimal             @default(0) @db.Decimal(20, 2) // omborxona xizmat haqi (summaning ichida): fermerga amount - feeAmount o'tadi
-  amount           Decimal             @db.Decimal(20, 2) // server hisoblaydi: miqdor x bron narxi (= mahsulot summasi, fermerga tegishli)
+  refundedAmount        Decimal             @default(0) @db.Decimal(20, 2)
+  // Pre-Harvest: avans foizi (null = oddiy to'lov); qoldiq yuk yuklangach to'lanadi (balancePaidAt)
+  advancePercent        Int?
+  balancePaidAt         DateTime?
+  adjustments           PaymentAdjustment[]
+  splits                PaymentSplit[]
+  feeAmount             Decimal             @default(0) @db.Decimal(20, 2) // omborxona xizmat haqi (summaning ichida): fermerga amount - feeAmount o'tadi
+  amount                Decimal             @db.Decimal(20, 2) // server hisoblaydi: miqdor x bron narxi (= mahsulot summasi, fermerga tegishli)
   // To'lov tarkibi: market jami = amount + deliveryFee + serviceFee. Eski yozuvlarda 0 (jami = amount).
-  deliveryFee      Decimal             @default(0) @db.Decimal(20, 2) // haydovchiga: yetkazib berish haqi
+  deliveryFee           Decimal             @default(0) @db.Decimal(20, 2) // haydovchiga: yetkazib berish haqi
   // FERMER to'lasa: amount = mahsulot narxi - yo'l haqi (fermer oladigan sof summa); market jami = amount + deliveryFee + serviceFee o'zgarmaydi
-  deliveryPayer    DeliveryPayer       @default(BUYER)
-  serviceFee       Decimal             @default(0) @db.Decimal(20, 2) // platforma xizmat haqi (komissiya)
-  distanceKm       Int                 @default(0) // hisoblangan marshrut masofasi
-  currency         String              @default("UZS")
-  status           PaymentStatus       @default(PENDING)
-  provider         String
-  providerRef      String?
-  heldAt           DateTime?
-  releasedAt       DateTime?
-  refundedAt       DateTime?
-  events           PaymentEvent[]
+  deliveryPayer         DeliveryPayer       @default(BUYER)
+  serviceFee            Decimal             @default(0) @db.Decimal(20, 2) // platforma xizmat haqi (komissiya)
+  distanceKm            Int                 @default(0) // hisoblangan marshrut masofasi
+  currency              String              @default("UZS")
+  // Hududiy Agent orqali kiritilgan e'lon: escrow chiqqanda fermer ulushidan agent komissiyasi ajratiladi (agent + dehqon sof = fermer ulushi)
+  agentId               String?
+  managedFarmerId       String?
+  agentCommissionAmount Decimal             @default(0) @db.Decimal(20, 2)
+  agentFarmerNet        Decimal?            @db.Decimal(20, 2)
+  status                PaymentStatus       @default(PENDING)
+  provider              String
+  providerRef           String?
+  heldAt                DateTime?
+  releasedAt            DateTime?
+  refundedAt            DateTime?
+  events                PaymentEvent[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1074,6 +1158,7 @@ enum AdjustmentKind {
   DAMAGE // ziyon (OS&D): xaridorga qaytarish, fermer ulushi kamayadi
   PACKAGING // qadoqlash haqi fermer ulushidan Hub ulushiga o'tkazildi
   DISPUTE // moliya administratori nizoni qo'lda hal qildi
+  PARTIAL // qisman qabul qilish: brak qismi xaridorga qaytarildi (yoki haydovchi ushlanmasi qaytarildi)
 }
 
 /// Escrow'ni qayta hisoblash jurnali: har bir o'zgarish (ziyon, qadoqlash haqi, nizo) summalari bilan. Yig'indilar tekshiruv (reconcile) uchun.
@@ -1422,7 +1507,7 @@ model LeaderboardWinner {
 
 // ===== Agro-Store: dori va o'g'it sotuvchilari =====
 enum AgroSupplierType {
-  PHARMACY   // Dorixona (agro-kimyoviy): litsenziya + STIR guvohnomasi talab qilinadi
+  PHARMACY // Dorixona (agro-kimyoviy): litsenziya + STIR guvohnomasi talab qilinadi
   FERTILIZER // O'g'it sotuvchi: pasport/STIR ma'lumoti yetarli
 }
 
@@ -1433,7 +1518,7 @@ enum AgroVerification {
 }
 
 enum AgroMode {
-  CROP      // ekin dorilari va o'g'itlar
+  CROP // ekin dorilari va o'g'itlar
   LIVESTOCK // chorvachilik mahsulotlari
 }
 
@@ -1460,24 +1545,24 @@ model AgroSupplier {
 }
 
 model AgroProduct {
-  id          String       @id @default(uuid())
-  supplierId  String
-  mode        AgroMode     @default(CROP)
-  category    String
-  name        String
-  description String       @default("")
+  id              String       @id @default(uuid())
+  supplierId      String
+  mode            AgroMode     @default(CROP)
+  category        String
+  name            String
+  description     String       @default("")
   /// Dozasi / ishlatish yo'riqnomasi
-  usage       String       @default("")
-  price       Decimal      @db.Decimal(14, 2)
-  unit        String       @default("kg")
-  stockQty    Decimal      @db.Decimal(14, 2) @default(0)
-  imageUrl    String?
-  isActive    Boolean      @default(true)
+  usage           String       @default("")
+  price           Decimal      @db.Decimal(14, 2)
+  unit            String       @default("kg")
+  stockQty        Decimal      @default(0) @db.Decimal(14, 2)
+  imageUrl        String?
+  isActive        Boolean      @default(true)
   /// Ommaviy oferta va mahsulot sifatiga shaxsiy javobgarlik roziligi vaqti (post joylashdan oldin majburiy)
   offerAcceptedAt DateTime?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  supplier    AgroSupplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  supplier        AgroSupplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
 
   @@index([supplierId])
   @@index([mode, isActive])
@@ -1497,8 +1582,244 @@ model PhoneVerification {
   tokenExpiresAt DateTime?
   usedAt         DateTime?
 
+  /// Telegram orqali yetkazish: botga o'tish havolasidagi bir martalik token (SHA-256), `?start=otp_<token>`
+  linkTokenHash String?   @unique
+  /// Kod yuboriladigan Telegram chat; chatVerified=true bo'lsa raqam request_contact bilan shu chatga tasdiqlangan
+  chatId        String?
+  chatVerified  Boolean   @default(false)
+  codeIssuedAt  DateTime?
+
   createdAt DateTime @default(now())
 
   @@index([phone, createdAt])
   @@index([createdAt])
+}
+
+enum NewsCategory {
+  ROADS // Yo'llar / tirbandlik
+  AGRO // Qishloq xo'jaligi
+  MARKET // Bozorlar va narxlar
+  LOGISTICS // Yuk tashish
+}
+
+/// Agro-logistika yangiliklari. ai_insight_* — faqat tizimga kirgan foydalanuvchilarga (rolga mos) qaytariladi; mehmonga hech qachon.
+model AgroNews {
+  id        String       @id @default(uuid())
+  titleUz   String
+  titleRu   String
+  titleEn   String
+  summaryUz String
+  summaryRu String
+  summaryEn String
+  category  NewsCategory
+  region    String       @default("Respublika")
+
+  aiInsightFarmerUz String
+  aiInsightFarmerRu String
+  aiInsightFarmerEn String
+  aiInsightDriverUz String
+  aiInsightDriverRu String
+  aiInsightDriverEn String
+  aiInsightMarketUz String
+  aiInsightMarketRu String
+  aiInsightMarketEn String
+  /// Xulosa manbai: 'gemini' | 'groq' | 'llm' (Anthropic) | 'template' (zaxira shablon) | 'seed'
+  aiSource          String  @default("template")
+  /// RSS orqali olingan yangilik: asl maqola havolasi (dublikatlarni oldini oladi) va manba nomi (Kun.uz, Daryo.uz ...)
+  sourceUrl         String? @unique
+  sourceName        String?
+
+  publishedAt DateTime @default(now())
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, publishedAt])
+  @@index([category])
+  @@index([region])
+}
+
+/// Jonli kuzatuv holati
+enum TrackingStatus {
+  LIVE // signal kelmoqda
+  SIGNAL_LOST // TRACKING_SIGNAL_LOST_MINUTES davomida yangilanmadi: aloqa vaqtincha uzildi, oxirgi nuqta saqlandi
+  ENDED // yuk yetkazildi / bekor qilindi
+}
+
+/// Har bir yuk (order) uchun OXIRGI jonli nuqta (Telegram Live Location yoki ilova GPS). Tarix — LocationLog'da.
+model ShipmentTracking {
+  id         String         @id @default(uuid())
+  shipmentId String         @unique
+  shipment   Shipment       @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  driverId   String
+  driver     Driver         @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  lat        Float
+  lng        Float
+  speedKmh   Float?
+  heading    Int? // 1..360 daraja (Telegram live location)
+  accuracyM  Float?
+  livePeriod Int? // Telegram jonli joylashuv muddati (soniya)
+  source     String         @default("app") // 'telegram' | 'app'
+  status     TrackingStatus @default(LIVE)
+  startedAt  DateTime       @default(now())
+  /// Oxirgi koordinata kelgan vaqt (signal yo'qolishi shunga qarab aniqlanadi)
+  updatedAt  DateTime
+  lostAt     DateTime?
+
+  @@index([status, updatedAt])
+  @@index([driverId])
+}
+
+/// Qisman qabul qilish holati (Partial Escrow): NONE — odatiy PIN-kod bilan topshirish
+enum PartialDisputeStatus {
+  NONE
+  PARTIAL_PROPOSED // xaridor qisman qabul qildi, fermer javobi kutilmoqda (24 soat)
+  DISPUTED // fermer e'tiroz bildirdi yoki muddat o'tdi: moderator hal qiladi
+  RESOLVED // pul taqsimlandi
+}
+
+enum RejectionReason {
+  DAMAGED_IN_TRANSIT // yo'lda ezilgan / buzilgan
+  LOW_QUALITY // sifati mos emas
+  SHORTAGE // vazni kam chiqqan
+}
+
+/// Haydovchi yo'l haqining nizoli qismi (ushlanma) holati
+enum HoldStatus {
+  HELD
+  RELEASED
+  REFUNDED
+}
+
+/// Hududiy Agent boshqaruvidagi dehqon (smartfon ishlatmaydi): hosil agent hisobidan joylanadi, pul dehqon rekvizitlariga o'tadi
+model ManagedFarmer {
+  id                String   @id @default(uuid())
+  agentId           String
+  agent             User     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  fullName          String
+  phone             String // SMS bildirishnomalar uchun
+  village           String // mahalla / qishloq
+  payoutCardOrPhone String // to'lov qabul qiluvchi karta yoki telefon raqami
+  language          String   @default("uz") // SMS tili: uz | ru | en
+  createdAt         DateTime @default(now())
+
+  products Product[]
+  earnings AgentEarning[]
+
+  @@unique([agentId, phone])
+  @@index([agentId])
+}
+
+enum AgentApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Hududiy agent bo'lish arizasi
+model AgentApplication {
+  id           String                 @id @default(uuid())
+  userId       String
+  user         User                   @relation("AgentApplicant", fields: [userId], references: [id], onDelete: Cascade)
+  region       String // tuman / hudud
+  documentInfo String? // pasport / guvohnoma ma'lumoti
+  experience   String? // tajriba izohi
+  status       AgentApplicationStatus @default(PENDING)
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  rejectReason String?
+  createdAt    DateTime               @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+/// Agentning har bir yakunlangan bitimdan olgan komissiyasi (bitta to'lovga bitta yozuv) va dehqonga SMS holati
+model AgentEarning {
+  id              String         @id @default(uuid())
+  paymentId       String         @unique
+  agentId         String
+  agent           User           @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  managedFarmerId String?
+  managedFarmer   ManagedFarmer? @relation(fields: [managedFarmerId], references: [id], onDelete: SetNull)
+  productName     String
+  gross           Decimal        @db.Decimal(20, 2) // fermerning (to'liq yoki qisman qabul qilingan) mahsulot ulushi
+  rate            Decimal        @db.Decimal(6, 4)
+  commission      Decimal        @db.Decimal(20, 2)
+  farmerNet       Decimal        @db.Decimal(20, 2)
+  partial         Boolean        @default(false)
+  smsSentAt       DateTime?
+  createdAt       DateTime       @default(now())
+
+  @@index([agentId, createdAt])
+}
+
+/// Navdorlik (O'z DSt / GOST): Oliy nav (>=75 mm, nuqson 0%), 1-nav (60-74 mm, <=5%), 2-nav (45-59 mm, <=10%)
+enum StdQualityGrade {
+  PREMIUM
+  FIRST
+  SECOND
+}
+
+/// Qadoq turi: PLASTIC_CRATE_STD 1.4 kg, WOOD_CRATE_STD 2.8 kg (GOST 17812-72), PALLET_BOX_STD 18.0 kg (GOST 21133-87), BULK_NO_TARE 0 kg
+enum PackagingType {
+  PLASTIC_CRATE_STD
+  WOOD_CRATE_STD
+  PALLET_BOX_STD
+  BULK_NO_TARE
+}
+
+// ---- Tara ijarasi (GOST 17812-72 yashiklar, GOST 21133-87 poddonlar) ----
+enum TareType {
+  PLASTIC_CRATE_600x400
+  WOOD_CRATE_STD
+  EURO_PALLET_1200x800
+}
+
+enum TareStatus {
+  REQUESTED
+  ACTIVE
+  RETURNED
+  DAMAGED
+}
+
+model TareRental {
+  id               String     @id @default(uuid())
+  renterId         String // Fermer yoki Hududiy Agent (User)
+  renter           User       @relation("TareRenter", fields: [renterId], references: [id], onDelete: Restrict)
+  providerId       String // Ombor / Agent / Agro-do'kon (User)
+  provider         User       @relation("TareProvider", fields: [providerId], references: [id], onDelete: Restrict)
+  tareType         TareType
+  quantity         Int
+  rentalDays       Int
+  totalRentFee     Decimal    @db.Decimal(20, 2)
+  depositAmount    Decimal    @db.Decimal(20, 2) // escrow'da kafolat sifatida muzlatiladi
+  status           TareStatus @default(REQUESTED)
+  depositRefunded  Decimal    @default(0) @db.Decimal(20, 2)
+  depositForfeited Decimal    @default(0) @db.Decimal(20, 2)
+  // "Tara almashinuvi": yashiklar bozorda qolsa, depozitni market fermerga to'laydi
+  exchangeMarketId String?
+  providerRef      String?
+  approvedAt       DateTime?
+  closedAt         DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  @@index([renterId])
+  @@index([providerId, status])
+}
+
+/// Ommaviy offerta aksepti tarixi (versiya nazorati): har bir qabul qilish alohida qator, o'chirilmaydi
+model OfferAcceptance {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  version    String
+  /// REGISTER | LOGIN | RE_ACCEPT | ACTION (birinchi bitim/e'lon)
+  context    String   @default("REGISTER")
+  ip         String?
+  userAgent  String?
+  acceptedAt DateTime @default(now())
+
+  @@index([userId, acceptedAt])
 }

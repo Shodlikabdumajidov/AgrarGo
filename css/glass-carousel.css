@@ -64,3 +64,8 @@ html[data-theme="light"] .gc-dot.on { background: #059669; }
 html[data-theme="light"] .gc-chip { background: rgba(255,255,255,.85); color: #0f172a; border-color: #cbd5e1; }
 html[data-theme="light"] .gc-detail > * { background: rgba(255,255,255,.7) !important; }
 @media (max-width: 640px) { .gc-slide { width: min(340px, 82%); } }
+
+/* Yashil soya / gradient olib tashlandi: faol slayd atrofida aylanuvchi glow yo'q */
+.gc-slide.is-active::before { display: none !important; content: none !important; }
+html[data-theme="light"] .gc-slide, html[data-theme="light"] .gc-slide.is-active { background: #FFFFFF !important; border: 1px solid #E5E7EB !important; box-shadow: 0 6px 18px -8px rgba(15,23,42,.18) !important; }
+html[data-theme="light"] .gc-img { background: #F3F4F6 !important; color: #9CA3AF; }

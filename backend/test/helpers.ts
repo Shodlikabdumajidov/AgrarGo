@@ -51,6 +51,7 @@ export async function bootApp(env: Record<string, string | undefined> = {}): Pro
     PAYMENT_ALLOW_SIMULATION: 'true', // testlarda pul harakati simulyatsiya qilinadi
     SMS_ALLOW_SIMULATION: 'true', // testlarda SMS yuborilmaydi
     REGISTER_OTP_ENFORCE: 'false', // eski testlar OTP'siz ro'yxatdan o'tadi; OTP testlari buni 'true' qiladi
+    OFFER_ENFORCE: 'false', // eski testlar offerta aksepti yubormaydi; offerta testlari buni 'true' qiladi
     PIN_ENFORCE: 'false', // eski oqimlar (advance) o'zgarishsiz; PIN testlari buni 'true' qiladi
     ...RELAXED_LIMITS,
     ...env,
@@ -93,7 +94,7 @@ export async function resetDb(prisma: PrismaClient) {
   const [{ db }] = await prisma.$queryRaw<{ db: string }[]>`SELECT current_database() AS db`;
   if (!db.endsWith('_test')) throw new Error(`resetDb "${db}" bazasida bajarilmaydi: faqat *_test`);
   // CASCADE: User'ga bog'liq barcha jadvallar (profillar, e'lon, bron, yuk) tozalanadi
-  await prisma.$executeRawUnsafe('TRUNCATE TABLE "User", "StorageUnit", "AuditLog", "MarketPrice", "Hub", "LeaderboardState", "LeaderboardWinner" CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE TABLE "User", "StorageUnit", "AuditLog", "MarketPrice", "Hub", "LeaderboardState", "LeaderboardWinner", "AgroNews" CASCADE');
 }
 
 let phoneCounter = 0;

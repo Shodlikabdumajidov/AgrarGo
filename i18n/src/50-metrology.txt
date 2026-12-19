@@ -1,0 +1,67 @@
+# --- Raqamli Metrologiya va Standartlashtirish Pasporti ---
+Standartlashtirish va Metrologiya Pasporti ‖ Паспорт стандартизации и метрологии ‖ Standardization and Metrology Passport
+O'z DSt / GOST talablari bo'yicha nav, qadoq va vazn ma'lumotlari ‖ Данные о сорте, упаковке и весе по требованиям O'z DSt / ГОСТ ‖ Grade, packaging and weight data per O'z DSt / GOST requirements
+Navdorlik (O'z DSt / GOST) ‖ Сортность (O'z DSt / ГОСТ) ‖ Grade (O'z DSt / GOST)
+Oliy nav ‖ Высший сорт ‖ Premium grade
+1-nav ‖ 1-й сорт ‖ Grade 1
+2-nav ‖ 2-й сорт ‖ Grade 2
+Kalibr ≥ 75 mm · nuqsonlar 0% · bir xil rang va shakl ‖ Калибр ≥ 75 мм · дефекты 0% · однородный цвет и форма ‖ Caliber ≥ 75 mm · defects 0% · uniform color and shape
+Kalibr 60–74 mm · mayda sirtqi nuqsonlar ≤ 5% ‖ Калибр 60–74 мм · мелкие поверхностные дефекты ≤ 5% ‖ Caliber 60–74 mm · minor surface defects ≤ 5%
+Kalibr 45–59 mm · qayta ishlash va ulgurji savdo uchun · nuqsonlar ≤ 10% ‖ Калибр 45–59 мм · для переработки и оптовой торговли · дефекты ≤ 10% ‖ Caliber 45–59 mm · for processing and wholesale · defects ≤ 10%
+Tavsiya etilgan harorat: {0} ‖ Рекомендуемая температура: {0} ‖ Recommended temperature: {0}
+Qadoq turi (GOST 17812-72) ‖ Тип упаковки (ГОСТ 17812-72) ‖ Packaging type (GOST 17812-72)
+Qadoqni tanlang ‖ Выберите упаковку ‖ Select packaging
+Standart plastik yashik (600x400x200 mm, tara 1.4 kg) ‖ Стандартный пластиковый ящик (600x400x200 мм, тара 1,4 кг) ‖ Standard plastic crate (600x400x200 mm, tare 1.4 kg)
+Standart yog'och yashik (tara 2.8 kg) ‖ Стандартный деревянный ящик (тара 2,8 кг) ‖ Standard wooden crate (tare 2.8 kg)
+Yashik-poddon (GOST 21133-87, tara 18 kg) ‖ Ящик-поддон (ГОСТ 21133-87, тара 18 кг) ‖ Pallet box (GOST 21133-87, tare 18 kg)
+Idishsiz / to'kma yuk (tara 0 kg) ‖ Без тары / навалом (тара 0 кг) ‖ No packaging / bulk (tare 0 kg)
+Standart plastik yashik ‖ Стандартный пластиковый ящик ‖ Standard plastic crate
+Standart yog'och yashik ‖ Стандартный деревянный ящик ‖ Standard wooden crate
+Yashik-poddon ‖ Ящик-поддон ‖ Pallet box
+Idishsiz / to'kma yuk ‖ Без тары / навалом ‖ No packaging / bulk
+Yashiklar soni ‖ Количество ящиков ‖ Number of crates
+Brutto vazn (kg) ‖ Вес брутто (кг) ‖ Gross weight (kg)
+Brutto {0} kg − Tara {1} kg = Netto (sof vazn) ‖ Брутто {0} кг − Тара {1} кг = Нетто (чистый вес) ‖ Gross {0} kg − Tare {1} kg = Net weight
+Narx faqat Netto bo'yicha hisoblanadi: xaridor yashik og'irligi uchun to'lamaydi. ‖ Цена считается только по нетто: покупатель не платит за вес ящиков. ‖ The price is calculated by net weight only: the buyer does not pay for the weight of the crates.
+Brutto vazn 0 dan katta bo'lishi kerak (kg) ‖ Вес брутто должен быть больше 0 (кг) ‖ Gross weight must be greater than 0 (kg)
+Yashiklar soni butun son va kamida 1 bo'lishi kerak ‖ Количество ящиков — целое число, не менее 1 ‖ The number of crates must be a whole number of at least 1
+Tara og'irligi Brutto vazndan oshib ketdi: Netto 0 dan katta bo'lishi kerak ‖ Вес тары превысил брутто: нетто должно быть больше 0 ‖ The tare exceeds the gross weight: net weight must be greater than 0
+Tarozi qiyoslash sertifikati (O'z DSt 8.003:2005) ‖ Сертификат поверки весов (O'z DSt 8.003:2005) ‖ Scale verification certificate (O'z DSt 8.003:2005)
+Masalan: UZ-NIM-2026-4812 ‖ Например: UZ-NIM-2026-4812 ‖ E.g. UZ-NIM-2026-4812
+Qiyoslanmagan tarozi: ±2.0% metrologik og'ish zaxirasi ko'rsatiladi ‖ Весы без поверки: указывается запас метрологического отклонения ±2,0% ‖ Unverified scale: a ±2.0% metrological deviation margin is shown
+✅ Davlat metrologik qiyoslovidan o'tgan (±0.5%) ‖ ✅ Прошли государственную метрологическую поверку (±0,5%) ‖ ✅ State metrological verification passed (±0.5%)
+Qiyoslash sertifikati raqami noto'g'ri (masalan: UZ-NIM-2026-4812) ‖ Неверный номер сертификата поверки (например: UZ-NIM-2026-4812) ‖ Invalid verification certificate number (e.g. UZ-NIM-2026-4812)
+{0} (O'z DSt) ‖ {0} (O'z DSt) ‖ {0} (O'z DSt)
+Netto: {0} kg (GOST 8.417) ‖ Нетто: {0} кг (ГОСТ 8.417) ‖ Net: {0} kg (GOST 8.417)
+{0} ta yashik ({1}) ‖ Ящиков: {0} ({1}) ‖ {0} crates ({1})
+Qiyoslangan tarozi ‖ Поверенные весы ‖ Verified scale
+Qiyoslanmagan tarozi (±2.0%) ‖ Весы без поверки (±2,0%) ‖ Unverified scale (±2.0%)
+QR-Markirovka Pasportini ko'rish ‖ Посмотреть QR-паспорт маркировки ‖ View the QR marking passport
+Raqamli Yuk Yorlig'i (QR-pasport) ‖ Цифровая грузовая этикетка (QR-паспорт) ‖ Digital cargo label (QR passport)
+GS1 uslubidagi markirovka — yashik ustiga yopishtirish uchun ‖ Маркировка в стиле GS1 — для наклейки на ящик ‖ GS1-style marking — to stick on the crate
+· GS1 ‖ · GS1 ‖ · GS1
+Yuklanmoqda… ‖ Загрузка… ‖ Loading…
+Chop etish ‖ Печать ‖ Print
+Yorliqni chop etib, yashik ustiga yopishtiring: QR-kod skanerlanganda ochiq pasport ochiladi. ‖ Распечатайте этикетку и наклейте на ящик: при сканировании QR-кода открывается открытый паспорт. ‖ Print the label and stick it on the crate: scanning the QR code opens the public passport.
+Pasportni yuklab bo'lmadi ‖ Не удалось загрузить паспорт ‖ The passport could not be loaded
+Fermer / Agent ID ‖ ID фермера / агента ‖ Farmer / Agent ID
+Navi ‖ Сорт ‖ Grade
+Netto / Brutto ‖ Нетто / Брутто ‖ Net / Gross
+Netto {0} kg / Brutto {1} kg ‖ Нетто {0} кг / Брутто {1} кг ‖ Net {0} kg / Gross {1} kg
+Miqdor: {0} kg ‖ Количество: {0} кг ‖ Quantity: {0} kg
+Qadoq standarti ‖ Стандарт упаковки ‖ Packaging standard
+Saqlash harorati ‖ Температура хранения ‖ Storage temperature
+Tarozi ‖ Весы ‖ Scale
+Qiyoslangan (±0.5%) ‖ Поверены (±0,5%) ‖ Verified (±0.5%)
+Qiyoslanmagan (±2.0%) ‖ Не поверены (±2,0%) ‖ Not verified (±2.0%)
+Pasport kodi ‖ Код паспорта ‖ Passport code
+QR {0} ‖ QR {0} ‖ QR {0}
+GOST 17812-72 ‖ ГОСТ 17812-72 ‖ GOST 17812-72
+GOST 21133-87 ‖ ГОСТ 21133-87 ‖ GOST 21133-87
+GOST 8.417 ‖ ГОСТ 8.417 ‖ GOST 8.417
+Brutto vaznni kiriting (kg) ‖ Введите вес брутто (кг) ‖ Enter the gross weight (kg)
+Qadoq turi noto'g'ri ‖ Неверный тип упаковки ‖ Invalid packaging type
+Nav OLIY (PREMIUM), 1-nav (FIRST) yoki 2-nav (SECOND) bo'lishi kerak ‖ Сорт: высший (PREMIUM), 1-й (FIRST) или 2-й (SECOND) ‖ The grade must be PREMIUM, FIRST or SECOND
+Kalibr butun son bo'lishi kerak (mm) ‖ Калибр должен быть целым числом (мм) ‖ The caliber must be a whole number (mm)
+Brutto vazn raqam bo'lishi kerak (kg) ‖ Вес брутто должен быть числом (кг) ‖ The gross weight must be a number (kg)
+Yashiklar soni butun son bo'lishi kerak ‖ Количество ящиков должно быть целым числом ‖ The number of crates must be a whole number

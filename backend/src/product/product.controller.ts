@@ -4,6 +4,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { Role } from '@prisma/client';
+import { OfferAcceptedGuard } from '../offer/offer.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/current-user.decorator';
 import { SubscriptionGuard } from '../subscription/subscription.guard';
@@ -22,9 +23,9 @@ export class ProductController {
   constructor(private readonly products: ProductService) {}
 
   @Post()
-  @UseGuards(SubscriptionGuard)
+  @UseGuards(SubscriptionGuard, OfferAcceptedGuard)
   create(@CurrentUser() user: any, @Body() dto: CreateProductDto) {
-    return this.products.create(this.farmerId(user), dto);
+    return this.products.create(this.farmerId(user), dto, user.id);
   }
 
   @Get()
@@ -35,6 +36,12 @@ export class ProductController {
   @Get(':id')
   findOne(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string) {
     return this.products.findOneByFarmer(this.farmerId(user), id);
+  }
+
+  /** Raqamli Yuk Yorlig'i (QR-Markirovka Pasporti) */
+  @Get(':id/passport')
+  passport(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string) {
+    return this.products.passport(this.farmerId(user), id);
   }
 
   @Put(':id')

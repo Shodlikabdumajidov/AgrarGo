@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/tg-app", "destination": "/tg-app.html" }
+  ]
+}

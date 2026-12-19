@@ -31,3 +31,10 @@ export class ListPaymentsQuery {
   @IsEnum(PaymentStatus)
   status?: PaymentStatus;
 }
+
+export class PreHarvestDefaultDto extends RefundPaymentDto {
+  /** Force-major (tabiiy ofat va h.k.) bo'lsa fermer reytingi tushmaydi */
+  @IsOptional()
+  @IsBoolean()
+  forceMajeure?: boolean;
+}

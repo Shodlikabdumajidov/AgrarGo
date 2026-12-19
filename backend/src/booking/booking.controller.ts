@@ -1,5 +1,6 @@
 import { Body, Controller, ForbiddenException, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { Role } from '@prisma/client';
+import { OfferAcceptedGuard } from '../offer/offer.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/current-user.decorator';
 import { SubscriptionGuard } from '../subscription/subscription.guard';
@@ -18,7 +19,7 @@ export class BookingController {
   // --- Supermarket (MARKET) ---
   @Post()
   @ThrottleProfile('booking')
-  @UseGuards(SubscriptionGuard)
+  @UseGuards(SubscriptionGuard, OfferAcceptedGuard)
   @Roles(Role.MARKET)
   create(@CurrentUser() user: any, @Body() dto: CreateBookingDto) {
     return this.bookings.create(this.marketId(user), dto);

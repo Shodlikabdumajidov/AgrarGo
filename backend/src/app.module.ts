@@ -8,6 +8,8 @@ import { AuthModule } from './auth/auth.module';
 import { BookingModule } from './booking/booking.module';
 import { ComplaintModule } from './complaint/complaint.module';
 import { LeaderboardModule } from './leaderboard/leaderboard.module';
+import { NewsModule } from './news/news.module';
+import { OfferModule } from './offer/offer.module';
 import { APP_ENV, AppEnvModule } from './config/app-env.module';
 import { AppEnv } from './config/env.validation';
 import { HealthController } from './health/health.controller';
@@ -27,6 +29,8 @@ import { MarketplaceModule } from './marketplace/marketplace.module';
 import { PaymentModule } from './payment/payment.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProductModule } from './product/product.module';
+import { AgentModule } from './agent/agent.module';
+import { TareModule } from './tare/tare.module';
 import { ProfileModule } from './profile/profile.module';
 import { AppThrottlerGuard } from './security/app-throttler.guard';
 import { buildThrottlers } from './security/throttling';
@@ -58,12 +62,16 @@ import { WarehouseModule } from './warehouse/warehouse.module';
     }),
     PrismaModule,
     AuthModule,
+    OfferModule,
     ProductModule,
+    AgentModule,
+    TareModule,
     MarketplaceModule,
     ProfileModule,
     BookingModule,
     ComplaintModule,
     LeaderboardModule,
+    NewsModule,
     ShipmentModule,
     PaymentModule,
     SubscriptionModule,

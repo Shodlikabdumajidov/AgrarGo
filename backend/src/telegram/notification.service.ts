@@ -3,7 +3,8 @@ import { Role, ShipmentStatus } from '@prisma/client';
 import { APP_ENV } from '../config/app-env.module';
 import type { AppEnv } from '../config/env.validation';
 import { PrismaService } from '../prisma/prisma.service';
-import { escapeHtml as h, TELEGRAM_API, TelegramApi, TelegramApiError, TelegramKeyboard } from './telegram-api';
+import { buildPartialMessage, normLang, partialButtons, PartialAudience, PartialData, PartialEvent } from './partial-messages';
+import { escapeHtml as h, TELEGRAM_API, TelegramApi, TelegramApiError, TelegramKeyboard, TelegramReplyKeyboard } from './telegram-api';
 
 const num = (n: unknown) => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
 const som = (n: unknown) => `${num(n)} so'm`;
@@ -21,6 +22,11 @@ export class NotificationService {
   constructor(private readonly prisma: PrismaService, @Inject(TELEGRAM_API) private readonly api: TelegramApi | null, @Inject(APP_ENV) private readonly env: AppEnv) {}
 
   /** «Kabinetni ochish» tugmasi: faqat https saytda (Telegram boshqa manzillarni rad etadi va xabar ketmay qolardi) */
+  /** «Mini App'ni ochish» (web_app) tugmasi: faqat https manzilda (Telegram boshqasini rad etadi) */
+  private miniApp(label = '🗺 AgrarGo ilovasini ochish'): TelegramKeyboard {
+    return /^https:\/\//.test(this.env.WEBAPP_URL) ? [[{ text: label, webApp: this.env.WEBAPP_URL }]] : [];
+  }
+
   private web(label = '📲 Kabinetni ochish'): TelegramKeyboard {
     return /^https:\/\//.test(this.env.TELEGRAM_WEB_URL) ? [[{ text: label, url: this.env.TELEGRAM_WEB_URL }]] : [];
   }
@@ -39,13 +45,13 @@ export class NotificationService {
   }
 
   /** Ulangan va faol foydalanuvchilarga (takrorlarsiz) yuboradi; bot bloklangan chat avtomatik uziladi. */
-  private async sendTo(userIds: (string | null | undefined)[], text: string, keyboard?: TelegramKeyboard) {
+  private async sendTo(userIds: (string | null | undefined)[], text: string, keyboard?: TelegramKeyboard, reply?: TelegramReplyKeyboard) {
     const ids = [...new Set(userIds.filter((x): x is string => !!x))];
     if (!ids.length) return;
     const users = await this.prisma.user.findMany({ where: { id: { in: ids }, isActive: true, telegramChatId: { not: null } }, select: { id: true, telegramChatId: true } });
     await Promise.allSettled(users.map(async (u) => {
       try {
-        await this.api!.sendMessage(u.telegramChatId!, text, keyboard?.length ? keyboard : undefined);
+        await this.api!.sendMessage(u.telegramChatId!, text, keyboard?.length ? keyboard : undefined, reply);
       } catch (e) {
         if (e instanceof TelegramApiError && (e.code === 403 || (e.code === 400 && /chat not found/i.test(e.description)))) {
           await this.prisma.user.updateMany({ where: { id: u.id, telegramChatId: u.telegramChatId }, data: { telegramChatId: null, telegramLinkedAt: null } });
@@ -185,6 +191,7 @@ ${h(o.product.farmer.farmName)} «${h(o.product.name)}» bo'yicha taklifingizni 
       const wh = s.warehouseOrderId ? ' (omborxona buyurtmasi)' : '';
       const dispatchers = s.warehouseOrderId ? await this.dispatchers() : [];
       if (status === ShipmentStatus.IN_TRANSIT) {
+        await this.departureGuide(shipmentId, s.cargoName).catch((e) => this.logger.warn(`departureGuide: ${String(e?.message ?? e).slice(0, 120)}`));
         const base = `🚚 <b>Yuk yo'lga chiqdi</b>${wh}\n${cargo}. Manzil: ${h(s.destRegion)}.${drv}`;
         // Market: qabul PIN-kodi (yetib kelganda haydovchiga aytiladi) + xarita
         const pin = s.bookingId && s.deliveryPin ? `\n\n🔑 <b>Qabul PIN-kodingiz: ${s.deliveryPin}</b>\nYuk yetib kelganda shu kodni haydovchiga ayting. Boshqa hech kimga bermang.` : '';
@@ -194,6 +201,96 @@ ${h(o.product.farmer.farmName)} «${h(o.product.name)}» bo'yicha taklifingizni 
         await this.sendTo([s.market.userId], `📍 <b>Yuk manzilga yetib keldi</b>${wh}\n${cargo}. ${h(s.destRegion)}${s.destDistrict ? ', ' + h(s.destDistrict) : ''}.${drv}\nYuk yetkazildi: iltimos, qabul qiling; to'lov (Escrow) fermer va haydovchiga o'tkaziladi.`, this.web());
         await this.sendTo([s.farmer.userId, ...dispatchers], `📦 <b>Yuk yetkazildi</b>${wh}\n${cargo}.${drv}`);
       }
+    });
+  }
+
+  /**
+   * Haydovchi yo'lga chiqdi (yuk IN_TRANSIT): Telegram'da Live Location yo'riqnomasi va «📍 Jonli joylashuvni ulashish» tugmasi.
+   * Telegram jonli joylashuvni faqat chat menyusi (📎 → Joylashuv) orqali beradi; pastki tugma bir martalik joriy nuqtani yuboradi
+   * (u ham kuzatuvga yoziladi), shuning uchun ikkalasi tushuntiriladi.
+   */
+  private async departureGuide(shipmentId: string, cargoName: string) {
+    const s = await this.prisma.shipment.findUnique({ where: { id: shipmentId }, select: { destRegion: true, destDistrict: true, driver: { select: { userId: true } } } });
+    if (!s?.driver) return;
+    const to = `${h(s.destRegion)}${s.destDistrict ? ', ' + h(s.destDistrict) : ''}`;
+    const text = [
+      `📍 <b>Jonli joylashuvni ulashing</b>`,
+      `«${h(cargoName)}» yo'lga chiqdi → ${to}.`,
+      '',
+      'Mijoz sizni xaritada kuzatishi uchun:',
+      '1) 📎 (qisqich) → <b>Joylashuv</b> (Location)',
+      '2) <b>Jonli joylashuvni ulashish</b> (Share My Live Location)',
+      '3) Muddat: <b>8 soat</b>',
+      '',
+      `Quyidagi tugma joriy nuqtani bir marta yuboradi. Joylashuv ${this.env.TRACKING_SIGNAL_LOST_MINUTES} daqiqa yangilanmasa, "aloqa uzildi" deb belgilanadi.`,
+    ].join('\n');
+    // Telegram bitta xabarga bitta klaviatura beradi: pastki tugma (joylashuv) shu yerda, Mini App — bot menyu tugmasida va /start da
+    await this.sendTo([s.driver.userId], text, undefined, [[{ text: '📍 Jonli joylashuvni ulashish (Live Location)', requestLocation: true }]]);
+  }
+
+  /** Jonli signal TRACKING_SIGNAL_LOST_MINUTES davomida kelmadi: haydovchi, fermer va market xabardor qilinadi */
+  signalLost(shipmentId: string) {
+    this.run(async () => {
+      const s = await this.prisma.shipment.findUnique({
+        where: { id: shipmentId },
+        select: { cargoName: true, farmer: { select: { userId: true } }, market: { select: { userId: true } }, driver: { select: { userId: true } } },
+      });
+      if (!s) return;
+      const note = [`⚠️ <b>Aloqa vaqtincha uzildi, oxirgi nuqta saqlandi</b>`, `«${h(s.cargoName)}» yuki bo'yicha jonli joylashuv ${this.env.TRACKING_SIGNAL_LOST_MINUTES} daqiqadan beri yangilanmadi.`].join('\n');
+      await this.sendTo([s.market.userId, s.farmer.userId], note, this.web("🗺 Oxirgi nuqtani ko'rish"));
+      await this.sendTo([s.driver?.userId], `${note}\nInternetni tekshiring va jonli joylashuvni qayta ulashing: 📎 → Joylashuv → Jonli joylashuvni ulashish.`, this.miniApp());
+    });
+  }
+
+  // ---------- Qisman qabul qilish (Partial Escrow): barcha ishtirokchilarga chek-xabarnoma, har biriga o'z tilida ----------
+
+  partialEvent(shipmentId: string, event: PartialEvent) {
+    this.run(async () => {
+      const s = await this.prisma.shipment.findUnique({
+        where: { id: shipmentId },
+        select: {
+          cargoName: true, weightKg: true, acceptedQuantity: true, rejectedQuantity: true, rejectionReason: true, rejectionComment: true, evidencePhotos: true, adminFarmerPercent: true, partialResolvedBy: true,
+          fermerPayout: true, buyerRefund: true, driverPayout: true, driverHoldAmount: true, driverHoldStatus: true,
+          farmer: { select: { farmName: true, user: { select: { id: true, language: true } } } }, market: { select: { companyName: true, user: { select: { id: true, language: true } } } },
+          driver: { select: { user: { select: { id: true, fullName: true, language: true } } } }, booking: { select: { payment: { select: { currency: true } } } },
+        },
+      });
+      if (!s) return;
+      const d: PartialData = {
+        cargo: s.cargoName, total: s.weightKg.toString(), accepted: (s.acceptedQuantity ?? 0).toString(), rejected: (s.rejectedQuantity ?? 0).toString(), reason: s.rejectionReason, comment: s.rejectionComment,
+        farmer: s.farmer.farmName, buyer: s.market.companyName, driver: s.driver?.user.fullName ?? '', photos: s.evidencePhotos.length, percent: s.adminFarmerPercent, resolvedBy: s.partialResolvedBy,
+        holdAmount: s.driverHoldAmount ? s.driverHoldAmount.toString() : null, holdStatus: s.driverHoldStatus, cur: s.booking?.payment?.currency ?? 'UZS',
+      };
+      const amounts = s.fermerPayout && s.buyerRefund && s.driverPayout ? { fermerPayout: s.fermerPayout.toString(), buyerRefund: s.buyerRefund.toString(), driverPayout: s.driverPayout.toString() } : null;
+      const staff = event === 'DISPUTED' || event === 'EXPIRED' || event === 'RESOLVED' || event === 'HOLD_RESOLVED' ? await this.disputeStaff() : [];
+      const targets: { id: string; lang: string; aud: PartialAudience }[] = [];
+      targets.push({ id: s.farmer.user.id, lang: s.farmer.user.language, aud: 'FARMER' });
+      if (event !== 'EVIDENCE') {
+        targets.push({ id: s.market.user.id, lang: s.market.user.language, aud: 'MARKET' });
+        if (s.driver) targets.push({ id: s.driver.user.id, lang: s.driver.user.language, aud: 'DRIVER' });
+        staff.forEach((u) => targets.push({ id: u.id, lang: u.language, aud: 'STAFF' }));
+      }
+      for (const tg of targets) {
+        const lang = normLang(tg.lang);
+        const text = buildPartialMessage(lang, event, tg.aud, d, amounts, h);
+        // Fermerga taklif xabarida tezkor tugmalar (callback: pa:y|n:<id>) va ilovani ochish
+        const kb: TelegramKeyboard | undefined = event === 'PROPOSED' && tg.aud === 'FARMER'
+          ? [[{ text: partialButtons(lang).yes, callback: `pa:y:${shipmentId}` }], [{ text: partialButtons(lang).no, callback: `pa:n:${shipmentId}` }], ...this.web(partialButtons(lang).open)]
+          : tg.aud === 'STAFF' ? undefined : this.web(partialButtons(lang).open);
+        await this.sendTo([tg.id], text, kb);
+      }
+      // Foto-dalil yuklanganda fermerga alohida xabar (taklif xabaridan keyin)
+      if (event === 'PROPOSED' && d.photos > 0) {
+        const lang = normLang(s.farmer.user.language);
+        await this.sendTo([s.farmer.user.id], buildPartialMessage(lang, 'EVIDENCE', 'FARMER', d, amounts, h), this.web(partialButtons(lang).open));
+      }
+    });
+  }
+
+  private async disputeStaff() {
+    return this.prisma.user.findMany({
+      where: { isActive: true, telegramChatId: { not: null }, OR: [{ role: Role.DISPATCHER }, { role: Role.ADMIN, adminRole: { in: ['SUPER_ADMIN', 'FINANCE_ADMIN', 'SAFETY_ADMIN'] } }] },
+      select: { id: true, language: true },
     });
   }
 

@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { MarketplaceQuery } from './dto/marketplace-query.dto';
 import { MarketplaceService } from './marketplace.service';
 
@@ -10,5 +10,11 @@ export class MarketplaceController {
   @Get()
   list(@Query() query: MarketplaceQuery) {
     return this.marketplace.list(query);
+  }
+
+  /** Ochiq QR-Markirovka Pasporti (e'lon yoki buyurtma kodi bo'yicha) */
+  @Get('passport/:code')
+  passport(@Param('code') code: string) {
+    return this.marketplace.passport(code);
   }
 }

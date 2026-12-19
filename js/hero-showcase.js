@@ -10,6 +10,7 @@
     if (!root) return;
     var header = document.getElementById('hero-header');
     var videos = Array.prototype.slice.call(root.querySelectorAll('.cs-video'));
+    var cards = Array.prototype.slice.call(root.querySelectorAll('.cs-card'));
     var dotsBox = root.querySelector('.cs-dots');
     var INTERVAL = 7500;
 
@@ -57,12 +58,36 @@
             if (tag) { tag.innerHTML = '<i class="fa-solid fa-circle"></i> <span></span>'; tag.querySelector('span').textContent = r.tag; }
             set('cs-title-lead', r.lead); set('cs-title-grad', r.grad); set('cs-sub', r.sub);
             var cta = document.getElementById('cs-cta'); if (cta) cta.querySelector('span').textContent = r.cta;
+            setTimeout(fitTitle, 0);
         };
         var box = document.getElementById('cs-text-box') || header.querySelector('.lg\\:col-span-7');
         if (!animate || reduce || !box) { apply(); return; }
         box.classList.add('cs-swap');
         setTimeout(function () { apply(); box.classList.remove('cs-swap'); }, 220);
     }
+
+    // Karusel: aktiv markazda (scale 1.05), qo'shnilari yonlarda (scale .9, opacity .75)
+    function paintCards() {
+        cards.forEach(function (c, i) {
+            var rel = (i - idx + n) % n;
+            c.classList.toggle('is-active', rel === 0); c.classList.toggle('is-next', rel === 1); c.classList.toggle('is-prev', rel === n - 1);
+            c.setAttribute('aria-current', rel === 0 ? 'true' : 'false'); c.tabIndex = rel === 0 ? 0 : -1;
+        });
+        videos.forEach(function (v, i) { v.classList.toggle('is-on', i === idx); });
+    }
+    cards.forEach(function (c, i) { c.addEventListener('click', function () { if (i !== idx) go(i, true); }); c.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && i !== idx) { e.preventDefault(); go(i, true); } }); });
+
+    // Mobil (<768): sarlavha 24px va 2 qatordan oshmasin — uzun (RU/EN) matnda shrift 18px gacha kichrayadi
+    function fitTitle() {
+        var t = document.getElementById('hero-title'); if (!t) return;
+        t.style.removeProperty('font-size');
+        if (window.innerWidth >= 768) return;
+        var fs = 24; t.style.setProperty('font-size', fs + 'px', 'important');
+        while (fs > 18 && Math.round(t.getBoundingClientRect().height / (fs * 1.25)) > 2) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); }
+    }
+    window.addEventListener('resize', fitTitle);
+    document.addEventListener('i18n:change', function () { setTimeout(fitTitle, 80); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
 
     function paintState() {
         root.dataset.role = ROLES[idx].key; if (header) header.dataset.role = ROLES[idx].key;
@@ -76,10 +101,9 @@
         var d = dir || (to > from || (from === n - 1 && to === 0) ? 1 : -1);
         var fv = videos[from], tv = videos[to];
         root.dataset.dir = d > 0 ? 'fwd' : 'back';
-        fv.classList.remove('is-on'); fv.classList.add('is-out');
-        tv.classList.remove('is-out'); try { tv.currentTime = 0; } catch (e) { /* */ } play(tv); tv.classList.add('is-on');
+        fv.classList.add('is-out'); tv.classList.remove('is-out'); try { tv.currentTime = 0; } catch (e) { /* */ } play(tv);
         setTimeout(function () { fv.classList.remove('is-out'); if (idx !== from) { try { fv.pause(); } catch (e) { /* */ } } }, reduce ? 0 : 700);
-        paintState(); paintText(true); preloadNext();
+        paintCards(); paintState(); paintText(true); preloadNext();
         if (user) { touched = true; }
         restart();
     }
@@ -113,7 +137,8 @@
     document.addEventListener('visibilitychange', function () { var v = videos[idx]; if (document.hidden) { try { v.pause(); } catch (e) { /* */ } } else play(v); });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (en) { var v = videos[idx]; if (en.isIntersecting) play(v); else { try { v.pause(); } catch (e) { /* */ } } }); }, { threshold: 0.1 }).observe(root);
 
-    paintState(); paintText(false); play(videos[0]); preloadNext();
+    paintCards(); paintState(); paintText(false); play(videos[0]); preloadNext();
+    var more = document.getElementById('cs-more'); if (more) more.addEventListener('click', function () { var h = document.getElementById('how'); if (h) h.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
     window.addEventListener('load', function () { videos.forEach(function (v) { if (v.preload !== 'auto') { v.preload = 'auto'; } }); }); // keyingi videolar oldindan yuklanadi
     restart();
     window.HeroShowcase = { go: function (i) { go(i, true); }, stop: function () { clearInterval(timer); timer = null; }, index: function () { return idx; }, roles: ROLES.map(function (r) { return r.key; }) };

@@ -1,0 +1,30 @@
+# --- AgrarGo Ekotizim Xabi (interaktiv izometrik xarita) ---
+Ekotizim xaritasi ‖ Карта экосистемы ‖ Ecosystem map
+AgrarGo Ekotizimi: dehqondan javongacha ‖ Экосистема AgrarGo: от фермера до полки ‖ The AgrarGo ecosystem: from farm to shelf
+Markaziy AgrarGo xabidan oltita yo'nalish: har bir bosqich bitta platformada — vositachisiz, shaffof va kuzatiladigan. ‖ Шесть направлений от центрального хаба AgrarGo: каждый этап на одной платформе — без посредников, прозрачно и под контролем. ‖ Six directions from the central AgrarGo hub: every stage on one platform — no middlemen, transparent and trackable.
+AgrarGo ekotizim xaritasi ‖ Карта экосистемы AgrarGo ‖ AgrarGo ecosystem map
+Ekotizim bo'limlari ‖ Разделы экосистемы ‖ Ecosystem sections
+Ob'ektni tanlang: ustiga olib boring yoki bosing ‖ Выберите объект: наведите курсор или нажмите ‖ Choose an object: hover or tap it
+AgrarGo Farm ‖ AgrarGo Farm ‖ AgrarGo Farm
+Dalalar va Bog'lar ‖ Поля и сады ‖ Fields and orchards
+Fermerlar o'z hosilini yerdan turib, bozor narxida to'g'ridan-to'g'ri do'konlarga taklif qiladi. Mevali bog' va ekin maydonidan daromad vositachisiz dehqon hamyoniga tushadi. ‖ Фермеры предлагают урожай прямо с земли магазинам по рыночной цене. Доход с сада и поля поступает фермеру без посредников. ‖ Farmers offer their harvest straight from the field to stores at the market price. Income from the orchard and the field goes to the farmer's wallet with no middlemen.
+Fermer sifatida boshlash ‖ Начать как фермер ‖ Start as a farmer
+Warehouse Storage ‖ Warehouse Storage ‖ Warehouse Storage
+Zamonaviy sovutkichli ombor ‖ Современный холодильный склад ‖ Modern cold-storage warehouse
+Multi-haroratli agro-xab: hosil sifatli saqlanadi va saralanadi. Mavsumiy narx tushganda hosilni yo'qotmasdan, qulay vaqtda sotish imkoniyati. ‖ Мультитемпературный агрохаб: урожай качественно хранится и сортируется. При сезонном падении цен можно продать без потерь в удобное время. ‖ A multi-temperature agro hub: the harvest is stored and sorted with care. When seasonal prices drop, sell later without losses.
+Omborxonani ochish ‖ Открыть склад ‖ Open the warehouse
+AgrarGo Driver ‖ AgrarGo Driver ‖ AgrarGo Driver
+Yuk transporti parki ‖ Грузовой автопарк ‖ Freight vehicle fleet
+Refrijerator va yuk mashinalari parki: bo'sh reyslarni toping, o'z narxingizni taklif qiling. Tezkor va xavfsiz yetkazish, yo'l haqi kafolatli. ‖ Парк рефрижераторов и грузовиков: находите свободные рейсы и предлагайте свою цену. Быстрая и безопасная доставка, оплата рейса гарантирована. ‖ A fleet of reefers and trucks: find free runs and offer your own price. Fast and safe delivery with guaranteed freight payment.
+Haydovchi bo'lish ‖ Стать водителем ‖ Become a driver
+ELD GPS & Live-Tracking ‖ ELD GPS & Live-Tracking ‖ ELD GPS & Live-Tracking
+Sun'iy yo'ldosh va xarita ‖ Спутник и карта ‖ Satellite and map
+Real vaqtdagi GPS kuzatuv, ELD xarita va Telegram Live-Location nazorati: yuk qayerdaligini har daqiqada ko'ring. ‖ GPS-отслеживание в реальном времени, ELD-карта и контроль через Telegram Live-Location: видьте, где груз, каждую минуту. ‖ Real-time GPS tracking, the ELD map and Telegram Live-Location control: see where your cargo is every minute.
+Xaritani ochish ‖ Открыть карту ‖ Open the map
+AgrarGo Market ‖ AgrarGo Market ‖ AgrarGo Market
+Supermarket va do'konlar ‖ Супермаркеты и магазины ‖ Supermarkets and stores
+Shahardagi B2B xaridorlar va savdo tarmoqlari: sifatli hosilni to'g'ridan-to'g'ri fermerdan oling, PIN-kod bilan qabul qiling. ‖ B2B-покупатели и торговые сети города: берите качественный урожай напрямую у фермера и принимайте по PIN-коду. ‖ B2B buyers and retail chains in the city: get quality produce straight from the farmer and accept it with a PIN code.
+AgrarGo Hub & Escrow ‖ AgrarGo Hub & Escrow ‖ AgrarGo Hub & Escrow
+24/7 dispetcherlik va xavfsiz to'lov ‖ Диспетчерская 24/7 и безопасная оплата ‖ 24/7 dispatching and safe payment
+Markaziy dispetcherlik 24/7 qo'llab-quvvatlaydi. Pul Escrow'da saqlanadi va yuk PIN-kod bilan topshirilgach fermerga o'tadi. ‖ Центральная диспетчерская поддерживает 24/7. Деньги хранятся в эскроу и переходят фермеру после сдачи груза по PIN-коду. ‖ Central dispatch supports you 24/7. The money stays in escrow and goes to the farmer once the cargo is handed over with a PIN code.
+Aloqaga chiqish ‖ Связаться с нами ‖ Get in touch

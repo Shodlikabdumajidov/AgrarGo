@@ -1,0 +1,24 @@
+/* ===== Fluid responsive: qat'iy px o'lcham va breakpoint-ga bog'liq ustunlar → clamp(), aspect-ratio, auto-fit ===== */
+/* Kartochka to'rlari: 1280px da 4 ustun, 360px da 1 ustun, oraliqda proporsional (bitta qoida, breakpoint'siz) */
+html #market-grid, html #lb-grid, html #reviews-feed, html ol.how-steps, html .fluid-grid.grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fg-min, 260px)), 1fr));
+}
+html .fluid-grid.grid.fg-narrow, html ol.how-steps { --fg-min: 240px; }
+html .fluid-grid.grid.fg-stats { --fg-min: 200px; }
+
+/* Rasm bloklari: qat'iy balandlik o'rniga nisbat */
+.dp-slider { height: auto; aspect-ratio: 16 / 10; max-height: 15rem; }
+.dp-slides { position: absolute; inset: 0; height: auto; }
+.gc-img, .ag-img { height: auto; aspect-ratio: 16 / 9; }
+
+/* Eko-tizim kartalari */
+.eco-card-ico { width: clamp(104px, 30vw, 150px); }
+.eco-card-ico svg { height: auto; aspect-ratio: 150 / 118; }
+.eco-tile-art { height: auto; aspect-ratio: 150 / 104; }
+
+/* Hero personajlar karuseli (mobil): kenglik va balandlik ekranga proporsional */
+@media (max-width: 767px) {
+    #hero-header .cs { --cs-w: clamp(132px, 46vw, 190px); width: min(100%, 340px); }
+    #hero-header .cs-stage { height: auto; aspect-ratio: 340 / 250; max-height: 290px; }
+    #hero-header .cs-card { width: var(--cs-w); margin-left: calc(var(--cs-w) / -2); }
+}

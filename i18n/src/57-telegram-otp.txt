@@ -1,0 +1,6 @@
+# --- Telegram bot orqali OTP ---
+📲 Telegram botdan kod olish ‖ 📲 Получить код в Telegram-боте ‖ 📲 Get the code from the Telegram bot
+Botda «Start» bosing, so'ng «Raqamni yuborish» tugmasi bilan raqamingizni tasdiqlang: kod shu chatga keladi. ‖ Нажмите «Start» в боте, затем подтвердите номер кнопкой «Отправить номер»: код придёт в этот чат. ‖ Press «Start» in the bot, then confirm your number with the «Send number» button: the code arrives in that chat.
+Kod Telegram botga yuborildi. Telegramni oching va kodni shu yerga kiriting. ‖ Код отправлен в Telegram-бот. Откройте Telegram и введите код здесь. ‖ The code was sent to the Telegram bot. Open Telegram and enter the code here.
+Kod Telegram botga yuboriladi (akkauntingiz botga ulangan bo'lishi kerak). ‖ Код отправляется в Telegram-бот (аккаунт должен быть привязан к боту). ‖ The code is sent to the Telegram bot (your account must be linked to the bot).
+{0} raqami uchun Telegram botdan olgan {1} xonali kodni kiriting. ‖ Введите {1}-значный код из Telegram-бота для номера {0}. ‖ Enter the {1}-digit code from the Telegram bot for {0}.

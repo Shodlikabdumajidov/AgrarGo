@@ -1,1 +1,4 @@
 book/node_modules/
+
+# MCP sozlamalari (tokenlar bor, GitHub'ga chiqmasin)
+.mcp.json

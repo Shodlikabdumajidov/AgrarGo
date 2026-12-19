@@ -145,7 +145,9 @@ describe('Telegram bot va xabarnomalar (e2e)', () => {
     it("/start tokensiz va noma'lum buyruq: yordam; havola tezligi cheklangan; autentifikatsiyasiz kirib bo'lmaydi", async () => {
       await say(40, '/start');
       await say(40, 'salom');
-      expect(textsTo('40').every((x) => x.includes('/unlink'))).toBe(true);
+      const to40 = sent.filter((x) => x.chatId === '40');
+      expect(to40[0].text).toContain('xush kelibsiz'); // /start: xush kelibsiz xabari (+ Inline tugmalar)
+      expect(textsTo('40')[textsTo('40').length - 1]).toContain('/unlink'); // noma'lum matn: yordam
       expect((await t.http().post('/profile/telegram/link')).status).toBe(401);
       expect((await t.http().get('/profile/telegram')).status).toBe(401);
 

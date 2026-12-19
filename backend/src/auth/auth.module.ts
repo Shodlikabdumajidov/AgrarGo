@@ -4,6 +4,7 @@ import { PassportModule } from '@nestjs/passport';
 import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
 import { AuthController } from './auth.controller';
+import { TelegramWebAppController } from './telegram-webapp.controller';
 import { AuthService } from './auth.service';
 import { PasswordService } from './password/password.service';
 import { PhoneOtpService } from './password/phone-otp.service';
@@ -20,7 +21,7 @@ import { JwtStrategy } from './jwt.strategy';
       }),
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, TelegramWebAppController],
   providers: [AuthService, PasswordService, PhoneOtpService, JwtStrategy],
 })
 export class AuthModule {}

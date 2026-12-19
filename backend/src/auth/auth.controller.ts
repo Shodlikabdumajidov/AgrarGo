@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Ip, Post, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '../common/current-user.decorator';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -18,26 +18,26 @@ export class AuthController {
 
   @Post('farmer/register')
   @ThrottleProfile('register')
-  registerFarmer(@Body() dto: RegisterFarmerDto) {
-    return this.auth.registerFarmer(dto);
+  registerFarmer(@Body() dto: RegisterFarmerDto, @Ip() ip: string, @Headers('user-agent') userAgent?: string) {
+    return this.auth.registerFarmer(dto, { ip, userAgent });
   }
 
   @Post('driver/register')
   @ThrottleProfile('register')
-  registerDriver(@Body() dto: RegisterDriverDto) {
-    return this.auth.registerDriver(dto);
+  registerDriver(@Body() dto: RegisterDriverDto, @Ip() ip: string, @Headers('user-agent') userAgent?: string) {
+    return this.auth.registerDriver(dto, { ip, userAgent });
   }
 
   @Post('market/register')
   @ThrottleProfile('register')
-  registerMarket(@Body() dto: RegisterMarketDto) {
-    return this.auth.registerMarket(dto);
+  registerMarket(@Body() dto: RegisterMarketDto, @Ip() ip: string, @Headers('user-agent') userAgent?: string) {
+    return this.auth.registerMarket(dto, { ip, userAgent });
   }
 
   @Post('consumer/register')
   @ThrottleProfile('register')
-  registerConsumer(@Body() dto: RegisterConsumerDto) {
-    return this.auth.registerConsumer(dto);
+  registerConsumer(@Body() dto: RegisterConsumerDto, @Ip() ip: string, @Headers('user-agent') userAgent?: string) {
+    return this.auth.registerConsumer(dto, { ip, userAgent });
   }
 
   @Post('login')

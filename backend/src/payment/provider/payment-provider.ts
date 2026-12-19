@@ -6,6 +6,8 @@ export interface ProviderRequest {
   paymentId: string;
   amount: string; // aniq o'nlik son (matn), float emas
   currency: string;
+  /** Qabul qiluvchi rekvizit (karta/telefon): hududiy agent orqali kiritilgan e'londa dehqonning rekviziti */
+  destination?: string;
 }
 
 export interface ProviderResult {

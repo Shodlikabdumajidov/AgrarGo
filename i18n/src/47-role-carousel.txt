@@ -1,0 +1,7 @@
+# --- 3D personajlar karuseli (Hero va /tg-app) ---
+Tizim qanday ishlaydi? ‖ Как работает система? ‖ How does it work?
+Rolni tanlang ‖ Выберите роль ‖ Choose your role
+Fermer (Dehqon) ‖ Фермер ‖ Farmer
+Fermer ‖ Фермер ‖ Farmer
+Haydovchi ‖ Водитель ‖ Driver
+Market egasi ‖ Владелец магазина ‖ Market owner

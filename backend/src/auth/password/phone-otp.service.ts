@@ -4,6 +4,10 @@ import { AppEnv } from '../../config/env.validation';
 import { roleTakenMessage } from '../../common/role-labels';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SMS_PROVIDER, SmsProvider } from '../../sms/sms-provider';
+import { otpMessage } from '../../telegram/otp-messages';
+import { TELEGRAM_API, TelegramApi } from '../../telegram/telegram-api';
+import { hashLinkToken } from '../../telegram/telegram.service';
+import { randomBytes } from 'crypto';
 import { generateOtp, generateResetToken, hashOtp, hashResetToken, safeEqualHex } from './otp';
 
 const logger = new Logger('PhoneOtp');
@@ -17,34 +21,63 @@ export class PhoneOtpService {
     private readonly prisma: PrismaService,
     @Inject(APP_ENV) private readonly env: AppEnv,
     @Inject(SMS_PROVIDER) private readonly sms: SmsProvider,
+    @Inject(TELEGRAM_API) private readonly tg: TelegramApi | null,
   ) {}
 
-  /** Kod yuboriladi. Raqam allaqachon ro'yxatdan o'tgan bo'lsa 409 (ro'yxatdan o'tishning o'zi ham shunday javob beradi). */
+  /**
+   * Kod yuboriladi. Raqam allaqachon ro'yxatdan o'tgan bo'lsa 409 (ro'yxatdan o'tishning o'zi ham shunday javob beradi).
+   *
+   * SMS_PROVIDER=telegram (bepul): kod Telegram bot orqali yetkaziladi.
+   *  - raqam shu chatga avval tasdiqlangan bo'lsa kod darhol botdan keladi (delivery='telegram');
+   *  - aks holda kod yaratilmaydi: javobda `botUrl` (?start=otp_<linkToken>) qaytadi, foydalanuvchi botda raqamini
+   *    yuborgach (request_contact) kod chatga keladi (delivery='telegram_link'). Kod production'da API javobida hech qachon qaytmaydi.
+   */
   async send(phone: string) {
     const existing = await this.prisma.user.findUnique({ where: { phone }, select: { role: true } });
     if (existing) throw new ConflictException(roleTakenMessage(existing.role));
 
-    const code = generateOtp(this.env.OTP_LENGTH);
     const now = new Date();
-    await this.prisma.$transaction([
-      this.prisma.phoneVerification.updateMany({ where: { phone, usedAt: null }, data: { usedAt: now } }), // bir vaqtda bitta kod
-      this.prisma.phoneVerification.create({
-        data: { phone, codeHash: hashOtp(this.env.JWT_SECRET, phone, code), expiresAt: new Date(now.getTime() + this.env.OTP_TTL_SECONDS * 1000) },
-      }),
-      this.prisma.phoneVerification.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 24 * 3_600_000) } } }),
-    ]);
-    void this.sms
-      .send(phone, `AgrarGo: ro'yxatdan o'tish kodi ${code}. Hech kimga bermang. ${Math.round(this.env.OTP_TTL_SECONDS / 60)} daqiqa amal qiladi.`)
-      .catch((e: Error) => logger.error(`SMS yuborilmadi (${phone.slice(0, 7)}***): ${e.message}`));
-    const generic = {
-      message: 'Tasdiqlash kodi SMS orqali yuborildi',
+    const expiresAt = new Date(now.getTime() + this.env.OTP_TTL_SECONDS * 1000);
+    const base = {
+      message: 'Tasdiqlash kodi yuborildi',
       expiresInSeconds: this.env.OTP_TTL_SECONDS,
       resendAfterSeconds: this.env.OTP_RESEND_COOLDOWN_SECONDS,
       otpLength: this.env.OTP_LENGTH,
     };
-    // Simulyatsiya (haqiqiy SMS provayder yo'q) yoki development: kod javobda qaytariladi, interfeysda toast/modalda ko'rsatiladi
-    const simulated = this.sms.name === 'simulated' || this.env.NODE_ENV !== 'production';
-    return simulated ? { ...generic, simulated: true, devCode: code } : generic;
+    const cleanup = this.prisma.phoneVerification.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 24 * 3_600_000) } } });
+    const closeOld = this.prisma.phoneVerification.updateMany({ where: { phone, usedAt: null }, data: { usedAt: now } }); // bir vaqtda bitta kod
+
+    if (this.sms.name === 'telegram' && this.tg) {
+      const linkToken = randomBytes(24).toString('base64url'); // 32 belgi, start parametriga sig'adi
+      const botUrl = `https://t.me/${this.env.TELEGRAM_BOT_USERNAME}?start=otp_${linkToken}`;
+      const knownChat = (await this.prisma.phoneVerification.findFirst({ where: { phone, chatVerified: true, chatId: { not: null } }, orderBy: { createdAt: 'desc' }, select: { chatId: true } }))?.chatId ?? null;
+      const code = knownChat ? generateOtp(this.env.OTP_LENGTH) : null;
+      // Chat hali ulanmagan: kod botda yaratiladi; shu paytgacha hech qanday kod mos kelmaydi (tasodifiy xesh)
+      const codeHash = hashOtp(this.env.JWT_SECRET, phone, code ?? randomBytes(16).toString('hex'));
+      await this.prisma.$transaction([
+        closeOld,
+        this.prisma.phoneVerification.create({ data: { phone, codeHash, expiresAt, linkTokenHash: hashLinkToken(linkToken), ...(knownChat ? { chatId: knownChat, chatVerified: true, codeIssuedAt: now } : {}) } }),
+        cleanup,
+      ]);
+      if (knownChat && code) {
+        try {
+          await this.tg.sendMessage(knownChat, otpMessage(code, this.env.OTP_TTL_SECONDS));
+          return { ...base, delivery: 'telegram' as const, botUrl };
+        } catch (e) {
+          logger.warn(`Telegram kodi yetkazilmadi (${phone.slice(0, 7)}***): ${(e as Error).message}`); // bot bloklangan bo'lishi mumkin: havola orqali qayta ulanadi
+        }
+      }
+      return { ...base, message: 'Kodni olish uchun Telegram botni oching', delivery: 'telegram_link' as const, botUrl };
+    }
+
+    // Simulyatsiya (faqat demo/test): kod hech qayerga yuborilmaydi
+    const code = generateOtp(this.env.OTP_LENGTH);
+    await this.prisma.$transaction([closeOld, this.prisma.phoneVerification.create({ data: { phone, codeHash: hashOtp(this.env.JWT_SECRET, phone, code), expiresAt } }), cleanup]);
+    void this.sms
+      .send(phone, `AgrarGo: ro'yxatdan o'tish kodi ${code}. Hech kimga bermang. ${Math.round(this.env.OTP_TTL_SECONDS / 60)} daqiqa amal qiladi.`)
+      .catch((e: Error) => logger.error(`Kod yuborilmadi (${phone.slice(0, 7)}***): ${e.message}`));
+    // devCode FAQAT production bo'lmaganda (development/test). Production'da SMS_ALLOW_SIMULATION bilan ham hech qachon.
+    return this.env.NODE_ENV !== 'production' ? { ...base, delivery: 'simulated' as const, simulated: true, devCode: code } : { ...base, delivery: 'simulated' as const };
   }
 
   /** Kodni tasdiqlaydi va bir martalik otpToken beradi (ro'yxatdan o'tish so'roviga qo'shiladi) */

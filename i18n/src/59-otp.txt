@@ -1,0 +1,7 @@
+# --- OTP (js/otp.js) va /tg-app parolni tiklash ---
+Telefon raqamingizga tasdiqlash kodi yuboramiz. ‖ Мы отправим код подтверждения на ваш номер телефона. ‖ We will send a verification code to your phone number.
+Telefon raqamni +998XXXXXXXXX formatida kiriting ‖ Введите номер телефона в формате +998XXXXXXXXX ‖ Enter the phone number in +998XXXXXXXXX format
+Kodni qayta yuborish: {0} ‖ Отправить код повторно: {0} ‖ Resend code: {0}
+Kod qayta yuborildi ‖ Код отправлен повторно ‖ Code resent
+Parollar mos kelmadi ‖ Пароли не совпадают ‖ Passwords do not match
+Parol yangilandi. Yangi parol bilan kiring. ‖ Пароль обновлён. Войдите с новым паролем. ‖ Password updated. Sign in with the new password.

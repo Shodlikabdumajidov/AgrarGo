@@ -1,0 +1,84 @@
+# --- Hududiy Agent (Proxy-Listing / Koordinator) ---
+Hududiy Agent ‖ Региональный агент ‖ Regional Agent
+Hududiy Agent arizalari ‖ Заявки региональных агентов ‖ Regional Agent applications
+Dehqonning F.I.Sh. ‖ Ф.И.О. фермера ‖ Farmer's full name
+Masalan: Karim Otaxonov ‖ Например: Карим Отахонов ‖ E.g. Karim Otakhonov
+Masalan: Qo'shchinor ‖ Например: Кушчинор ‖ E.g. Qoshchinor
+To'lov qabul qiladigan karta yoki telefon ‖ Карта или телефон для получения оплаты ‖ Card or phone to receive the payment
+Dehqonni saqlash ‖ Сохранить фермера ‖ Save farmer
+Dehqonning F.I.Sh. ni kiriting ‖ Введите Ф.И.О. фермера ‖ Enter the farmer's full name
+Karta yoki telefon raqamini kiriting ‖ Введите номер карты или телефона ‖ Enter a card or phone number
+Dehqonni tanlang ‖ Выберите фермера ‖ Select a farmer
+Yangi dehqon qo'shish ‖ Добавить нового фермера ‖ Add a new farmer
+Dehqon oladigan sof summa ‖ Чистая сумма, которую получит фермер ‖ Net amount the farmer receives
+Komissiya mahsulot summasidan yetkazilgach Escrow'dan avtomatik ajratiladi. Dehqonga SMS-chek yuboriladi. ‖ Комиссия автоматически удерживается из Escrow после доставки. Фермеру отправляется SMS-чек. ‖ The commission is deducted from Escrow automatically after delivery. The farmer receives an SMS receipt.
+Dehqon topilmadi ‖ Фермер не найден ‖ Farmer not found
+Hali dehqon qo'shilmagan. Pastdagi tugma bilan qo'shing. ‖ Фермеров пока нет. Добавьте кнопкой ниже. ‖ No farmers yet. Add one with the button below.
+Dehqonni tanlang yoki yangisini qo'shing ‖ Выберите фермера или добавьте нового ‖ Select a farmer or add a new one
+Pasport yoki guvohnoma ma'lumoti ‖ Данные паспорта или удостоверения ‖ Passport or certificate details
+AA 1234567 ‖ AA 1234567 ‖ AA 1234567
+Tajriba izohi ‖ Описание опыта ‖ Experience notes
+Arizani yuborish ‖ Отправить заявку ‖ Submit application
+Pasport/guvohnoma ma'lumoti yoki tajriba izohini kiriting ‖ Укажите данные паспорта/удостоверения или опыт ‖ Enter passport/certificate details or experience notes
+Hududiy Agent bo'lish ‖ Стать региональным агентом ‖ Become a Regional Agent
+Smartfon ishlata olmaydigan dehqonlarning hosilini o'z akkauntingiz orqali joylang, yuk ortishni boshqaring va har bir bitimdan avtomatik komissiya oling. ‖ Размещайте урожай фермеров без смартфона через свой аккаунт, управляйте погрузкой и автоматически получайте комиссию с каждой сделки. ‖ List the harvest of farmers without smartphones from your own account, manage loading and earn an automatic commission on every deal.
+Arizangiz ko'rib chiqilmoqda. Administrator javobini kuting. ‖ Ваша заявка рассматривается. Ожидайте ответа администратора. ‖ Your application is under review. Please wait for the administrator.
+Arizangiz ko'rib chiqilmoqda. Administrator javobini kuting ‖ Ваша заявка рассматривается. Ожидайте ответа администратора ‖ Your application is under review. Please wait for the administrator
+Arizangiz rad etildi ‖ Ваша заявка отклонена ‖ Your application was rejected
+Mening Dehqonlarim va Daromadim ‖ Мои фермеры и доход ‖ My Farmers and Earnings
+Tasdiqlangan agent ‖ Подтверждённый агент ‖ Verified agent
+Komissiya ulushi: {0}% ‖ Доля комиссии: {0}% ‖ Commission rate: {0}%
+Yuklash PIN-kodlari ‖ PIN-коды погрузки ‖ Loading PIN codes
+Haydovchi PIN-kodini yuk ortishda siz kiritasiz. Faol yuklar va PIN-kodlar «Zakazlar / Yuk tashish» bo'limida. ‖ PIN-код водителя вводите вы при погрузке. Активные грузы и PIN-коды — в разделе «Заказы / Перевозка». ‖ You enter the driver's PIN at loading. Active loads and PIN codes are in the "Orders / Transport" section.
+Yuklarni boshqarish ‖ Управлять грузами ‖ Manage loads
+Dehqonlarim ‖ Мои фермеры ‖ My farmers
+Oxirgi komissiyalar ‖ Последние комиссии ‖ Latest commissions
+Dehqonlar ‖ Фермеры ‖ Farmers
+Faol e'lonlar ‖ Активные объявления ‖ Active listings
+Yakunlangan bitimlar ‖ Завершённые сделки ‖ Completed deals
+Jami komissiya ‖ Всего комиссии ‖ Total commission
+Agent balansi ‖ Баланс агента ‖ Agent balance
+Hali yakunlangan bitim yo'q ‖ Завершённых сделок пока нет ‖ No completed deals yet
+Dehqonga: {0} ‖ Фермеру: {0} ‖ To the farmer: {0}
+Ulush: {0}% ‖ Доля: {0}% ‖ Rate: {0}%
+· ✓ SMS ‖ · ✓ SMS ‖ · ✓ SMS
+{0} ta bitim ‖ Сделок: {0} ‖ {0} deals
+Dehqonga o'tgan: {0} ‖ Переведено фермеру: {0} ‖ Paid to the farmer: {0}
+Komissiya: {0} ‖ Комиссия: {0} ‖ Commission: {0}
+Sotilgan yuklar tarixi ‖ История проданных грузов ‖ Sold loads history
+Hali sotilgan yuk yo'q ‖ Проданных грузов пока нет ‖ No sold loads yet
+Hududiy agent arizalari yo'q ‖ Заявок региональных агентов нет ‖ No regional agent applications
+Ko'rib chiqilmoqda ‖ На рассмотрении ‖ Under review
+Komissiya ulushi 0.5% dan 5% gacha bo'lishi kerak ‖ Доля комиссии должна быть от 0,5% до 5% ‖ The commission rate must be between 0.5% and 5%
+Agentlikni bekor qilish ‖ Отозвать статус агента ‖ Revoke agent status
+Foizni saqlash ‖ Сохранить процент ‖ Save the rate
+Dehqonlar nomidan e'lon joylang va komissiya oling ‖ Размещайте объявления от имени фермеров и получайте комиссию ‖ Post listings on behalf of farmers and earn a commission
+Arizalarni tasdiqlang va komissiya foizini belgilang (0.5%–5%) ‖ Подтверждайте заявки и задавайте процент комиссии (0,5%–5%) ‖ Approve applications and set the commission rate (0.5%–5%)
+Dehqon nomidan joylash (Hududiy Agent) ‖ Разместить от имени фермера (региональный агент) ‖ Post on behalf of a farmer (Regional Agent)
+Dehqonni qidirish (ism, telefon, qishloq) ‖ Поиск фермера (имя, телефон, село) ‖ Search farmers (name, phone, village)
+Telefon raqami (SMS uchun) ‖ Номер телефона (для SMS) ‖ Phone number (for SMS)
+Qishloq / mahalla ‖ Село / махалля ‖ Village / neighborhood
+Qishloq / mahalla nomini kiriting ‖ Введите название села / махалли ‖ Enter the village / neighborhood name
+Sizning agentlik ulushingiz ({0}%) ‖ Ваша доля агента ({0}%) ‖ Your agent share ({0}%)
+Tasdiqlangan Hududiy Agent orqali ({0}) ‖ Через подтверждённого регионального агента ({0}) ‖ Via a verified Regional Agent ({0})
+Tuman / hudud ‖ Район / регион ‖ District / region
+Tuman / hududni kiriting ‖ Введите район / регион ‖ Enter the district / region
+Masalan: Samarqand, Urgut tumani ‖ Например: Самарканд, Ургутский район ‖ E.g. Samarkand, Urgut district
+Qancha dehqon bilan ishlaysiz, qaysi mahsulotlar ‖ С каким числом фермеров работаете, какие продукты ‖ How many farmers you work with and which products
+Komissiya ulushi (%) ‖ Доля комиссии (%) ‖ Commission rate (%)
+Rad etish sababi ‖ Причина отказа ‖ Rejection reason
+Hujjat ‖ Документ ‖ Document
+Dehqonga SMS yuborildi ‖ Фермеру отправлено SMS ‖ SMS sent to the farmer
+Faqat tasdiqlangan hududiy agent bu amalni bajara oladi ‖ Это действие доступно только подтверждённому региональному агенту ‖ Only a verified regional agent can do this
+Hududiy agent bo'lish uchun fermer profili kerak ‖ Для статуса регионального агента нужен профиль фермера ‖ A farmer profile is required to become a regional agent
+Siz allaqachon tasdiqlangan hududiy agentsiz ‖ Вы уже подтверждённый региональный агент ‖ You are already a verified regional agent
+Bu telefon raqamli dehqon allaqachon ro'yxatingizda bor ‖ Фермер с этим номером уже есть в вашем списке ‖ A farmer with this phone number is already on your list
+Dehqon nomidan e'lon joylash faqat tasdiqlangan hududiy agentlarga ruxsat etiladi ‖ Размещать объявления от имени фермера могут только подтверждённые региональные агенты ‖ Only verified regional agents may post listings on behalf of a farmer
+Dehqon identifikatori noto'g'ri ‖ Неверный идентификатор фермера ‖ Invalid farmer identifier
+Komissiya ulushi 0.5% dan kam bo'lmasligi kerak ‖ Доля комиссии не может быть меньше 0,5% ‖ The commission rate cannot be below 0.5%
+Komissiya ulushi 5% dan oshmasligi kerak ‖ Доля комиссии не может превышать 5% ‖ The commission rate cannot exceed 5%
+Bu foydalanuvchining ko'rib chiqilmagan arizasi yo'q ‖ У этого пользователя нет заявки на рассмотрении ‖ This user has no pending application
+Fermer topilmadi ‖ Фермер не найден ‖ Farmer not found
+Ko'rib chiqiladigan ariza topilmadi ‖ Заявка для рассмотрения не найдена ‖ No application to review was found
+Tasdiqlangan agent topilmadi ‖ Подтверждённый агент не найден ‖ Verified agent not found
+Dehqon nomidan joylash faqat yangi e'londa ‖ Размещение от имени фермера доступно только для нового объявления ‖ Posting on behalf of a farmer is only available for a new listing
