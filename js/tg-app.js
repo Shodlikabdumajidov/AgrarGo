@@ -752,6 +752,7 @@
         v.appendChild(head(T('Profil')));
         var prof = el('div', 'tg-card tg-col'); var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', u.fullName)); r.appendChild(chip(T(roleLabel(u.role)), 'green')); prof.appendChild(r); prof.appendChild(el('div', 'tg-muted', u.phone || ''));
         var kv = el('div', 'tg-kv'); kv.id = 'tg-kv'; prof.appendChild(kv); v.appendChild(prof);
+        if (window.TGMore) v.appendChild(window.TGMore.hubCard());
         function kvAdd(label, value, id) { var d = el('div'); d.appendChild(el('b', '', label)); var s = el('span', '', value); if (id) s.id = id; d.appendChild(s); kv.appendChild(d); return s; }
         var bal = kvAdd(balanceLabel(u.role), '…', 'tg-balance'); var rate = kvAdd(T('Oylik reyting'), '…', 'tg-rating');
         balance(u).then(function (t) { bal.textContent = t; }).catch(function () { bal.textContent = '—'; });
@@ -809,6 +810,10 @@
         if (u.role === 'FARMER') return money(p.filter(function (x) { return x.status === 'RELEASED'; }).reduce(function (a, x) { return a + Number(x.farmerShare !== undefined ? x.farmerShare : x.amount || 0); }, 0));
         return money(p.filter(function (x) { return x.status === 'HELD'; }).reduce(function (a, x) { return a + Number(x.totalPrice !== undefined ? x.totalPrice : x.amount || 0); }, 0));
     }
+
+    // Qo'shimcha bo'limlar (js/tg-more.js: Xizmatlar) uchun ochiq yordamchilar
+    window.TGApp = { S: S, api: api, go: go, pushBack: pushBack, openSheet: openSheet, toast: toast, haptic: haptic, money: money, chip: chip, empty: empty, failed: failed };
+    if (window.TGMore) window.TGMore.init(window.TGApp);
 
     // ---------- Til o'zgarganda joriy bo'lim qayta chiziladi ----------
     document.addEventListener('i18n:change', function () {

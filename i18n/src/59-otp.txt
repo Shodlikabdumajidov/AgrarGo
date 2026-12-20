@@ -42,3 +42,24 @@ Fikr qoldirish ‖ Оставить отзыв ‖ Leave a review
 Fikringizni yozing ‖ Напишите ваш отзыв ‖ Write your review
 Yuborish ‖ Отправить ‖ Send
 Sharhlarni yuklab bo'lmadi ‖ Не удалось загрузить отзывы ‖ Could not load reviews
+Mahsulot yoki bozor nomi... ‖ Название товара или рынка... ‖ Product or market name...
+Manba ‖ Источник ‖ Source
+Keshbek balansi ‖ Баланс кешбэка ‖ Cashback balance
+Sinov davri ‖ Пробный период ‖ Trial period
+oy ‖ мес. ‖ mo
+Agro-Store tez orada ochiladi: hozircha katalog ma'lumot uchun. ‖ Agro-Store скоро откроется: пока каталог только для информации. ‖ Agro-Store opens soon: the catalog is for information only for now.
+Hozircha mahsulot yo'q ‖ Пока нет товаров ‖ No products yet
+Mahsulot nomi... ‖ Название товара... ‖ Product name...
+Savatcha ‖ Корзина ‖ Cart
+Miqdorni tekshiring ‖ Проверьте количество ‖ Check the quantity
+Savatga qo'shildi ‖ Добавлено в корзину ‖ Added to cart
+Mahsulot topilmadi ‖ Товар не найден ‖ Product not found
+Manzil (ko'cha, uy) ‖ Адрес (улица, дом) ‖ Address (street, house)
+Telefon raqamni +998XXXXXXXXX ko'rinishida kiriting. ‖ Введите номер в формате +998XXXXXXXXX. ‖ Enter the phone number as +998XXXXXXXXX.
+Buyurtma qabul qilindi ‖ Заказ принят ‖ Order accepted
+Xizmatlar ‖ Сервисы ‖ Services
+Xatolik ‖ Ошибка ‖ Error
+Tayyor ‖ Готов ‖ Ready
+O'simlik ‖ Растения ‖ Crops
+Chorva ‖ Животноводство ‖ Livestock
+Sarflandi ‖ Потрачено ‖ Spent
