@@ -43,26 +43,33 @@ export class AuthService {
   registerFarmer(dto: RegisterFarmerDto, meta?: ClientMeta) {
     const { phone, password, fullName, otpToken, acceptOffer, farmName, region, district, ...rest } = dto;
     // Soddalashtirilgan ro'yxat: yo'q maydonlar default: xo'jalik nomi = ism; hudud keyin to'ldiriladi; parol tasodifiy (SMS orqali tiklanadi)
-    const base: RegisterBaseDto = { ...dto, password: password ?? `Ag${randomBytes(12).toString('base64url')}9a` };
+    const base: RegisterBaseDto = this.withPassword(dto);
     return this.register(Role.FARMER, base, { farmer: { create: { ...rest, farmName: farmName?.trim() || fullName.trim(), region: region ?? '', district: district ?? '' } } }, meta);
   }
 
+  /** Parol yuborilmasa tasodifiy parol qo'yiladi (keyin SMS kod bilan tiklanadi) */
+  private withPassword<T extends { password?: string }>(dto: T): T & { password: string } {
+    return { ...dto, password: dto.password ?? `Ag${randomBytes(12).toString('base64url')}9a` };
+  }
+
   registerDriver(dto: RegisterDriverDto, meta?: ClientMeta) {
-    const { phone, password, fullName, otpToken, acceptOffer, plateNumber, ...driver } = dto;
-    return this.register(Role.DRIVER, dto, {
-      driver: { create: { ...driver, plateNumber: plateNumber.replace(/[\s-]/g, '').toUpperCase() } },
+    const { phone, password, fullName, otpToken, acceptOffer, plateNumber, vehicleType, capacityKg, region, ...driver } = dto;
+    // Davlat raqami unikal: kiritilmasa vaqtinchalik "NEW…" qiymat (profilda haqiqiysi yoziladi)
+    const plate = plateNumber ? plateNumber.replace(/[\s-]/g, '').toUpperCase() : `NEW${randomBytes(6).toString('hex').toUpperCase()}`;
+    return this.register(Role.DRIVER, this.withPassword(dto), {
+      driver: { create: { ...driver, plateNumber: plate, vehicleType: vehicleType ?? '', capacityKg: capacityKg ?? 0, region: region ?? '' } },
     }, meta);
   }
 
   registerMarket(dto: RegisterMarketDto, meta?: ClientMeta) {
-    const { phone, password, fullName, otpToken, acceptOffer, ...market } = dto;
-    return this.register(Role.MARKET, dto, { market: { create: market } }, meta);
+    const { phone, password, fullName, otpToken, acceptOffer, companyName, region, district, ...market } = dto;
+    return this.register(Role.MARKET, this.withPassword(dto), { market: { create: { ...market, companyName: companyName?.trim() || fullName.trim(), region: region ?? '', district: district ?? '' } } }, meta);
   }
 
   /** Mahalliy aholi (chakana xaridor). Obuna talab qilinmaydi. */
   registerConsumer(dto: RegisterConsumerDto, meta?: ClientMeta) {
-    const { phone, password, fullName, otpToken, acceptOffer, ...consumer } = dto;
-    return this.register(Role.CONSUMER, dto, { consumer: { create: consumer } }, meta);
+    const { phone, password, fullName, otpToken, acceptOffer, region, district, ...consumer } = dto;
+    return this.register(Role.CONSUMER, this.withPassword(dto), { consumer: { create: { ...consumer, region: region ?? '', district: district ?? '' } } }, meta);
   }
 
   async login(dto: LoginDto) {

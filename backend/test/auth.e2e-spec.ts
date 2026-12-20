@@ -31,6 +31,18 @@ describe('Authentication (e2e)', () => {
       expect(row.passwordHash).toMatch(/^\$2[aby]\$/);
     });
 
+    it("haydovchi, market va xaridor ham faqat ism va telefon bilan ro'yxatdan o'ta oladi", async () => {
+      const d1 = await t.http().post('/auth/driver/register').send({ phone: nextPhone(), fullName: 'Hasan Karimov' });
+      const d2 = await t.http().post('/auth/driver/register').send({ phone: nextPhone(), fullName: 'Hasan Ikkinchi' }); // ikki vaqtinchalik raqam to'qnashmaydi
+      expect(d1.status).toBe(201); expect(d2.status).toBe(201);
+      expect(d1.body.user.driver).toMatchObject({ vehicleType: '', region: '' });
+      expect(d1.body.user.driver.plateNumber).toMatch(/^NEW[0-9A-F]{12}$/);
+      const m = await t.http().post('/auth/market/register').send({ phone: nextPhone(), fullName: 'Sardor Aliyev' });
+      expect(m.status).toBe(201); expect(m.body.user.market).toMatchObject({ companyName: 'Sardor Aliyev', region: '' });
+      const c = await t.http().post('/auth/consumer/register').send({ phone: nextPhone(), fullName: 'Dilnoza Karimova' });
+      expect(c.status).toBe(201); expect(c.body.user.role).toBe('CONSUMER');
+    });
+
     it("parol bazada bcrypt xesh sifatida saqlanadi", async () => {
       const a = await registerFarmer(t.http);
       const row = await t.prisma.user.findUniqueOrThrow({ where: { id: a.user.id } });

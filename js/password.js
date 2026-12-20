@@ -326,19 +326,17 @@ const REGISTER_CONFIG = {
     CONSUMER: {
         path: '/auth/consumer/register',
         collect: function (f) {
-            const payload = {
-                fullName: f.fullName.value.trim(), phone: normalizePhone(f.phone.value),
-                region: f.region.value, district: f.district.value.trim(), password: f.password.value
-            };
-            const address = f.address.value.trim();
+            const payload = { fullName: f.fullName.value.trim(), phone: normalizePhone(f.phone.value) };
+            const district = f.district.value.trim(), address = f.address.value.trim();
+            if (f.region.value) payload.region = f.region.value;
+            if (district) payload.district = district;
             if (address) payload.address = address;
+            if (f.password.value) payload.password = f.password.value;
             const errors = [];
             if (payload.fullName.length < 2) errors.push('Ism va familiyani kiriting.');
             if (!/^\+998\d{9}$/.test(payload.phone)) errors.push(PHONE_ERR);
-            if (!payload.region) errors.push('Viloyatni tanlang.');
-            if (payload.district.length < 2) errors.push('Tuman yoki shaharni kiriting.');
-            const pwProblem = passwordProblems(payload.password)[0];
-            if (pwProblem) errors.push(pwProblem);
+            if (district && district.length < 2) errors.push("Tuman yoki shahar nomi kamida 2 ta belgi bo'lsin yoki bo'sh qoldiring.");
+            if (payload.password) { const pwProblem = passwordProblems(payload.password)[0]; if (pwProblem) errors.push(pwProblem); }
             return { payload: payload, errors: errors };
         }
     },
@@ -364,48 +362,40 @@ const REGISTER_CONFIG = {
     },
     DRIVER: {
         path: '/auth/driver/register',
+        // Soddalashtirilgan: faqat ism va telefon majburiy; mashina ma'lumotlari keyin "Profil"da to'ldiriladi
         collect: function (f) {
-            const payload = {
-                fullName: f.fullName.value.trim(), phone: normalizePhone(f.phone.value),
-                vehicleType: f.vehicleType.value, plateNumber: f.plateNumber.value.trim(),
-                capacityKg: Number(f.capacityKg.value), region: f.region.value, password: f.password.value
-            };
-            const license = f.licenseNumber.value.trim();
-            if (license) payload.licenseNumber = license;
+            const payload = { fullName: f.fullName.value.trim(), phone: normalizePhone(f.phone.value) };
             const errors = [];
             if (payload.fullName.length < 2) errors.push('Ism va familiyani kiriting.');
             if (!/^\+998\d{9}$/.test(payload.phone)) errors.push(PHONE_ERR);
-            if (!payload.vehicleType) errors.push('Transport turini tanlang.');
-            payload.plateNumber = maskPlate(payload.plateNumber);
-            if (!PLATE_RE.test(payload.plateNumber)) errors.push("Davlat raqamini to'g'ri kiriting: faqat KATTA lotin harflari va raqamlar (01A777AA yoki 70777AAA).");
-            if (!(payload.capacityKg > 0)) errors.push("Yuk sig'imini kiriting (kg).");
-            if (!payload.region) errors.push('Viloyatni tanlang.');
-            const pwProblem = passwordProblems(payload.password)[0];
-            if (pwProblem) errors.push(pwProblem);
+            if (f.vehicleType.value) payload.vehicleType = f.vehicleType.value;
+            const plate = f.plateNumber.value.trim();
+            if (plate) { payload.plateNumber = maskPlate(plate); if (!PLATE_RE.test(payload.plateNumber)) errors.push("Davlat raqamini to'g'ri kiriting: faqat KATTA lotin harflari va raqamlar (01A777AA yoki 70777AAA) yoki bo'sh qoldiring."); }
+            if (f.capacityKg.value) { payload.capacityKg = Number(f.capacityKg.value); if (!(payload.capacityKg > 0)) errors.push("Yuk sig'imi 0 dan katta bo'lsin yoki bo'sh qoldiring."); }
+            if (f.region.value) payload.region = f.region.value;
+            const license = f.licenseNumber.value.trim();
+            if (license) payload.licenseNumber = license;
+            if (f.password.value) { payload.password = f.password.value; const pwProblem = passwordProblems(payload.password)[0]; if (pwProblem) errors.push(pwProblem); }
             return { payload: payload, errors: errors };
         }
     },
     MARKET: {
         path: '/auth/market/register',
         collect: function (f) {
-            const payload = {
-                fullName: f.fullName.value.trim(), phone: normalizePhone(f.phone.value),
-                companyName: f.companyName.value.trim(), region: f.region.value,
-                district: f.district.value.trim(), password: f.password.value
-            };
-            const address = f.address.value.trim();
-            const stir = f.stir.value.trim();
+            const payload = { fullName: f.fullName.value.trim(), phone: normalizePhone(f.phone.value) };
+            const companyName = f.companyName.value.trim(), district = f.district.value.trim(), address = f.address.value.trim(), stir = f.stir.value.trim();
+            if (companyName) payload.companyName = companyName;
+            if (f.region.value) payload.region = f.region.value;
+            if (district) payload.district = district;
             if (address) payload.address = address;
             if (stir) payload.stir = stir;
+            if (f.password.value) payload.password = f.password.value;
             const errors = [];
-            if (payload.fullName.length < 2) errors.push('Mas\'ul shaxs ismini kiriting.');
+            if (payload.fullName.length < 2) errors.push("Mas'ul shaxs ismini kiriting.");
             if (!/^\+998\d{9}$/.test(payload.phone)) errors.push(PHONE_ERR);
-            if (payload.companyName.length < 2) errors.push("Kompaniya nomini kiriting.");
-            if (!payload.region) errors.push('Viloyatni tanlang.');
-            if (!payload.district) errors.push('Tumanni kiriting.');
+            if (companyName && companyName.length < 2) errors.push("Kompaniya nomi kamida 2 ta belgi bo'lsin yoki bo'sh qoldiring.");
             if (stir && !/^\d{9}$/.test(stir)) errors.push("STIR 9 ta raqamdan iborat bo'lishi kerak.");
-            const pwProblem = passwordProblems(payload.password)[0];
-            if (pwProblem) errors.push(pwProblem);
+            if (payload.password) { const pwProblem = passwordProblems(payload.password)[0]; if (pwProblem) errors.push(pwProblem); }
             return { payload: payload, errors: errors };
         }
     }

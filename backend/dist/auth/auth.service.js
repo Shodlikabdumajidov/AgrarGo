@@ -73,22 +73,26 @@ let AuthService = class AuthService {
     }
     registerFarmer(dto, meta) {
         const { phone, password, fullName, otpToken, acceptOffer, farmName, region, district, ...rest } = dto;
-        const base = { ...dto, password: password ?? `Ag${(0, crypto_1.randomBytes)(12).toString('base64url')}9a` };
+        const base = this.withPassword(dto);
         return this.register(client_1.Role.FARMER, base, { farmer: { create: { ...rest, farmName: farmName?.trim() || fullName.trim(), region: region ?? '', district: district ?? '' } } }, meta);
     }
+    withPassword(dto) {
+        return { ...dto, password: dto.password ?? `Ag${(0, crypto_1.randomBytes)(12).toString('base64url')}9a` };
+    }
     registerDriver(dto, meta) {
-        const { phone, password, fullName, otpToken, acceptOffer, plateNumber, ...driver } = dto;
-        return this.register(client_1.Role.DRIVER, dto, {
-            driver: { create: { ...driver, plateNumber: plateNumber.replace(/[\s-]/g, '').toUpperCase() } },
+        const { phone, password, fullName, otpToken, acceptOffer, plateNumber, vehicleType, capacityKg, region, ...driver } = dto;
+        const plate = plateNumber ? plateNumber.replace(/[\s-]/g, '').toUpperCase() : `NEW${(0, crypto_1.randomBytes)(6).toString('hex').toUpperCase()}`;
+        return this.register(client_1.Role.DRIVER, this.withPassword(dto), {
+            driver: { create: { ...driver, plateNumber: plate, vehicleType: vehicleType ?? '', capacityKg: capacityKg ?? 0, region: region ?? '' } },
         }, meta);
     }
     registerMarket(dto, meta) {
-        const { phone, password, fullName, otpToken, acceptOffer, ...market } = dto;
-        return this.register(client_1.Role.MARKET, dto, { market: { create: market } }, meta);
+        const { phone, password, fullName, otpToken, acceptOffer, companyName, region, district, ...market } = dto;
+        return this.register(client_1.Role.MARKET, this.withPassword(dto), { market: { create: { ...market, companyName: companyName?.trim() || fullName.trim(), region: region ?? '', district: district ?? '' } } }, meta);
     }
     registerConsumer(dto, meta) {
-        const { phone, password, fullName, otpToken, acceptOffer, ...consumer } = dto;
-        return this.register(client_1.Role.CONSUMER, dto, { consumer: { create: consumer } }, meta);
+        const { phone, password, fullName, otpToken, acceptOffer, region, district, ...consumer } = dto;
+        return this.register(client_1.Role.CONSUMER, this.withPassword(dto), { consumer: { create: { ...consumer, region: region ?? '', district: district ?? '' } } }, meta);
     }
     async login(dto) {
         const user = await this.prisma.user.findUnique({

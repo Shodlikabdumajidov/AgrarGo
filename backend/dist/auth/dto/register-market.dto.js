@@ -11,20 +11,49 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RegisterMarketDto = void 0;
 const class_validator_1 = require("class-validator");
+const password_policy_1 = require("../password/password-policy");
 const register_base_dto_1 = require("./register-base.dto");
-class RegisterMarketDto extends register_base_dto_1.RegisterBaseDto {
+class RegisterMarketDto {
 }
 exports.RegisterMarketDto = RegisterMarketDto;
 __decorate([
+    (0, class_validator_1.Matches)(register_base_dto_1.UZ_PHONE_REGEX, { message: "Telefon raqam +998XXXXXXXXX formatida bo'lishi kerak" }),
+    __metadata("design:type", String)
+], RegisterMarketDto.prototype, "phone", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, password_policy_1.IsStrongPassword)(),
+    __metadata("design:type", String)
+], RegisterMarketDto.prototype, "password", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MinLength)(2),
+    __metadata("design:type", String)
+], RegisterMarketDto.prototype, "fullName", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(100),
+    __metadata("design:type", String)
+], RegisterMarketDto.prototype, "otpToken", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], RegisterMarketDto.prototype, "acceptOffer", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.MinLength)(2, { message: 'Kompaniya nomini kiriting' }),
     __metadata("design:type", String)
 ], RegisterMarketDto.prototype, "companyName", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], RegisterMarketDto.prototype, "region", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], RegisterMarketDto.prototype, "district", void 0);

@@ -11,18 +11,44 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RegisterConsumerDto = void 0;
 const class_validator_1 = require("class-validator");
+const password_policy_1 = require("../password/password-policy");
 const register_base_dto_1 = require("./register-base.dto");
-class RegisterConsumerDto extends register_base_dto_1.RegisterBaseDto {
+class RegisterConsumerDto {
 }
 exports.RegisterConsumerDto = RegisterConsumerDto;
 __decorate([
+    (0, class_validator_1.Matches)(register_base_dto_1.UZ_PHONE_REGEX, { message: "Telefon raqam +998XXXXXXXXX formatida bo'lishi kerak" }),
+    __metadata("design:type", String)
+], RegisterConsumerDto.prototype, "phone", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, password_policy_1.IsStrongPassword)(),
+    __metadata("design:type", String)
+], RegisterConsumerDto.prototype, "password", void 0);
+__decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MinLength)(2, { message: 'Viloyatni kiriting' }),
+    (0, class_validator_1.MinLength)(2),
+    __metadata("design:type", String)
+], RegisterConsumerDto.prototype, "fullName", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(100),
+    __metadata("design:type", String)
+], RegisterConsumerDto.prototype, "otpToken", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], RegisterConsumerDto.prototype, "acceptOffer", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], RegisterConsumerDto.prototype, "region", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MinLength)(2, { message: 'Tuman yoki shaharni kiriting' }),
     __metadata("design:type", String)
 ], RegisterConsumerDto.prototype, "district", void 0);
 __decorate([

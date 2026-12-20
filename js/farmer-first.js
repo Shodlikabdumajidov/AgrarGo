@@ -54,6 +54,29 @@
         if (ic) ic.className = role === 'driver' ? 'fa-solid fa-route' : 'fa-solid fa-chart-line';
     }
     document.addEventListener('hero:role', function (e) { paintRole(e.detail); });
+    // Soddalashtirilgan ro'yxatdan o'tgan foydalanuvchiga: qolgan ma'lumotlarni "Profil"da to'ldirish eslatmasi (sessiyada bir marta)
+    function incomplete(u) {
+        if (!u) return false;
+        if (u.role === 'FARMER') return !(u.farmer && u.farmer.region && u.farmer.district);
+        if (u.role === 'DRIVER') return !!(u.driver && (!u.driver.region || !Number(u.driver.capacityKg) || !u.driver.vehicleType || /^NEW[0-9A-F]{12}$/.test(u.driver.plateNumber || '')));
+        if (u.role === 'MARKET') return !(u.market && u.market.region && u.market.district);
+        if (u.role === 'CONSUMER') return !(u.consumer && u.consumer.region && u.consumer.district);
+        return false;
+    }
+    if (typeof openDashboard === 'function' && typeof currentUser === 'function') {
+        var od = openDashboard;
+        openDashboard = function () {
+            var r = od.apply(this, arguments);
+            try {
+                var u = currentUser();
+                if (incomplete(u) && !sessionStorage.getItem('ff_profile_hint') && typeof showToast === 'function') {
+                    sessionStorage.setItem('ff_profile_hint', '1');
+                    setTimeout(function () { showToast(tr("Profilingizni to'ldiring: «Profil» bo'limida viloyat va boshqa ma'lumotlarni kiriting."), 6000); }, 1200);
+                }
+            } catch (e) { /* */ }
+            return r;
+        };
+    }
     window.FarmerFirst = { openPrices: openPrices, close: close };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
