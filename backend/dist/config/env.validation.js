@@ -103,9 +103,13 @@ function validateEnv(raw) {
     if (prod && paymentProvider === 'simulated' && !allowSimulation) {
         errors.push("Production'da simulyatsiya qilingan to'lov taqiqlangan: haqiqiy to'lov provayderini ulang (faqat demo uchun PAYMENT_ALLOW_SIMULATION=true)");
     }
-    const smsProvider = String(raw.SMS_PROVIDER ?? 'simulated');
-    if (smsProvider !== 'simulated') {
-        errors.push(`SMS_PROVIDER "${smsProvider}" qo'llab-quvvatlanmaydi (hozircha faqat "simulated")`);
+    const smsProviderRaw = String(raw.SMS_PROVIDER ?? (String(raw.TELEGRAM_BOT_TOKEN ?? '').trim() ? 'telegram' : 'simulated'));
+    if (smsProviderRaw !== 'simulated' && smsProviderRaw !== 'telegram') {
+        errors.push(`SMS_PROVIDER "${smsProviderRaw}" qo'llab-quvvatlanmaydi ("telegram" yoki "simulated")`);
+    }
+    const smsProvider = smsProviderRaw === 'telegram' ? 'telegram' : 'simulated';
+    if (smsProvider === 'telegram' && !String(raw.TELEGRAM_BOT_TOKEN ?? '').trim()) {
+        errors.push("SMS_PROVIDER=telegram uchun TELEGRAM_BOT_TOKEN majburiy (BotFather'dan oling)");
     }
     const smsAllowRaw = String(raw.SMS_ALLOW_SIMULATION ?? 'false').toLowerCase();
     if (!['true', 'false'].includes(smsAllowRaw))
@@ -120,6 +124,9 @@ function validateEnv(raw) {
     const regOtpRaw = String(raw.REGISTER_OTP_ENFORCE ?? 'true').toLowerCase();
     if (!['true', 'false'].includes(regOtpRaw))
         errors.push("REGISTER_OTP_ENFORCE true yoki false bo'lishi kerak");
+    const offerEnforceRaw = String(raw.OFFER_ENFORCE ?? 'true').toLowerCase();
+    if (!['true', 'false'].includes(offerEnforceRaw))
+        errors.push("OFFER_ENFORCE true yoki false bo'lishi kerak");
     if (prod && smsProvider === 'simulated' && !smsAllowSimulation) {
         errors.push("Production'da simulyatsiya qilingan SMS taqiqlangan: haqiqiy SMS provayderini ulang (faqat demo uchun SMS_ALLOW_SIMULATION=true)");
     }
@@ -148,6 +155,9 @@ function validateEnv(raw) {
     const tgWebUrl = String(raw.TELEGRAM_WEB_URL ?? corsOrigins[0] ?? '').trim().replace(/\/$/, '');
     if (tgWebUrl && !/^https?:\/\/[^\s]+$/.test(tgWebUrl))
         errors.push("TELEGRAM_WEB_URL noto'g'ri manzil");
+    const webAppUrl = String(raw.WEBAPP_URL ?? (tgWebUrl ? tgWebUrl + '/tg-app' : '')).trim();
+    if (webAppUrl && !/^https:\/\/[^\s]+$/.test(webAppUrl) && !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(webAppUrl))
+        errors.push("WEBAPP_URL https:// bilan boshlanuvchi to'liq manzil bo'lishi kerak (Telegram boshqasini qabul qilmaydi)");
     const reviewsAutoRaw = String(raw.REVIEWS_AUTO_APPROVE ?? 'true').toLowerCase();
     if (!['true', 'false'].includes(reviewsAutoRaw))
         errors.push("REVIEWS_AUTO_APPROVE true yoki false bo'lishi kerak");
@@ -162,6 +172,9 @@ function validateEnv(raw) {
         TELEGRAM_WEBHOOK_URL: tgWebhookUrl,
         TELEGRAM_WEBHOOK_SECRET: tgWebhookSecret,
         TELEGRAM_WEB_URL: tgWebUrl,
+        WEBAPP_URL: webAppUrl,
+        WEBAPP_AUTH_MAX_AGE_SEC: intInRange(raw.WEBAPP_AUTH_MAX_AGE_SEC, 'WEBAPP_AUTH_MAX_AGE_SEC', 86400, 60, 604800, errors),
+        TRACKING_SIGNAL_LOST_MINUTES: intInRange(raw.TRACKING_SIGNAL_LOST_MINUTES, 'TRACKING_SIGNAL_LOST_MINUTES', 15, 1, 240, errors),
         TELEGRAM_LINK_TTL_SECONDS: intInRange(raw.TELEGRAM_LINK_TTL_SECONDS, 'TELEGRAM_LINK_TTL_SECONDS', 600, 60, 3600, errors),
         THROTTLE_TELEGRAM_LIMIT: intInRange(raw.THROTTLE_TELEGRAM_LIMIT, 'THROTTLE_TELEGRAM_LIMIT', 10, 1, 100000, errors),
         PORT: intInRange(raw.PORT, 'PORT', 3000, 1, 65535, errors),
@@ -177,13 +190,24 @@ function validateEnv(raw) {
         THROTTLE_UPLOAD_LIMIT: intInRange(raw.THROTTLE_UPLOAD_LIMIT, 'THROTTLE_UPLOAD_LIMIT', 10, 1, 100000, errors),
         THROTTLE_BOOKING_LIMIT: intInRange(raw.THROTTLE_BOOKING_LIMIT, 'THROTTLE_BOOKING_LIMIT', 30, 1, 100000, errors),
         THROTTLE_PAYMENT_LIMIT: intInRange(raw.THROTTLE_PAYMENT_LIMIT, 'THROTTLE_PAYMENT_LIMIT', 20, 1, 100000, errors),
-        SMS_PROVIDER: 'simulated',
+        SMS_PROVIDER: smsProvider,
         SMS_ALLOW_SIMULATION: smsAllowSimulation,
         EBOL_OTP_TTL_MIN: intInRange(raw.EBOL_OTP_TTL_MIN, 'EBOL_OTP_TTL_MIN', 15, 1, 120, errors),
         EBOL_ENFORCE: ebolEnforceRaw === 'true',
         PIN_ENFORCE: pinEnforceRaw === 'true',
-        OTP_LENGTH: intInRange(raw.OTP_LENGTH, 'OTP_LENGTH', 4, 4, 8, errors),
+        OTP_LENGTH: intInRange(raw.OTP_LENGTH, 'OTP_LENGTH', 6, 4, 8, errors),
         REGISTER_OTP_ENFORCE: regOtpRaw === 'true',
+        OFFER_ENFORCE: offerEnforceRaw === 'true',
+        ANTHROPIC_API_KEY: raw.ANTHROPIC_API_KEY ? String(raw.ANTHROPIC_API_KEY).trim() || undefined : undefined,
+        NEWS_AI_MODEL: String(raw.NEWS_AI_MODEL || 'claude-haiku-5-5'),
+        GEMINI_API_KEY: raw.GEMINI_API_KEY ? String(raw.GEMINI_API_KEY).trim() || undefined : undefined,
+        GEMINI_MODEL: String(raw.GEMINI_MODEL || 'gemini-2.5-flash'),
+        GROQ_API_KEY: raw.GROQ_API_KEY ? String(raw.GROQ_API_KEY).trim() || undefined : undefined,
+        GROQ_MODEL: String(raw.GROQ_MODEL || 'llama-3.3-70b-versatile'),
+        NEWS_INGEST_ENABLED: String(raw.NEWS_INGEST_ENABLED ?? 'true').toLowerCase() !== 'false',
+        NEWS_INGEST_INTERVAL_MIN: intInRange(raw.NEWS_INGEST_INTERVAL_MIN, 'NEWS_INGEST_INTERVAL_MIN', 120, 10, 1440, errors),
+        NEWS_FEEDS: raw.NEWS_FEEDS ? String(raw.NEWS_FEEDS).trim() || undefined : undefined,
+        AUTO_MIGRATE: String(raw.AUTO_MIGRATE ?? 'true').toLowerCase() !== 'false',
         OTP_TTL_SECONDS: intInRange(raw.OTP_TTL_SECONDS, 'OTP_TTL_SECONDS', 300, 60, 900, errors),
         OTP_MAX_ATTEMPTS: intInRange(raw.OTP_MAX_ATTEMPTS, 'OTP_MAX_ATTEMPTS', 5, 1, 10, errors),
         OTP_RESEND_COOLDOWN_SECONDS: intInRange(raw.OTP_RESEND_COOLDOWN_SECONDS, 'OTP_RESEND_COOLDOWN_SECONDS', 60, 5, 600, errors),
@@ -236,7 +260,7 @@ function envWarnings(env) {
             out.push("CORS_ORIGINS bo'sh: barcha manzillarga ruxsat (faqat development uchun)");
     }
     if (env.SMS_PROVIDER === 'simulated') {
-        out.push("SMS simulyatsiya rejimida: kodlar yuborilmaydi (development'da javobda va jurnalda ko'rinadi)");
+        out.push("Kodlar simulyatsiya rejimida: hech qayerga yuborilmaydi (development'da javobda va jurnalda ko'rinadi). Bepul Telegram bot uchun SMS_PROVIDER=telegram va TELEGRAM_BOT_TOKEN qo'ying");
     }
     if (env.LOCATION_ALLOW_SIMULATION && env.NODE_ENV === 'production') {
         out.push("LOCATION_ALLOW_SIMULATION yoqilgan: haydovchilar soxta (demo) joylashuv yubora oladi");

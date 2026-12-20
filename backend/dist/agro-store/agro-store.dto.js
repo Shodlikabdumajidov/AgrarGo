@@ -8,7 +8,6 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var _a, _b, _c, _d, _e;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateProductDto = exports.ProductDto = exports.UpdateSupplierProfileDto = exports.RejectSupplierDto = exports.SuppliersQuery = exports.CreateSupplierDto = void 0;
 const client_1 = require("@prisma/client");
@@ -22,7 +21,7 @@ class CreateSupplierDto {
 exports.CreateSupplierDto = CreateSupplierDto;
 __decorate([
     (0, class_validator_1.IsEnum)(client_1.AgroSupplierType, { message: "Sotuvchi turi: PHARMACY (Dorixona) yoki FERTILIZER (O'g'it sotuvchi)" }),
-    __metadata("design:type", typeof (_a = typeof client_1.AgroSupplierType !== "undefined" && client_1.AgroSupplierType) === "function" ? _a : Object)
+    __metadata("design:type", String)
 ], CreateSupplierDto.prototype, "type", void 0);
 __decorate([
     (0, class_transformer_1.Transform)(trim),
@@ -53,13 +52,13 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsEnum)(client_1.AgroVerification),
-    __metadata("design:type", typeof (_b = typeof client_1.AgroVerification !== "undefined" && client_1.AgroVerification) === "function" ? _b : Object)
+    __metadata("design:type", String)
 ], SuppliersQuery.prototype, "status", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsEnum)(client_1.AgroSupplierType),
-    __metadata("design:type", typeof (_c = typeof client_1.AgroSupplierType !== "undefined" && client_1.AgroSupplierType) === "function" ? _c : Object)
+    __metadata("design:type", String)
 ], SuppliersQuery.prototype, "type", void 0);
 class RejectSupplierDto {
 }
@@ -122,7 +121,7 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.AgroMode),
-    __metadata("design:type", typeof (_d = typeof client_1.AgroMode !== "undefined" && client_1.AgroMode) === "function" ? _d : Object)
+    __metadata("design:type", String)
 ], ProductDto.prototype, "mode", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -180,7 +179,7 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.AgroMode),
-    __metadata("design:type", typeof (_e = typeof client_1.AgroMode !== "undefined" && client_1.AgroMode) === "function" ? _e : Object)
+    __metadata("design:type", String)
 ], UpdateProductDto.prototype, "mode", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),

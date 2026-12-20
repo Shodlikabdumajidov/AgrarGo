@@ -11,6 +11,7 @@ const common_1 = require("@nestjs/common");
 const app_env_module_1 = require("../config/app-env.module");
 const prisma_service_1 = require("../prisma/prisma.service");
 const telegram_api_1 = require("../telegram/telegram-api");
+const telegram_module_1 = require("../telegram/telegram.module");
 const sms_provider_1 = require("./sms-provider");
 const telegram_sms_provider_1 = require("./telegram-sms-provider");
 let SmsModule = class SmsModule {
@@ -19,6 +20,7 @@ exports.SmsModule = SmsModule;
 exports.SmsModule = SmsModule = __decorate([
     (0, common_1.Global)(),
     (0, common_1.Module)({
+        imports: [telegram_module_1.TelegramModule],
         providers: [
             {
                 provide: sms_provider_1.SMS_PROVIDER,

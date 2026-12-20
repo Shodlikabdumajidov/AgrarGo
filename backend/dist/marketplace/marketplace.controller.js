@@ -23,6 +23,9 @@ let MarketplaceController = class MarketplaceController {
     list(query) {
         return this.marketplace.list(query);
     }
+    passport(code) {
+        return this.marketplace.passport(code);
+    }
 };
 exports.MarketplaceController = MarketplaceController;
 __decorate([
@@ -32,6 +35,13 @@ __decorate([
     __metadata("design:paramtypes", [marketplace_query_dto_1.MarketplaceQuery]),
     __metadata("design:returntype", void 0)
 ], MarketplaceController.prototype, "list", null);
+__decorate([
+    (0, common_1.Get)('passport/:code'),
+    __param(0, (0, common_1.Param)('code')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], MarketplaceController.prototype, "passport", null);
 exports.MarketplaceController = MarketplaceController = __decorate([
     (0, common_1.Controller)('marketplace'),
     __metadata("design:paramtypes", [marketplace_service_1.MarketplaceService])

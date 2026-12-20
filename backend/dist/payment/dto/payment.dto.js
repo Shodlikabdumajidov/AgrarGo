@@ -8,9 +8,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ListPaymentsQuery = exports.RefundPaymentDto = exports.ReleasePaymentDto = exports.InitPaymentDto = void 0;
+exports.PreHarvestDefaultDto = exports.ListPaymentsQuery = exports.RefundPaymentDto = exports.ReleasePaymentDto = exports.InitPaymentDto = void 0;
 const client_1 = require("@prisma/client");
 const class_validator_1 = require("class-validator");
 class InitPaymentDto {
@@ -51,6 +50,14 @@ exports.ListPaymentsQuery = ListPaymentsQuery;
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(client_1.PaymentStatus),
-    __metadata("design:type", typeof (_a = typeof client_1.PaymentStatus !== "undefined" && client_1.PaymentStatus) === "function" ? _a : Object)
+    __metadata("design:type", String)
 ], ListPaymentsQuery.prototype, "status", void 0);
+class PreHarvestDefaultDto extends RefundPaymentDto {
+}
+exports.PreHarvestDefaultDto = PreHarvestDefaultDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], PreHarvestDefaultDto.prototype, "forceMajeure", void 0);
 //# sourceMappingURL=payment.dto.js.map
