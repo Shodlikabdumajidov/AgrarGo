@@ -79,7 +79,7 @@ Warehouse Storage ‖ Warehouse Storage ‖ Warehouse Storage
 Mavsumiy narx tushib ketganda hosilni yo'qotmaslik uchun zamonaviy omborxonalarda saqlash va qulay vaqtda sotish imkoniyati. ‖ Возможность хранить урожай на современных складах и продать в удобное время, чтобы не потерять его при сезонном падении цен. ‖ Store your harvest in modern warehouses and sell at a good time, so you don't lose it when seasonal prices drop.
 # --- Muammo va yechim ---
 Muammo va Yechim ‖ Проблема и решение ‖ Problem and Solution
-Nega AgrarGo Sektoruchun Inqilobiy? ‖ Почему AgrarGo революционен для отрасли? ‖ Why Is AgrarGo Revolutionary for the Sector?
+Nega AgrarGo sektor uchun inqilobiy? ‖ Почему AgrarGo революционен для отрасли? ‖ Why Is AgrarGo Revolutionary for the Sector?
 Eski tizim keltiradigan zararlar va biz joriy etayotgan zamonaviy raqamli afzalliklar. ‖ Потери, которые приносит старая система, и современные цифровые преимущества, которые мы внедряем. ‖ The losses of the old system and the modern digital advantages we are introducing.
 An'anaviy Bozor Muammolari ‖ Проблемы традиционного рынка ‖ Problems of the Traditional Market
 Monopolvositalar: ‖ Монополия посредников: ‖ Middlemen monopoly:

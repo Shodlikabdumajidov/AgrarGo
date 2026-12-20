@@ -143,7 +143,7 @@ function buildWeatherWidget(opts) {
         r.days.forEach(function (d, i) {
             const k = WX_KIND(d.code);
             const risky = d.tmin <= 0 || d.precip >= 1 || d.snow > 0.2 || d.tmax >= 36 || d.wind >= 45 || k.k === 'storm';
-            const c = el('div', ['wx-day', i === 0 ? 'today' : '', risky ? 'risk' : ''].join(' '));
+            const c = el('button', ['wx-day', i === 0 ? 'today sel' : '', risky ? 'risk' : ''].join(' ')); c.type = 'button'; c.dataset.k = k.k; c.dataset.i = String(i); c.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); c.style.setProperty('--wi', String(i));
             c.appendChild(el('div', 'text-xs font-bold uppercase tracking-wider text-slate-300', dayName(d, i)));
             const ic = el('span', 'wx-ic');
             ic.title = T(k.t);
@@ -154,6 +154,31 @@ function buildWeatherWidget(opts) {
             c.appendChild(el('div', 'text-[11px] text-sky-300 mt-1 min-h-[1rem]', d.precip >= 0.1 ? T('{0} mm', d.precip.toFixed(1)) : ''));
             grid.appendChild(c);
         });
+        // Kunni bosganda: o'sha kun uchun batafsil logistika maslahati
+        const detail = el('div', 'wx-detail'); detail.setAttribute('aria-live', 'polite');
+        const showDay = function (i) {
+            const d = r.days[i], k = WX_KIND(d.code), adv = wxAdvice([d], role, function () { return dayName(d, i); });
+            detail.dataset.k = k.k;
+            const top = el('div', 'wx-detail-top');
+            const big = el('span', 'wx-detail-ic'); big.appendChild(el('i', 'fa-solid ' + k.ic)); top.appendChild(big);
+            const tt = el('div', 'min-w-0');
+            tt.appendChild(el('div', 'wx-detail-t', dayName(d, i) + ' · ' + T(k.t)));
+            tt.appendChild(el('div', 'wx-detail-s', Math.round(d.tmax) + '° / ' + Math.round(d.tmin) + '°' + (d.precip >= 0.1 ? ' · ' + T('{0} mm', d.precip.toFixed(1)) : '') + ' · ' + T('Shamol: {0} km/soat', Math.round(d.wind))));
+            top.appendChild(tt);
+            const rows = el('div', 'space-y-2');
+            const real = adv.filter(function (a) { return a.level !== 'ok'; });
+            (real.length ? real : [{ level: 'ok', icon: 'fa-circle-check', text: T("Bu kun uchun maxsus ogohlantirish yo'q: yuk tashish uchun qulay.") }]).forEach(function (a) {
+                const row = el('div', ['wx-adv', a.level === 'danger' ? 'danger' : a.level === 'ok' ? 'ok' : ''].join(' '));
+                row.appendChild(el('i', ['fa-solid', a.icon, 'mt-0.5'].join(' ')));
+                row.appendChild(el('span', 'min-w-0', a.text));
+                rows.appendChild(row);
+            });
+            detail.replaceChildren(top, rows);
+            detail.classList.remove('pop'); void detail.offsetWidth; detail.classList.add('pop');
+            Array.prototype.forEach.call(grid.children, function (n, j) { n.classList.toggle('sel', j === i); n.setAttribute('aria-pressed', String(j === i)); });
+        };
+        Array.prototype.forEach.call(grid.children, function (n, j) { n.addEventListener('click', function () { showDay(j); }); });
+        showDay(0);
         const list = el('div', 'space-y-2');
         advice.forEach(function (a) {
             const row = el('div', ['wx-adv', a.level === 'danger' ? 'danger' : a.level === 'ok' ? 'ok' : ''].join(' '));
@@ -161,7 +186,7 @@ function buildWeatherWidget(opts) {
             row.appendChild(el('span', 'min-w-0', a.text));
             list.appendChild(row);
         });
-        body.replaceChildren(grid, list);
+        body.replaceChildren(grid, detail, list);
     };
     sel.addEventListener('change', function () { storageSet('agrargo_wx_region', sel.value); load(); });
     box.__load = load;

@@ -30,3 +30,10 @@ Samarqand ‖ Самарканд ‖ Samarkand
 {0}/{1} qadam bajarildi ‖ Выполнено шагов: {0}/{1} ‖ {0}/{1} steps completed
 ID karta va Face ID yuboring: administrator tekshirib, e'lon va profilingizda «Tasdiqlangan» belgisini beradi. ‖ Отправьте ID-карту и Face ID: администратор проверит и выдаст отметку «Проверенный» в объявлениях и профиле. ‖ Send your ID card and Face ID: an admin reviews them and adds the "Verified" mark to your listings and profile.
 «Tasdiqlangan» belgisi ochildi ‖ Открыта отметка «Проверенный» ‖ "Verified" mark unlocked
+Muammo ‖ Проблема ‖ Problem
+Yechim ‖ Решение ‖ Solution
+Footer ‖ Футер ‖ Footer
+Shamol: {0} km/soat ‖ Ветер: {0} км/ч ‖ Wind: {0} km/h
+Kun maslahati ‖ Совет на день ‖ Advice for the day
+Bu kun uchun maxsus ogohlantirish yo'q: yuk tashish uchun qulay. ‖ На этот день нет особых предупреждений: условия для перевозки хорошие. ‖ No special warnings for this day: good conditions for hauling.
+Bo'limlar ‖ Разделы ‖ Sections
