@@ -1,0 +1,9 @@
+/* ===== Kabinet yon paneli: faol tab (YAGONA manba) =====
+   Avval `.dash-tab.active` brand.css, clay.css, light.css, perf-layout.css va index.html'da takrorlangan edi.
+   Mobil (<1024px) da yon panel yashirin (perf-layout.css) va o'rniga `.dash-dock` ishlaydi (dock.css / perf-layout.css). */
+.dash-side .dash-tab.active {
+    background: var(--brand); color: var(--brand-on); font-weight: 800; border-color: transparent;
+    box-shadow: 0 8px 18px -10px rgba(22,221,17,.7);
+}
+.dash-side .dash-tab.active > * { color: inherit; }
+html[data-theme="light"] .dash-side .dash-tab.active { box-shadow: 6px 6px 12px rgba(22,221,17,.35), -4px -4px 8px #ffffff; }

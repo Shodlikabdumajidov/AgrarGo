@@ -19,7 +19,6 @@ html[data-theme="light"] .auth-input:focus { border-color: rgba(11,122,10,1); bo
 html[data-theme="light"] select.auth-input option { background: rgba(251,249,246,1); color: rgba(45,52,54,1); }
 html[data-theme="light"] .auth-tab.active { box-shadow: 0 8px 20px rgba(120,100,80,0.18); }
 html[data-theme="light"] .star-btn:focus-visible { outline: 2px solid rgba(11,122,10,1); }
-html[data-theme="light"] .dash-tab.active { background: rgba(22,221,17,0.162); border-color: rgba(11,122,10,0.688); color: rgba(11,122,10,1); }
 html[data-theme="light"] .role-pill.active { background: rgba(22,221,17,0.18); border-color: rgba(11,122,10,0.75); color: rgba(11,122,10,1); }
 html[data-theme="light"] .mp-chip.active { background: rgba(22,221,17,0.18); border-color: rgba(11,122,10,0.75); color: rgba(11,122,10,1); }
 html[data-theme="light"] .logo-glow { filter: drop-shadow(0 0 18px rgba(120,100,80,0.33)) drop-shadow(0 18px 22px rgba(120,100,80,0.24)); }
