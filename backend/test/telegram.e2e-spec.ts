@@ -188,6 +188,9 @@ describe('Telegram bot va xabarnomalar (e2e)', () => {
     it("market bron qilsa → fermerga; tasdiqlansa → ikkalasiga; to'lov (escrow) → ikkalasiga", async () => {
       const { farmer, market } = await trio();
       const product = await createProduct(t.http, farmer, { name: 'Pomidor <script>', quantityKg: 1000, pricePerKg: 4000 });
+      await notify.flush();
+      expect(sent.map((s) => s.text).join('\n')).toContain("E'loningiz joylandi"); // joylash tasdig'i fermerga
+      sent = [];
       const b = (await book(t.http, market, product.id, 100)).body;
       await notify.flush();
       expect(sent.map((s) => s.chatId)).toEqual(['1001']);

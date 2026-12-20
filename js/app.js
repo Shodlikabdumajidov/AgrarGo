@@ -51,7 +51,7 @@
         // ===== AUTH (Login / Register) =====
         // Faqat lokal ishlab chiqishda (localhost) window.AGRARGO_API bilan almashtiriladi; productionda har doim quyidagi manzil
         const API_URL = (['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1 && window.AGRARGO_API) || 'https://agrargo-backend.onrender.com'; // production'da backend manziliga almashtiring
-        if (window.FarmerEase) window.FarmerEase.configure({ apiBase: API_URL, t: window.T, source: 'site' });
+        if (window.FarmerEase) window.FarmerEase.configure({ apiBase: API_URL, t: window.T, source: 'site', getToken: function () { return storageGet(TOKEN_KEY); } });
         const TOKEN_KEY = 'agrargo_token';
         const USER_KEY = 'agrargo_user';
 
@@ -1243,6 +1243,7 @@
             offerBtn.appendChild(el('span', '', "O'z taklifimni berish"));
             offerBtn.addEventListener('click', function () { onOfferClick(p); });
             card.appendChild(offerBtn);
+            if (window.FarmerEase) { const vw = el('div', 'fe-views'); vw.appendChild(window.FarmerEase.Views.eye(p.viewsCount)); card.appendChild(vw); }
             if (window.AgShare) media.appendChild(window.AgShare.icon(p)); // Telegramga ulashish (js/share.js)
             return card;
         }
@@ -1754,6 +1755,7 @@
             [[T('Narx'), o.price], [T('Miqdor'), o.qty]].forEach(function (x) { const c = el('div'); c.appendChild(el('small', '', x[0])); c.appendChild(el('b', '', x[1])); meta.appendChild(c); });
             body.appendChild(meta);
             const loc = el('div', 'gc-loc'); loc.appendChild(el('i', 'fa-solid fa-location-dot text-emerald-400')); loc.appendChild(el('span', '', o.loc || '—')); body.appendChild(loc);
+            if (o.views !== undefined && window.FarmerEase) { const vw = el('div', 'fe-views'); vw.appendChild(window.FarmerEase.Views.eye(o.views)); body.appendChild(vw); } // «Mening e'lonlarim»: ko'rishlar soni
             const row = el('div', 'gc-row');
             const pin = el('span', 'gc-pin' + (o.pin && o.pin.tone ? ' ' + o.pin.tone : '')); pin.dataset.gcPin = '1';
             pin.appendChild(el('i', 'fa-solid fa-key')); pin.appendChild(el('span', '', o.pin ? o.pin.text : T('PIN-himoya yoqilgan')));
@@ -2006,8 +2008,9 @@
             }, 400);
         }
 
+        let bookingEye = null;
         function openBookingModal(p) {
-            bookingProduct = p;
+            bookingProduct = p; bookingEye = null;
             bookingForm.reset();
             document.getElementById('booking-est').classList.add('hidden');
             hideAuthAlert(bookingAlert);
@@ -2018,6 +2021,7 @@
                 el('div', 'text-xs text-slate-400', p.farmer.farmName + ' · ' + p.farmer.region + ', ' + p.farmer.district),
                 el('div', 'text-sm text-emerald-300 font-bold', (function () { const d = window.FarmerEase && window.FarmerEase.SaleUnit.describe(p); return (d ? d.price + ' (' + formatNumber(p.pricePerKg) + " so'm / kg)" : formatNumber(p.pricePerKg) + " so'm / kg"); })()),
                 el('div', 'text-xs text-sky-300 font-semibold', '🚚 ' + payerLabel(p)),
+                window.FarmerEase ? (function () { const w = el('div', 'fe-views'); bookingEye = window.FarmerEase.Views.eye(p.viewsCount); w.appendChild(bookingEye); return w; })() : null,
                 window.Metrology ? window.Metrology.badges(p) : null,
                 p.isPreHarvest && window.PreHarvest ? window.PreHarvest.badge(p) : null,
                 p.isPreHarvest && window.PreHarvest ? window.PreHarvest.bookNote(p) : null
@@ -2028,6 +2032,7 @@
             updateBookingTotal();
             bookingModal.classList.add('open');
             syncScrollLock();
+            if (window.FarmerEase) { const eye = bookingEye; window.FarmerEase.Views.record(p.id).then(function (r) { if (r && eye) { p.viewsCount = r.viewsCount; window.FarmerEase.Views.set(eye, r.viewsCount); } }); } // ko'rishlar +1 (egasi va takror sanalmaydi)
         }
 
         // ===== SAVDOLASHISH (Make an Offer): market narx taklif qiladi; fermer tasdiqlaydi / rad etadi / qarshi taklif yuboradi =====

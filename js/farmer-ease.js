@@ -5,7 +5,7 @@
  * Faqat textContent / createElement (XSS yo'q). Matnlar T() orqali (uz/ru/en). */
 (function () {
     'use strict';
-    var cfg = { apiBase: '', t: null, source: 'site' };
+    var cfg = { apiBase: '', t: null, source: 'site', getToken: null };
     function T() { var f = cfg.t || window.T; return f ? f.apply(null, arguments) : String(arguments[0]); }
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
     function fmt(n) { return Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 }); }
@@ -74,6 +74,32 @@
         src: function (p) { var k = ProductArt.kind(p); return cache[k] || (cache[k] = ART[k]()); },
         img: function (p, cls) { var i = el('img', cls || 'fe-art'); i.src = ProductArt.src(p); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true'); return i; }
     };
+
+    /* ---------- 4. Ko'rishlar soni (ko'z + raqam) va Beta izohi ---------- */
+    var NS = 'http://www.w3.org/2000/svg';
+    function eyeSvg() {
+        var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '16'); s.setAttribute('height', '16'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true');
+        var a = document.createElementNS(NS, 'path'); a.setAttribute('d', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z');
+        var c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '3');
+        s.appendChild(a); s.appendChild(c); return s;
+    }
+    function viewsLabel(n) { return T("{0} marta ko'rilgan", fmt(n)); }
+    var Views = {
+        eye: function (count, cls) {
+            var n = Number(count) || 0, w = el('span', 'fe-eye' + (cls ? ' ' + cls : '')); w.title = viewsLabel(n); w.setAttribute('aria-label', viewsLabel(n)); w.setAttribute('role', 'img');
+            w.appendChild(eyeSvg()); var t = el('span', 'fe-eye-n', fmt(n)); t.setAttribute('aria-hidden', 'true'); w.appendChild(t); return w;
+        },
+        set: function (node, count) { if (!node) return; var n = Number(count) || 0; var t = node.querySelector('.fe-eye-n'); if (t) t.textContent = fmt(n); node.title = viewsLabel(n); node.setAttribute('aria-label', viewsLabel(n)); },
+        /** E'lon batafsil ochildi: +1 so'raladi (server egasini sanamaydi va 24 soatda 1 marta hisoblaydi). Xatoda null. */
+        record: function (id) {
+            if (!id) return Promise.resolve(null);
+            var h = { Accept: 'application/json' }; var tok = cfg.getToken && cfg.getToken(); if (tok) h.Authorization = 'Bearer ' + tok;
+            return fetch(String(cfg.apiBase).replace(/\/$/, '') + '/marketplace/lot/' + encodeURIComponent(id) + '/view', { method: 'POST', headers: h })
+                .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+        }
+    };
+    var BETA = "Platforma sinov (beta) rejimida ishlamoqda. Hozirda buyurtma to'lovlari adminlar tomonidan chek orqali tasdiqlanadi. Savolingiz bo'lsa, operatorga qo'ng'iroq qiling.";
+    var Beta = { text: function () { return T(BETA); }, note: function (cls) { var p = el('p', 'fe-beta' + (cls ? ' ' + cls : ''), T(BETA)); p.setAttribute('role', 'note'); return p; } };
 
     /* ---------- 3. Operator orqali e'lon ---------- */
     var settingsP = null;
@@ -150,6 +176,6 @@
 
     window.FarmerEase = {
         configure: function (c) { for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k)) cfg[k] = c[k]; },
-        SaleUnit: SaleUnit, ProductArt: ProductArt, operatorForm: operatorForm, settings: settings
+        SaleUnit: SaleUnit, ProductArt: ProductArt, Views: Views, Beta: Beta, operatorForm: operatorForm, settings: settings
     };
 })();

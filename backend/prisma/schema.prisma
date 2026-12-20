@@ -280,6 +280,9 @@ model Product {
   // E'lon rasmlari (1-5 ta, /uploads/products/...) va yetkazib berish kimning hisobidan ekanligi (Incoterms)
   photos              String[]
   deliveryPayer       DeliveryPayer @default(BUYER)
+  // Ko'rishlar soni (egasi hisobga olinmaydi; bir kishi 24 soatda 1 marta — ProductView)
+  viewsCount          Int           @default(0)
+  views               ProductView[]
   // Dehqon kiritgan sotuv birligi (YASHIK / QOP): hisob-kitob doim kg va so'm/kg bilan; bu maydonlar faqat ko'rsatish uchun
   saleUnit            String?
   unitWeightKg        Decimal?      @db.Decimal(8, 2)
@@ -1839,4 +1842,15 @@ model OfferAcceptance {
   acceptedAt DateTime @default(now())
 
   @@index([userId, acceptedAt])
+}
+
+/// E'lon ko'rishlarini takrorlanmasdan sanash: (e'lon, ko'ruvchi) bo'yicha oxirgi sanalgan vaqt. viewerKey: "u:<userId>" yoki "g:<IP+UA xeshi>"
+model ProductView {
+  productId    String
+  viewerKey    String
+  lastViewedAt DateTime @default(now())
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([productId, viewerKey])
+  @@index([lastViewedAt])
 }

@@ -37,6 +37,7 @@
         root.appendChild(el('div', 'mp-order', info.orderLabel));
         root.appendChild(el('div', 'mp-amount', fmt(info.amount) + ' ' + (info.currency === 'UZS' ? T("so'm") : info.currency)));
         if (info.productName) root.appendChild(el('div', 'mp-muted', info.productName));
+        root.appendChild(el('p', 'fe-beta', T("Platforma sinov (beta) rejimida ishlamoqda. Hozirda buyurtma to'lovlari adminlar tomonidan chek orqali tasdiqlanadi. Savolingiz bo'lsa, operatorga qo'ng'iroq qiling.")));
         root.appendChild(el('p', 'mp-hint', T("Pulingiz yuk yetib borguncha xavfsiz saqlanadi. Yuk topshirilgach, yetkazib berish va xizmat haqi chegirilib, qolgan summa dehqonga o'tkaziladi.")));
         if (info.status === 'PAYMENT_REVIEW') {
             root.appendChild(el('p', 'mp-ok', T("Chekingiz qabul qilindi! Adminlar tekshirib, tez orada tasdiqlashadi.")));

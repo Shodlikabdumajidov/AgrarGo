@@ -1,13 +1,17 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { createHash } from 'crypto';
 import { Prisma, ProductStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { MarketplaceQuery } from './dto/marketplace-query.dto';
 import { PASSPORT_RE, passportView } from '../product/metrology';
 
+const VIEW_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 // Ochiq endpoint: faqat shu maydonlar tashqariga chiqadi (whitelist).
 // Telefon, email, aniq manzil, koordinata va STIR bu yerga qo'shilmaydi.
 const PUBLIC_PRODUCT_SELECT = {
   id: true,
+  viewsCount: true,
   name: true,
   category: true,
   quantityKg: true,
@@ -126,6 +130,31 @@ export class MarketplaceService {
     const row = await this.prisma.product.findFirst({ where: { id, status: ProductStatus.ACTIVE, quantityKg: { gt: 0 } }, select: PUBLIC_PRODUCT_SELECT });
     if (!row) throw new NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
     return toPublicProduct(row);
+  }
+
+  /**
+   * E'lon ko'rildi (+1). Himoya: egasi sanalmaydi; bir ko'ruvchi (foydalanuvchi yoki IP+UA) bitta e'lonni 24 soatda 1 marta sanaydi.
+   * Poyga holatida ham xavfsiz: yangi qator unikal kalit bilan, eskirgani shartli updateMany bilan yangilanadi (faqat bittasi "yutadi").
+   */
+  async recordView(id: string, viewer: { userId?: string | null; ip?: string; ua?: string }) {
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(id)) throw new NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
+    const p = await this.prisma.product.findFirst({ where: { id, status: ProductStatus.ACTIVE }, select: { id: true, viewsCount: true, farmer: { select: { userId: true } } } });
+    if (!p) throw new NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
+    if (viewer.userId && viewer.userId === p.farmer.userId) return { counted: false, viewsCount: p.viewsCount };
+    const key = viewer.userId ? `u:${viewer.userId}` : `g:${createHash('sha256').update(`${viewer.ip ?? ''}|${viewer.ua ?? ''}`).digest('hex').slice(0, 32)}`;
+    const cutoff = new Date(Date.now() - VIEW_WINDOW_MS);
+    let counted = false;
+    try {
+      await this.prisma.productView.create({ data: { productId: id, viewerKey: key } });
+      counted = true;
+    } catch (e: any) {
+      if (e?.code !== 'P2002') throw e;
+      const r = await this.prisma.productView.updateMany({ where: { productId: id, viewerKey: key, lastViewedAt: { lt: cutoff } }, data: { lastViewedAt: new Date() } });
+      counted = r.count === 1;
+    }
+    if (!counted) return { counted: false, viewsCount: p.viewsCount };
+    const upd = await this.prisma.product.update({ where: { id }, data: { viewsCount: { increment: 1 } }, select: { viewsCount: true } });
+    return { counted: true, viewsCount: upd.viewsCount };
   }
 
   /** Ochiq Raqamli Yuk Yorlig'i: e'lon yoki buyurtma pasport kodi (AGR-STD-YYYY-XXXX) bo'yicha; shaxsiy ma'lumotsiz */

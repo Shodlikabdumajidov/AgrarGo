@@ -15,3 +15,13 @@ html[data-theme="dark"] .fe-op-btn { box-shadow: 0 10px 22px -14px rgba(0,0,0,.8
 html[data-theme="dark"] .fe-opt { color: #94a3b8; }
 .fe-unit-sub { font-size: .76rem; color: #636E72; margin: .15rem 0 0; overflow-wrap: anywhere; }
 html[data-theme="dark"] .fe-unit-sub { color: #94a3b8; }
+
+/* Ko'rishlar soni: ixcham ko'z + raqam */
+.fe-eye { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 700; line-height: 1; color: #636E72; font-variant-numeric: tabular-nums; }
+.fe-eye svg { flex: none; width: 16px; height: 16px; }
+html[data-theme="dark"] .fe-eye { color: #94a3b8; }
+.fe-views { display: flex; align-items: center; justify-content: flex-start; min-width: 0; padding-top: .1rem; }
+/* Sinov (beta) izohi: yumshoq, ishonch beruvchi */
+.fe-beta { margin: .6rem 0 0; padding: .55rem .75rem; border-radius: 1rem; background: rgba(22,221,17,.09); border: 1px solid rgba(22,221,17,.22); color: #4b5a5e; font-size: .74rem; line-height: 1.45; font-weight: 500; text-align: left; overflow-wrap: anywhere; }
+html[data-theme="dark"] .fe-beta { background: rgba(22,221,17,.07); border-color: rgba(22,221,17,.2); color: #a8b5c6; }
+.fe-beta-foot { max-width: 42rem; margin: 0 auto 1rem; text-align: center; }

@@ -12,7 +12,7 @@
     var T = window.T || function (k) { var a = Array.prototype.slice.call(arguments, 1); return String(k).replace(/\{(\d+)\}/g, function (_, n) { return a[+n] === undefined ? '' : a[+n]; }); };
     var S = { token: null, user: null, tab: 'market', maps: [], backStack: [], mainHandler: null, gps: { watch: null, shipmentId: null, last: 0 }, market: { q: '', cat: '', items: null }, loadsTimer: null };
     var $ = function (id) { return document.getElementById(id); };
-    if (window.FarmerEase) window.FarmerEase.configure({ apiBase: API, t: T, source: 'tg' });
+    if (window.FarmerEase) window.FarmerEase.configure({ apiBase: API, t: T, source: 'tg', getToken: function () { return S.token; } });
     if (window.ManualPay) window.ManualPay.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
     if (window.PartialEscrow) window.PartialEscrow.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
     if (window.Metrology) window.Metrology.configure({ apiBase: API, t: T, openModal: function (title, sub, node) { openSheet(function (card, close) { card.appendChild(el('h3', '', title)); card.appendChild(el('p', 'tg-muted', sub)); card.appendChild(node); var ok = el('button', 'tg-btn tg-btn-block', T('Yopish')); ok.type = 'button'; ok.style.marginTop = '.8rem'; ok.onclick = close; card.appendChild(ok); }); } });
@@ -402,6 +402,7 @@
         if (su) b.appendChild(el('div', 'tg-muted', su.unitKg + ' · ' + money(p.pricePerKg) + '/kg'));
         var meta = el('div', 'tg-row'); meta.appendChild(chip(T('Mavjud') + ': ' + (su ? su.qty + ' (' + su.kg + ')' : kg(p.quantityKg)), 'green')); if (p.farmer && p.farmer.isVerified) meta.appendChild(chip(T('Tasdiqlangan'), 'gold')); b.appendChild(meta);
         if (S.user.role === 'MARKET') { var buy = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); buy.type = 'button'; buy.dataset.buy = p.id; buy.appendChild(svg(ICON.shield)); if (p.isPreHarvest && window.PreHarvest) buy.appendChild(window.PreHarvest.bookLabel(p)); else buy.appendChild(el('span', '', T('Sotib olish (Escrow)'))); buy.onclick = function () { openBuySheet(p); }; b.appendChild(buy); }
+        if (window.FarmerEase) { var vw = el('div', 'fe-views'); vw.appendChild(window.FarmerEase.Views.eye(p.viewsCount)); b.appendChild(vw); }
         c.appendChild(b); return c;
     }
     function photoPh(p) { var d = el('div', 'tg-photo tg-photo-ph'); d.setAttribute('aria-hidden', 'true'); if (p && window.FarmerEase) { var a = window.FarmerEase.ProductArt.img(p, 'fe-art'); d.appendChild(a); d.style.padding = '0'; d.style.overflow = 'hidden'; } else d.appendChild(svg(ICON.leaf)); return d; }
@@ -414,6 +415,11 @@
             var qty = input('number', '0', { id: 'tg-qty', inputMode: 'decimal', min: 1, max: Number(p.quantityKg), step: 'any' }); card.appendChild(fieldLabel(T('Miqdor (kg)'), qty));
             var sum = el('div', 'tg-card'); sum.style.marginTop = '.8rem'; var total = el('div', 'tg-price', '—'); sum.appendChild(el('div', 'tg-muted', T("Mahsulot summasi (yetkazish va xizmat haqi alohida hisoblanadi)"))); sum.appendChild(total); card.appendChild(sum);
             var info = el('p', 'tg-muted', T("Pul Kafolat hisobida ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi.")); card.appendChild(info);
+            if (window.FarmerEase) {
+                card.appendChild(window.FarmerEase.Beta.note());
+                var evw = el('div', 'fe-views'); evw.style.marginTop = '.5rem'; var eye = window.FarmerEase.Views.eye(p.viewsCount); evw.appendChild(eye); card.appendChild(evw); var sp = el('div'); sp.style.height = '5rem'; sp.setAttribute('aria-hidden', 'true'); card.appendChild(sp); // pastki tugma ostida qolmasin
+                window.FarmerEase.Views.record(p.id).then(function (r) { if (r) { p.viewsCount = r.viewsCount; window.FarmerEase.Views.set(eye, r.viewsCount); } }); // egasi/takror sanalmaydi (server)
+            }
             var fn = async function () {
                 var n = Number(qty.value); if (!(n > 0) || n > Number(p.quantityKg)) { toast(T("Miqdorni to'g'ri kiriting")); return; }
                 Main.progress(true);

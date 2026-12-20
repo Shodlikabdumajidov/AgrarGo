@@ -17,6 +17,7 @@ const path_1 = require("path");
 const profile_service_1 = require("../profile/profile.service");
 const client_1 = require("@prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
+const notification_service_1 = require("../telegram/notification.service");
 const pre_harvest_1 = require("../pre-harvest/pre-harvest");
 const metrology_1 = require("./metrology");
 exports.PRODUCT_PHOTO_DIR = (0, path_1.join)(profile_service_1.UPLOADS_DIR, 'products');
@@ -24,10 +25,16 @@ exports.MAX_PRODUCT_PHOTO_BYTES = 4 * 1024 * 1024;
 exports.MAX_PRODUCT_PHOTOS = 5;
 const PHOTO_URL_PREFIX = '/uploads/products/';
 let ProductService = class ProductService {
-    constructor(prisma) {
+    constructor(prisma, notify) {
         this.prisma = prisma;
+        this.notify = notify;
     }
     async create(farmerId, dto, userId) {
+        const p = await this.createRow(farmerId, dto, userId);
+        this.notify.productPosted(p.id);
+        return p;
+    }
+    async createRow(farmerId, dto, userId) {
         const { managedFarmerId, ...rest } = dto;
         if (!managedFarmerId)
             return this.prisma.product.create({ data: { ...this.toData(rest), farmerId, passportCode: await this.newPassportCode() } });
@@ -170,6 +177,6 @@ let ProductService = class ProductService {
 exports.ProductService = ProductService;
 exports.ProductService = ProductService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService, notification_service_1.NotificationService])
 ], ProductService);
 //# sourceMappingURL=product.service.js.map

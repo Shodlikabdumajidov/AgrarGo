@@ -239,6 +239,7 @@ describe('Telegram: real vaqt xabarnomalari, tezkor tugmalar va xatolarga chidam
   it("XATOLARGA CHIDAMLILIK: Telegram uzilsa yoki ishlamasa escrow, PIN tasdiqlash va buyurtma holati to'xtamaydi", async () => {
     const w = await world();
     await link(w.farmer, 161); await link(w.market, 162); await link(w.driver, 163);
+    await notify.flush(); sent = []; // world() dagi e'lon tasdig'i bu testga kirmaydi
     failWith = () => new Error('Telegram sendMessage: tarmoq xatosi'); // hamma yuborish uziladi
     const bk = (await book(t.http, w.market, w.product.id, 600)).body;
     expect(bk.status).toBe('PENDING');

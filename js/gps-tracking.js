@@ -1093,7 +1093,7 @@ async function renderFarmerListings(user) {
             catch (err) { if (err.status !== 401) showToast(err.messages[0], 4500, 'error'); }
         }));
         c.appendChild(act);
-        slides.push(gcSlide({ photo: p.photos && p.photos[0], icon: 'fa-seedling', title: p.name, chip: T(st[0]), price: T("{0} so'm/kg", formatNumber(Number(p.pricePerKg))), qty: gcKg(p.quantityKg), loc: (function (f) { return f && f.region ? f.region + (f.district ? ', ' + f.district : '') : '—'; })(p.farmer || user.farmer || user.profile), pin: { text: T('PIN-himoya yoqilgan') }, quick: 'Batafsil', collapsed: true, detail: c }));
+        slides.push(gcSlide({ photo: p.photos && p.photos[0], icon: 'fa-seedling', title: p.name, chip: T(st[0]), price: T("{0} so'm/kg", formatNumber(Number(p.pricePerKg))), qty: gcKg(p.quantityKg), views: Number(p.viewsCount) || 0, loc: (function (f) { return f && f.region ? f.region + (f.district ? ', ' + f.district : '') : '—'; })(p.farmer || user.farmer || user.profile), pin: { text: T('PIN-himoya yoqilgan') }, quick: 'Batafsil', collapsed: true, detail: c }));
     });
     dashContent.replaceChildren(head, gcMount(slides, "E'lonlar karuseli"));
 }

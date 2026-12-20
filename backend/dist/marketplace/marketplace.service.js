@@ -11,11 +11,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MarketplaceService = void 0;
 const common_1 = require("@nestjs/common");
+const crypto_1 = require("crypto");
 const client_1 = require("@prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
 const metrology_1 = require("../product/metrology");
+const VIEW_WINDOW_MS = 24 * 60 * 60 * 1000;
 const PUBLIC_PRODUCT_SELECT = {
     id: true,
+    viewsCount: true,
     name: true,
     category: true,
     quantityKg: true,
@@ -121,6 +124,32 @@ let MarketplaceService = class MarketplaceService {
         if (!row)
             throw new common_1.NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
         return toPublicProduct(row);
+    }
+    async recordView(id, viewer) {
+        if (!/^[A-Za-z0-9_-]{8,64}$/.test(id))
+            throw new common_1.NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
+        const p = await this.prisma.product.findFirst({ where: { id, status: client_1.ProductStatus.ACTIVE }, select: { id: true, viewsCount: true, farmer: { select: { userId: true } } } });
+        if (!p)
+            throw new common_1.NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
+        if (viewer.userId && viewer.userId === p.farmer.userId)
+            return { counted: false, viewsCount: p.viewsCount };
+        const key = viewer.userId ? `u:${viewer.userId}` : `g:${(0, crypto_1.createHash)('sha256').update(`${viewer.ip ?? ''}|${viewer.ua ?? ''}`).digest('hex').slice(0, 32)}`;
+        const cutoff = new Date(Date.now() - VIEW_WINDOW_MS);
+        let counted = false;
+        try {
+            await this.prisma.productView.create({ data: { productId: id, viewerKey: key } });
+            counted = true;
+        }
+        catch (e) {
+            if (e?.code !== 'P2002')
+                throw e;
+            const r = await this.prisma.productView.updateMany({ where: { productId: id, viewerKey: key, lastViewedAt: { lt: cutoff } }, data: { lastViewedAt: new Date() } });
+            counted = r.count === 1;
+        }
+        if (!counted)
+            return { counted: false, viewsCount: p.viewsCount };
+        const upd = await this.prisma.product.update({ where: { id }, data: { viewsCount: { increment: 1 } }, select: { viewsCount: true } });
+        return { counted: true, viewsCount: upd.viewsCount };
     }
     async passport(code) {
         const c = String(code ?? '').toUpperCase();

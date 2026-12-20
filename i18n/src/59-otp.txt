@@ -152,3 +152,5 @@ Qaysi mahsulot va qancha ekanini yozing ‖ Напишите, какой тов�
 So'rovingiz qabul qilindi! Operator tez orada sizga qo'ng'iroq qilib, e'loningizni joylab beradi. ‖ Ваша заявка принята! Оператор скоро позвонит вам и разместит ваше объявление. ‖ Your request was received! An operator will call you soon and post your ad.
 SMS kod bilan kirish ‖ Вход по SMS-коду ‖ Sign in with SMS code
 Telefon raqamingizni kiriting: parolsiz kirish uchun kod yuboramiz. ‖ Введите номер телефона: мы отправим код для входа без пароля. ‖ Enter your phone number: we'll send a code to sign in without a password.
+Platforma sinov (beta) rejimida ishlamoqda. Hozirda buyurtma to'lovlari adminlar tomonidan chek orqali tasdiqlanadi. Savolingiz bo'lsa, operatorga qo'ng'iroq qiling. ‖ Платформа работает в тестовом (бета) режиме. Сейчас платежи за заказы подтверждаются администраторами по чеку. Если есть вопросы, позвоните оператору. ‖ The platform is running in test (beta) mode. For now, order payments are confirmed by admins via receipt. If you have any questions, call the operator.
+{0} marta ko'rilgan ‖ Просмотров: {0} ‖ Viewed {0} times

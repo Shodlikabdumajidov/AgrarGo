@@ -5,6 +5,7 @@ import { join } from 'path';
 import { UPLOADS_DIR, detectImageExt } from '../profile/profile.service';
 import { BookingStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationService } from '../telegram/notification.service';
 import { PreHarvestError, preHarvestData } from '../pre-harvest/pre-harvest';
 import { MetrologyError, genPassportCode, metrologyData, passportView } from './metrology';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -18,13 +19,19 @@ const PHOTO_URL_PREFIX = '/uploads/products/';
 
 @Injectable()
 export class ProductService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly notify: NotificationService) {}
 
   /**
    * E'lon yaratish. managedFarmerId yuborilsa — Hududiy Agent rejimi: faqat tasdiqlangan agent (403) va faqat o'z dehqoni (begona — 404).
    * E'lon agentning o'z fermer profili ostida joylanadi (yuk ortish, PIN, escrow oqimi o'zgarmaydi); haqiqiy ega va komissiya ulushi yoziladi.
    */
   async create(farmerId: string, dto: CreateProductDto, userId?: string) {
+    const p = await this.createRow(farmerId, dto, userId);
+    this.notify.productPosted(p.id); // tasdiq xabari: xato bo'lsa e'lon yaratilishiga ta'sir qilmaydi
+    return p;
+  }
+
+  private async createRow(farmerId: string, dto: CreateProductDto, userId?: string) {
     const { managedFarmerId, ...rest } = dto;
     if (!managedFarmerId) return this.prisma.product.create({ data: { ...this.toData(rest), farmerId, passportCode: await this.newPassportCode() } });
     const agent = userId ? await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, isVerifiedAgent: true, isActive: true, agentCommissionRate: true } }) : null;

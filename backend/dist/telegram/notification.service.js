@@ -76,6 +76,14 @@ let NotificationService = class NotificationService {
         const rows = await this.prisma.user.findMany({ where: { role: client_1.Role.DISPATCHER, isActive: true, telegramChatId: { not: null } }, select: { id: true } });
         return rows.map((r) => r.id);
     }
+    productPosted(productId) {
+        this.run(async () => {
+            const p = await this.prisma.product.findUnique({ where: { id: productId }, select: { name: true, farmer: { select: { userId: true } } } });
+            if (!p)
+                return;
+            await this.sendTo([p.farmer.userId], `✅ <b>E'loningiz joylandi!</b>\n«${(0, telegram_api_1.escapeHtml)(p.name)}» — uni ko'rganlar yoki bog'lanmoqchi bo'lganlar bo'lsa, shu yerga xabar keladi. E'lon tagidagi 👁 belgisi orqali necha kishi ko'rganini kuzatishingiz mumkin.`, this.web("📋 E'lonlarimni ochish"));
+        });
+    }
     bookingCreated(bookingId) {
         this.run(async () => {
             const b = await this.prisma.booking.findUnique({

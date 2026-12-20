@@ -14,6 +14,8 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MarketplaceController = void 0;
 const common_1 = require("@nestjs/common");
+const optional_jwt_auth_guard_1 = require("../auth/guards/optional-jwt-auth.guard");
+const current_user_decorator_1 = require("../common/current-user.decorator");
 const marketplace_query_dto_1 = require("./dto/marketplace-query.dto");
 const marketplace_service_1 = require("./marketplace.service");
 let MarketplaceController = class MarketplaceController {
@@ -25,6 +27,9 @@ let MarketplaceController = class MarketplaceController {
     }
     lot(id) {
         return this.marketplace.lot(id);
+    }
+    view(id, user, req) {
+        return this.marketplace.recordView(id, { userId: user?.id ?? null, ip: req.ip, ua: String(req.headers?.['user-agent'] ?? '') });
     }
     passport(code) {
         return this.marketplace.passport(code);
@@ -45,6 +50,17 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], MarketplaceController.prototype, "lot", null);
+__decorate([
+    (0, common_1.Post)('lot/:id/view'),
+    (0, common_1.HttpCode)(200),
+    (0, common_1.UseGuards)(optional_jwt_auth_guard_1.OptionalJwtAuthGuard),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, current_user_decorator_1.CurrentUser)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", void 0)
+], MarketplaceController.prototype, "view", null);
 __decorate([
     (0, common_1.Get)('passport/:code'),
     __param(0, (0, common_1.Param)('code')),
