@@ -1,0 +1,49 @@
+/* ===== Mini App: «AgrarGo haqida» bloki + "Yuqoriga" tugmasi (Soft Claymorphism / Dark) ===== */
+.ab { margin-top: 1.6rem; display: grid; gap: 1.8rem; --ab-e: cubic-bezier(.22,.8,.3,1); }
+.ab-sec { min-width: 0; }
+.ab-head { text-align: center; margin-bottom: .9rem; }
+.ab-tag { display: inline-block; padding: .2rem .7rem; border-radius: 9999px; font: 800 .62rem 'Plus Jakarta Sans', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--green); background: rgba(22,221,17,.14); border: 1px solid rgba(22,221,17,.35); }
+.ab-h { font-size: 1.3rem; margin: .5rem 0 .3rem; }
+.ab-sub { margin: 0; color: var(--muted); font-size: .82rem; }
+.ab-cap { --ac: #be123c; --bg1: rgba(244,63,94,.12); margin-bottom: .75rem; padding: 1.1rem 1.15rem; border-radius: 1.8rem; border: 1px solid color-mix(in srgb, var(--ac) 35%, transparent); background: linear-gradient(160deg, var(--bg1), transparent 70%), var(--card); box-shadow: var(--out-sm); transition: transform .4s var(--ab-e); }
+.ab-good { --ac: #0B7A0A; --bg1: rgba(16,185,129,.14); }
+html[data-theme="dark"] .ab-bad { --ac: #fb7185; } html[data-theme="dark"] .ab-good { --ac: #34d399; }
+.ab-cap-h { display: flex; align-items: center; gap: .6rem; margin-bottom: .7rem; }
+.ab-cap-k { flex: none; padding: .2rem .65rem; border-radius: 9999px; font: 800 .66rem 'Plus Jakarta Sans', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--ac); }
+.ab-cap-h h4 { font-size: 1rem; color: var(--ac); }
+.ab-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; font-size: .85rem; }
+.ab-list b { font-weight: 800; }
+.ab-tick li { position: relative; padding-left: 1.2rem; color: var(--muted); } .ab-tick li::before { content: ''; position: absolute; left: 0; top: .45em; width: .55rem; height: .55rem; border-radius: 50%; background: var(--sage); }
+.ab-chips { display: flex; gap: .4rem; padding: .3rem; border-radius: 9999px; background: var(--bg); box-shadow: var(--in); margin-bottom: .8rem; }
+.ab-chip { flex: 1; min-height: 40px; border: 0; border-radius: 9999px; background: transparent; color: var(--muted); font-weight: 700; font-size: .82rem; transition: background-color .3s, color .3s; }
+.ab-chip[aria-pressed="true"] { background: rgba(22,221,17,.2); color: var(--green); box-shadow: inset 0 0 0 1px rgba(11,122,10,.25); }
+.ab-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.ab-step { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 .75rem; padding: .75rem 1rem; border-radius: 1.6rem; background: var(--card); border: 1px solid var(--line); box-shadow: var(--out-sm); cursor: pointer; min-height: 56px; transition: border-color .3s, box-shadow .3s; outline: none; }
+.ab-step.is-open { border-color: rgba(22,221,17,.6); }
+.ab-step:focus-visible { box-shadow: 0 0 0 3px var(--sage); }
+.ab-num { width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center; background: var(--sage); color: #0A0F0D; font: 800 .74rem 'Plus Jakarta Sans', sans-serif; }
+.ab-st { font: 800 .98rem 'Plus Jakarta Sans', sans-serif; }
+.ab-sp { grid-column: 1 / -1; margin: 0; max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; color: var(--muted); font-size: .84rem; transition: max-height .5s var(--ab-e), opacity .35s, margin .35s; }
+.ab-step.is-open .ab-sp { max-height: 9rem; opacity: 1; visibility: visible; margin-top: .55rem; }
+.ab-snap { display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -.9rem; padding: .4rem .9rem 1rem; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ab-snap::-webkit-scrollbar { display: none; }
+.ab-tar { position: relative; flex: 0 0 80%; max-width: 320px; scroll-snap-align: center; display: grid; gap: .6rem; align-content: start; padding: 1.1rem; border-radius: 1.8rem; background: var(--card); border: 1px solid var(--line); box-shadow: var(--out-sm); }
+.ab-tar h4 { font-size: 1.1rem; }
+.ab-tar.is-hot { border-color: rgba(22,221,17,.7); box-shadow: var(--out-sm), 0 0 24px -10px rgba(22,221,17,.6); }
+.ab-hot { position: absolute; top: -.6rem; right: 1rem; padding: .15rem .6rem; border-radius: 9999px; background: var(--sage); color: #0A0F0D; font: 800 .62rem 'Plus Jakarta Sans', sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+.ab-btn { display: grid; place-items: center; min-height: 44px; margin-top: .3rem; border-radius: 1rem; border: 1px solid rgba(22,221,17,.55); color: var(--green); font-weight: 800; font-size: .88rem; text-decoration: none; }
+.ab-tar.is-hot .ab-btn { background: var(--sage); color: #0A0F0D; }
+.ab-btn:active { transform: scale(.97); }
+.ab-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.ab-stat { display: grid; gap: .2rem; justify-items: center; text-align: center; padding: 1rem .5rem; border-radius: 1.6rem; background: var(--card); border: 1px solid var(--line); box-shadow: var(--out-sm); }
+.ab-stat:nth-child(1) { border-radius: 2.2rem 1rem 2.2rem 1rem; } .ab-stat:nth-child(2) { border-radius: 1rem 2.2rem 1rem 2.2rem; } .ab-stat:nth-child(3) { border-radius: 2.2rem; } .ab-stat:nth-child(4) { border-radius: 2.2rem 2.2rem 1rem 1rem; }
+.ab-n { font: 800 1.55rem 'Plus Jakarta Sans', sans-serif; color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ab-stat:nth-child(2) .ab-n { color: #3b82f6; } .ab-stat:nth-child(3) .ab-n { color: #d97706; } .ab-stat:nth-child(4) .ab-n { color: #9333ea; }
+.ab-stat span { font-size: .7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+
+/* Yuqoriga chiqish tugmasi: pastki panel (tabs) ustida, o'ngda */
+.tg-up { position: fixed; z-index: 45; right: max(14px, calc(50% - 230px)); bottom: calc(var(--tabs-h, 88px) + var(--safe-b, 0px) + 4.6rem); width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border-radius: 1.1rem; border: 1px solid rgba(22,221,17,.55); color: #0A0F0D; background: linear-gradient(145deg, #7CF278, #16DD11); box-shadow: 0 10px 22px -8px rgba(22,221,17,.7), inset 0 1px 0 rgba(255,255,255,.5);
+    opacity: 0; pointer-events: none; transform: translate3d(0, 10px, 0) scale(.9); transition: opacity .3s, transform .3s var(--ab-e, ease); }
+.tg-up.is-on { opacity: 1; pointer-events: auto; transform: none; } .tg-up.is-on:active { transform: scale(.93); }
+html:not([data-theme="dark"]) .tg-up { color: #fff; background: linear-gradient(145deg, #16DD11, #0B8A08); border-color: #0B8A08; }
+@media (prefers-reduced-motion: reduce) { .ab *, .tg-up { transition: none !important; } }

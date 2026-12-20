@@ -25,6 +25,13 @@
     document.body.appendChild(topBtn);
     topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); });
     var topShown = false;
+    // Desktop gorizontal rejimda: gorizontal qismga kirganda (hsTop-50); mobil/planshetda: ~1 ekran pastga tushganda
+    function topUpd() {
+        var y = window.scrollY, show = on ? y >= hsTop - 50 : y > Math.max(500, window.innerHeight * .7);
+        if (show !== topShown) { topShown = show; topBtn.classList.toggle('is-on', show); }
+    }
+    var topTick = false;
+    window.addEventListener('scroll', function () { if (!topTick) { topTick = true; requestAnimationFrame(function () { topTick = false; topUpd(); }); } }, { passive: true });
     var decos = [];
 
     // ---------- Gorizontal rejim ----------
@@ -51,8 +58,7 @@
     function start() { hsTop = hs.getBoundingClientRect().top + window.scrollY - navH; return hsTop; }
     function render() {
         raf = 0;
-        var show = window.scrollY >= hsTop - 50;
-        if (show !== topShown) { topShown = show; topBtn.classList.toggle('is-on', show); }
+        topUpd();
         var y = (window.scrollY - hsTop) * K;
         target = Math.min(maxX, Math.max(0, y));
         cur = reduce() ? target : cur + (target - cur) * 0.22;
@@ -90,7 +96,7 @@
     }
     function disable() {
         if (!on) return;
-        on = false; hs.classList.remove('is-h'); root.classList.remove('hs-on'); topBtn.classList.remove('is-on'); topShown = false;
+        on = false; hs.classList.remove('is-h'); root.classList.remove('hs-on'); topShown = null; topUpd();
         panels.forEach(function (p) { if (p.firstElementChild) p.firstElementChild.style.zoom = ''; });
         hs.style.height = ''; track.style.transform = ''; hs.style.removeProperty('--hs-w'); hs.style.removeProperty('--hs-top');
         decos.forEach(function (d) { d.el.remove(); }); decos = [];
@@ -246,6 +252,7 @@
     }
 
     sync();
+    topUpd();
     hashJump();
     window.HScroll = { go: goTo, enabled: function () { return on; }, index: function () { return activeIdx; }, count: panels.length };
 })();

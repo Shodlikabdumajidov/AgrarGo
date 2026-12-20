@@ -37,3 +37,4 @@ Shamol: {0} km/soat ‖ Ветер: {0} км/ч ‖ Wind: {0} km/h
 Kun maslahati ‖ Совет на день ‖ Advice for the day
 Bu kun uchun maxsus ogohlantirish yo'q: yuk tashish uchun qulay. ‖ На этот день нет особых предупреждений: условия для перевозки хорошие. ‖ No special warnings for this day: good conditions for hauling.
 Bo'limlar ‖ Разделы ‖ Sections
+Yuqoriga chiqish ‖ Наверх ‖ Back to top
