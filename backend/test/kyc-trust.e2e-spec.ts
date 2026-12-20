@@ -42,6 +42,24 @@ describe('KYC, ishonch statusi, badjlar va baholash (e2e)', () => {
   });
 
   describe('KYC oqimi', () => {
+    it("fermer va market: ID + Face yuklangach ariza PENDING bo'ladi (avto-tasdiq yo'q), /kyc/pending da ko'rinadi, admin tasdiqlaydi", async () => {
+      const f = await registerFarmer(t.http), m = await registerMarket(t.http), admin = await createAdmin(t);
+      for (const who of [f, m]) {
+        const first = await up(who, 'ID_CARD');
+        expect(first.status).toBe(201);
+        expect(first.body).toMatchObject({ status: 'NONE', isVerified: false, required: ['ID_CARD', 'FACE'] });
+        const done = await up(who, 'FACE');
+        expect(done.body).toMatchObject({ status: 'PENDING', isVerified: false });
+        expect((await t.http().get('/kyc/documents/ID_CARD').set('Authorization', bearer(who))).status).toBe(200);
+      }
+      const pend = await t.http().get('/kyc/pending').set('Authorization', bearer(admin));
+      expect(pend.body.map((x: any) => x.id).sort()).toEqual([f.user.id, m.user.id].sort());
+      expect((await t.http().post(`/kyc/${f.user.id}/approve`).set('Authorization', bearer(admin))).status).toBe(200);
+      // tasdiqlangach qayta yuklash holatni buzmaydi
+      expect((await up(f, 'ID_CARD')).body).toMatchObject({ status: 'VERIFIED', isVerified: true });
+      expect((await t.http().post(`/kyc/${m.user.id}/reject`).set('Authorization', bearer(admin)).send({ reason: 'Rasm xira' })).body.status).toBe('REJECTED');
+    });
+
     it("4 ta hujjat yuklangach (simulyatsiya) isVerified=true, verifiedAt; fayllar ommaviy emas, faqat egasi/admin ko'radi", async () => {
       const d = await registerDriver(t.http);
       for (const type of TYPES.slice(0, 3)) {
@@ -68,7 +86,8 @@ describe('KYC, ishonch statusi, badjlar va baholash (e2e)', () => {
       expect((await up(d, 'ID_CARD', Buffer.from('not image'))).status).toBe(400);
       expect((await up(d, 'ID_CARD', Buffer.concat([PNG, Buffer.alloc(5.2 * 1024 * 1024)]))).status).toBe(413);
       expect((await up(d, 'SELFIE')).status).toBe(400);
-      expect((await up(f, 'ID_CARD')).status).toBe(403);
+      expect((await up(f, 'DRIVER_LICENSE')).status).toBe(400); // fermerga guvohnoma kerak emas
+      expect((await up(await createAdmin(t), 'ID_CARD')).status).toBe(403);
       expect((await t.http().post('/kyc/documents/ID_CARD').attach('file', PNG, 'x.png')).status).toBe(401);
     });
 

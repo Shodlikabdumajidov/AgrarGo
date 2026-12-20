@@ -37,7 +37,7 @@ export class KycController {
   }
 
   @Post('documents/:type')
-  @Roles(Role.DRIVER)
+  @Roles(Role.DRIVER, Role.FARMER, Role.MARKET)
   @ThrottleProfile('upload')
   @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_KYC_BYTES, files: 1 } }))
   upload(@CurrentUser() user: { id: string; role: Role }, @Param('type') type: string, @UploadedFile() file?: Express.Multer.File) {
@@ -46,7 +46,7 @@ export class KycController {
 
   /** O'z hujjatim (ko'rish uchun) */
   @Get('documents/:type')
-  @Roles(Role.DRIVER)
+  @Roles(Role.DRIVER, Role.FARMER, Role.MARKET)
   async mine(@CurrentUser() user: { id: string; role: Role }, @Param('type') type: string, @Res() res: Response) {
     return this.send(res, await this.kyc.file(user, user.id, this.kyc.parseType(type)));
   }

@@ -12,7 +12,8 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.KycService = exports.DRIVER_DOCS = exports.MAX_KYC_BYTES = exports.KYC_DIR = void 0;
+exports.KycService = exports.PARTY_DOCS = exports.DRIVER_DOCS = exports.MAX_KYC_BYTES = exports.KYC_DIR = void 0;
+exports.requiredDocs = requiredDocs;
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const crypto_1 = require("crypto");
@@ -25,6 +26,10 @@ const trust_service_1 = require("../trust/trust.service");
 exports.KYC_DIR = (0, path_1.join)(process.cwd(), 'private', 'kyc');
 exports.MAX_KYC_BYTES = 5 * 1024 * 1024;
 exports.DRIVER_DOCS = [client_1.KycDocType.ID_CARD, client_1.KycDocType.DRIVER_LICENSE, client_1.KycDocType.TECH_PASSPORT, client_1.KycDocType.FACE];
+exports.PARTY_DOCS = [client_1.KycDocType.ID_CARD, client_1.KycDocType.FACE];
+function requiredDocs(role) {
+    return role === client_1.Role.DRIVER ? exports.DRIVER_DOCS : role === client_1.Role.FARMER || role === client_1.Role.MARKET ? exports.PARTY_DOCS : [];
+}
 const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 let KycService = class KycService {
     constructor(prisma, trust, env) {
@@ -44,12 +49,15 @@ let KycService = class KycService {
         const docs = Object.fromEntries(exports.DRIVER_DOCS.map((t) => [t, u.kycDocuments.find((d) => d.type === t)?.updatedAt ?? null]));
         return {
             status: u.kycStatus, isVerified: u.isVerified, verifiedAt: u.verifiedAt, rejectReason: u.kycRejectReason,
-            required: u.role === client_1.Role.DRIVER ? exports.DRIVER_DOCS : [], docs, simulated: this.env.KYC_ALLOW_SIMULATION,
+            required: requiredDocs(u.role), docs, simulated: this.env.KYC_ALLOW_SIMULATION,
         };
     }
     async upload(user, type, file) {
-        if (user.role !== client_1.Role.DRIVER)
-            throw new common_1.ForbiddenException("Hujjat yuklash faqat haydovchilar uchun");
+        const need = requiredDocs(user.role);
+        if (!need.length)
+            throw new common_1.ForbiddenException("Hujjat yuklash faqat haydovchi, fermer va market uchun");
+        if (!need.includes(type))
+            throw new common_1.BadRequestException("Bu hujjat turi sizning rolingiz uchun talab qilinmaydi");
         if (!file)
             throw new common_1.BadRequestException('Rasm faylini yuboring');
         if (file.size > exports.MAX_KYC_BYTES)
@@ -66,8 +74,11 @@ let KycService = class KycService {
         if (old)
             await fs_1.promises.rm((0, path_1.join)(exports.KYC_DIR, old.path), { force: true });
         const have = await this.prisma.kycDocument.findMany({ where: { userId: user.id }, select: { type: true } });
-        if (exports.DRIVER_DOCS.every((t) => have.some((h) => h.type === t))) {
-            const auto = this.env.KYC_ALLOW_SIMULATION;
+        if (need.every((t) => have.some((h) => h.type === t))) {
+            const current = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { kycStatus: true } });
+            if (user.role !== client_1.Role.DRIVER && current.kycStatus === client_1.KycStatus.VERIFIED)
+                return this.status(user.id);
+            const auto = user.role === client_1.Role.DRIVER && this.env.KYC_ALLOW_SIMULATION;
             await this.prisma.user.update({
                 where: { id: user.id },
                 data: auto ? { kycStatus: client_1.KycStatus.VERIFIED, isVerified: true, verifiedAt: new Date(), kycRejectReason: null } : { kycStatus: client_1.KycStatus.PENDING, isVerified: false, kycRejectReason: null },

@@ -85,7 +85,7 @@ __decorate([
 ], KycController.prototype, "pending", null);
 __decorate([
     (0, common_1.Post)('documents/:type'),
-    (0, roles_decorator_1.Roles)(client_1.Role.DRIVER),
+    (0, roles_decorator_1.Roles)(client_1.Role.DRIVER, client_1.Role.FARMER, client_1.Role.MARKET),
     (0, throttle_profile_1.ThrottleProfile)('upload'),
     (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file', { storage: (0, multer_1.memoryStorage)(), limits: { fileSize: kyc_service_1.MAX_KYC_BYTES, files: 1 } })),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
@@ -97,7 +97,7 @@ __decorate([
 ], KycController.prototype, "upload", null);
 __decorate([
     (0, common_1.Get)('documents/:type'),
-    (0, roles_decorator_1.Roles)(client_1.Role.DRIVER),
+    (0, roles_decorator_1.Roles)(client_1.Role.DRIVER, client_1.Role.FARMER, client_1.Role.MARKET),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
     __param(1, (0, common_1.Param)('type')),
     __param(2, (0, common_1.Res)()),

@@ -7,6 +7,8 @@ const KYC_STEPS = [
     ['TECH_PASSPORT', 'fa-file-lines', 'Tex-pasport', "Transport vositasi texnik pasporti."],
     ['FACE', 'fa-face-smile', 'Face ID', "Kamerada yuzingizni skanerlang."]
 ];
+/** Rolga qarab talab qilinadigan qadamlar: haydovchi 4 ta, fermer/market 2 ta (ID + Face ID) */
+function kycStepsFor(role) { return role === 'DRIVER' ? KYC_STEPS : KYC_STEPS.filter(function (s) { return s[0] === 'ID_CARD' || s[0] === 'FACE'; }); }
 let kycState = null, kycLocal = {};
 async function kycUpload(type, file) {
     if (!file) return;
@@ -26,7 +28,7 @@ async function kycUpload(type, file) {
     const wasVerified = kycState && kycState.isVerified;
     kycState = data;
     if (data.isVerified && !wasVerified) {
-        showSuccessCheck('Shaxs tasdiqlandi!', "«Tasdiqlangan Haydovchi» badji ochildi", 'subscription');
+        showSuccessCheck('Shaxs tasdiqlandi!', currentUser().role === 'DRIVER' ? "«Tasdiqlangan Haydovchi» badji ochildi" : "«Tasdiqlangan» belgisi ochildi", 'subscription');
         try { const u = await authed('GET', '/profile'); saveUser(u); } catch (e) {}
     } else if (data.status === 'PENDING') showToast("Hujjatlar topshirildi. Administrator tekshiradi.", 4200, 'success');
     else showToast('Hujjat yuklandi', 2400, 'success');
@@ -43,8 +45,9 @@ async function renderDashVerify(user) {
     }
     if (rid !== dashRenderId) return;
     const k = kycState;
-    const done = KYC_STEPS.filter(function (s) { return k.docs[s[0]]; }).length;
-    const nodes = [sectionTitle('Shaxsni tasdiqlash', "ID karta, guvohnoma, tex-pasport va Face ID orqali tasdiqlangan haydovchi bo'ling.")];
+    const steps = kycStepsFor(user.role), total = steps.length;
+    const done = steps.filter(function (s) { return k.docs[s[0]]; }).length;
+    const nodes = [sectionTitle('Shaxsni tasdiqlash', user.role === 'DRIVER' ? "ID karta, guvohnoma, tex-pasport va Face ID orqali tasdiqlangan haydovchi bo'ling." : "ID karta va Face ID yuboring: administrator tekshirib, e'lon va profilingizda «Tasdiqlangan» belgisini beradi.")];
     const tone = k.status === 'VERIFIED' ? ['border-emerald-500/50 bg-emerald-500/10 text-emerald-200', 'fa-circle-check', 'Shaxsingiz tasdiqlangan'] : k.status === 'PENDING' ? ['border-sky-500/40 bg-sky-500/10 text-sky-200', 'fa-hourglass-half', "Hujjatlar tekshirilmoqda"] : k.status === 'REJECTED' ? ['border-rose-500/50 bg-rose-500/10 text-rose-200', 'fa-circle-xmark', 'Tasdiqlash rad etildi'] : ['border-white/15 bg-white/5 text-slate-200', 'fa-shield-halved', 'Hali tasdiqlanmagan'];
     const banner = el('div', ['rounded-2xl border px-5 py-4 flex flex-wrap items-center gap-3', tone[0]].join(' '));
     banner.appendChild(el('i', ['fa-solid text-2xl', tone[1]].join(' ')));
@@ -52,17 +55,17 @@ async function renderDashVerify(user) {
     bt.appendChild(el('div', 'font-extrabold', tone[2]));
     if (k.status === 'REJECTED' && k.rejectReason) bt.appendChild(el('div', 'text-sm', T('Sabab: {0}', k.rejectReason)));
     else if (k.status === 'VERIFIED' && k.verifiedAt) bt.appendChild(el('div', 'text-sm', T('Tasdiqlangan sana: {0}', formatDate(k.verifiedAt))));
-    else bt.appendChild(el('div', 'text-sm', T('{0}/4 qadam bajarildi', done)));
+    else bt.appendChild(el('div', 'text-sm', T('{0}/{1} qadam bajarildi', done, total)));
     banner.appendChild(bt);
     nodes.push(banner);
     const bar = el('div', 'sub-bar');
     bar.style.maxWidth = 'none';
-    const fill = el('i'); fill.style.width = (done * 25) + '%';
+    const fill = el('i'); fill.style.width = Math.round(done / total * 100) + '%';
     bar.appendChild(fill);
     nodes.push(bar);
 
     const grid = el('div', 'grid sm:grid-cols-2 gap-4');
-    KYC_STEPS.forEach(function (s, idx) {
+    steps.forEach(function (s, idx) {
         const has = !!k.docs[s[0]];
         const c = el('div', ['kyc-step', has ? 'done' : ''].join(' '));
         const top = el('div', 'flex items-center gap-3');

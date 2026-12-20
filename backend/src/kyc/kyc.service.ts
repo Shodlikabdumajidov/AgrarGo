@@ -13,6 +13,11 @@ import { TrustService } from '../trust/trust.service';
 export const KYC_DIR = join(process.cwd(), 'private', 'kyc');
 export const MAX_KYC_BYTES = 5 * 1024 * 1024;
 export const DRIVER_DOCS: KycDocType[] = [KycDocType.ID_CARD, KycDocType.DRIVER_LICENSE, KycDocType.TECH_PASSPORT, KycDocType.FACE];
+/** Fermer va market: 2 ta hujjat (ID + yuz). Haydovchi: 4 ta. Ariza har doim administrator tekshiruviga tushadi (avto-tasdiq yo'q). */
+export const PARTY_DOCS: KycDocType[] = [KycDocType.ID_CARD, KycDocType.FACE];
+export function requiredDocs(role: Role): KycDocType[] {
+  return role === Role.DRIVER ? DRIVER_DOCS : role === Role.FARMER || role === Role.MARKET ? PARTY_DOCS : [];
+}
 const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' } as const;
 
 @Injectable()
@@ -30,13 +35,15 @@ export class KycService {
     const docs = Object.fromEntries(DRIVER_DOCS.map((t) => [t, u.kycDocuments.find((d) => d.type === t)?.updatedAt ?? null]));
     return {
       status: u.kycStatus, isVerified: u.isVerified, verifiedAt: u.verifiedAt, rejectReason: u.kycRejectReason,
-      required: u.role === Role.DRIVER ? DRIVER_DOCS : [], docs, simulated: this.env.KYC_ALLOW_SIMULATION,
+      required: requiredDocs(u.role), docs, simulated: this.env.KYC_ALLOW_SIMULATION,
     };
   }
 
   /** Hujjat yuklash. To'rttalasi (ID, guvohnoma, tex-pasport, Face ID) bo'lgach ariza topshiriladi. */
   async upload(user: { id: string; role: Role }, type: KycDocType, file?: Express.Multer.File) {
-    if (user.role !== Role.DRIVER) throw new ForbiddenException("Hujjat yuklash faqat haydovchilar uchun");
+    const need = requiredDocs(user.role);
+    if (!need.length) throw new ForbiddenException("Hujjat yuklash faqat haydovchi, fermer va market uchun");
+    if (!need.includes(type)) throw new BadRequestException("Bu hujjat turi sizning rolingiz uchun talab qilinmaydi");
     if (!file) throw new BadRequestException('Rasm faylini yuboring');
     if (file.size > MAX_KYC_BYTES) throw new BadRequestException("Rasm hajmi 5 MB dan oshmasligi kerak");
     const ext = detectImageExt(file.buffer);
@@ -50,8 +57,11 @@ export class KycService {
     if (old) await fs.rm(join(KYC_DIR, old.path), { force: true });
 
     const have = await this.prisma.kycDocument.findMany({ where: { userId: user.id }, select: { type: true } });
-    if (DRIVER_DOCS.every((t) => have.some((h) => h.type === t))) {
-      const auto = this.env.KYC_ALLOW_SIMULATION; // simulyatsiya: Face ID haqiqiy solishtirilmaydi
+    if (need.every((t) => have.some((h) => h.type === t))) {
+      // Haydovchi: simulyatsiyada avto-tasdiq. Fermer/market: doim administrator ko'rib chiqadi (tasdiqlanganlar holati o'zgarmaydi)
+      const current = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { kycStatus: true } });
+      if (user.role !== Role.DRIVER && current.kycStatus === KycStatus.VERIFIED) return this.status(user.id);
+      const auto = user.role === Role.DRIVER && this.env.KYC_ALLOW_SIMULATION; // simulyatsiya: Face ID haqiqiy solishtirilmaydi
       await this.prisma.user.update({
         where: { id: user.id },
         data: auto ? { kycStatus: KycStatus.VERIFIED, isVerified: true, verifiedAt: new Date(), kycRejectReason: null } : { kycStatus: KycStatus.PENDING, isVerified: false, kycRejectReason: null },

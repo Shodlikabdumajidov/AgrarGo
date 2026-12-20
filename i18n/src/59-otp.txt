@@ -27,3 +27,6 @@ Qashqadaryo uzumi (Husayni) ‖ Кашкадарьинский виноград 
 Mevalar ‖ Фрукты ‖ Fruits
 Samarqand ‖ Самарканд ‖ Samarkand
 ▦ QR ‖ ▦ QR ‖ ▦ QR
+{0}/{1} qadam bajarildi ‖ Выполнено шагов: {0}/{1} ‖ {0}/{1} steps completed
+ID karta va Face ID yuboring: administrator tekshirib, e'lon va profilingizda «Tasdiqlangan» belgisini beradi. ‖ Отправьте ID-карту и Face ID: администратор проверит и выдаст отметку «Проверенный» в объявлениях и профиле. ‖ Send your ID card and Face ID: an admin reviews them and adds the "Verified" mark to your listings and profile.
+«Tasdiqlangan» belgisi ochildi ‖ Открыта отметка «Проверенный» ‖ "Verified" mark unlocked

@@ -1318,13 +1318,13 @@
                 products: [['products', "E'lonlarim"], ['hub', 'Hub orqali sotish'], ['warehouse', 'Omborxona']],
                 bookings: [['bookings', 'Bronlar'], ['offers', 'Kutishdagi takliflar'], ['shipments', 'Yuk tashish'], ['whorders', 'Ombor buyurtmalari']],
                 payments: [['payments', "To'lovlar (Escrow)"], ['cashback', 'Keshbek']],
-                profile: [['profile', 'Profil'], ['complaints', 'Shikoyatlar / Spam'], ['subscription', 'Obuna'], ['badges', 'Ishonch badjlari'], ['guide', "Qo'llanma (PDF)"]]
+                profile: [['profile', 'Profil'], ['complaints', 'Shikoyatlar / Spam'], ['verify', 'Hujjatlar (KYC)'], ['subscription', 'Obuna'], ['badges', 'Ishonch badjlari'], ['guide', "Qo'llanma (PDF)"]]
             },
             MARKET: {
                 overview: [['overview', 'Bosh sahifa'], ['catalog', "Fermer e'lonlari"], ['lmarket', 'Hub zaxirasi'], ['lcart', 'Savatcha'], ['prices', 'Bozor narxlari']],
                 bookings: [['bookings', 'Bronlarim'], ['offers', 'Takliflarim'], ['lorders', 'Hub buyurtmalari'], ['shipments', "Yo'ldagi va yetib kelgan yuklar"]],
                 payments: [['payments', "To'lovlar (Escrow)"], ['cashback', 'Keshbek']],
-                profile: [['profile', 'Profil'], ['complaints', 'Shikoyatlar / Spam'], ['subscription', 'Obuna'], ['badges', 'Ishonch badjlari'], ['guide', "Qo'llanma (PDF)"]]
+                profile: [['profile', 'Profil'], ['complaints', 'Shikoyatlar / Spam'], ['verify', 'Hujjatlar (KYC)'], ['subscription', 'Obuna'], ['badges', 'Ishonch badjlari'], ['guide', "Qo'llanma (PDF)"]]
             },
             DRIVER: {
                 myloads: [['myloads', 'Yuklarim'], ['courier', 'Shahar ichi kuryeri']],
@@ -3963,7 +3963,7 @@
                 ['Haydovchi', function (u) { return admName(u.fullName, u.phone + (u.plateNumber ? ' · ' + u.plateNumber : '')); }],
                 ['Hujjatlar', function (u) {
                     const w = el('div', 'flex flex-wrap gap-1.5');
-                    KYC_STEPS.forEach(function (s) { w.appendChild(admBtn(s[1], s[2], function () { viewKycDoc(u.id, s[0]); }, 'ok')); });
+                    KYC_STEPS.filter(function (s) { return (u.docs || []).indexOf(s[0]) >= 0; }).forEach(function (s) { w.appendChild(admBtn(s[1], s[2], function () { viewKycDoc(u.id, s[0]); }, 'ok')); });
                     return w;
                 }],
                 ['Yuborilgan', function (u) { return admDate(u.createdAt); }],
