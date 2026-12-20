@@ -51,6 +51,7 @@
         // ===== AUTH (Login / Register) =====
         // Faqat lokal ishlab chiqishda (localhost) window.AGRARGO_API bilan almashtiriladi; productionda har doim quyidagi manzil
         const API_URL = (['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1 && window.AGRARGO_API) || 'https://agrargo-backend.onrender.com'; // production'da backend manziliga almashtiring
+        if (window.FarmerEase) window.FarmerEase.configure({ apiBase: API_URL, t: window.T, source: 'site' });
         const TOKEN_KEY = 'agrargo_token';
         const USER_KEY = 'agrargo_user';
 
@@ -73,7 +74,7 @@
 
         // Sahifa skrolli: biror modal/panel/kabinet ochiq bo'lsa qulflanadi
         function syncScrollLock() {
-            const open = ['catalog-view', 'auth-modal', 'product-modal', 'booking-modal', 'payment-modal', 'manual-pay-modal', 'wh-modal', 'price-modal', 'dp-modal', 'ltl-modal', 'ct-modal', 'of-modal', 'lo-modal', 'book-root', 'rate-modal', 'face-modal', 'bd-modal', 'dashboard-view', 'role-page', 'not-found'].some(function (id) {
+            const open = ['catalog-view', 'auth-modal', 'product-modal', 'booking-modal', 'payment-modal', 'manual-pay-modal', 'op-modal', 'wh-modal', 'price-modal', 'dp-modal', 'ltl-modal', 'ct-modal', 'of-modal', 'lo-modal', 'book-root', 'rate-modal', 'face-modal', 'bd-modal', 'dashboard-view', 'role-page', 'not-found'].some(function (id) {
                 const node = document.getElementById(id);
                 return node && node.classList.contains('open');
             });
@@ -511,6 +512,16 @@
         const productModal = document.getElementById('product-modal');
         const productAlert = document.getElementById('product-alert');
         const productForm = document.getElementById('product-form');
+        // Birlik tanlanganda: yashik/qop uchun «1 birlik necha kg» maydoni va narx yorlig'i almashadi
+        function syncUnitUi(userChange) {
+            const u = document.getElementById('prod-unit').value, box = window.FarmerEase && window.FarmerEase.SaleUnit.isBox(u);
+            const wrap = document.getElementById('prod-unitkg-wrap'), lab = document.getElementById('prod-price-label');
+            wrap.classList.toggle('hidden', !box);
+            lab.textContent = box ? T("Narxi (1 {0}, so'm)", T(u)) : T("Narxi (1 kg, so'm)");
+            document.getElementById('prod-unitkg-label').textContent = box ? T('1 {0} necha kg?', T(u)) : '';
+            document.getElementById('prod-unit-note').classList.toggle('hidden', !!box);
+            if (box && userChange) document.getElementById('prod-unitkg').value = window.FarmerEase.SaleUnit.defaultKg(u);
+        }
         let editingProduct = null; // null = yangi e'lon, aks holda tahrirlanayotgan e'lon
 
         function onPostAdClick() {
@@ -580,10 +591,12 @@
                 const q = Number(product.quantityKg);
                 if (q >= 1000 && q % 1000 === 0) { f.unit.value = 'tonna'; f.quantityKg.value = q / 1000; } else { f.unit.value = 'kg'; f.quantityKg.value = q; }
                 f.pricePerKg.value = Number(product.pricePerKg);
+                const sd = window.FarmerEase && window.FarmerEase.SaleUnit.describe(product);
+                if (sd) { f.unit.value = sd.key; document.getElementById('prod-unitkg').value = Number(product.unitWeightKg); f.quantityKg.value = Math.round(Number(product.quantityKg) / Number(product.unitWeightKg) * 100) / 100; f.pricePerKg.value = Number(product.unitPrice); }
                 f.harvestDate.value = product.harvestDate ? product.harvestDate.slice(0, 10) : '';
                 f.deliveryPayer.value = product.deliveryPayer || 'BUYER';
             }
-            renderProdPhotoPreviews();
+            renderProdPhotoPreviews(); syncUnitUi(false);
             // Manzil: fermer profilidagi manzil oldindan to'ldiriladi (o'zgartirilsa profilga saqlanadi)
             f.address.value = ''; f.address.dataset.orig = '';
             authed('GET', '/profile').then(function (u) {
@@ -654,6 +667,7 @@
             showAuthAlert('Sessiya tugagan. Iltimos, qayta kiring.', 'info');
         }
 
+        document.getElementById('prod-unit').addEventListener('change', function () { syncUnitUi(true); });
         productForm.addEventListener('submit', async function (e) {
             e.preventDefault();
             hideAuthAlert(productAlert);
@@ -665,6 +679,14 @@
                 pricePerKg: Number(f.pricePerKg.value),
                 deliveryPayer: f.deliveryPayer.value || 'BUYER'
             };
+            // Yashik/qop: son × 1 birlik og'irligi = kg; 1 birlik narxi / og'irlik = so'm/kg (server kg bilan ishlaydi)
+            const boxKey = f.unit.value;
+            if (window.FarmerEase && window.FarmerEase.SaleUnit.isBox(boxKey)) {
+                const uk = Number(document.getElementById('prod-unitkg').value);
+                const bp = window.FarmerEase.SaleUnit.payload(boxKey, Number(f.quantityKg.value), uk, Number(f.pricePerKg.value));
+                if (!(uk >= 1 && uk <= 2000)) { return showAuthAlert([T('1 {0} necha kg?', T(boxKey))], 'error', productAlert); }
+                if (bp) Object.assign(payload, bp);
+            }
             // Tahrirlashda sana tozalansa null yuboriladi (server sanani o'chiradi)
             if (f.harvestDate.value) payload.harvestDate = f.harvestDate.value;
             else if (editingProduct) payload.harvestDate = null;
@@ -680,7 +702,6 @@
             const gRegion = document.getElementById('prod-region').value, gDistrict = document.getElementById('prod-district').value.trim();
             if (geoNeed && !gRegion) errors.push('Viloyatni tanlang.');
             if (geoNeed && gDistrict.length < 2) errors.push('Tumanni kiriting.');
-            if (prodPhotos.existing.length + prodPhotos.pending.length < 1) errors.push("Kamida 1 ta rasm yuklang (mahsulotning haqiqiy holati).");
             if (raAgentPanel && !editingProduct) {
                 const raErr = raAgentPanel.validate(); if (raErr) errors.push(raErr);
                 else if (raAgentPanel.managedFarmerId()) payload.managedFarmerId = raAgentPanel.managedFarmerId();
@@ -688,7 +709,7 @@
             if (metroBlock) {
                 const mtErr = metroBlock.validate();
                 if (mtErr) errors.push(mtErr);
-                else { Object.assign(payload, metroBlock.value()); if (metroBlock.netKg() !== null) payload.quantityKg = metroBlock.netKg(); } // narx faqat Netto bo'yicha
+                else { Object.assign(payload, metroBlock.value()); if (metroBlock.netKg() !== null) { payload.quantityKg = metroBlock.netKg(); delete payload.saleUnit; delete payload.unitWeightKg; delete payload.unitPrice; } } // narx faqat Netto bo'yicha
             }
             if (phBlock) {
                 const phErr = phBlock.validate();
@@ -1148,6 +1169,7 @@
             // Rasm bloki (4:5): ustida ishonch muhri (chapda) va ulashish ikonkasi (o'ngda)
             const media = el('div', 'mk-media');
             if (p.photos && p.photos.length) media.appendChild(photoSlider(p.photos, p.name));
+            else if (window.FarmerEase) media.appendChild(window.FarmerEase.ProductArt.img(p));
             else media.appendChild(el('div', 'mk-ph', String(p.name || '?').charAt(0).toUpperCase()));
             card.appendChild(media);
             const top = el('div', 'mk-top flex items-center justify-between gap-2');
@@ -1166,13 +1188,15 @@
             card.appendChild(el('div', 'mk-loc text-slate-400', (p.farmer.isVerified ? '✓ ' : '') + [p.farmer.region, p.farmer.farmName].filter(Boolean).join(' · ')));
 
             const price = el('div', 'mk-price flex items-baseline gap-1');
-            price.appendChild(el('span', 'mk-price-n text-emerald-400', formatNumber(p.pricePerKg)));
-            price.appendChild(el('span', 'mk-price-u text-slate-400', "so'm/kg"));
+            const su = window.FarmerEase ? window.FarmerEase.SaleUnit.describe(p) : null; // yashik/qop: fermer kiritgan birlikda
+            price.appendChild(el('span', 'mk-price-n text-emerald-400', su ? formatNumber(p.unitPrice) : formatNumber(p.pricePerKg)));
+            price.appendChild(el('span', 'mk-price-u text-slate-400', su ? T("so'm") + ' / ' + window.FarmerEase.SaleUnit.unitName(su.key) : "so'm/kg"));
             card.appendChild(price);
+            if (su) card.appendChild(el('div', 'fe-unit-sub', su.qty + ' (' + su.kg + ') · ' + su.unitKg));
             if (window.Metrology) media.appendChild(window.Metrology.stamp(p, { overlay: true })); // GOST / netto / QR-pasport ishonch muhri
 
             const facts = el('div', 'mk-facts grid grid-cols-2 gap-2 text-center');
-            [['Mavjud', formatNumber(p.quantityKg) + ' kg'],
+            [['Mavjud', su ? su.qty + ' (' + su.kg + ')' : formatNumber(p.quantityKg) + ' kg'],
              ['Jami', formatNumber(Number(p.quantityKg) * Number(p.pricePerKg)) + " so'm"]].forEach(function (f) {
                 const cell = el('div', 'rounded-xl bg-slate-950/50 border border-white/5 px-2 py-2');
                 cell.appendChild(el('div', 'text-[10px] uppercase tracking-wider text-slate-500 font-bold', f[0]));
@@ -1989,10 +2013,10 @@
             hideAuthAlert(bookingAlert);
             const summary = document.getElementById('booking-summary');
             summary.replaceChildren.apply(summary, [
-                p.photos && p.photos.length ? photoSlider(p.photos, p.name, 'mb-3') : null,
+                p.photos && p.photos.length ? photoSlider(p.photos, p.name, 'mb-3') : (window.FarmerEase ? (function () { const w = el('div', 'rounded-2xl overflow-hidden mb-3'); w.style.height = '9rem'; w.appendChild(window.FarmerEase.ProductArt.img(p)); return w; })() : null),
                 el('div', 'font-extrabold text-white text-lg', p.name),
                 el('div', 'text-xs text-slate-400', p.farmer.farmName + ' · ' + p.farmer.region + ', ' + p.farmer.district),
-                el('div', 'text-sm text-emerald-300 font-bold', formatNumber(p.pricePerKg) + " so'm / kg"),
+                el('div', 'text-sm text-emerald-300 font-bold', (function () { const d = window.FarmerEase && window.FarmerEase.SaleUnit.describe(p); return (d ? d.price + ' (' + formatNumber(p.pricePerKg) + " so'm / kg)" : formatNumber(p.pricePerKg) + " so'm / kg"); })()),
                 el('div', 'text-xs text-sky-300 font-semibold', '🚚 ' + payerLabel(p)),
                 window.Metrology ? window.Metrology.badges(p) : null,
                 p.isPreHarvest && window.PreHarvest ? window.PreHarvest.badge(p) : null,

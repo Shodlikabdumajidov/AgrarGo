@@ -28,6 +28,7 @@ const PUBLIC_PRODUCT_SELECT = {
     description: true,
     photos: true,
     deliveryPayer: true,
+    saleUnit: true, unitWeightKg: true, unitPrice: true,
     createdAt: true,
     createdByAgentId: true,
     qualityGrade: true, caliberMm: true, defectPercent: true, recommendedTempC: true, packagingType: true, crateCount: true, grossWeightKg: true, netWeightKg: true,

@@ -26,6 +26,7 @@ import { HubModule } from './hub/hub.module';
 import { LocalModule } from './local/local.module';
 import { MarketPriceModule } from './market-price/market-price.module';
 import { MarketplaceModule } from './marketplace/marketplace.module';
+import { CallRequestModule } from './call-request/call-request.module';
 import { PaymentModule } from './payment/payment.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProductModule } from './product/product.module';
@@ -56,6 +57,7 @@ import { WarehouseModule } from './warehouse/warehouse.module';
     SafetyModule,
     FinanceModule,
     TelegramModule,
+    CallRequestModule,
     ThrottlerModule.forRootAsync({
       inject: [APP_ENV],
       useFactory: (env: AppEnv) => ({ throttlers: buildThrottlers(env) }),

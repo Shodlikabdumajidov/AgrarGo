@@ -24,6 +24,8 @@ export interface AppEnv {
   PAYMENT_CARD_HOLDER: string;
   /** Chek rasmlari va Tasdiqlash/Rad etish tugmalari boradigan Telegram admin guruh/kanal ID si (masalan -1001234567890) */
   ADMIN_PAYMENTS_CHAT_ID: string;
+  /** «Telefon orqali e'lon berish» so'rovlari guruhi (bo'lmasa ADMIN_PAYMENTS_CHAT_ID) */
+  ADMIN_REQUESTS_CHAT_ID: string;
   /** Ixtiyoriy: faqat shu Telegram user ID lar tugmani bosa oladi (vergul bilan). Bo'sh bo'lsa guruhning har bir a'zosi */
   ADMIN_PAYMENTS_USER_IDS: string[];
   PAYMENT_ALLOW_SIMULATION: boolean;
@@ -208,6 +210,8 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
   const cardNumber = String(raw.PAYMENT_CARD_NUMBER ?? '').replace(/[\s-]/g, '');
   const cardHolder = String(raw.PAYMENT_CARD_HOLDER ?? '').trim();
   const adminPayChat = String(raw.ADMIN_PAYMENTS_CHAT_ID ?? '').trim();
+  const adminReqChat = String(raw.ADMIN_REQUESTS_CHAT_ID ?? '').trim();
+  if (adminReqChat && !/^-?\d{5,20}$/.test(adminReqChat)) errors.push('ADMIN_REQUESTS_CHAT_ID Telegram guruh/kanal ID si bo\'lishi kerak (masalan -1001234567890)');
   const adminPayUsers = String(raw.ADMIN_PAYMENTS_USER_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (adminPayUsers.some((u) => !/^\d{3,15}$/.test(u))) errors.push("ADMIN_PAYMENTS_USER_IDS Telegram user ID lar (raqamlar) ro'yxati bo'lishi kerak, vergul bilan");
   if (paymentMode === 'manual') {
@@ -350,6 +354,7 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
     PAYMENT_CARD_NUMBER: cardNumber,
     PAYMENT_CARD_HOLDER: cardHolder,
     ADMIN_PAYMENTS_CHAT_ID: adminPayChat,
+    ADMIN_REQUESTS_CHAT_ID: adminReqChat,
     ADMIN_PAYMENTS_USER_IDS: adminPayUsers,
     PAYMENT_ALLOW_SIMULATION: allowSimulation,
     // Yetkazilgandan keyin xaridor tasdiqlamasa, fermer pulni shu soatdan keyin o'zi chiqarib ola oladi

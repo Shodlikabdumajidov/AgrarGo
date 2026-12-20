@@ -20,6 +20,7 @@ const PUBLIC_PRODUCT_SELECT = {
   description: true,
   photos: true,
   deliveryPayer: true,
+  saleUnit: true, unitWeightKg: true, unitPrice: true,
   createdAt: true,
   // Hududiy Agent orqali kiritilgan e'lon: ishonch nishoni uchun (telefon va to'lov rekvizitlari oshkor qilinmaydi)
   createdByAgentId: true,

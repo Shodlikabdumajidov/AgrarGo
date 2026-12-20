@@ -34,6 +34,7 @@ const hub_module_1 = require("./hub/hub.module");
 const local_module_1 = require("./local/local.module");
 const market_price_module_1 = require("./market-price/market-price.module");
 const marketplace_module_1 = require("./marketplace/marketplace.module");
+const call_request_module_1 = require("./call-request/call-request.module");
 const payment_module_1 = require("./payment/payment.module");
 const prisma_module_1 = require("./prisma/prisma.module");
 const product_module_1 = require("./product/product.module");
@@ -65,6 +66,7 @@ exports.AppModule = AppModule = __decorate([
             safety_module_1.SafetyModule,
             finance_module_1.FinanceModule,
             telegram_module_1.TelegramModule,
+            call_request_module_1.CallRequestModule,
             throttler_1.ThrottlerModule.forRootAsync({
                 inject: [app_env_module_1.APP_ENV],
                 useFactory: (env) => ({ throttlers: (0, throttling_1.buildThrottlers)(env) }),

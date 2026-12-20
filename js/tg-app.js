@@ -12,6 +12,7 @@
     var T = window.T || function (k) { var a = Array.prototype.slice.call(arguments, 1); return String(k).replace(/\{(\d+)\}/g, function (_, n) { return a[+n] === undefined ? '' : a[+n]; }); };
     var S = { token: null, user: null, tab: 'market', maps: [], backStack: [], mainHandler: null, gps: { watch: null, shipmentId: null, last: 0 }, market: { q: '', cat: '', items: null }, loadsTimer: null };
     var $ = function (id) { return document.getElementById(id); };
+    if (window.FarmerEase) window.FarmerEase.configure({ apiBase: API, t: T, source: 'tg' });
     if (window.ManualPay) window.ManualPay.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
     if (window.PartialEscrow) window.PartialEscrow.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
     if (window.Metrology) window.Metrology.configure({ apiBase: API, t: T, openModal: function (title, sub, node) { openSheet(function (card, close) { card.appendChild(el('h3', '', title)); card.appendChild(el('p', 'tg-muted', sub)); card.appendChild(node); var ok = el('button', 'tg-btn tg-btn-block', T('Yopish')); ok.type = 'button'; ok.style.marginTop = '.8rem'; ok.onclick = close; card.appendChild(ok); }); } });
@@ -111,6 +112,7 @@
         var go = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Kirish')); go.type = 'submit'; go.id = 'tg-login-go';
         card.appendChild(fieldLabel(T('Telefon raqam'), ph)); card.appendChild(fieldLabel(T('Parol'), pw)); card.appendChild(msg); card.appendChild(go);
         var fg = el('button', 'tg-link', T('Parolni unutdingizmi?')); fg.type = 'button'; fg.onclick = function () { showForgot(ph.value); }; card.appendChild(fg);
+        var sms = el('button', 'tg-btn tg-btn-block', T('SMS kod bilan kirish')); sms.type = 'button'; sms.id = 'tg-sms-login'; sms.onclick = function () { showForgot(ph.value, 'login'); }; card.appendChild(sms);
         card.addEventListener('submit', async function (e) {
             e.preventDefault(); go.disabled = true; msg.textContent = '';
             try { var r = await api('POST', '/auth/login', { phone: ph.value.trim(), password: pw.value }, { anon: true }); S.token = r.accessToken; sessionStorage.setItem('tg_token', S.token); S.user = r.user; enter(); }
@@ -135,8 +137,9 @@
         window.scrollTo(0, 0); return box;
     }
 
-    function showForgot(prefill) {
-        var box = authScreen(T('Parolni tiklash'), T('Telefon raqamingizga tasdiqlash kodi yuboramiz.'), function () { showLogin(null, prefill); });
+    function showForgot(prefill, mode) {
+        var sms = mode === 'login';
+        var box = authScreen(sms ? T('SMS kod bilan kirish') : T('Parolni tiklash'), sms ? T('Telefon raqamingizni kiriting: parolsiz kirish uchun kod yuboramiz.') : T('Telefon raqamingizga tasdiqlash kodi yuboramiz.'), function () { showLogin(null, prefill); });
         var card = el('form', 'tg-card tg-col'); card.noValidate = true;
         var ph = input('tel', '+998901234567', { autocomplete: 'tel', inputMode: 'tel', id: 'tg-forgot-phone', value: prefill || '+998' });
         var msg = el('p', 'tg-muted'); msg.setAttribute('role', 'alert');
@@ -147,17 +150,18 @@
             var phone = normPhone(ph.value);
             if (!/^\+998\d{9}$/.test(phone)) { msg.textContent = T('Telefon raqamni +998XXXXXXXXX formatida kiriting'); haptic('error'); return; }
             go.disabled = true;
-            try { var d = await api('POST', '/auth/send-otp', { phone: phone, purpose: 'RESET' }, { anon: true }); showOtp(phone, d); return; }
+            try { var d = sms ? await api('POST', '/auth/otp/login/send', { phone: phone }, { anon: true }) : await api('POST', '/auth/send-otp', { phone: phone, purpose: 'RESET' }, { anon: true }); showOtp(phone, d, mode); return; }
             catch (err) { msg.textContent = errMsg(err); haptic('error'); }
             go.disabled = false;
         });
         box.appendChild(card); setTimeout(function () { ph.focus(); }, 60);
     }
 
-    function showOtp(phone, d) {
+    function showOtp(phone, d, mode) {
+        var sms = mode === 'login';
         var len = d.otpLength || 6, viaTg = d.delivery === 'telegram' || d.delivery === 'telegram_link' || d.channel === 'telegram';
         var hint = viaTg ? T('{0} raqami uchun Telegram botdan olgan {1} xonali kodni kiriting.', maskPhone(phone), len) : T('{0} raqamiga yuborilgan {1} xonali kodni kiriting.', maskPhone(phone), len);
-        var box = authScreen(T('Kodni tasdiqlang'), hint, function () { showForgot(phone); });
+        var box = authScreen(T('Kodni tasdiqlang'), hint, function () { showForgot(phone, mode); });
         var card = el('form', 'tg-card tg-col tg-otp'); card.noValidate = true;
         if (d.devCode) card.appendChild(el('p', 'tg-chip tg-chip-gold', T('Simulyatsiya: SMS kodi {0}', d.devCode)));
         if (d.botUrl) { var bot = el('button', 'tg-btn tg-btn-block', T('Telegram botdan kod olish')); bot.type = 'button'; bot.onclick = function () { openBot(d.botUrl); }; card.appendChild(bot); }
@@ -181,6 +185,7 @@
             if (code.length !== len) { msg.textContent = T("Kodni to'liq kiriting ({0} ta raqam).", len); otp.fail({ clear: false }); return; }
             busy = true; go.disabled = true; msg.textContent = '';
             try {
+                if (sms) { var lr = await api('POST', '/auth/otp/login', { phone: phone, code: code }, { anon: true }); await otp.pass(); S.token = lr.accessToken; sessionStorage.setItem('tg_token', S.token); S.user = lr.user; enter(); return; }
                 var r = await api('POST', '/auth/verify-otp', { phone: phone, code: code, purpose: 'RESET' }, { anon: true });
                 await otp.pass(); showNewPass(phone, r.resetToken); return;
             } catch (err) { msg.textContent = errMsg(err); otp.fail(); }
@@ -189,7 +194,7 @@
         card.addEventListener('submit', function (e) { e.preventDefault(); verify(); });
         re.onclick = async function () {
             re.disabled = true; msg.textContent = '';
-            try { var nd = await api('POST', '/auth/send-otp', { phone: phone, purpose: 'RESET' }, { anon: true }); timer(nd.resendAfterSeconds || 60); otp.clear(true); toast(nd.message || T('Kod qayta yuborildi')); }
+            try { var nd = sms ? await api('POST', '/auth/otp/login/send', { phone: phone }, { anon: true }) : await api('POST', '/auth/send-otp', { phone: phone, purpose: 'RESET' }, { anon: true }); timer(nd.resendAfterSeconds || 60); otp.clear(true); toast(nd.message || T('Kod qayta yuborildi')); }
             catch (err) { msg.textContent = errMsg(err); haptic('error'); timer(5); }
         };
         setTimeout(function () { otp.focus(); }, 80);
@@ -335,9 +340,10 @@
         var how = el('button', 'tg-btn tg-btn-ghost tg-btn-block', T('Tizim qanday ishlaydi?')); how.type = 'button'; how.id = 'tg-hero-how';
         how.onclick = function () { openSheet(function (card, close) { card.appendChild(el('h3', '', T('Tizim qanday ishlaydi?'))); card.appendChild(el('p', 'tg-muted', T("Pul Kafolat hisobida ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi."))); var ok = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Yopish')); ok.type = 'button'; ok.onclick = close; ok.style.marginTop = '.8rem'; card.appendChild(ok); }); };
         var pr = el('button', 'tg-btn tg-btn-ghost tg-btn-block', '📈 ' + T('Bugungi bozor narxlari')); pr.type = 'button'; pr.id = 'tg-hero-prices'; pr.onclick = function () { if (window.TGMore) window.TGMore.show('prices'); };
+        var ob = el('button', 'tg-btn tg-btn-ghost tg-btn-block', '🎧 ' + T("Telefon orqali e'lon berish")); ob.type = 'button'; ob.id = 'tg-hero-op'; ob.onclick = openOperatorSheet;
         var hp = el('button', 'tg-btn tg-btn-ghost tg-btn-block', '📞 ' + T("Yordam / Qo'ng'iroq qilish")); hp.type = 'button'; hp.id = 'tg-hero-help'; hp.onclick = function () { try { window.open('tel:+998781400909', '_self'); } catch (e) { location.href = 'tel:+998781400909'; } };
         var trust = el('p', 'tg-hero-trust'); trust.textContent = '🛡 ' + T('Pul yuk yetkazilgach sizning kartangizga yoki naqd holda omborda beriladi.'); var op = el('p', 'tg-hero-trust'); op.textContent = '🎧 ' + T('Savolingiz bormi? Operator yordam beradi.'); var free = el('p', 'tg-hero-trust tg-hero-free'); free.textContent = "✅ " + T("E'lon joylash — bepul");
-        act.appendChild(cta); act.appendChild(pr); act.appendChild(how); act.appendChild(hp); act.appendChild(trust); act.appendChild(op); act.appendChild(free); sec.appendChild(title); sec.appendChild(sub); sec.appendChild(act);
+        act.appendChild(cta); act.appendChild(pr); act.appendChild(how); act.appendChild(ob); act.appendChild(hp); act.appendChild(trust); act.appendChild(op); act.appendChild(free); sec.appendChild(title); sec.appendChild(sub); sec.appendChild(act);
         function fit() { // sarlavha 24px va 2 qatordan oshmasin (uzun matnda 18px gacha kichrayadi)
             var fs = 24; title.style.fontSize = fs + 'px';
             while (fs > 18 && Math.round(title.scrollHeight / (fs * 1.25)) > 2) { fs -= 1; title.style.fontSize = fs + 'px'; }
@@ -383,8 +389,9 @@
     function productCard(p) {
         var c = el('article', 'tg-card tg-prod'); c.dataset.id = p.id;
         var ph = p.photos && p.photos[0], fig = el('div', 'tg-prod-fig');
-        if (ph) { var img = el('img', 'tg-photo'); img.alt = p.name; img.loading = 'lazy'; img.decoding = 'async'; img.onload = function () { img.classList.add('is-in'); }; img.onerror = function () { img.replaceWith(photoPh()); }; img.src = /^https?:/.test(ph) ? ph : API + ph; if (img.complete && img.naturalWidth) img.classList.add('is-in'); fig.appendChild(img); } else fig.appendChild(photoPh());
-        fig.appendChild(el('span', 'tg-prod-price', money(p.pricePerKg) + '/kg')); c.appendChild(fig);
+        if (ph) { var img = el('img', 'tg-photo'); img.alt = p.name; img.loading = 'lazy'; img.decoding = 'async'; img.onload = function () { img.classList.add('is-in'); }; img.onerror = function () { img.replaceWith(photoPh(p)); }; img.src = /^https?:/.test(ph) ? ph : API + ph; if (img.complete && img.naturalWidth) img.classList.add('is-in'); fig.appendChild(img); } else fig.appendChild(photoPh(p));
+        var su = window.FarmerEase ? window.FarmerEase.SaleUnit.describe(p) : null;
+        fig.appendChild(el('span', 'tg-prod-price', su ? money(p.unitPrice) + '/' + window.FarmerEase.SaleUnit.unitName(su.key) : money(p.pricePerKg) + '/kg')); c.appendChild(fig);
         var b = el('div', 'tg-col tg-prod-body');
         b.appendChild(el('h3', 'tg-prod-name', p.name));
         b.appendChild(el('div', 'tg-muted', (p.farmer && (p.farmer.farmName || p.farmer.fullName) || '') + ' · ' + (p.farmer ? p.farmer.region : '')));
@@ -392,17 +399,18 @@
         if (window.Metrology) { var mtb = window.Metrology.badges(p); if (mtb) b.appendChild(mtb); }
         if (window.PreHarvest) { var phb = window.PreHarvest.badge(p); if (phb) b.appendChild(phb); }
         if (p.passportCode && window.Metrology) { var qrb = el('button', 'tg-btn tg-btn-block tg-qr', '▦ ' + T("QR-pasportni ko'rish")); qrb.type = 'button'; qrb.onclick = function () { window.Metrology.openPassport({ passportCode: p.passportCode, name: p.name }); }; b.appendChild(qrb); }
-        var meta = el('div', 'tg-row'); meta.appendChild(chip(T('Mavjud') + ': ' + kg(p.quantityKg), 'green')); if (p.farmer && p.farmer.isVerified) meta.appendChild(chip(T('Tasdiqlangan'), 'gold')); b.appendChild(meta);
+        if (su) b.appendChild(el('div', 'tg-muted', su.unitKg + ' · ' + money(p.pricePerKg) + '/kg'));
+        var meta = el('div', 'tg-row'); meta.appendChild(chip(T('Mavjud') + ': ' + (su ? su.qty + ' (' + su.kg + ')' : kg(p.quantityKg)), 'green')); if (p.farmer && p.farmer.isVerified) meta.appendChild(chip(T('Tasdiqlangan'), 'gold')); b.appendChild(meta);
         if (S.user.role === 'MARKET') { var buy = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); buy.type = 'button'; buy.dataset.buy = p.id; buy.appendChild(svg(ICON.shield)); if (p.isPreHarvest && window.PreHarvest) buy.appendChild(window.PreHarvest.bookLabel(p)); else buy.appendChild(el('span', '', T('Sotib olish (Escrow)'))); buy.onclick = function () { openBuySheet(p); }; b.appendChild(buy); }
         c.appendChild(b); return c;
     }
-    function photoPh() { var d = el('div', 'tg-photo tg-photo-ph'); d.setAttribute('aria-hidden', 'true'); d.appendChild(svg(ICON.leaf)); return d; }
+    function photoPh(p) { var d = el('div', 'tg-photo tg-photo-ph'); d.setAttribute('aria-hidden', 'true'); if (p && window.FarmerEase) { var a = window.FarmerEase.ProductArt.img(p, 'fe-art'); d.appendChild(a); d.style.padding = '0'; d.style.overflow = 'hidden'; } else d.appendChild(svg(ICON.leaf)); return d; }
     function paintList(list, items) { if (!items.length) return list.replaceChildren(empty(T("E'lonlar topilmadi"))); list.replaceChildren.apply(list, items.map(function (p, i) { var c = productCard(p); c.style.setProperty('--i', String(Math.min(i, 7))); return c; })); }
 
     function openBuySheet(p) {
         openSheet(function (card, close) {
             card.appendChild(el('h3', '', T('Sotib olish (Escrow)')));
-            card.appendChild(el('div', 'tg-title', p.name)); card.appendChild(el('p', 'tg-muted', money(p.pricePerKg) + '/kg · ' + T('Mavjud') + ': ' + kg(p.quantityKg)));
+            card.appendChild(el('div', 'tg-title', p.name)); card.appendChild(el('p', 'tg-muted', (function () { var d = window.FarmerEase && window.FarmerEase.SaleUnit.describe(p); return (d ? d.price + ' (' + d.unitKg + ') · ' : '') + money(p.pricePerKg) + '/kg · ' + T('Mavjud') + ': ' + (d ? d.qty + ' (' + d.kg + ')' : kg(p.quantityKg)); })()));
             var qty = input('number', '0', { id: 'tg-qty', inputMode: 'decimal', min: 1, max: Number(p.quantityKg), step: 'any' }); card.appendChild(fieldLabel(T('Miqdor (kg)'), qty));
             var sum = el('div', 'tg-card'); sum.style.marginTop = '.8rem'; var total = el('div', 'tg-price', '—'); sum.appendChild(el('div', 'tg-muted', T("Mahsulot summasi (yetkazish va xizmat haqi alohida hisoblanadi)"))); sum.appendChild(total); card.appendChild(sum);
             var info = el('p', 'tg-muted', T("Pul Kafolat hisobida ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi.")); card.appendChild(info);
@@ -419,6 +427,13 @@
         });
     }
 
+    function openOperatorSheet() {
+        if (!window.FarmerEase) return;
+        openSheet(function (card) {
+            card.appendChild(el('h3', '', T("Telefon orqali e'lon berish")));
+            card.appendChild(window.FarmerEase.operatorForm({ prefillPhone: S.user && S.user.phone }));
+        });
+    }
     function openPostSheet() {
         openSheet(function (card, close) {
             card.appendChild(el('h3', '', T("E'lon joylash")));
@@ -435,8 +450,20 @@
             var prev = el('div', 'tg-muted', T('Rasm tanlanmagan'));
             photo.addEventListener('change', function () { prev.textContent = photo.files.length ? T('{0} ta rasm tanlandi', photo.files.length) : T('Rasm tanlanmagan'); });
             var cam = el('button', 'tg-btn tg-btn-block', ''); cam.type = 'button'; cam.appendChild(svg(ICON.camera)); cam.appendChild(el('span', '', T('Kameradan rasm olish'))); cam.onclick = function () { photo.click(); };
-            [fieldLabel(T('Mahsulot nomi'), name), fieldLabel(T('Toifa'), cat), fieldLabel(T('Miqdor (kg)'), q), fieldLabel(T("Narx (so'm/kg)"), pr)].forEach(function (x) { x.style.marginBottom = '.6rem'; card.appendChild(x); });
+            var unit = el('select', 'tg-select'); unit.id = 'tg-p-unit';
+            [['kg', 'kg'], ['yashik', T('yashik') + ' (≈15–20 kg)'], ['qop', T('qop') + ' (≈40–50 kg)']].forEach(function (u) { var o = el('option', '', u[1]); o.value = u[0]; unit.appendChild(o); });
+            var uk = input('number', '20', { id: 'tg-p-unitkg', inputMode: 'decimal', min: 1, max: 2000, step: 'any' });
+            var qLbl = fieldLabel(T('Miqdor (kg)'), q), prLbl = fieldLabel(T("Narx (so'm/kg)"), pr), ukLbl = fieldLabel('', uk); ukLbl.hidden = true;
+            var boxed = function () { return window.FarmerEase && window.FarmerEase.SaleUnit.isBox(unit.value); };
+            unit.addEventListener('change', function () {
+                var b = boxed(), n = b ? T(unit.value) : '';
+                qLbl.firstChild.textContent = b ? T('Soni ({0})', n) : T('Miqdor (kg)'); prLbl.firstChild.textContent = b ? T("Narx (so'm/{0})", n) : T("Narx (so'm/kg)");
+                ukLbl.hidden = !b; if (b) { ukLbl.firstChild.textContent = T('1 {0} necha kg?', n); uk.value = window.FarmerEase.SaleUnit.defaultKg(unit.value); }
+            });
+            if (window.FarmerEase) { var opb = el('button', 'tg-btn tg-btn-block', '🎧 ' + T("Telefon orqali e'lon berish")); opb.type = 'button'; opb.onclick = openOperatorSheet; opb.style.marginBottom = '.6rem'; card.appendChild(opb); }
+            [fieldLabel(T('Mahsulot nomi'), name), fieldLabel(T('Toifa'), cat), fieldLabel(T('Birlik'), unit), qLbl, ukLbl, prLbl].forEach(function (x) { x.style.marginBottom = '.6rem'; card.appendChild(x); });
             photo.hidden = true; card.appendChild(photo); card.appendChild(cam); card.appendChild(prev);
+            card.appendChild(el('p', 'tg-muted', T("Ixtiyoriy — rasm yuklamasangiz ham bo'ladi, xohlasangiz keyinroq Telegram'dan yuborasiz.")));
             // Hududiy Agent: tasdiqlangan agentga «Dehqon nomidan joylash» kaliti (sheet tepasida)
             // Standartlashtirish va Metrologiya Pasporti (nav, qadoq, Brutto/Tara/Netto, tarozi)
             var metro = null;
@@ -454,7 +481,8 @@
                 Main.progress(true);
                 try {
                     var body = { name: name.value.trim(), category: cat.value, quantityKg: Number(q.value), pricePerKg: Number(pr.value) };
-                    if (metro) { Object.assign(body, metro.value()); if (metro.netKg() !== null) body.quantityKg = metro.netKg(); }
+                    if (boxed()) { var bu = Number(uk.value); if (!(bu >= 1 && bu <= 2000)) { toast(T('1 {0} necha kg?', T(unit.value))); Main.progress(false); return; } Object.assign(body, window.FarmerEase.SaleUnit.payload(unit.value, Number(q.value), bu, Number(pr.value))); }
+                    if (metro) { Object.assign(body, metro.value()); if (metro.netKg() !== null) { body.quantityKg = metro.netKg(); delete body.saleUnit; delete body.unitWeightKg; delete body.unitPrice; } }
                     if (ph) Object.assign(body, ph.value());
                     if (agentPanel && agentPanel.managedFarmerId()) body.managedFarmerId = agentPanel.managedFarmerId();
                     var p = await api('POST', '/products', body);

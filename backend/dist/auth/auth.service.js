@@ -109,6 +109,14 @@ let AuthService = class AuthService {
         }
         return this.buildResponse(user);
     }
+    async loginVerifiedPhone(phone) {
+        const user = await this.prisma.user.findUnique({ where: { phone }, include: exports.USER_WITH_PROFILES });
+        if (!user || !user.isActive)
+            throw new common_1.UnauthorizedException("Kod noto'g'ri yoki muddati o'tgan. Yangi kod so'rang");
+        if (user.bannedAt)
+            throw new common_1.UnauthorizedException(`Akkauntingiz qizil yulduzchalar (${user.penaltyPoints}/5) sababli BANNED qilindi. Murojaat uchun platforma qo'llab-quvvatlashiga yozing`);
+        return this.buildResponse(user);
+    }
     async loginByTelegramInitData(initData) {
         if (!this.env.TELEGRAM_BOT_TOKEN)
             throw new common_1.ServiceUnavailableException('Telegram bot hozircha sozlanmagan');

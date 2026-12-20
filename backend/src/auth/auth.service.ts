@@ -91,6 +91,14 @@ export class AuthService {
     return this.buildResponse(user);
   }
 
+  /** SMS kod bilan tasdiqlangan telefon uchun parolsiz kirish (kod PasswordService orqali tekshirilgan bo'lishi shart) */
+  async loginVerifiedPhone(phone: string) {
+    const user = await this.prisma.user.findUnique({ where: { phone }, include: USER_WITH_PROFILES });
+    if (!user || !user.isActive) throw new UnauthorizedException("Kod noto'g'ri yoki muddati o'tgan. Yangi kod so'rang");
+    if (user.bannedAt) throw new UnauthorizedException(`Akkauntingiz qizil yulduzchalar (${user.penaltyPoints}/5) sababli BANNED qilindi. Murojaat uchun platforma qo'llab-quvvatlashiga yozing`);
+    return this.buildResponse(user);
+  }
+
   /**
    * Telegram Mini App: parolsiz avtorizatsiya. initData imzosi (HMAC-SHA256, bot tokeni bilan) va muddati MAJBURIY tekshiriladi.
    * Telegram akkaunti AgrarGo foydalanuvchisiga ulangan bo'lsa JWT beriladi; ulanmagan bo'lsa `linked: false` (imzo to'g'ri, lekin akkaunt yo'q).

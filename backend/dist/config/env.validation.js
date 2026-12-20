@@ -103,6 +103,9 @@ function validateEnv(raw) {
     const cardNumber = String(raw.PAYMENT_CARD_NUMBER ?? '').replace(/[\s-]/g, '');
     const cardHolder = String(raw.PAYMENT_CARD_HOLDER ?? '').trim();
     const adminPayChat = String(raw.ADMIN_PAYMENTS_CHAT_ID ?? '').trim();
+    const adminReqChat = String(raw.ADMIN_REQUESTS_CHAT_ID ?? '').trim();
+    if (adminReqChat && !/^-?\d{5,20}$/.test(adminReqChat))
+        errors.push('ADMIN_REQUESTS_CHAT_ID Telegram guruh/kanal ID si bo\'lishi kerak (masalan -1001234567890)');
     const adminPayUsers = String(raw.ADMIN_PAYMENTS_USER_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     if (adminPayUsers.some((u) => !/^\d{3,15}$/.test(u)))
         errors.push("ADMIN_PAYMENTS_USER_IDS Telegram user ID lar (raqamlar) ro'yxati bo'lishi kerak, vergul bilan");
@@ -246,6 +249,7 @@ function validateEnv(raw) {
         PAYMENT_CARD_NUMBER: cardNumber,
         PAYMENT_CARD_HOLDER: cardHolder,
         ADMIN_PAYMENTS_CHAT_ID: adminPayChat,
+        ADMIN_REQUESTS_CHAT_ID: adminReqChat,
         ADMIN_PAYMENTS_USER_IDS: adminPayUsers,
         PAYMENT_ALLOW_SIMULATION: allowSimulation,
         WAREHOUSE_FEE_PERCENT: intInRange(raw.WAREHOUSE_FEE_PERCENT, 'WAREHOUSE_FEE_PERCENT', 0, 0, 30, errors),

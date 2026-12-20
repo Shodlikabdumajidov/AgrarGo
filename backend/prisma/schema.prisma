@@ -280,6 +280,10 @@ model Product {
   // E'lon rasmlari (1-5 ta, /uploads/products/...) va yetkazib berish kimning hisobidan ekanligi (Incoterms)
   photos              String[]
   deliveryPayer       DeliveryPayer @default(BUYER)
+  // Dehqon kiritgan sotuv birligi (YASHIK / QOP): hisob-kitob doim kg va so'm/kg bilan; bu maydonlar faqat ko'rsatish uchun
+  saleUnit            String?
+  unitWeightKg        Decimal?      @db.Decimal(8, 2)
+  unitPrice           Decimal?      @db.Decimal(14, 2)
 
   bookings    Booking[]
   priceOffers PriceOffer[]

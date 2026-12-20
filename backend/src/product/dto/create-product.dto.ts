@@ -1,5 +1,5 @@
 import { DeliveryPayer, PackagingType, StdQualityGrade } from '@prisma/client';
-import { IsBoolean, IsDateString, IsEnum, IsInt, IsUUID, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsDateString, IsEnum, IsIn, IsInt, IsUUID, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class CreateProductDto {
   @IsString()
@@ -35,6 +35,16 @@ export class CreateProductDto {
   @IsOptional()
   @IsEnum(DeliveryPayer, { message: "Yetkazib berish to'lovchisi BUYER yoki FARMER bo'lishi kerak" })
   deliveryPayer?: DeliveryPayer;
+
+  // Sotuv birligi: yashik yoki qop (narx va miqdor baribir kg bilan saqlanadi; bular kartochkada dehqon kiritgan birlikni ko'rsatish uchun)
+  @IsOptional() @IsIn(['YASHIK', 'QOP'], { message: "Sotuv birligi YASHIK yoki QOP bo'lishi kerak" })
+  saleUnit?: string;
+
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(1) @Max(2000)
+  unitWeightKg?: number;
+
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @IsPositive() @Max(9_999_999_999)
+  unitPrice?: number;
 
   // ---- Raqamli Metrologiya va Standartlashtirish Pasporti (hammasi ixtiyoriy) ----
   // GOST 8.417 (SI): faqat kg / tonna; kalibr faqat mm. Nostandart birliklar ("qop", "chelak") 400 qaytaradi.

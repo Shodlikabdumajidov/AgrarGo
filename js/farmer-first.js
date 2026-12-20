@@ -40,9 +40,11 @@
     }
     function sell() { if (typeof onPostAdClick === 'function') onPostAdClick(); else if (typeof openAuthModal === 'function') openAuthModal('register', 'FARMER'); }
     function help() { window.location.href = 'tel:+998781400909'; }
+    function operator() { if (typeof openOperatorModal === 'function') openOperatorModal(); else help(); }
     function init() {
         var p = document.getElementById('ff-prices'), s = document.getElementById('ff-sell'), h = document.getElementById('ff-help');
         if (p) p.addEventListener('click', function () { if (role === 'driver') openMap(); else openPrices(); }); if (s) s.addEventListener('click', sell); if (h) h.addEventListener('click', help);
+        var o = document.getElementById('ff-op'); if (o) o.addEventListener('click', operator);
     }
     // Slaydga (rolga) moslash: haydovchida ikkinchi tugma — "Yo'l xaritasi", fermer va marketda — "Bugungi bozor narxlari"
     var role = 'farmer';

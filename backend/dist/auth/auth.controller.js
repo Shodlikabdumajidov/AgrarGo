@@ -64,6 +64,13 @@ let AuthController = class AuthController {
     verifyResetCode(dto) {
         return this.passwords.verifyResetCode(dto.phone, dto.code);
     }
+    otpLoginSend(dto) {
+        return this.passwords.forgotPassword(dto.phone, 'login');
+    }
+    async otpLogin(dto) {
+        await this.passwords.consumeLoginCode(dto.phone, dto.code);
+        return this.auth.loginVerifiedPhone(dto.phone);
+    }
     resetPassword(dto) {
         return this.passwords.resetPassword(dto.resetToken, dto.newPassword);
     }
@@ -168,6 +175,24 @@ __decorate([
     __metadata("design:paramtypes", [password_dto_1.VerifyResetCodeDto]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "verifyResetCode", null);
+__decorate([
+    (0, common_1.Post)('otp/login/send'),
+    (0, throttle_profile_1.ThrottleProfile)('forgot'),
+    (0, common_1.HttpCode)(200),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [password_dto_1.ForgotPasswordDto]),
+    __metadata("design:returntype", void 0)
+], AuthController.prototype, "otpLoginSend", null);
+__decorate([
+    (0, common_1.Post)('otp/login'),
+    (0, throttle_profile_1.ThrottleProfile)('verify'),
+    (0, common_1.HttpCode)(200),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [password_dto_1.VerifyResetCodeDto]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "otpLogin", null);
 __decorate([
     (0, common_1.Post)('reset-password'),
     (0, throttle_profile_1.ThrottleProfile)('reset'),

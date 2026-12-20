@@ -58,7 +58,10 @@ export class ProductService {
     const pk = dto.packagingType !== undefined || dto.crateCount !== undefined || dto.grossWeightKg !== undefined;
     const merged = pk ? { ...dto, packagingType: dto.packagingType ?? cur.packagingType ?? undefined, crateCount: dto.crateCount ?? cur.crateCount ?? undefined, grossWeightKg: dto.grossWeightKg ?? (cur.grossWeightKg ? Number(cur.grossWeightKg) : undefined) } : dto;
     const withPrice = merged.isPreHarvest && merged.pricePerKg === undefined ? { ...merged, pricePerKg: Number(cur.pricePerKg) } : merged;
-    return this.prisma.product.update({ where: { id }, data: { ...this.toData(withPrice), ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
+    // Birlik (yashik/qop) yuborilmasa yoki null bo'lsa — eski birlik ma'lumoti tozalanadi (miqdor/narx o'zgargach eskirgan bo'lib qolmasin)
+    const unitClear = dto.saleUnit === undefined && (dto.quantityKg !== undefined || dto.pricePerKg !== undefined) || dto.saleUnit === null;
+    const clearUnit = unitClear && cur.saleUnit !== null ? { saleUnit: null, unitWeightKg: null, unitPrice: null } : {};
+    return this.prisma.product.update({ where: { id }, data: { ...this.toData(withPrice), ...clearUnit, ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
   }
 
   async remove(farmerId: string, id: string) {
@@ -114,10 +117,20 @@ export class ProductService {
   // PUT'da harvestDate: null yuborilsa sana tozalanadi
   private toData<T extends { harvestDate?: string | null }>(dto: T) {
     const { harvestDate, isPreHarvest, expectedHarvestDate, advancePercent, weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, ...rest } = dto as any;
+    this.checkSaleUnit(rest);
     const metro = this.metro({ weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, quantityKg: (rest as any).quantityKg });
     const base = { ...rest, ...metro, ...this.preHarvest({ isPreHarvest, expectedHarvestDate, advancePercent, pricePerKg: (rest as any).pricePerKg }) };
     if (harvestDate === null) return { ...base, harvestDate: null };
     return harvestDate ? { ...base, harvestDate: new Date(harvestDate) } : base;
+  }
+
+  /** Yashik/qop kiritilsa: og'irlik va narx kg hisobiga mos bo'lishi shart (kartochkadagi narx haqiqiy to'lovdan farq qilmasin) */
+  private checkSaleUnit(d: { saleUnit?: string | null; unitWeightKg?: number; unitPrice?: number; pricePerKg?: number }) {
+    if (!d.saleUnit) return;
+    if (!d.unitWeightKg || !d.unitPrice) throw new BadRequestException("Yashik/qop uchun 1 birlik og'irligi va narxini kiriting");
+    if (d.pricePerKg !== undefined && Math.abs(d.unitPrice / d.unitWeightKg - d.pricePerKg) > Math.max(0.05, d.pricePerKg * 0.002)) {
+      throw new BadRequestException("Birlik narxi va 1 kg narxi mos kelmayapti");
+    }
   }
 
   /** Pre-Harvest validatsiyasi (10-30% avans, sana) va narxni qotirish — xato 400 */

@@ -82,6 +82,7 @@
     <link rel="stylesheet" href="css/live-map.css">
     <link rel="stylesheet" href="css/partial-escrow.css">
     <link rel="stylesheet" href="css/manual-pay.css">
+    <link rel="stylesheet" href="css/farmer-ease.css">
     <link rel="stylesheet" href="css/regional-agent.css">
     <link rel="stylesheet" href="css/perf-layout.css">
     <link rel="stylesheet" href="css/hscroll.css">
@@ -353,6 +354,7 @@
                 <div class="ff-strip" id="ff-strip">
                     <div class="ff-acts">
                         <button type="button" class="ff-btn ff-btn-main" id="ff-prices"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Bugungi bozor narxlari</span></button>
+                        <button type="button" class="ff-btn" id="ff-op"><i class="fa-solid fa-headset" aria-hidden="true"></i><span>Telefon orqali e'lon berish</span></button>
                         <button type="button" class="ff-btn" id="ff-help"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>Yordam / Qo'ng'iroq qilish</span></button>
                     </div>
                     <p class="ff-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span>Pul yuk yetkazilgach sizning kartangizga yoki naqd holda omborda beriladi.</span></p>
@@ -882,6 +884,9 @@
                 <button type="submit" class="auth-submit w-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-extrabold py-3.5 rounded-2xl transition duration-200 shadow-xl shadow-emerald-500/30 flex items-center justify-center gap-2.5">
                     <i class="fa-solid fa-right-to-bracket"></i> <span>Kirish</span>
                 </button>
+                <button type="button" id="sms-login-btn" onclick="openSmsLogin()" class="w-full border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 active:scale-95 font-extrabold py-3 rounded-2xl transition flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-message"></i> <span>SMS kod bilan kirish</span>
+                </button>
                 <p class="text-center text-sm text-slate-400">Hisobingiz yo'qmi? <button type="button" onclick="switchAuthTab('register')" class="text-emerald-400 font-bold hover:underline">Ro'yxatdan o'ting</button></p>
             </form>
 
@@ -1201,15 +1206,18 @@
 
             <form id="product-form" class="space-y-4" novalidate>
                 <div id="ra-slot"></div>
+                <button type="button" id="prod-op-btn" class="fe-op-btn w-full" onclick="openOperatorModal()"><i class="fa-solid fa-headset" aria-hidden="true"></i><span>Telefon orqali e'lon berish</span></button>
+                <p class="fe-opt -mt-2 text-center">Yozish qiyinmi? Operator o'zi qo'ng'iroq qilib, e'loningizni joylab beradi.</p>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="prod-name">Mahsulot nomi</label>
                     <input id="prod-name" name="name" type="text" maxlength="100" placeholder="Masalan: Pomidor" class="auth-input">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="prod-photos">Mahsulot rasmi <span class="text-slate-500 normal-case font-medium">(1–5 ta, haqiqiy holati)</span></label>
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="prod-photos">Mahsulot rasmi <span class="text-slate-500 normal-case font-medium">(ixtiyoriy)</span></label>
                     <input id="prod-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple class="auth-input">
                     <div id="prod-photo-previews" class="grid grid-cols-5 gap-2 mt-2"></div>
                     <p class="text-[11px] text-slate-500 mt-1.5">JPG, PNG yoki WEBP, har biri 4 MB gacha.</p>
+                    <p class="fe-opt mt-1">Ixtiyoriy — rasm yuklamasangiz ham bo'ladi, xohlasangiz keyinroq Telegram'dan yuborasiz.</p>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -1219,12 +1227,18 @@
                             <select id="prod-unit" name="unit" class="auth-input" style="width:6.5rem" aria-label="Birlik">
                                 <option value="kg">kg</option>
                                 <option value="tonna">tonna</option>
+                                <option value="yashik">yashik (≈15–20 kg)</option>
+                                <option value="qop">qop (≈40–50 kg)</option>
                             </select>
                         </div>
-                        <p class="text-xs text-slate-400 mt-1.5">Masalan: 1 yashik ≈ 15–20 kg, 1 qop ≈ 40–50 kg, 1 tonna = 1000 kg.</p>
+                        <div id="prod-unitkg-wrap" class="hidden mt-2">
+                            <label class="block text-xs font-bold text-slate-300 mb-1" for="prod-unitkg" id="prod-unitkg-label">1 yashik necha kg?</label>
+                            <input id="prod-unitkg" type="number" min="1" max="2000" step="0.1" inputmode="decimal" value="20" class="auth-input">
+                        </div>
+                        <p id="prod-unit-note" class="text-xs text-slate-400 mt-1.5">Masalan: 1 yashik ≈ 15–20 kg, 1 qop ≈ 40–50 kg, 1 tonna = 1000 kg.</p>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="prod-price">Narxi (1 kg, so'm)</label>
+                        <label id="prod-price-label" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="prod-price">Narxi (1 kg, so'm)</label>
                         <input id="prod-price" name="pricePerKg" type="number" min="0" step="0.01" inputmode="decimal" placeholder="4500" class="auth-input">
                     </div>
                 </div>
@@ -1627,6 +1641,17 @@
         </div>
     </div>
 
+    <!-- TELEFON ORQALI E'LON BERISH (operator yordami) -->
+    <div id="op-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="op-modal-title" onclick="if (event.target === this) closeOperatorModal()">
+        <div class="auth-card glass relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl border border-emerald-500/25 shadow-2xl shadow-emerald-500/10 bg-gradient-to-b from-slate-900 to-emerald-950/30 p-6 sm:p-8">
+            <button type="button" onclick="closeOperatorModal()" aria-label="Yopish" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl p-1 transition hover:rotate-90 duration-300">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h2 id="op-modal-title" class="text-2xl font-extrabold tracking-tight text-center mb-4">Telefon orqali e'lon berish</h2>
+            <div id="op-modal-body"></div>
+        </div>
+    </div>
+
     <!-- DASHBOARD (rolga mos boshqaruv sahifasi) -->
     <!-- KATALOG (e'lonlar): bosh sahifadan alohida oyna; nav qidiruvi, filtrlar va pastki "Bozor" tugmasi shuni ochadi -->
     <div id="catalog-view" class="fixed inset-0 z-[44] overflow-y-auto bg-slate-950" role="dialog" aria-modal="false" aria-hidden="true" aria-label="Katalog">
@@ -1853,6 +1878,7 @@
     <script src="js/glass-carousel.js" defer></script>
     <script src="js/live-tracking-map.js" defer></script>
     <script src="js/otp.js" defer></script>
+    <script src="js/farmer-ease.js" defer></script>
     <script src="js/app.js" defer></script>
     <script src="js/share.js" defer></script>
     <script src="js/market-empty.js" defer></script>

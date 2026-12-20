@@ -92,6 +92,23 @@ export class AuthController {
     return this.passwords.verifyResetCode(dto.phone, dto.code);
   }
 
+  /** Parolsiz kirish, 1-qadam: telefon raqamga kirish kodi yuboriladi (raqam mavjudligi oshkor bo'lmaydi). */
+  @Post('otp/login/send')
+  @ThrottleProfile('forgot')
+  @HttpCode(200)
+  otpLoginSend(@Body() dto: ForgotPasswordDto) {
+    return this.passwords.forgotPassword(dto.phone, 'login');
+  }
+
+  /** Parolsiz kirish, 2-qadam: kod to'g'ri bo'lsa JWT beriladi (kod bir martalik, urinishlar cheklangan). */
+  @Post('otp/login')
+  @ThrottleProfile('verify')
+  @HttpCode(200)
+  async otpLogin(@Body() dto: VerifyResetCodeDto) {
+    await this.passwords.consumeLoginCode(dto.phone, dto.code);
+    return this.auth.loginVerifiedPhone(dto.phone);
+  }
+
   /** 3) Token bilan yangi parol o'rnatiladi. */
   @Post('reset-password')
   @ThrottleProfile('reset')

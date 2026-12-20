@@ -1,0 +1,17 @@
+/* ===== Dehqonlar uchun qulayliklar: operator tugmasi, rasm o'rniga SVG, birlik izohi ===== */
+.fe-art { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fe-art-wrap { position: relative; width: 100%; height: 100%; }
+.fe-art-note { position: absolute; left: .5rem; right: .5rem; bottom: .5rem; padding: .2rem .5rem; border-radius: .7rem; background: rgba(255,255,255,.78); color: #2D3436; font-size: .68rem; font-weight: 700; text-align: center; }
+html[data-theme="dark"] .fe-art-note { background: rgba(15,23,42,.75); color: #e2e8f0; }
+.fe-call { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; }
+.fe-in { width: 100%; min-height: 48px; font-size: 1rem; }
+.fe-lb { display: block; text-align: left; font-weight: 700; margin-top: .2rem; }
+.fe-voice { display: block; text-decoration: underline; }
+.fe-op-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: .6rem 1.1rem; border-radius: 1.2rem; border: 0; cursor: pointer; font-weight: 800; font-size: .95rem; background: #16DD11; color: #0b2a0a; box-shadow: 6px 6px 12px #e2dcd0, -6px -6px 12px #fff; }
+html[data-theme="dark"] .fe-op-btn { box-shadow: 0 10px 22px -14px rgba(0,0,0,.8); }
+.fe-op-btn:active { transform: translateY(1px); }
+.fe-op-btn:focus-visible { outline: 3px solid rgba(22,221,17,.55); outline-offset: 2px; }
+.fe-opt { font-size: .74rem; font-weight: 600; color: #636E72; }
+html[data-theme="dark"] .fe-opt { color: #94a3b8; }
+.fe-unit-sub { font-size: .76rem; color: #636E72; margin: .15rem 0 0; overflow-wrap: anywhere; }
+html[data-theme="dark"] .fe-unit-sub { color: #94a3b8; }

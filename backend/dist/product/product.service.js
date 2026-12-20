@@ -60,7 +60,9 @@ let ProductService = class ProductService {
         const pk = dto.packagingType !== undefined || dto.crateCount !== undefined || dto.grossWeightKg !== undefined;
         const merged = pk ? { ...dto, packagingType: dto.packagingType ?? cur.packagingType ?? undefined, crateCount: dto.crateCount ?? cur.crateCount ?? undefined, grossWeightKg: dto.grossWeightKg ?? (cur.grossWeightKg ? Number(cur.grossWeightKg) : undefined) } : dto;
         const withPrice = merged.isPreHarvest && merged.pricePerKg === undefined ? { ...merged, pricePerKg: Number(cur.pricePerKg) } : merged;
-        return this.prisma.product.update({ where: { id }, data: { ...this.toData(withPrice), ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
+        const unitClear = dto.saleUnit === undefined && (dto.quantityKg !== undefined || dto.pricePerKg !== undefined) || dto.saleUnit === null;
+        const clearUnit = unitClear && cur.saleUnit !== null ? { saleUnit: null, unitWeightKg: null, unitPrice: null } : {};
+        return this.prisma.product.update({ where: { id }, data: { ...this.toData(withPrice), ...clearUnit, ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
     }
     async remove(farmerId, id) {
         await this.findOneByFarmer(farmerId, id);
@@ -111,11 +113,21 @@ let ProductService = class ProductService {
     }
     toData(dto) {
         const { harvestDate, isPreHarvest, expectedHarvestDate, advancePercent, weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, ...rest } = dto;
+        this.checkSaleUnit(rest);
         const metro = this.metro({ weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, quantityKg: rest.quantityKg });
         const base = { ...rest, ...metro, ...this.preHarvest({ isPreHarvest, expectedHarvestDate, advancePercent, pricePerKg: rest.pricePerKg }) };
         if (harvestDate === null)
             return { ...base, harvestDate: null };
         return harvestDate ? { ...base, harvestDate: new Date(harvestDate) } : base;
+    }
+    checkSaleUnit(d) {
+        if (!d.saleUnit)
+            return;
+        if (!d.unitWeightKg || !d.unitPrice)
+            throw new common_1.BadRequestException("Yashik/qop uchun 1 birlik og'irligi va narxini kiriting");
+        if (d.pricePerKg !== undefined && Math.abs(d.unitPrice / d.unitWeightKg - d.pricePerKg) > Math.max(0.05, d.pricePerKg * 0.002)) {
+            throw new common_1.BadRequestException("Birlik narxi va 1 kg narxi mos kelmayapti");
+        }
     }
     preHarvest(i) {
         if (i.isPreHarvest === undefined)

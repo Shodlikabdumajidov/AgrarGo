@@ -123,3 +123,32 @@ Chek rad etildi ‖ Чек отклонён ‖ Receipt rejected
 To'lov tasdiqlanmadi ‖ Платёж не подтверждён ‖ Payment not confirmed
 Chek yuborildi, administrator tekshirmoqda ‖ Чек отправлен, администратор проверяет ‖ Receipt sent, admin is reviewing
 Rad etildi ‖ Отклонено ‖ Rejected
+Telefon orqali e'lon berish ‖ Подать объявление по телефону ‖ Post an ad by phone
+Yozish qiyinmi? Operator o'zi qo'ng'iroq qilib, e'loningizni joylab beradi. ‖ Сложно писать? Оператор сам позвонит и разместит ваше объявление. ‖ Hard to type? An operator will call you and post your ad for you.
+(ixtiyoriy) ‖ (необязательно) ‖ (optional)
+Ixtiyoriy — rasm yuklamasangiz ham bo'ladi, xohlasangiz keyinroq Telegram'dan yuborasiz. ‖ Необязательно — можно без фото, при желании пришлёте позже через Telegram. ‖ Optional — you can post without a photo and send one later via Telegram.
+yashik ‖ ящик ‖ crate
+qop ‖ мешок ‖ sack
+yashik (≈15–20 kg) ‖ ящик (≈15–20 кг) ‖ crate (≈15–20 kg)
+qop (≈40–50 kg) ‖ мешок (≈40–50 кг) ‖ sack (≈40–50 kg)
+(≈15–20 kg) ‖ (≈15–20 кг) ‖ (≈15–20 kg)
+(≈40–50 kg) ‖ (≈40–50 кг) ‖ (≈40–50 kg)
+1 yashik necha kg? ‖ Сколько кг в 1 ящике? ‖ How many kg in 1 crate?
+1 {0} necha kg? ‖ Сколько кг в 1 {0}? ‖ How many kg in 1 {0}?
+Narxi (1 {0}, so'm) ‖ Цена (за 1 {0}, сум) ‖ Price (per 1 {0}, UZS)
+Narx (so'm/{0}) ‖ Цена (сум/{0}) ‖ Price (UZS/{0})
+Soni ({0}) ‖ Количество ({0}) ‖ Quantity ({0})
+Birlik ‖ Единица ‖ Unit
+Rasm, narx yoki yozish qiyin bo'lsa — operatorimiz sizning o'rningizga e'lonni joylab beradi. Qo'ng'iroq qiling yoki raqamingizni qoldiring. ‖ Если сложно с фото, ценой или текстом — наш оператор разместит объявление за вас. Позвоните или оставьте номер. ‖ If photos, prices or typing are hard, our operator will post the ad for you. Call us or leave your number.
+Operatorga qo'ng'iroq qilish ‖ Позвонить оператору ‖ Call the operator
+Yoki so'rov qoldiring — operator o'zi qo'ng'iroq qiladi ‖ Или оставьте заявку — оператор перезвонит сам ‖ Or leave a request — the operator will call you back
+Telefon raqamingiz ‖ Ваш номер телефона ‖ Your phone number
+Qaysi mahsulot va qancha? ‖ Какой товар и сколько? ‖ Which product and how much?
+Qaysi mahsulot va qancha? Masalan: Olma, 2 tonna, Samarqand ‖ Какой товар и сколько? Например: Яблоки, 2 тонны, Самарканд ‖ Which product and how much? E.g. Apples, 2 tons, Samarkand
+So'rov yuborish ‖ Отправить заявку ‖ Send request
+Ovozli xabar yuborish: Telegram botimizga yozing ‖ Голосовое сообщение: напишите нашему Telegram-боту ‖ Voice message: write to our Telegram bot
+Telefon raqamni to'g'ri kiriting (+998...) ‖ Введите номер правильно (+998...) ‖ Enter a valid phone number (+998...)
+Qaysi mahsulot va qancha ekanini yozing ‖ Напишите, какой товар и сколько ‖ Write which product and how much
+So'rovingiz qabul qilindi! Operator tez orada sizga qo'ng'iroq qilib, e'loningizni joylab beradi. ‖ Ваша заявка принята! Оператор скоро позвонит вам и разместит ваше объявление. ‖ Your request was received! An operator will call you soon and post your ad.
+SMS kod bilan kirish ‖ Вход по SMS-коду ‖ Sign in with SMS code
+Telefon raqamingizni kiriting: parolsiz kirish uchun kod yuboramiz. ‖ Введите номер телефона: мы отправим код для входа без пароля. ‖ Enter your phone number: we'll send a code to sign in without a password.

@@ -86,7 +86,7 @@ let PasswordService = class PasswordService {
             message: "Parol yangilandi. Boshqa qurilmalardagi sessiyalar yopildi.",
         };
     }
-    async forgotPassword(phone) {
+    async forgotPassword(phone, purpose = 'reset') {
         const generic = {
             message: this.sms.name === 'telegram'
                 ? "Agar raqam ro'yxatdan o'tgan va Telegram botga ulangan bo'lsa, tasdiqlash kodi botga yuborildi"
@@ -112,7 +112,7 @@ let PasswordService = class PasswordService {
             }),
             this.prisma.passwordReset.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 24 * 3_600_000) } } }),
         ]);
-        this.notify(phone, `AgrarGo: tasdiqlash kodi ${code}. Hech kimga bermang. ${Math.round(this.env.OTP_TTL_SECONDS / 60)} daqiqa amal qiladi.`);
+        this.notify(phone, `AgrarGo: ${purpose === 'login' ? 'kirish' : 'tasdiqlash'} kodi ${code}. Hech kimga bermang. ${Math.round(this.env.OTP_TTL_SECONDS / 60)} daqiqa amal qiladi.`);
         return this.env.NODE_ENV !== 'production' ? { ...generic, devCode: code } : generic;
     }
     async verifyResetCode(phone, code) {
@@ -146,6 +146,12 @@ let PasswordService = class PasswordService {
         if (verified.count === 0)
             throw new common_1.BadRequestException(INVALID_CODE);
         return { resetToken, expiresInSeconds: ttl };
+    }
+    async consumeLoginCode(phone, code) {
+        const { resetToken } = await this.verifyResetCode(phone, code);
+        const claimed = await this.prisma.passwordReset.updateMany({ where: { resetTokenHash: (0, otp_1.hashResetToken)(resetToken), usedAt: null }, data: { usedAt: new Date() } });
+        if (claimed.count === 0)
+            throw new common_1.BadRequestException(INVALID_CODE);
     }
     async resetPassword(resetToken, newPassword) {
         const tokenHash = (0, otp_1.hashResetToken)(resetToken);

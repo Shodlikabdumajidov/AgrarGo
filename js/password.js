@@ -143,21 +143,31 @@ function clearResetFlow() {
 function showResetStep(step, back) {
     resetStep = step;
     const reg = resetFlow.purpose === 'REGISTER';
+    const sms = resetFlow.purpose === 'LOGIN';
     loginForm.classList.add('hidden');
     Object.keys(REGISTER_FORM_IDS).forEach(function (r) { document.getElementById(REGISTER_FORM_IDS[r]).classList.add('hidden'); });
     document.getElementById('auth-tabs').classList.add('hidden');
     document.getElementById('role-pills').classList.add('hidden');
     Object.keys(RESET_FORMS).forEach(function (k) { RESET_FORMS[k].classList.toggle('hidden', k !== step); });
-    document.getElementById('auth-role-badge').innerText = reg ? 'Telefonni tasdiqlash' : 'Parolni tiklash';
-    document.getElementById('auth-role-icon').className = 'fa-solid ' + (reg ? 'fa-shield-halved' : 'fa-key');
-    document.getElementById('auth-title').innerText = step === 'verify' && reg ? 'Telefonni tasdiqlang' : RESET_TEXT[step][0];
-    document.getElementById('auth-subtitle').innerText = step === 'verify' ? '' : RESET_TEXT[step][1];
+    document.getElementById('auth-role-badge').innerText = sms ? 'SMS kod bilan kirish' : reg ? 'Telefonni tasdiqlash' : 'Parolni tiklash';
+    document.getElementById('auth-role-icon').className = 'fa-solid ' + (sms ? 'fa-message' : reg ? 'fa-shield-halved' : 'fa-key');
+    document.getElementById('auth-title').innerText = sms && step === 'forgot' ? 'SMS kod bilan kirish' : step === 'verify' && reg ? 'Telefonni tasdiqlang' : RESET_TEXT[step][0];
+    document.getElementById('auth-subtitle').innerText = step === 'verify' ? '' : sms && step === 'forgot' ? 'Telefon raqamingizni kiriting: parolsiz kirish uchun kod yuboramiz.' : RESET_TEXT[step][1];
     document.getElementById('otp-hint').innerText = step === 'verify' ? (resetFlow.channel === 'telegram' ? T('{0} raqami uchun Telegram botdan olgan {1} xonali kodni kiriting.', maskPhone(resetFlow.phone), resetFlow.length) : T('{0} raqamiga yuborilgan {1} xonali kodni kiriting.', maskPhone(resetFlow.phone), resetFlow.length)) : '';
     if (step !== 'verify') clearInterval(resetFlow.timer);
     hideAuthAlert();
     paneIn(RESET_FORMS[step], back);
     const focusId = { forgot: 'forgot-phone', verify: null, newpass: 'np-password' }[step];
     setTimeout(function () { const n = focusId ? document.getElementById(focusId) : otpBoxes()[0]; if (n) n.focus(); }, 80);
+}
+
+/** Parolsiz kirish: telefon -> kod -> tizimga kirish (parol so'ralmaydi) */
+function openSmsLogin() {
+    const typed = loginForm.phone.value;
+    clearResetFlow();
+    resetFlow.purpose = 'LOGIN';
+    forgotForm.phone.value = typed;
+    showResetStep('forgot');
 }
 
 function openForgot() {
@@ -183,7 +193,7 @@ function startResendTimer() {
 // Kod so'raydi (birinchi marta yoki qayta). RESET: raqam ro'yxatdan o'tgan-o'tmaganidan qat'i nazar server bir xil javob beradi.
 // Simulyatsiya rejimida server kodni (devCode) qaytaradi: u toast va qatlamda ko'rsatiladi.
 async function requestOtp(phone, purpose) {
-    const data = await authRequest('/auth/send-otp', { phone: phone, purpose: purpose });
+    const data = purpose === 'LOGIN' ? await authRequest('/auth/otp/login/send', { phone: phone }) : await authRequest('/auth/send-otp', { phone: phone, purpose: purpose });
     resetFlow.phone = phone; resetFlow.purpose = purpose;
     resetFlow.length = data.otpLength || 6;
     resetFlow.channel = data.delivery ? 'telegram' === data.delivery || 'telegram_link' === data.delivery ? 'telegram' : '' : data.channel === 'telegram' ? 'telegram' : '';
@@ -214,7 +224,7 @@ forgotForm.addEventListener('submit', async function (e) {
     if (!/^\+998\d{9}$/.test(phone)) return showAuthAlert(PHONE_ERR);
     setLoading(forgotForm, true);
     try {
-        const data = await requestOtp(phone, 'RESET');
+        const data = await requestOtp(phone, resetFlow.purpose === 'LOGIN' ? 'LOGIN' : 'RESET');
         showResetStep('verify');
         startResendTimer();
         showAuthAlert(data.message, 'info');
@@ -237,12 +247,16 @@ verifyForm.addEventListener('submit', async function (e) {
     const t0 = Date.now();
     otpState('loading'); // aylanuvchi neon halqa
     try {
-        const data = await authRequest('/auth/verify-otp', { phone: resetFlow.phone, code: code, purpose: resetFlow.purpose });
+        const data = resetFlow.purpose === 'LOGIN' ? await authRequest('/auth/otp/login', { phone: resetFlow.phone, code: code }) : await authRequest('/auth/verify-otp', { phone: resetFlow.phone, code: code, purpose: resetFlow.purpose });
         await sleep(Math.max(0, 900 - (Date.now() - t0))); // animatsiya ko'rinishi uchun
         otpState('success'); // yashil nurlanuvchi ✓
         sfx.play('success');
         await sleep(1500); // to'lqin + shtamp ko'rinishi uchun
-        if (resetFlow.purpose === 'REGISTER') {
+        if (resetFlow.purpose === 'LOGIN') {
+            clearResetFlow();
+            otpState('idle');
+            onAuthSuccess(data, 'Xush kelibsiz!');
+        } else if (resetFlow.purpose === 'REGISTER') {
             const pend = resetFlow.pending;
             if (!pend) throw { messages: ["Ro'yxatdan o'tish ma'lumotlari topilmadi. Qaytadan urinib ko'ring."] };
             const reg = await authRequest(pend.cfg.path, Object.assign({}, pend.payload, { otpToken: data.otpToken, acceptOffer: true }));

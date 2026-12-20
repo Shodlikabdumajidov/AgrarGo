@@ -57,6 +57,25 @@ __decorate([
 ], CreateProductDto.prototype, "deliveryPayer", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['YASHIK', 'QOP'], { message: "Sotuv birligi YASHIK yoki QOP bo'lishi kerak" }),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "saleUnit", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(1),
+    (0, class_validator_1.Max)(2000),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "unitWeightKg", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.IsPositive)(),
+    (0, class_validator_1.Max)(9_999_999_999),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "unitPrice", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.MaxLength)(20),
     __metadata("design:type", String)

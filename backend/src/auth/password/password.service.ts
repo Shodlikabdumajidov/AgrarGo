@@ -58,7 +58,7 @@ export class PasswordService {
    * Raqam ro'yxatdan o'tgan yoki o'tmaganidan qat'i nazar javob bir xil (akkaunt mavjudligi oshkor bo'lmaydi).
    * SMS javobni kutmasdan yuboriladi, shuning uchun javob vaqti ham farq qilmaydi.
    */
-  async forgotPassword(phone: string) {
+  async forgotPassword(phone: string, purpose: 'reset' | 'login' = 'reset') {
     const generic = {
       message: this.sms.name === 'telegram'
         ? "Agar raqam ro'yxatdan o'tgan va Telegram botga ulangan bo'lsa, tasdiqlash kodi botga yuborildi"
@@ -88,7 +88,7 @@ export class PasswordService {
       this.prisma.passwordReset.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 24 * 3_600_000) } } }),
     ]);
 
-    this.notify(phone, `AgrarGo: tasdiqlash kodi ${code}. Hech kimga bermang. ${Math.round(this.env.OTP_TTL_SECONDS / 60)} daqiqa amal qiladi.`);
+    this.notify(phone, `AgrarGo: ${purpose === 'login' ? 'kirish' : 'tasdiqlash'} kodi ${code}. Hech kimga bermang. ${Math.round(this.env.OTP_TTL_SECONDS / 60)} daqiqa amal qiladi.`);
     // Faqat development/test'da: SMS yuborilmaydigan simulyatsiya rejimida kodni olish uchun. Production'da hech qachon.
     return this.env.NODE_ENV !== 'production' ? { ...generic, devCode: code } : generic;
   }
@@ -127,6 +127,15 @@ export class PasswordService {
     });
     if (verified.count === 0) throw new BadRequestException(INVALID_CODE);
     return { resetToken, expiresInSeconds: ttl };
+  }
+
+  // ---------- Parolsiz (SMS kod bilan) kirish ----------
+
+  /** Kodni tasdiqlaydi va bir martalik sessiyani darhol sarflaydi; keyin AuthService JWT beradi. Xatolar bir xil xabar bilan. */
+  async consumeLoginCode(phone: string, code: string) {
+    const { resetToken } = await this.verifyResetCode(phone, code);
+    const claimed = await this.prisma.passwordReset.updateMany({ where: { resetTokenHash: hashResetToken(resetToken), usedAt: null }, data: { usedAt: new Date() } });
+    if (claimed.count === 0) throw new BadRequestException(INVALID_CODE);
   }
 
   // ---------- 3-qadam: yangi parol ----------
