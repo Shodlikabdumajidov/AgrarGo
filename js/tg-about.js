@@ -1,5 +1,5 @@
 /* ===== Telegram Mini App: «AgrarGo haqida» bloki (landing pastki qismining mobil ko'rinishi) + "Yuqoriga chiqish" tugmasi =====
- * Bozor ro'yxati tagida: Muammo/Yechim, Qadamlar (akkordeon), Ob-havo, Tariflar (yon tomonga yopishuvchi kartalar), Natijalar (sanash), FAQ.
+ * Bozor ro'yxati tagida: Muammo/Yechim, Qadamlar (akkordeon), Ob-havo, Tariflar (yon tomonga yopishuvchi kartalar), Natijalar (sanash), Hamkorlar, Fikrlar (jonli + sharh qoldirish), FAQ.
  * Matnlar landing bilan bir xil o'zbekcha kalitlar — i18n (T) ularni uz/ru/en ga tarjima qiladi. */
 (function () {
     'use strict';
@@ -160,6 +160,68 @@
         return s;
     }
 
+
+    // ---------- Hamkorlar ----------
+    var PARTNERS = [['🏪', "Supermarket tarmog'i", 'Chakana savdo'], ['🚚', 'Logistika kompaniyasi', 'Yuk tashish'], ['❄️', 'Sovutgichli omborlar', 'Saqlash va sovutish'], ['🌾', 'Agro-kooperativ', 'Fermerlar uyushmasi'], ['💳', "To'lov xizmati", "Xavfsiz to'lovlar"], ['☂️', "Sug'urta kompaniyasi", "Yuk sug'urtasi"], ['📦', 'Qadoqlash ishlab chiqaruvchisi', 'Qadoq va yorliqlar'], ['📡', 'Mobil aloqa operatori', 'Aloqa va SMS']];
+    function partners() {
+        var s = el('section', 'ab-sec'); s.appendChild(head('Hamkorlar', 'Bizga ishonadigan hamkorlar', 'Supermarketlar, logistika kompaniyalari va omborxonalar AgrarGo ekotizimida birga ishlaydi.'));
+        var m = el('div', 'ab-marq'), tr = el('div', 'ab-marq-t');
+        [false, true].forEach(function (hid) { PARTNERS.forEach(function (p) { var c = el('div', 'ab-par'); if (hid) c.setAttribute('aria-hidden', 'true'); c.appendChild(el('span', 'ab-par-i', p[0])); var t = el('div'); t.appendChild(el('b', '', T(p[1]))); t.appendChild(el('small', '', T(p[2]))); c.appendChild(t); tr.appendChild(c); }); });
+        m.appendChild(tr); s.appendChild(m); return s;
+    }
+
+    // ---------- Fikrlar (jonli /reviews; sharh qoldirish — Mini App'dagi rol bo'yicha) ----------
+    var RV_ROLES = { FARMER: 'Fermer', DRIVER: 'Haydovchi', MARKET: 'Market' };
+    function ago(iso) { var x = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000); if (x < 60) return T('hozirgina'); if (x < 3600) return T('{0} daqiqa oldin', Math.floor(x / 60)); if (x < 86400) return T('{0} soat oldin', Math.floor(x / 3600)); return T('{0} kun oldin', Math.floor(x / 86400)); }
+    function stars(n, cls) { var r = el('span', 'ab-stars ' + (cls || '')); r.setAttribute('role', 'img'); r.setAttribute('aria-label', n + ' / 5'); for (var i = 1; i <= 5; i++) r.appendChild(el('i', i <= Math.round(n) ? 'on' : '', '★')); return r; }
+    function reviews(o) {
+        var s = el('section', 'ab-sec'); s.id = 'tg-about-rv';
+        s.appendChild(head('Taqrizlar', 'Fermer va Hamkorlarimiz Fikrlari', "AgrarGo ekotizimidan amalda foydalanayotganlarning haqiqiy sharhlari: yangi fikrlar bu yerda darhol paydo bo'ladi."));
+        var sum = el('div', 'ab-rsum'), feed = el('div', 'ab-snap ab-rfeed'), act = el('div', 'ab-ract');
+        s.appendChild(sum); s.appendChild(feed); s.appendChild(act);
+        var started = false;
+        function card(r) {
+            var c = el('article', 'ab-rv'); c.appendChild(stars(r.rating));
+            var q = el('p', 'ab-rq'); q.textContent = '"' + r.comment + '"'; c.appendChild(q);
+            var w = el('div', 'ab-rw'); w.appendChild(el('span', 'ab-av', (r.name || '?').slice(0, 1).toUpperCase()));
+            var m = el('div'); m.appendChild(el('b', '', r.name)); m.appendChild(el('small', '', T(RV_ROLES[r.role] || 'Fermer') + (r.region ? ' · ' + r.region : '') + ' · ' + ago(r.createdAt))); w.appendChild(m); c.appendChild(w); return c;
+        }
+        async function load() {
+            if (!o.api) return;
+            feed.replaceChildren(el('div', 'ab-skel ab-rv'), el('div', 'ab-skel ab-rv'));
+            try {
+                var d = await o.api('GET', '/reviews?limit=6', undefined, { anon: true });
+                if (!d.items.length) { feed.replaceChildren(el('p', 'ab-sub ab-empty', T("Hali sharhlar yo'q. Birinchi bo'lib fikringizni qoldiring!"))); sum.replaceChildren(); return; }
+                feed.replaceChildren.apply(feed, d.items.map(card));
+                var st = d.stats; sum.replaceChildren(); sum.appendChild(el('b', 'ab-avg', st.count ? st.average.toFixed(1).replace('.', ',') : '—')); sum.appendChild(stars(st.average)); sum.appendChild(el('span', 'ab-sub', T('{0} ta baho', st.count)));
+            } catch (e) { feed.replaceChildren(el('p', 'ab-sub ab-empty', T("Sharhlarni yuklab bo'lmadi"))); }
+        }
+        function form(card, close) {
+            card.appendChild(el('h3', '', T('Fikr qoldirish')));
+            var rating = 0, existing = null, msg = el('p', 'ab-sub'), sr = el('div', 'ab-pick'), btns = [];
+            function paint() { btns.forEach(function (b, i) { b.classList.toggle('on', i < rating); b.setAttribute('aria-checked', String(i + 1 === rating)); }); }
+            for (var i = 1; i <= 5; i++) (function (n) { var b = el('button', 'ab-pk', '★'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', n + ' / 5'); b.onclick = function () { rating = n; paint(); }; btns.push(b); sr.appendChild(b); })(i);
+            var ta = el('textarea', 'ab-ta'); ta.rows = 4; ta.maxLength = 500; ta.placeholder = T('AgrarGo sizga qanday yordam berdi? Nimani yaxshilash mumkin?'); ta.setAttribute('aria-label', T('Izohingiz'));
+            var cnt = el('p', 'ab-sub ab-cnt', '0 / 500'); ta.oninput = function () { cnt.textContent = ta.value.length + ' / 500'; };
+            var ok = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Sharh yuborish')); ok.type = 'button';
+            var del = el('button', 'tg-btn tg-btn-block ab-del', T("Sharhni o'chirish")); del.type = 'button'; del.hidden = true;
+            card.appendChild(msg); card.appendChild(el('label', 'ab-lab', T('Baho'))); card.appendChild(sr); card.appendChild(el('label', 'ab-lab', T('Izohingiz'))); card.appendChild(ta); card.appendChild(cnt); card.appendChild(ok); card.appendChild(del);
+            o.api('GET', '/reviews/mine').then(function (r) { existing = r && r.review; if (existing) { rating = existing.rating; ta.value = existing.comment; cnt.textContent = ta.value.length + ' / 500'; paint(); msg.textContent = existing.isApproved ? T("Sizning sharhingiz saytda ko'rinib turibdi. Uni yangilashingiz mumkin.") : T('Sharhingiz moderator tasdiqlashini kutmoqda.'); ok.firstChild.textContent = T('Sharhni yangilash'); del.hidden = false; } }).catch(function () { /* yangi sharh */ });
+            ok.onclick = async function () {
+                var c = ta.value.trim(); if (!rating) return o.toast(T('Iltimos, yulduzchalar bilan baho bering.')); if (c.length < 10) return o.toast(T("Izoh kamida 10 ta belgidan iborat bo'lishi kerak."));
+                ok.disabled = true;
+                try { var res = await o.api('POST', '/reviews', { rating: rating, comment: c }); o.haptic && o.haptic('success'); o.toast(res.isApproved ? T("Rahmat! Sharhingiz saytda paydo bo'ldi.") : T("Rahmat! Sharhingiz moderator tasdiqlagach ko'rinadi.")); close(); load(); }
+                catch (e) { o.toast((e && e.messages && e.messages[0]) || T('Xatolik yuz berdi')); ok.disabled = false; }
+            };
+            del.onclick = async function () { if (!window.confirm(T("Sharhingizni o'chirasizmi?"))) return; try { await o.api('DELETE', '/reviews/mine'); o.toast(T("Sharh o'chirildi.")); close(); load(); } catch (e) { o.toast((e && e.messages && e.messages[0]) || T('Xatolik yuz berdi')); } };
+        }
+        if (RV_ROLES[o.role] && o.openSheet) { var b = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Fikr qoldirish')); b.type = 'button'; b.onclick = function () { o.openSheet(form); }; act.appendChild(b); }
+        else if (o.role) act.appendChild(el('p', 'ab-sub', T('Sharhni faqat fermer, haydovchi va marketlar qoldira oladi.')));
+        function start() { if (!started) { started = true; load(); } }
+        if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '300px' }); io.observe(s); } else start();
+        return s;
+    }
+
     // ---------- FAQ ----------
     var FAQ = [
         ["Fermerlar uchun ro'yxatdan o'tish bepulmi?", "Ha, fermerlar uchun ro'yxatdan o'tish va e'lon joylashtirish mutlaqo bepul."],
@@ -181,7 +243,7 @@
         });
         s.appendChild(l); return s;
     }
-    function build(opts) { var w = el('div', 'ab'); w.id = 'tg-about'; [problem, how, function () { return weather(opts); }, tariffs, stats, faq].forEach(function (f) { w.appendChild(f()); }); return w; }
+    function build(opts) { var w = el('div', 'ab'); w.id = 'tg-about'; [problem, how, function () { return weather(opts); }, tariffs, stats, partners, function () { return reviews(opts || {}); }, faq].forEach(function (f) { w.appendChild(f()); }); return w; }
 
     // ---------- Yuqoriga chiqish tugmasi (barcha ekran o'lchamlarida) ----------
     function mountTop() {

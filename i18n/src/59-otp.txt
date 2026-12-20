@@ -38,3 +38,7 @@ Kun maslahati ‖ Совет на день ‖ Advice for the day
 Bu kun uchun maxsus ogohlantirish yo'q: yuk tashish uchun qulay. ‖ На этот день нет особых предупреждений: условия для перевозки хорошие. ‖ No special warnings for this day: good conditions for hauling.
 Bo'limlar ‖ Разделы ‖ Sections
 Yuqoriga chiqish ‖ Наверх ‖ Back to top
+Fikr qoldirish ‖ Оставить отзыв ‖ Leave a review
+Fikringizni yozing ‖ Напишите ваш отзыв ‖ Write your review
+Yuborish ‖ Отправить ‖ Send
+Sharhlarni yuklab bo'lmadi ‖ Не удалось загрузить отзывы ‖ Could not load reviews
