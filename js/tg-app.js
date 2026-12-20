@@ -364,7 +364,7 @@
         CATS.forEach(function (c) { var b = el('button', 'tg-fc', T(c[1])); b.type = 'button'; b.dataset.cat = c[0]; b.setAttribute('aria-pressed', String(S.market.cat === c[0])); b.onclick = function () { S.market.cat = c[0]; chips.querySelectorAll('.tg-fc').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.cat === c[0])); }); if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.selectionChanged(); } catch (e) { /* */ } } try { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) { /* */ } load(); }; chips.appendChild(b); });
         v.appendChild(chips);
         var list = el('div', 'tg-grid'); list.id = 'tg-list'; v.appendChild(list);
-        if (window.TGAbout) v.appendChild(window.TGAbout.build());
+        if (window.TGAbout) v.appendChild(window.TGAbout.build({ role: S.user && S.user.role, region: S.user && ((S.user.farmer || S.user.driver || S.user.market || {}).region) }));
         var timer = null; q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.market.q = q.value.trim(); load(); }, 300); });
         async function load() {
             list.replaceChildren(el('div', 'tg-skel'), el('div', 'tg-skel'));
