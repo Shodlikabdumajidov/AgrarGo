@@ -15,7 +15,9 @@
     var reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     var reduce = function () { return reduceMq.matches; };
 
-    var on = false, W = 0, maxX = 0, hsTop = 0, navH = 96, cur = 0, target = 0, raf = 0, activeIdx = -1;
+    var K = 2.5; // 1px sahifa skrolli = K px gorizontal siljish (g'ildirak 2.5x tezroq, native skroll — preventDefault yo'q)
+    var on = false, W = 0, maxX = 0, hsTop = 0, navH = 96, cur = 0, target = 0, raf = 0, activeIdx = -1, fitT = 0;
+    var root = document.documentElement;
     var decos = [];
 
     // ---------- Gorizontal rejim ----------
@@ -26,16 +28,25 @@
         hs.style.setProperty('--hs-w', W + 'px');
         var pinH = Math.max(320, window.innerHeight - navH);
         maxX = Math.max(0, (panels.length - 1) * W);
-        hs.style.height = (maxX + pinH) + 'px';
-        start();
+        hs.style.height = (maxX / K + pinH) + 'px';
+        start(); fit();
     }
+    // Har bir panel bir ekranga SIG'ISHI shart (ichki skroll yo'q): ortiqcha bo'lsa zoom bilan kichraytiramiz. Faqat resize/yuklanishda o'lchanadi (kadrda emas)
+    function fit() {
+        panels.forEach(function (p) {
+            var h = p.firstElementChild; if (!h) return;
+            h.style.zoom = ''; var ch = p.clientHeight, sh = p.scrollHeight, z = 1;
+            for (var i = 0; i < 3 && sh > ch + 1; i++) { z = Math.max(.55, z * (ch / sh) * .995); h.style.zoom = z.toFixed(3); sh = p.scrollHeight; }
+        });
+    }
+    function fitSoon() { clearTimeout(fitT); fitT = setTimeout(function () { if (on) { measure(); schedule(); } }, 120); }
     // Pin yopishadigan skroll holati: hs yuqorisi nav ostiga yetganda (kontent yuklanib balandlik o'zgarsa ham har safar yangidan o'qiladi)
     function start() { hsTop = hs.getBoundingClientRect().top + window.scrollY - navH; return hsTop; }
     function render() {
         raf = 0;
-        var y = window.scrollY - start();
+        var y = (window.scrollY - hsTop) * K;
         target = Math.min(maxX, Math.max(0, y));
-        cur = reduce() ? target : cur + (target - cur) * 0.16;
+        cur = reduce() ? target : cur + (target - cur) * 0.22;
         if (Math.abs(target - cur) < 0.4) cur = target;
         track.style.transform = 'translate3d(' + (-cur).toFixed(2) + 'px,0,0)';
         var p = maxX ? cur / maxX : 0;
@@ -56,30 +67,38 @@
     function goTo(i, instant) {
         i = Math.max(0, Math.min(panels.length - 1, i));
         if (!on) { panels[i].scrollIntoView({ behavior: instant || reduce() ? 'auto' : 'smooth', block: 'start' }); return; }
-        window.scrollTo({ top: start() + i * W, behavior: instant || reduce() ? 'auto' : 'smooth' });
+        window.scrollTo({ top: hsTop + i * W / K, behavior: instant || reduce() ? 'auto' : 'smooth' });
     }
     function panelOf(node) { return node && node.closest ? node.closest('.hs-panel') : null; }
 
     function enable() {
         if (on) return;
-        on = true; hs.classList.add('is-h');
+        on = true; hs.classList.add('is-h'); root.classList.add('hs-on');
         if (!decos.length) {
             [['hs-d1', .35, ''], ['hs-d2', .6, 'rotate(18deg)'], ['hs-d3', .85, '']].forEach(function (c) { var e = document.createElement('i'); e.className = 'hs-deco ' + c[0]; e.setAttribute('aria-hidden', 'true'); pin.insertBefore(e, viewport); decos.push({ el: e, k: c[1], rot: c[2] }); });
         }
-        measure(); cur = target = Math.min(maxX, Math.max(0, window.scrollY - start())); activeIdx = -1; render();
+        measure(); cur = target = Math.min(maxX, Math.max(0, (window.scrollY - hsTop) * K)); activeIdx = -1; render();
     }
     function disable() {
         if (!on) return;
-        on = false; hs.classList.remove('is-h');
+        on = false; hs.classList.remove('is-h'); root.classList.remove('hs-on');
+        panels.forEach(function (p) { if (p.firstElementChild) p.firstElementChild.style.zoom = ''; });
         hs.style.height = ''; track.style.transform = ''; hs.style.removeProperty('--hs-w'); hs.style.removeProperty('--hs-top');
         decos.forEach(function (d) { d.el.remove(); }); decos = [];
         panels.forEach(function (p) { p.style.removeProperty('--rel'); });
     }
     function sync() { if (mq.matches) { enable(); } else disable(); }
     window.addEventListener('scroll', function () { if (on) schedule(); }, { passive: true });
-    window.addEventListener('resize', function () { if (!mq.matches) { disable(); return; } if (!on) { enable(); return; } var f = maxX ? cur / maxX : 0; measure(); window.scrollTo(0, start() + f * maxX); cur = target = f * maxX; render(); });
+    window.addEventListener('resize', function () { if (!mq.matches) { disable(); return; } if (!on) { enable(); return; } var f = maxX ? cur / maxX : 0; measure(); window.scrollTo(0, hsTop + f * maxX / K); cur = target = f * maxX; render(); });
     if (mq.addEventListener) mq.addEventListener('change', sync); else if (mq.addListener) mq.addListener(sync);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (on) { measure(); schedule(); } });
+    // Kontent (ob-havo, taqrizlar) keyin yuklansa — panel sig'ishini va pin boshlanishini qayta hisoblaymiz (kesh, kadrda o'qimaymiz)
+    if ('ResizeObserver' in window) {
+        var lastBody = 0, bro = new ResizeObserver(function () { if (!on) return; var h = document.body.offsetHeight; if (h !== lastBody) { lastBody = h; start(); schedule(); } });
+        bro.observe(document.body);
+        var pro = new ResizeObserver(function () { if (on) fitSoon(); });
+        panels.forEach(function (p) { if (p.firstElementChild) pro.observe(p.firstElementChild); });
+    }
     window.addEventListener('load', function () { if (on) { measure(); schedule(); } });
 
     tabs.forEach(function (t, i) { t.addEventListener('click', function () { goTo(i); }); });
@@ -100,17 +119,7 @@
         if (i >= 0 && Math.abs(i * W - cur) > W * 0.55) goTo(i, true);
     });
     // Brauzer o'zi overflow:clip konteynerni siljitib yuborsa (fokus/topish) — qaytaramiz
-    [viewport, pin, track].forEach(function (n) { n.addEventListener('scroll', function () { n.scrollLeft = 0; n.scrollTop = 0; }, { passive: true }); });
-    // G'ildirak: ichki (vertikal) skroll faqat chegaraga yetmagan bo'lsa panelni suradi; aks holda sahifani suramiz (brauzer "latch"i tiqilib qolmasin)
-    viewport.addEventListener('wheel', function (e) {
-        if (!on || e.ctrlKey || e.defaultPrevented) return;
-        var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
-        if (!dy || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-        var n = e.target, inner = null;
-        while (n && n !== viewport) { if (n.nodeType === 1 && n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) { inner = n; break; } n = n.parentNode; }
-        if (inner && ((dy > 0 && inner.scrollTop + inner.clientHeight < inner.scrollHeight - 1) || (dy < 0 && inner.scrollTop > 0))) return;
-        e.preventDefault(); window.scrollBy(0, dy);
-    }, { passive: false });
+    [viewport, pin, track].concat(panels).forEach(function (n) { n.addEventListener('scroll', function () { n.scrollLeft = 0; n.scrollTop = 0; }, { passive: true }); });
     // Havola #bo'lim bilan ochilsa
     function hashJump() {
         var h = location.hash && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
