@@ -177,13 +177,14 @@ html[data-theme="light"] .rv-pill:hover, html[data-theme="light"] .rv-pill:focus
     .ps-body { position: relative; width: auto; opacity: 1; visibility: visible; transform: none; padding: 1.5rem 1.4rem; }
     .ps-list li { animation: none !important; }
     html ol.how-steps.hw-row { flex-direction: column; height: auto; gap: .6rem; }
-    .hw-pill { flex: none; border-radius: 1.8rem; display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: .1rem .8rem; padding: .85rem 1.1rem; }
+    .hw-pill, .hw-pill.is-open { flex: none; height: auto; min-height: 4.4rem; overflow: visible; }
+    .hw-pill { border-radius: 1.8rem; display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: .1rem .8rem; padding: .85rem 1.1rem; }
     .hw-pill.is-open { border-radius: 1.8rem; }
     .hw-pill .how-ico, .hw-pill.is-open .how-ico { position: static; transform: none; width: 2.8rem; height: 2.8rem; font-size: 1.1rem; grid-column: 2; grid-row: 1; }
     .hw-pill .how-num, .hw-pill.is-open .how-num { position: static; transform: none; opacity: 1; grid-column: 1; grid-row: 1; width: 2.1rem; height: 2.1rem; font-size: .75rem; }
     .hw-t, .hw-pill.is-open .hw-t { grid-column: 3; grid-row: 1; min-width: 0; opacity: 1; visibility: visible; transform: none; font-size: 1.05rem; transition: none; }
-    .hw-p, .hw-pill.is-open .hw-p { grid-column: 1 / -1; min-width: 0; max-height: 0; overflow: hidden; opacity: 0; visibility: visible; transform: none; margin-top: 0; transition: max-height .6s var(--hs-ease), opacity .4s ease, margin .4s; }
-    .hw-pill.is-open .hw-p { max-height: 9rem; opacity: 1; margin-top: .6rem; }
+    .hw-p, .hw-pill.is-open .hw-p { grid-column: 1 / -1; min-width: 0; max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transform: none; margin-top: 0; transition: max-height .6s var(--hs-ease), opacity .4s ease, margin .4s; }
+    .hw-pill.is-open .hw-p { max-height: 12rem; opacity: 1; visibility: visible; margin-top: .6rem; }
     #tariffs .fluid-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1rem; padding: 1rem 1rem 1.2rem; margin-inline: -1.5rem; scrollbar-width: none; perspective: none; }
     #tariffs .fluid-grid::-webkit-scrollbar { display: none; }
     #tariffs .tariff { flex: 0 0 82%; scroll-snap-align: center; }
