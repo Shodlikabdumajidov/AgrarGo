@@ -6,6 +6,8 @@
 const fin = { days: '', status: '', kind: '', page: 1 };
 const FIN_STATUS = {
     PENDING: ['Kutilmoqda', 'bg-slate-500/20 text-slate-300 border-slate-500/30', 'fa-hourglass-half'],
+    PAYMENT_REVIEW: ["Chek tekshirilmoqda", 'bg-amber-500/15 text-amber-300 border-amber-500/30', 'fa-hourglass-half'],
+    PAYMENT_REJECTED: ["Chek rad etildi", 'bg-rose-500/15 text-rose-300 border-rose-500/30', 'fa-ban'],
     HELD: ['Hold (escrow)', 'bg-amber-500/15 text-amber-300 border-amber-500/30', 'fa-lock'],
     RELEASED: ['Released', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', 'fa-circle-check'],
     REFUNDED: ['Refunded', 'bg-sky-500/15 text-sky-300 border-sky-500/30', 'fa-rotate-left'],
@@ -131,7 +133,7 @@ function finCashbackPanel(s, monthly) {
 function finEscrowTable(d, again) {
     const box = el('div', 'space-y-3');
     box.appendChild(admFilterBar([
-        admSelect([['', 'Barcha holatlar'], ['HELD', 'Hold'], ['RELEASED', 'Released'], ['REFUNDED', 'Refunded'], ['PENDING', 'Kutilmoqda'], ['CANCELLED', 'Bekor']], fin.status, function (v) { fin.status = v; fin.page = 1; again(); }),
+        admSelect([['', 'Barcha holatlar'], ['HELD', 'Hold'], ['RELEASED', 'Released'], ['REFUNDED', 'Refunded'], ['PENDING', 'Kutilmoqda'], ['PAYMENT_REVIEW', 'Chek tekshirilmoqda'], ['PAYMENT_REJECTED', 'Chek rad etildi'], ['CANCELLED', 'Bekor']], fin.status, function (v) { fin.status = v; fin.page = 1; again(); }),
         admSelect([['', 'Barcha turlar'], ['BOOKING', FIN_KIND.BOOKING], ['WAREHOUSE', FIN_KIND.WAREHOUSE], ['LOCAL', FIN_KIND.LOCAL]], fin.kind, function (v) { fin.kind = v; fin.page = 1; again(); })
     ]));
     box.appendChild(admTable([
@@ -207,3 +209,51 @@ async function renderFinanceTab(user) {
 }
 
 LOCAL_TABS.finance = renderFinanceTab;
+
+// ----- Chek orqali qo'lda to'lov: dehqonga/haydovchiga taqsimot (PAID_OUT) -----
+const payoutState = { paid: false };
+async function renderPayoutsTab(user) {
+    const rid = ++dashRenderId;
+    const again = function () { renderPayoutsTab(user); };
+    const head = admHead("Dehqonga to'lovlar (taqsimot)", again, []);
+    dashContent.replaceChildren(head, skeleton('list'));
+    let rows;
+    try { rows = await authed('GET', '/payments/manual/payouts?paid=' + (payoutState.paid ? 'true' : 'false')); }
+    catch (err) { if (err.status === 401 || rid !== dashRenderId) return; return dashContent.replaceChildren(head, dashMessage('fa-triangle-exclamation text-rose-400', lcErr(err), again)); }
+    if (rid !== dashRenderId) return;
+    const bar = admFilterBar([admSelect([['', "To'lanishi kerak"], ['1', "To'langan"]], payoutState.paid ? '1' : '', function (v) { payoutState.paid = v === '1'; again(); })]);
+    const list = el('div', 'space-y-3');
+    if (!rows.length) list.appendChild(dashMessage('fa-circle-check text-emerald-400', payoutState.paid ? T("Hali to'langan taqsimot yo'q") : T("To'lanishi kerak bo'lgan taqsimot yo'q")));
+    rows.forEach(function (r) {
+        const card = el('div', 'glass rounded-2xl border border-white/10 p-4 space-y-3');
+        const top = el('div', 'flex items-start justify-between gap-3 flex-wrap');
+        const l = el('div', 'min-w-0');
+        l.appendChild(el('div', 'font-extrabold text-white', r.orderLabel + ' · ' + r.productName));
+        l.appendChild(el('div', 'text-xs text-slate-400', T('Xaridor') + ': ' + r.market.name + ' · ' + T('Dehqon') + ': ' + r.farmer.name + ' (' + r.farmer.phone + ')'));
+        top.appendChild(l);
+        top.appendChild(el('span', 'text-xs font-bold px-3 py-1 rounded-full border ' + (r.payoutStatus === 'PAID_OUT' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'), r.payoutStatus === 'PAID_OUT' ? T("To'langan") : T("To'lanishi kerak")));
+        card.appendChild(top);
+        const g = el('div', 'grid grid-cols-2 lg:grid-cols-4 gap-2');
+        [[T("Xaridor to'lagan"), r.totalPaid, 'text-white'], [T("Dehqonga to'lanadi"), r.farmerNet, 'text-emerald-300'], [T('Haydovchi ulushi'), r.driverShare, 'text-sky-300'], [T('AgrarGo komissiyasi'), r.platformCommission, 'text-amber-300']].forEach(function (x) {
+            const c = el('div', 'rounded-xl bg-slate-950/40 border border-white/5 p-2.5');
+            c.appendChild(el('div', 'text-[10px] uppercase tracking-wider text-slate-500 font-bold', x[0]));
+            c.appendChild(el('div', 'text-base font-extrabold ' + x[2], finMoney(x[1])));
+            g.appendChild(c);
+        });
+        card.appendChild(g);
+        if (r.payoutStatus === 'PAID_OUT') card.appendChild(el('div', 'text-xs text-slate-400', T("To'langan") + ': ' + new Date(r.payoutPaidAt).toLocaleString('ru-RU') + (r.payoutNote ? ' · ' + r.payoutNote : '')));
+        else {
+            const note = el('input', 'w-full rounded-xl bg-slate-950/50 border border-white/10 px-3 py-2 text-sm text-white'); note.type = 'text'; note.maxLength = 300; note.placeholder = T("Izoh (masalan: Click orqali o'tkazildi)");
+            const btn = el('button', 'px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition active:scale-95', T("To'landi deb belgilash")); btn.type = 'button';
+            btn.addEventListener('click', async function () {
+                btn.disabled = true;
+                try { await authed('POST', '/payments/manual/payouts/' + r.paymentId + '/paid-out', { note: note.value.trim() || undefined }); showToast(T("Taqsimot «To'landi» deb belgilandi"), 3500); again(); }
+                catch (err) { if (err.status !== 401) showToast(lcErr(err), 4500, 'error'); btn.disabled = false; }
+            });
+            const act = el('div', 'flex flex-col sm:flex-row gap-2'); act.appendChild(note); act.appendChild(btn); card.appendChild(act);
+        }
+        list.appendChild(card);
+    });
+    dashContent.replaceChildren(head, bar, list);
+}
+LOCAL_TABS['adm-payouts'] = renderPayoutsTab;

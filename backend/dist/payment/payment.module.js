@@ -8,6 +8,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentModule = void 0;
 const common_1 = require("@nestjs/common");
+const manual_payment_controller_1 = require("./manual-payment.controller");
+const manual_payment_service_1 = require("./manual-payment.service");
 const payment_controller_1 = require("./payment.controller");
 const payment_service_1 = require("./payment.service");
 const payment_provider_1 = require("./provider/payment-provider");
@@ -16,10 +18,11 @@ let PaymentModule = class PaymentModule {
 exports.PaymentModule = PaymentModule;
 exports.PaymentModule = PaymentModule = __decorate([
     (0, common_1.Module)({
-        controllers: [payment_controller_1.PaymentController],
-        exports: [payment_service_1.PaymentService, payment_provider_1.PAYMENT_PROVIDER],
+        controllers: [payment_controller_1.PaymentController, manual_payment_controller_1.ManualPaymentController],
+        exports: [payment_service_1.PaymentService, manual_payment_service_1.ManualPaymentService, payment_provider_1.PAYMENT_PROVIDER],
         providers: [
             payment_service_1.PaymentService,
+            manual_payment_service_1.ManualPaymentService,
             { provide: payment_provider_1.PAYMENT_PROVIDER, useFactory: () => new payment_provider_1.SimulatedPaymentProvider() },
         ],
     })

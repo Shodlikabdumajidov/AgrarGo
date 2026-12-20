@@ -7,6 +7,7 @@ import { ComplaintService } from '../complaint/complaint.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
+import { MANUAL_CALLBACK, ManualPaymentService } from '../payment/manual-payment.service';
 import { PartialService } from '../shipment/partial/partial.service';
 import { TrackingService } from '../shipment/tracking/tracking.service';
 import { normLang, PARTIAL_CALLBACK } from './partial-messages';
@@ -231,6 +232,20 @@ export class TelegramBotService implements OnApplicationBootstrap, OnModuleDestr
       if (q.data === 'lk:c') return this.askContact(String(chat.id));
       const web = this.env.TELEGRAM_WEB_URL;
       return this.reply(String(chat.id), `📞 <b>Qo'llab-quvvatlash</b>\nSavol yoki muammo bo'lsa saytimizdagi «Profil» bo'limidan murojaat yuboring${web ? `: ${escapeHtml(web)}` : ''}.\n\n/unlink — akkauntni bu chatdan uzish\n/help — yordam`);
+    }
+    // Qo'lda to'lov cheki: faqat administratorlar guruhi/kanalidan (ADMIN_PAYMENTS_CHAT_ID) tasdiqlanadi yoki rad etiladi
+    const mp = MANUAL_CALLBACK.exec(q.data ?? '');
+    if (mp) {
+      if (!chat) return void (await answer("Noma'lum amal"));
+      try {
+        const manual = this.moduleRef.get(ManualPaymentService, { strict: false });
+        await answer(await manual.decideFromTelegram(String(chat.id), q.from?.id, mp[1] === 'y', mp[2]), false);
+      } catch (e: any) {
+        const msg = e instanceof HttpException ? String((e.getResponse() as any)?.message ?? e.message) : null;
+        if (!msg) this.logger.warn(`callback ${q.data}: ${e?.message}`);
+        await answer((msg ?? "Xatolik yuz berdi. Keyinroq urinib ko'ring.").slice(0, 190));
+      }
+      return;
     }
     const m = /^(bk|of|oc|cp|pa):([a-z]):([0-9a-f-]{36})$/.exec(q.data ?? '');
     if (!chat || chat.type !== 'private' || !m) return void (await answer("Noma'lum amal"));

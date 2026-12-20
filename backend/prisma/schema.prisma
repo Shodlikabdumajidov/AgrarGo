@@ -516,6 +516,8 @@ enum PaymentStatus {
   RELEASED // fermerga o'tkazib berilgan
   REFUNDED // xaridorga qaytarilgan
   CANCELLED // to'lanmasdan bekor qilingan (pul harakati bo'lmagan)
+  PAYMENT_REVIEW // qo'lda to'lov: xaridor chek yubordi, administrator tekshirmoqda
+  PAYMENT_REJECTED // qo'lda to'lov: chek tasdiqlanmadi (xaridor qayta yuboradi)
 }
 
 model Payment {
@@ -553,6 +555,17 @@ model Payment {
   agentCommissionAmount Decimal             @default(0) @db.Decimal(20, 2)
   agentFarmerNet        Decimal?            @db.Decimal(20, 2)
   status                PaymentStatus       @default(PENDING)
+  // Qo'lda (chek orqali) kafolatli to'lov: buyurtma raqami (#ARG-n), chek ko'rib chiqish va taqsimot (payout) izlari. Chek rasmi saqlanmaydi: faqat Telegram admin chatiga yuboriladi
+  orderNo               Int                 @unique @default(autoincrement())
+  proofSubmittedAt      DateTime?
+  reviewedAt            DateTime?
+  reviewedBy            String?
+  rejectReason          String?
+  reviewChatId          String?
+  reviewMessageId       Int?
+  payoutPaidAt          DateTime?
+  payoutPaidBy          String?
+  payoutNote            String?
   provider              String
   providerRef           String?
   heldAt                DateTime?

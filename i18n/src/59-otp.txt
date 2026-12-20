@@ -94,3 +94,32 @@ Tuman yoki shahar nomi kamida 2 ta belgi bo'lsin yoki bo'sh qoldiring. ‖ На�
 Davlat raqamini to'g'ri kiriting: faqat KATTA lotin harflari va raqamlar (01A777AA yoki 70777AAA) yoki bo'sh qoldiring. ‖ Введите госномер правильно: только ЗАГЛАВНЫЕ латинские буквы и цифры (01A777AA или 70777AAA) или оставьте пустым. ‖ Enter the plate number correctly: only CAPITAL Latin letters and digits (01A777AA or 70777AAA), or leave it empty.
 Yuk sig'imi 0 dan katta bo'lsin yoki bo'sh qoldiring. ‖ Грузоподъёмность должна быть больше 0, или оставьте пустым. ‖ Capacity must be greater than 0, or leave it empty.
 Kompaniya nomi kamida 2 ta belgi bo'lsin yoki bo'sh qoldiring. ‖ Название компании — минимум 2 символа, или оставьте пустым. ‖ Company name must be at least 2 characters, or leave it empty.
+Pulingiz yuk yetib borguncha xavfsiz saqlanadi. Yuk topshirilgach, yetkazib berish va xizmat haqi chegirilib, qolgan summa dehqonga o'tkaziladi. ‖ Ваши деньги надёжно хранятся до доставки груза. После передачи груза стоимость доставки и сервисный сбор удерживаются, а остаток переводится фермеру. ‖ Your money is held safely until the cargo arrives. After handover, the delivery and service fees are deducted and the rest goes to the farmer.
+Chekingiz qabul qilindi! Adminlar tekshirib, tez orada tasdiqlashadi. ‖ Ваш чек принят! Администраторы проверят его и скоро подтвердят. ‖ Your receipt has been received! Admins will review it and confirm shortly.
+To'lov tasdiqlanmadi, iltimos chekni qayta tekshirib yuboring ‖ Платёж не подтверждён, пожалуйста, проверьте чек и отправьте заново ‖ The payment was not confirmed, please check the receipt and send it again
+To'lov ko'rib chiqilmoqda ‖ Платёж на проверке ‖ Payment under review
+1. Quyidagi kartaga aynan shu summani o'tkazing, buyurtma raqamini izohga yozing ‖ 1. Переведите точную сумму на карту ниже, номер заказа укажите в комментарии ‖ 1. Transfer the exact amount to the card below and put the order number in the comment
+2. To'lov chekining rasmini (skrinshot) yuklang ‖ 2. Загрузите фото (скриншот) чека об оплате ‖ 2. Upload a photo (screenshot) of the payment receipt
+Karta raqami ‖ Номер карты ‖ Card number
+Karta egasi ‖ Владелец карты ‖ Card holder
+Buyurtma raqami ‖ Номер заказа ‖ Order number
+Nusxa olish ‖ Скопировать ‖ Copy
+Nusxa olindi ‖ Скопировано ‖ Copied
+Chek rasmini tanlash ‖ Выбрать фото чека ‖ Choose receipt photo
+Chekni yuborish ‖ Отправить чек ‖ Send receipt
+Bu buyurtma uchun to'lov qabul qilingan. ‖ Платёж по этому заказу уже принят. ‖ The payment for this order has been accepted.
+Dehqonga to'lovlar (taqsimot) ‖ Выплаты фермерам (распределение) ‖ Farmer payouts (settlement)
+Dehqonga to'lovlar ‖ Выплаты фермерам ‖ Farmer payouts
+Hali to'langan taqsimot yo'q ‖ Выплат пока нет ‖ No payouts yet
+To'lanishi kerak bo'lgan taqsimot yo'q ‖ Нет выплат, ожидающих оплаты ‖ No payouts awaiting payment
+Xaridor to'lagan ‖ Оплатил покупатель ‖ Paid by buyer
+Dehqonga to'lanadi ‖ К выплате фермеру ‖ Payable to farmer
+AgrarGo komissiyasi ‖ Комиссия AgrarGo ‖ AgrarGo commission
+Izoh (masalan: Click orqali o'tkazildi) ‖ Комментарий (например: переведено через Click) ‖ Note (e.g. transferred via Click)
+To'landi deb belgilash ‖ Отметить как выплачено ‖ Mark as paid
+Taqsimot «To'landi» deb belgilandi ‖ Выплата отмечена как выплаченная ‖ Payout marked as paid
+Chek tekshirilmoqda ‖ Чек на проверке ‖ Receipt under review
+Chek rad etildi ‖ Чек отклонён ‖ Receipt rejected
+To'lov tasdiqlanmadi ‖ Платёж не подтверждён ‖ Payment not confirmed
+Chek yuborildi, administrator tekshirmoqda ‖ Чек отправлен, администратор проверяет ‖ Receipt sent, admin is reviewing
+Rad etildi ‖ Отклонено ‖ Rejected

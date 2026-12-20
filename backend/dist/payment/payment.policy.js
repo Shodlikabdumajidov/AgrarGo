@@ -9,7 +9,7 @@ const deny = (reason) => ({ allowed: false, reason });
 function payDecision(actor, ctx) {
     if (actor !== 'MARKET')
         return deny("To'lovni faqat xaridor (market) amalga oshiradi");
-    if (ctx.paymentStatus !== client_1.PaymentStatus.PENDING)
+    if (ctx.paymentStatus !== client_1.PaymentStatus.PENDING && ctx.paymentStatus !== client_1.PaymentStatus.PAYMENT_REJECTED)
         return deny(`To'lov allaqachon amalga oshirilgan yoki yopilgan (holati: ${ctx.paymentStatus})`);
     if (ctx.shipmentStatus === client_1.ShipmentStatus.CANCELLED)
         return deny('Buyurtma bekor qilingan');
@@ -39,8 +39,11 @@ function releaseDecision(actor, ctx) {
 function refundDecision(actor, ctx) {
     const ship = ctx.shipmentStatus;
     const notDeparted = ship === client_1.ShipmentStatus.OPEN || ship === client_1.ShipmentStatus.LOADING;
-    if (ctx.paymentStatus === client_1.PaymentStatus.PENDING) {
+    if (ctx.paymentStatus === client_1.PaymentStatus.PENDING || ctx.paymentStatus === client_1.PaymentStatus.PAYMENT_REJECTED) {
         return { allowed: true, effect: 'CANCEL_ORDER', target: client_1.PaymentStatus.CANCELLED };
+    }
+    if (ctx.paymentStatus === client_1.PaymentStatus.PAYMENT_REVIEW) {
+        return actor === 'ADMIN' ? { allowed: true, effect: 'CANCEL_ORDER', target: client_1.PaymentStatus.CANCELLED } : deny("Chekingiz tekshirilmoqda. Tasdiqlanishini kuting yoki administratorga murojaat qiling");
     }
     if (ctx.paymentStatus !== client_1.PaymentStatus.HELD) {
         return deny(`Qaytarib bo'lmaydi (to'lov holati: ${ctx.paymentStatus})`);

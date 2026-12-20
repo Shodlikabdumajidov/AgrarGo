@@ -26,6 +26,7 @@ export interface TelegramMessage {
 export interface TelegramCallbackQuery {
   id: string;
   data?: string;
+  from?: { id: number; first_name?: string; username?: string };
   message?: { message_id: number; chat: { id: number; type: string } };
 }
 
@@ -55,6 +56,10 @@ export interface TelegramApi {
   answerCallbackQuery(id: string, text?: string, alert?: boolean): Promise<void>;
   /** Xabardagi inline tugmalarni olib tashlaydi (amal bajarilgach qayta bosilmasligi uchun) */
   clearKeyboard(chatId: string, messageId: number): Promise<void>;
+  /** Rasmni xotiradan (buffer) yuboradi — diskka yozilmaydi. Yuborilgan xabar ID sini qaytaradi (keyin tahrirlash uchun). Faqat HTTP adapterda */
+  sendPhoto?(chatId: string, photo: { data: Buffer; filename: string; mime: string }, captionHtml: string, keyboard?: TelegramKeyboard): Promise<number>;
+  /** Rasmli xabar matnini almashtiradi va inline tugmalarni olib tashlaydi (yoki yangisini qo'yadi) */
+  editCaption?(chatId: string, messageId: number, captionHtml: string, keyboard?: TelegramKeyboard): Promise<void>;
   setWebhook(url: string, secret: string): Promise<void>;
   getUpdates(offset: number, timeoutSec: number, signal?: AbortSignal): Promise<TelegramUpdate[]>;
   deleteWebhook(): Promise<void>;
@@ -114,6 +119,26 @@ export class HttpTelegramApi implements TelegramApi {
 
   async clearKeyboard(chatId: string, messageId: number): Promise<void> {
     await this.call('editMessageReplyMarkup', { chat_id: chatId, message_id: messageId, reply_markup: { inline_keyboard: [] } }, 10_000);
+  }
+
+  async sendPhoto(chatId: string, photo: { data: Buffer; filename: string; mime: string }, captionHtml: string, keyboard?: TelegramKeyboard): Promise<number> {
+    const form = new FormData();
+    form.append('chat_id', chatId);
+    form.append('caption', captionHtml.slice(0, 1024));
+    form.append('parse_mode', 'HTML');
+    if (keyboard?.length) form.append('reply_markup', JSON.stringify({ inline_keyboard: keyboard.map((row) => row.map((b) => ({ text: b.text, callback_data: b.callback }))) }));
+    form.append('photo', new Blob([new Uint8Array(photo.data)], { type: photo.mime }), photo.filename);
+    let res: Response;
+    try {
+      res = await fetch(`${this.baseUrl}/bot${this.token}/sendPhoto`, { method: 'POST', body: form, signal: AbortSignal.timeout(30_000) });
+    } catch { throw new Error('Telegram sendPhoto: tarmoq xatosi'); }
+    const data: any = await res.json().catch(() => null);
+    if (!data || data.ok !== true) throw new TelegramApiError(Number(data?.error_code ?? res.status), String(data?.description ?? "noma'lum xato").slice(0, 200));
+    return Number(data.result.message_id);
+  }
+
+  async editCaption(chatId: string, messageId: number, captionHtml: string, keyboard?: TelegramKeyboard): Promise<void> {
+    await this.call('editMessageCaption', { chat_id: chatId, message_id: messageId, caption: captionHtml.slice(0, 1024), parse_mode: 'HTML', reply_markup: { inline_keyboard: (keyboard ?? []).map((row) => row.map((b) => ({ text: b.text, callback_data: b.callback }))) } }, 10_000);
   }
 
   async setWebhook(url: string, secret: string): Promise<void> {

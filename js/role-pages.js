@@ -481,6 +481,6 @@ function routeRoleHash() {
 window.addEventListener('hashchange', routeRoleHash);
 document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || !rolePage.classList.contains('open')) return;
-    if (['auth-modal', 'wh-modal', 'booking-modal', 'payment-modal'].some(function (id) { return document.getElementById(id).classList.contains('open'); })) return;
+    if (['auth-modal', 'wh-modal', 'booking-modal', 'payment-modal', 'manual-pay-modal'].some(function (id) { return document.getElementById(id).classList.contains('open'); })) return;
     closeRolePage();
 });

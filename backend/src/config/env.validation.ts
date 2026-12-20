@@ -18,6 +18,14 @@ export interface AppEnv {
   THROTTLE_BOOKING_LIMIT: number;
   THROTTLE_PAYMENT_LIMIT: number;
   PAYMENT_PROVIDER: 'simulated';
+  /** 'manual' — chek orqali qo'lda kafolatli to'lov (administrator Telegramda tasdiqlaydi); 'simulated' — eski demo rejim */
+  PAYMENT_MODE: 'simulated' | 'manual';
+  PAYMENT_CARD_NUMBER: string;
+  PAYMENT_CARD_HOLDER: string;
+  /** Chek rasmlari va Tasdiqlash/Rad etish tugmalari boradigan Telegram admin guruh/kanal ID si (masalan -1001234567890) */
+  ADMIN_PAYMENTS_CHAT_ID: string;
+  /** Ixtiyoriy: faqat shu Telegram user ID lar tugmani bosa oladi (vergul bilan). Bo'sh bo'lsa guruhning har bir a'zosi */
+  ADMIN_PAYMENTS_USER_IDS: string[];
   PAYMENT_ALLOW_SIMULATION: boolean;
   PAYMENT_RELEASE_GRACE_HOURS: number;
   WAREHOUSE_FEE_PERCENT: number;
@@ -194,6 +202,20 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
   if (paymentProvider !== 'simulated') {
     errors.push(`PAYMENT_PROVIDER "${paymentProvider}" qo'llab-quvvatlanmaydi (hozircha faqat "simulated")`);
   }
+  const payModeRaw = String(raw.PAYMENT_MODE ?? 'simulated').trim().toLowerCase();
+  if (payModeRaw !== 'simulated' && payModeRaw !== 'manual') errors.push(`PAYMENT_MODE "${payModeRaw}" qo'llab-quvvatlanmaydi ("manual" yoki "simulated")`);
+  const paymentMode: 'simulated' | 'manual' = payModeRaw === 'manual' ? 'manual' : 'simulated';
+  const cardNumber = String(raw.PAYMENT_CARD_NUMBER ?? '').replace(/[\s-]/g, '');
+  const cardHolder = String(raw.PAYMENT_CARD_HOLDER ?? '').trim();
+  const adminPayChat = String(raw.ADMIN_PAYMENTS_CHAT_ID ?? '').trim();
+  const adminPayUsers = String(raw.ADMIN_PAYMENTS_USER_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (adminPayUsers.some((u) => !/^\d{3,15}$/.test(u))) errors.push("ADMIN_PAYMENTS_USER_IDS Telegram user ID lar (raqamlar) ro'yxati bo'lishi kerak, vergul bilan");
+  if (paymentMode === 'manual') {
+    if (!/^\d{12,19}$/.test(cardNumber)) errors.push("PAYMENT_MODE=manual uchun PAYMENT_CARD_NUMBER (12-19 raqam) majburiy");
+    if (cardHolder.length < 2) errors.push('PAYMENT_MODE=manual uchun PAYMENT_CARD_HOLDER (karta egasi) majburiy');
+    if (!/^-?\d{5,20}$/.test(adminPayChat)) errors.push("PAYMENT_MODE=manual uchun ADMIN_PAYMENTS_CHAT_ID (Telegram guruh/kanal ID, masalan -1001234567890) majburiy");
+    if (!String(raw.TELEGRAM_BOT_TOKEN ?? '').trim()) errors.push('PAYMENT_MODE=manual uchun TELEGRAM_BOT_TOKEN majburiy (chek adminga bot orqali yuboriladi)');
+  }
   const allowSimulationRaw = String(raw.PAYMENT_ALLOW_SIMULATION ?? 'false').toLowerCase();
   if (!['true', 'false'].includes(allowSimulationRaw)) errors.push('PAYMENT_ALLOW_SIMULATION true yoki false bo\'lishi kerak');
   const allowSimulation = allowSimulationRaw === 'true';
@@ -324,6 +346,11 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
     LOCATION_ALLOW_SIMULATION: locSimRaw === 'true',
     KYC_ALLOW_SIMULATION: kycSimRaw === 'true',
     PAYMENT_PROVIDER: 'simulated' as const,
+    PAYMENT_MODE: paymentMode,
+    PAYMENT_CARD_NUMBER: cardNumber,
+    PAYMENT_CARD_HOLDER: cardHolder,
+    ADMIN_PAYMENTS_CHAT_ID: adminPayChat,
+    ADMIN_PAYMENTS_USER_IDS: adminPayUsers,
     PAYMENT_ALLOW_SIMULATION: allowSimulation,
     // Yetkazilgandan keyin xaridor tasdiqlamasa, fermer pulni shu soatdan keyin o'zi chiqarib ola oladi
     // Omborxona xizmat haqi (foiz): ombor buyurtmasi yetkazilganda fermer o'rniga omborxona hisobiga o'tadi
@@ -374,6 +401,9 @@ export function envWarnings(env: AppEnv): string[] {
     out.push("LOCATION_ALLOW_SIMULATION yoqilgan: haydovchilar soxta (demo) joylashuv yubora oladi");
   }
   if (!env.TELEGRAM_BOT_TOKEN) out.push("TELEGRAM_BOT_TOKEN berilmagan: Telegram bot va xabarnomalar o'chiq");
+  if (env.PAYMENT_MODE === 'manual') {
+    out.push("To'lov rejimi: chek orqali qo'lda (manual). Faqat bron to'lovlari shu yo'ldan o'tadi; ombor va chakana (Hub) buyurtmalari hali simulyatsiya");
+  }
   if (env.PAYMENT_PROVIDER === 'simulated') {
     out.push("To'lovlar simulyatsiya rejimida: haqiqiy pul harakati yo'q");
   }

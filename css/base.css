@@ -117,20 +117,20 @@
         width: 100%;
     }
     /* Auth modal (Login / Register) */
-    #auth-modal, #product-modal, #booking-modal, #payment-modal, #wh-modal {
+    #auth-modal, #product-modal, #booking-modal, #payment-modal, #manual-pay-modal, #wh-modal {
         opacity: 0;
         visibility: hidden;
         transition: opacity 0.3s ease, visibility 0.3s ease;
     }
-    #auth-modal.open, #product-modal.open, #booking-modal.open, #payment-modal.open, #wh-modal.open {
+    #auth-modal.open, #product-modal.open, #booking-modal.open, #payment-modal.open, #manual-pay-modal.open, #wh-modal.open {
         opacity: 1;
         visibility: visible;
     }
-    #auth-modal .auth-card, #product-modal .auth-card, #booking-modal .auth-card, #payment-modal .auth-card, #wh-modal .auth-card {
+    #auth-modal .auth-card, #product-modal .auth-card, #booking-modal .auth-card, #payment-modal .auth-card, #manual-pay-modal .auth-card, #wh-modal .auth-card {
         transform: translateY(20px) scale(0.96);
         transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    #auth-modal.open .auth-card, #product-modal.open .auth-card, #booking-modal.open .auth-card, #payment-modal.open .auth-card, #wh-modal.open .auth-card {
+    #auth-modal.open .auth-card, #product-modal.open .auth-card, #booking-modal.open .auth-card, #payment-modal.open .auth-card, #manual-pay-modal.open .auth-card, #wh-modal.open .auth-card {
         transform: translateY(0) scale(1);
     }
     /* Auth oynasida yashirin bo'limlar (parolni tiklash va h.k.) Tailwind yuklanishiga bog'liq bo'lmay yashirin turadi */

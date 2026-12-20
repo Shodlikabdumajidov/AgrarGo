@@ -144,6 +144,27 @@ ${(0, telegram_api_1.escapeHtml)(o.product.farmer.farmName)} «${(0, telegram_ap
             await this.sendTo([b.product.farmer.userId], `✅ <b>Bronni tasdiqladingiz</b>\n${(0, telegram_api_1.escapeHtml)(b.market.companyName)}: ${what}.\nYuk tashish buyurtmasi yaratildi. Xaridor to'lovi kutilmoqda.`);
         });
     }
+    manualPaymentApproved(paymentId) {
+        this.run(async () => {
+            const p = await this.prisma.payment.findUnique({
+                where: { id: paymentId },
+                select: { orderNo: true, amount: true, booking: { select: { product: { select: { name: true, farmer: { select: { userId: true } } } }, market: { select: { userId: true, companyName: true } } } } },
+            });
+            if (!p?.booking)
+                return;
+            const b = p.booking;
+            await this.sendTo([b.market.userId], `✅ <b>To'lov tasdiqlandi #ARG-${p.orderNo}</b>\n«${(0, telegram_api_1.escapeHtml)(b.product.name)}» uchun pulingiz kafolatda. Yuk yetib kelgach dehqonga o'tadi.`);
+            await this.sendTo([b.product.farmer.userId], `✅ <b>To'lov tasdiqlandi #ARG-${p.orderNo}</b>\n${(0, telegram_api_1.escapeHtml)(b.market.companyName)} «${(0, telegram_api_1.escapeHtml)(b.product.name)}» uchun to'lovni amalga oshirdi. Yukni topshirish mumkin.`);
+        });
+    }
+    manualPaymentRejected(paymentId) {
+        this.run(async () => {
+            const p = await this.prisma.payment.findUnique({ where: { id: paymentId }, select: { orderNo: true, booking: { select: { product: { select: { name: true } }, market: { select: { userId: true } } } } } });
+            if (!p?.booking)
+                return;
+            await this.sendTo([p.booking.market.userId], `❌ <b>To'lov tasdiqlanmadi #ARG-${p.orderNo}</b>\nIltimos, chekni qayta tekshirib yuboring («${(0, telegram_api_1.escapeHtml)(p.booking.product.name)}»).`);
+        });
+    }
     escrowHeld(source) {
         this.run(async () => {
             if ('bookingId' in source) {

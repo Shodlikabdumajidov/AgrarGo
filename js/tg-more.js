@@ -92,7 +92,7 @@
     } };
 
     // ---------- To'lovlar / Daromad ----------
-    var PAY = { HELD: ["Kafolat hisobida", 'gold'], RELEASED: ["To'langan", 'green'], REFUNDED: ['Qaytarilgan', 'red'], PENDING: ['Kutilmoqda', 'gold'], FAILED: ['Xatolik', 'red'] };
+    var PAY = { HELD: ["Kafolat hisobida", 'gold'], RELEASED: ["To'langan", 'green'], REFUNDED: ['Qaytarilgan', 'red'], PENDING: ['Kutilmoqda', 'gold'], PAYMENT_REVIEW: ["To'lov ko'rib chiqilmoqda", 'gold'], PAYMENT_REJECTED: ["To'lov tasdiqlanmadi", 'red'], FAILED: ['Xatolik', 'red'] };
     SCREENS.money = { title: "Moliya va To'lovlar", render: function (v) {
         var box = el('div', 'mo-list'); v.appendChild(box);
         load(box, async function () {

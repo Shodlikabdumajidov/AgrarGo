@@ -68,6 +68,29 @@ class HttpTelegramApi {
     async clearKeyboard(chatId, messageId) {
         await this.call('editMessageReplyMarkup', { chat_id: chatId, message_id: messageId, reply_markup: { inline_keyboard: [] } }, 10_000);
     }
+    async sendPhoto(chatId, photo, captionHtml, keyboard) {
+        const form = new FormData();
+        form.append('chat_id', chatId);
+        form.append('caption', captionHtml.slice(0, 1024));
+        form.append('parse_mode', 'HTML');
+        if (keyboard?.length)
+            form.append('reply_markup', JSON.stringify({ inline_keyboard: keyboard.map((row) => row.map((b) => ({ text: b.text, callback_data: b.callback }))) }));
+        form.append('photo', new Blob([new Uint8Array(photo.data)], { type: photo.mime }), photo.filename);
+        let res;
+        try {
+            res = await fetch(`${this.baseUrl}/bot${this.token}/sendPhoto`, { method: 'POST', body: form, signal: AbortSignal.timeout(30_000) });
+        }
+        catch {
+            throw new Error('Telegram sendPhoto: tarmoq xatosi');
+        }
+        const data = await res.json().catch(() => null);
+        if (!data || data.ok !== true)
+            throw new TelegramApiError(Number(data?.error_code ?? res.status), String(data?.description ?? "noma'lum xato").slice(0, 200));
+        return Number(data.result.message_id);
+    }
+    async editCaption(chatId, messageId, captionHtml, keyboard) {
+        await this.call('editMessageCaption', { chat_id: chatId, message_id: messageId, caption: captionHtml.slice(0, 1024), parse_mode: 'HTML', reply_markup: { inline_keyboard: (keyboard ?? []).map((row) => row.map((b) => ({ text: b.text, callback_data: b.callback }))) } }, 10_000);
+    }
     async setWebhook(url, secret) {
         await this.call('setWebhook', { url, secret_token: secret, allowed_updates: [...exports.TELEGRAM_ALLOWED_UPDATES], drop_pending_updates: false }, 10_000);
     }

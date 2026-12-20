@@ -1140,13 +1140,15 @@ async function renderDriverFinance(user) {
 // ----- To'lovlar (kafolatlangan to'lov / escrow) -----
 const PAYMENT_STATUS = {
     PENDING:   { label: "To'lov kutilmoqda",                    short: 'Kutilmoqda', icon: 'fa-hourglass-half', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+    PAYMENT_REVIEW:   { label: "To'lov ko'rib chiqilmoqda", short: "Ko'rib chiqilmoqda", icon: 'fa-hourglass-half', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+    PAYMENT_REJECTED: { label: "To'lov tasdiqlanmadi",      short: 'Rad etildi',         icon: 'fa-circle-xmark',   cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
     HELD:      { label: "Mablag' xavfsiz saqlanmoqda (Escrow)", short: 'Escrow',     icon: 'fa-shield-halved',  cls: 'bg-blue-500/15 text-blue-300 border-blue-500/30' },
     RELEASED:  { label: "To'landi",                             short: "To'landi",   icon: 'fa-circle-check',   cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
     REFUNDED:  { label: 'Xaridorga qaytarilgan',                short: 'Qaytarilgan', icon: 'fa-rotate-left',   cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
     CANCELLED: { label: 'Bekor qilingan',                       short: 'Bekor',      icon: 'fa-ban',            cls: 'bg-slate-500/20 text-slate-300 border-slate-500/30' }
 };
 const PAYMENT_EVENT_LABEL = {
-    PENDING: "To'lov kutilmoqda", HELD: "Mablag' kafolat hisobiga o'tkazildi", RELEASED: "Mablag' fermerga o'tkazildi",
+    PENDING: "To'lov kutilmoqda", PAYMENT_REVIEW: "Chek yuborildi, administrator tekshirmoqda", PAYMENT_REJECTED: "To'lov tasdiqlanmadi", HELD: "Mablag' kafolat hisobiga o'tkazildi", RELEASED: "Mablag' fermerga o'tkazildi",
     REFUNDED: "Mablag' xaridorga qaytarildi", CANCELLED: "To'lanmagan buyurtma bekor qilindi"
 };
 const PAYMENT_ACTOR = { MARKET: 'Xaridor', FARMER: 'Fermer', ADMIN: 'Administrator', SYSTEM: 'Tizim' };
@@ -1168,7 +1170,7 @@ function paymentPill(status, compact) {
 }
 
 function paymentStepper(p) {
-    const idx = PAYMENT_STEPS.findIndex(function (x) { return x.key === p.status; });
+    const idx = Math.max(0, PAYMENT_STEPS.findIndex(function (x) { return x.key === p.status; }));
     const wrap = el('div', 'relative grid grid-cols-3 gap-1');
     wrap.appendChild(el('div', 'absolute top-[18px] left-[16.6%] right-[16.6%] h-0.5 bg-white/10'));
     const bar = el('div', 'absolute top-[18px] left-[16.6%] h-0.5 bg-emerald-400 transition-all duration-1000');
@@ -1203,19 +1205,23 @@ function paymentStrip(b, side) {
         left.appendChild(el('p', 'text-[11px] text-slate-400', side === 'market'
             ? "Yuk faqat to'lov kafolat hisobiga o'tgandan keyin yo'lga chiqadi."
             : "Xaridor to'lovini kutmoqda. To'lov kafolatlangach yuk haydovchiga ochiladi."));
+    } else if (pay.status === 'PAYMENT_REVIEW') {
+        left.appendChild(el('p', 'text-[11px] text-slate-400', T("Chekingiz qabul qilindi! Adminlar tekshirib, tez orada tasdiqlashadi.")));
+    } else if (pay.status === 'PAYMENT_REJECTED') {
+        left.appendChild(el('p', 'text-[11px] text-rose-300', T("To'lov tasdiqlanmadi, iltimos chekni qayta tekshirib yuboring")));
     } else if (pay.status === 'HELD') {
         left.appendChild(el('p', 'text-[11px] text-slate-400', side === 'farmer'
             ? "Pul kafolatlangan: yukni xotirjam yuklashingiz mumkin. Yetkazilgach hisobingizga o'tadi."
             : "Mablag' yetkazib berilguncha xavfsiz saqlanadi."));
     }
     strip.appendChild(left);
-    if (side === 'market' && pay.status === 'PENDING' && b.status === 'APPROVED') {
+    if (side === 'market' && (pay.status === 'PENDING' || pay.status === 'PAYMENT_REJECTED') && b.status === 'APPROVED') {
         const payBtn = el('button', 'shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition active:scale-95 shadow-lg shadow-emerald-500/25');
         payBtn.type = 'button';
         payBtn.appendChild(el('i', 'fa-solid fa-wallet'));
         payBtn.appendChild(el('span', '', "To'lash"));
         payBtn.addEventListener('click', function () {
-            openPaymentModal({ bookingId: b.id, amount: pay.amount, total: pay.totalPrice, serviceFee: pay.serviceFee, currency: pay.currency, provider: pay.provider, advancePercent: pay.advancePercent, productName: b.product.name });
+            startPayment({ bookingId: b.id, amount: pay.amount, total: pay.totalPrice, serviceFee: pay.serviceFee, currency: pay.currency, provider: pay.provider, advancePercent: pay.advancePercent, productName: b.product.name });
         });
         strip.appendChild(payBtn);
     }
@@ -1262,6 +1268,23 @@ function openPaymentModal(info) {
         box.node.id = 'payment-cb'; box.node.classList.add('mb-4');
         document.getElementById('payment-alert').before(box.node);
     });
+}
+
+/** To'lovni boshlash: server «chek orqali qo'lda to'lov» rejimida bo'lsa chek oynasi, aks holda oddiy to'lov oynasi */
+function startPayment(info) {
+    if (window.ManualPay) window.ManualPay.configure({ apiBase: API_URL, getToken: function () { return storageGet(TOKEN_KEY); }, t: window.T });
+    const manual = window.ManualPay ? window.ManualPay.load(info.bookingId, { onDone: function () { if (dashboardView.classList.contains('open')) selectDashTab(dashTab); } }) : Promise.resolve(null);
+    manual.then(function (form) {
+        if (!form) return openPaymentModal(info);
+        const host = document.getElementById('manual-pay-body');
+        host.replaceChildren(form);
+        document.getElementById('manual-pay-modal').classList.add('open');
+        syncScrollLock();
+    }).catch(function (err) { showToast(err && err.message ? err.message : "Xatolik yuz berdi", 4500, 'error'); });
+}
+function closeManualPayModal() {
+    document.getElementById('manual-pay-modal').classList.remove('open');
+    syncScrollLock();
 }
 
 function closePaymentModal() {
@@ -1398,7 +1421,7 @@ function buildPaymentCard(p, viewer) {
         actions.appendChild(btn('fa-xmark', "Yo'q", 'border-white/15 text-slate-300 hover:bg-white/10', function () { payConfirm = null; renderPaymentsView(currentUser()); }));
     } else {
         if (a.canPay) actions.appendChild(btn('fa-wallet', "To'lash", 'bg-emerald-500 border-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-lg shadow-emerald-500/25', function () {
-            openPaymentModal({ bookingId: p.bookingId, amount: p.amount, total: p.totalPrice, serviceFee: p.serviceFee, currency: p.currency, provider: p.provider, productName: p.order.productName });
+            startPayment({ bookingId: p.bookingId, amount: p.amount, total: p.totalPrice, serviceFee: p.serviceFee, currency: p.currency, provider: p.provider, productName: p.order.productName });
         }));
         if (a.canRelease) actions.appendChild(btn('fa-hand-holding-dollar', viewer === 'market' ? "Yuk qabul qilindi: pulni o'tkazish" : 'Pulni olish', 'bg-emerald-500 border-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-lg shadow-emerald-500/25', function () {
             payConfirm = { bookingId: p.bookingId, kind: 'release' }; renderPaymentsView(currentUser());
@@ -1476,7 +1499,7 @@ function renderPaymentsView(user) {
     nodes.push(stats);
 
     const chips = el('div', 'flex flex-wrap gap-2');
-    const groups = { ALL: null, PENDING: ['PENDING'], HELD: ['HELD'], RELEASED: ['RELEASED'], CLOSED: ['REFUNDED', 'CANCELLED'] };
+    const groups = { ALL: null, PENDING: ['PENDING', 'PAYMENT_REVIEW', 'PAYMENT_REJECTED'], HELD: ['HELD'], RELEASED: ['RELEASED'], CLOSED: ['REFUNDED', 'CANCELLED'] };
     [['ALL', 'Hammasi'], ['PENDING', 'Kutilmoqda'], ['HELD', "Kafolat hisobida"], ['RELEASED', "To'langan"], ['CLOSED', 'Qaytarilgan / bekor']].forEach(function (f) {
         const n = groups[f[0]] ? list.filter(function (p) { return groups[f[0]].indexOf(p.status) !== -1; }).length : list.length;
         const c = el('button', 'mp-chip px-4 py-1.5 rounded-full border border-white/15 text-xs font-bold text-slate-300 transition hover:border-emerald-500/50' + (dashPayFilter === f[0] ? ' active' : ''), f[1] + ' (' + n + ')');

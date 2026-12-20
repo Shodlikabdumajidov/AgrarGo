@@ -20,7 +20,7 @@ const deny = (reason: string) => ({ allowed: false as const, reason });
 /** Xaridor to'laydi: faqat kutilayotgan to'lov uchun. */
 export function payDecision(actor: PaymentActor, ctx: Pick<PolicyContext, 'paymentStatus' | 'shipmentStatus'>): Decision {
   if (actor !== 'MARKET') return deny("To'lovni faqat xaridor (market) amalga oshiradi");
-  if (ctx.paymentStatus !== PaymentStatus.PENDING) return deny(`To'lov allaqachon amalga oshirilgan yoki yopilgan (holati: ${ctx.paymentStatus})`);
+  if (ctx.paymentStatus !== PaymentStatus.PENDING && ctx.paymentStatus !== PaymentStatus.PAYMENT_REJECTED) return deny(`To'lov allaqachon amalga oshirilgan yoki yopilgan (holati: ${ctx.paymentStatus})`);
   if (ctx.shipmentStatus === ShipmentStatus.CANCELLED) return deny('Buyurtma bekor qilingan');
   return { allowed: true };
 }
@@ -66,8 +66,13 @@ export function refundDecision(actor: PaymentActor, ctx: PolicyContext): Decisio
   const ship = ctx.shipmentStatus;
   const notDeparted = ship === ShipmentStatus.OPEN || ship === ShipmentStatus.LOADING;
 
-  if (ctx.paymentStatus === PaymentStatus.PENDING) {
+  // To'lanmagan yoki chek tasdiqlanmagan (rad etilgan) buyurtma: pul harakatisiz bekor qilinadi
+  if (ctx.paymentStatus === PaymentStatus.PENDING || ctx.paymentStatus === PaymentStatus.PAYMENT_REJECTED) {
     return { allowed: true, effect: 'CANCEL_ORDER', target: PaymentStatus.CANCELLED };
+  }
+  // Chek tekshirilayotgan paytda (PAYMENT_REVIEW) faqat administrator bekor qila oladi
+  if (ctx.paymentStatus === PaymentStatus.PAYMENT_REVIEW) {
+    return actor === 'ADMIN' ? { allowed: true, effect: 'CANCEL_ORDER', target: PaymentStatus.CANCELLED } : deny("Chekingiz tekshirilmoqda. Tasdiqlanishini kuting yoki administratorga murojaat qiling");
   }
   if (ctx.paymentStatus !== PaymentStatus.HELD) {
     return deny(`Qaytarib bo'lmaydi (to'lov holati: ${ctx.paymentStatus})`);

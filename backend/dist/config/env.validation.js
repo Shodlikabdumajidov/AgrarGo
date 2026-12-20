@@ -96,6 +96,26 @@ function validateEnv(raw) {
     if (paymentProvider !== 'simulated') {
         errors.push(`PAYMENT_PROVIDER "${paymentProvider}" qo'llab-quvvatlanmaydi (hozircha faqat "simulated")`);
     }
+    const payModeRaw = String(raw.PAYMENT_MODE ?? 'simulated').trim().toLowerCase();
+    if (payModeRaw !== 'simulated' && payModeRaw !== 'manual')
+        errors.push(`PAYMENT_MODE "${payModeRaw}" qo'llab-quvvatlanmaydi ("manual" yoki "simulated")`);
+    const paymentMode = payModeRaw === 'manual' ? 'manual' : 'simulated';
+    const cardNumber = String(raw.PAYMENT_CARD_NUMBER ?? '').replace(/[\s-]/g, '');
+    const cardHolder = String(raw.PAYMENT_CARD_HOLDER ?? '').trim();
+    const adminPayChat = String(raw.ADMIN_PAYMENTS_CHAT_ID ?? '').trim();
+    const adminPayUsers = String(raw.ADMIN_PAYMENTS_USER_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (adminPayUsers.some((u) => !/^\d{3,15}$/.test(u)))
+        errors.push("ADMIN_PAYMENTS_USER_IDS Telegram user ID lar (raqamlar) ro'yxati bo'lishi kerak, vergul bilan");
+    if (paymentMode === 'manual') {
+        if (!/^\d{12,19}$/.test(cardNumber))
+            errors.push("PAYMENT_MODE=manual uchun PAYMENT_CARD_NUMBER (12-19 raqam) majburiy");
+        if (cardHolder.length < 2)
+            errors.push('PAYMENT_MODE=manual uchun PAYMENT_CARD_HOLDER (karta egasi) majburiy');
+        if (!/^-?\d{5,20}$/.test(adminPayChat))
+            errors.push("PAYMENT_MODE=manual uchun ADMIN_PAYMENTS_CHAT_ID (Telegram guruh/kanal ID, masalan -1001234567890) majburiy");
+        if (!String(raw.TELEGRAM_BOT_TOKEN ?? '').trim())
+            errors.push('PAYMENT_MODE=manual uchun TELEGRAM_BOT_TOKEN majburiy (chek adminga bot orqali yuboriladi)');
+    }
     const allowSimulationRaw = String(raw.PAYMENT_ALLOW_SIMULATION ?? 'false').toLowerCase();
     if (!['true', 'false'].includes(allowSimulationRaw))
         errors.push('PAYMENT_ALLOW_SIMULATION true yoki false bo\'lishi kerak');
@@ -222,6 +242,11 @@ function validateEnv(raw) {
         LOCATION_ALLOW_SIMULATION: locSimRaw === 'true',
         KYC_ALLOW_SIMULATION: kycSimRaw === 'true',
         PAYMENT_PROVIDER: 'simulated',
+        PAYMENT_MODE: paymentMode,
+        PAYMENT_CARD_NUMBER: cardNumber,
+        PAYMENT_CARD_HOLDER: cardHolder,
+        ADMIN_PAYMENTS_CHAT_ID: adminPayChat,
+        ADMIN_PAYMENTS_USER_IDS: adminPayUsers,
         PAYMENT_ALLOW_SIMULATION: allowSimulation,
         WAREHOUSE_FEE_PERCENT: intInRange(raw.WAREHOUSE_FEE_PERCENT, 'WAREHOUSE_FEE_PERCENT', 0, 0, 30, errors),
         DELIVERY_BASE_FEE: intInRange(raw.DELIVERY_BASE_FEE, 'DELIVERY_BASE_FEE', 20000, 0, 10_000_000, errors),
@@ -267,6 +292,9 @@ function envWarnings(env) {
     }
     if (!env.TELEGRAM_BOT_TOKEN)
         out.push("TELEGRAM_BOT_TOKEN berilmagan: Telegram bot va xabarnomalar o'chiq");
+    if (env.PAYMENT_MODE === 'manual') {
+        out.push("To'lov rejimi: chek orqali qo'lda (manual). Faqat bron to'lovlari shu yo'ldan o'tadi; ombor va chakana (Hub) buyurtmalari hali simulyatsiya");
+    }
     if (env.PAYMENT_PROVIDER === 'simulated') {
         out.push("To'lovlar simulyatsiya rejimida: haqiqiy pul harakati yo'q");
     }

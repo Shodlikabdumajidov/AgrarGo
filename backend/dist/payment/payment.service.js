@@ -373,6 +373,8 @@ let PaymentService = class PaymentService {
     }
     async init(user, bookingId, useCashback = false) {
         const actor = this.actorOf(user);
+        if (this.env.PAYMENT_MODE === 'manual')
+            throw new common_1.ConflictException("To'lov chek orqali amalga oshiriladi: karta raqamiga o'tkazing va chek rasmini yuboring");
         let newlyHeld = false;
         const id = await (0, money_tx_1.moneyTx)(this.prisma, async (tx) => {
             const row = await this.load(tx, bookingId, user);
@@ -629,7 +631,7 @@ let PaymentService = class PaymentService {
             return this.warehouseView(row, row.warehouseOrder, actor);
         const bk = this.bookingOf(row);
         const ctx = this.ctx(row);
-        const open = row.status === client_1.PaymentStatus.PENDING || row.status === client_1.PaymentStatus.HELD;
+        const open = row.status === client_1.PaymentStatus.PENDING || row.status === client_1.PaymentStatus.HELD || row.status === client_1.PaymentStatus.PAYMENT_REVIEW || row.status === client_1.PaymentStatus.PAYMENT_REJECTED;
         const pay = (0, payment_policy_1.payDecision)(actor, ctx);
         const release = (0, payment_policy_1.releaseDecision)(actor, ctx);
         const refund = (0, payment_policy_1.refundDecision)(actor, ctx);
@@ -653,6 +655,13 @@ let PaymentService = class PaymentService {
             refundedAt: row.refundedAt,
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
+            orderNo: row.orderNo,
+            orderLabel: `#ARG-${row.orderNo}`,
+            manualMode: this.env.PAYMENT_MODE === 'manual',
+            proofSubmittedAt: row.proofSubmittedAt,
+            rejectReason: row.status === client_1.PaymentStatus.PAYMENT_REJECTED ? row.rejectReason : null,
+            payoutPaidAt: row.payoutPaidAt,
+            payoutStatus: row.status === client_1.PaymentStatus.RELEASED ? (row.payoutPaidAt ? 'PAID_OUT' : 'AWAITING_PAYOUT') : null,
             events: row.events.map((e) => ({ status: e.status, actor: e.actor, note: e.note, createdAt: e.createdAt })),
             order: {
                 productName: bk.product.name,

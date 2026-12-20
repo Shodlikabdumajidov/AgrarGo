@@ -423,6 +423,8 @@ export class PaymentService {
   /** Xaridor to'laydi: PENDING -> HELD (mablag' escrow'da). Takroriy so'rov xavfsiz: allaqachon HELD bo'lsa o'sha natija qaytadi. */
   async init(user: PaymentUser, bookingId: string, useCashback = false) {
     const actor = this.actorOf(user);
+    // Qo'lda (chek orqali) rejimda to'lov faqat chek yuborish + administrator tasdig'i bilan: simulyatsiya yo'li yopiq
+    if (this.env.PAYMENT_MODE === 'manual') throw new ConflictException("To'lov chek orqali amalga oshiriladi: karta raqamiga o'tkazing va chek rasmini yuboring");
     let newlyHeld = false;
     const id = await moneyTx(this.prisma, async (tx) => {
       const row = await this.load(tx, bookingId, user);
@@ -706,7 +708,7 @@ export class PaymentService {
     if (row.warehouseOrder) return this.warehouseView(row, row.warehouseOrder, actor);
     const bk = this.bookingOf(row);
     const ctx = this.ctx(row);
-    const open = row.status === PaymentStatus.PENDING || row.status === PaymentStatus.HELD;
+    const open = row.status === PaymentStatus.PENDING || row.status === PaymentStatus.HELD || row.status === PaymentStatus.PAYMENT_REVIEW || row.status === PaymentStatus.PAYMENT_REJECTED;
     const pay = payDecision(actor, ctx);
     const release = releaseDecision(actor, ctx);
     const refund = refundDecision(actor, ctx);
@@ -731,6 +733,14 @@ export class PaymentService {
       refundedAt: row.refundedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      // Qo'lda (chek orqali) to'lov: buyurtma raqami, chek holati va taqsimot (payout) belgisi
+      orderNo: row.orderNo,
+      orderLabel: `#ARG-${row.orderNo}`,
+      manualMode: this.env.PAYMENT_MODE === 'manual',
+      proofSubmittedAt: row.proofSubmittedAt,
+      rejectReason: row.status === PaymentStatus.PAYMENT_REJECTED ? row.rejectReason : null,
+      payoutPaidAt: row.payoutPaidAt,
+      payoutStatus: row.status === PaymentStatus.RELEASED ? (row.payoutPaidAt ? 'PAID_OUT' : 'AWAITING_PAYOUT') : null,
       events: row.events.map((e) => ({ status: e.status, actor: e.actor, note: e.note, createdAt: e.createdAt })),
       order: {
         productName: bk.product.name,

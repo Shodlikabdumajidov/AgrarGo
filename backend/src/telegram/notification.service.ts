@@ -146,6 +146,29 @@ ${h(o.product.farmer.farmName)} «${h(o.product.name)}» bo'yicha taklifingizni 
     });
   }
 
+  /** Qo'lda to'lov: administrator chekni tasdiqladi — pul kafolatda, yukni topshirish mumkin. */
+  manualPaymentApproved(paymentId: string) {
+    this.run(async () => {
+      const p = await this.prisma.payment.findUnique({
+        where: { id: paymentId },
+        select: { orderNo: true, amount: true, booking: { select: { product: { select: { name: true, farmer: { select: { userId: true } } } }, market: { select: { userId: true, companyName: true } } } } },
+      });
+      if (!p?.booking) return;
+      const b = p.booking;
+      await this.sendTo([b.market.userId], `✅ <b>To'lov tasdiqlandi #ARG-${p.orderNo}</b>\n«${h(b.product.name)}» uchun pulingiz kafolatda. Yuk yetib kelgach dehqonga o'tadi.`);
+      await this.sendTo([b.product.farmer.userId], `✅ <b>To'lov tasdiqlandi #ARG-${p.orderNo}</b>\n${h(b.market.companyName)} «${h(b.product.name)}» uchun to'lovni amalga oshirdi. Yukni topshirish mumkin.`);
+    });
+  }
+
+  /** Qo'lda to'lov: chek tasdiqlanmadi — xaridor qayta yuboradi. */
+  manualPaymentRejected(paymentId: string) {
+    this.run(async () => {
+      const p = await this.prisma.payment.findUnique({ where: { id: paymentId }, select: { orderNo: true, booking: { select: { product: { select: { name: true } }, market: { select: { userId: true } } } } } });
+      if (!p?.booking) return;
+      await this.sendTo([p.booking.market.userId], `❌ <b>To'lov tasdiqlanmadi #ARG-${p.orderNo}</b>\nIltimos, chekni qayta tekshirib yuboring («${h(p.booking.product.name)}»).`);
+    });
+  }
+
   /** Buyurtma bo'yicha mablag' escrow'ga muzlatildi (bron to'lovi yoki ombor buyurtmasi). */
   escrowHeld(source: { bookingId: string } | { warehouseOrderId: string }) {
     this.run(async () => {

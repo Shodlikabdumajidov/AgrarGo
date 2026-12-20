@@ -12,6 +12,7 @@
     var T = window.T || function (k) { var a = Array.prototype.slice.call(arguments, 1); return String(k).replace(/\{(\d+)\}/g, function (_, n) { return a[+n] === undefined ? '' : a[+n]; }); };
     var S = { token: null, user: null, tab: 'market', maps: [], backStack: [], mainHandler: null, gps: { watch: null, shipmentId: null, last: 0 }, market: { q: '', cat: '', items: null }, loadsTimer: null };
     var $ = function (id) { return document.getElementById(id); };
+    if (window.ManualPay) window.ManualPay.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
     if (window.PartialEscrow) window.PartialEscrow.configure({ apiBase: API, getToken: function () { return S.token; }, t: T });
     if (window.Metrology) window.Metrology.configure({ apiBase: API, t: T, openModal: function (title, sub, node) { openSheet(function (card, close) { card.appendChild(el('h3', '', title)); card.appendChild(el('p', 'tg-muted', sub)); card.appendChild(node); var ok = el('button', 'tg-btn tg-btn-block', T('Yopish')); ok.type = 'button'; ok.style.marginTop = '.8rem'; ok.onclick = close; card.appendChild(ok); }); } });
     var phCfg = { apiBase: API, getToken: function () { return S.token; }, t: T, toast: function (m) { toast(m); }, openModal: function (title, sub, node) { openSheet(function (card, close) { card.appendChild(el('h3', '', title)); card.appendChild(el('p', 'tg-muted', sub)); card.appendChild(node); var ok = el('button', 'tg-btn tg-btn-block', T('Yopish')); ok.type = 'button'; ok.style.marginTop = '.8rem'; ok.onclick = close; card.appendChild(ok); }); } };
@@ -593,7 +594,7 @@
             var res = await Promise.all(jobs); var active = res[0], other = res[1] || [];
             var any = false;
             if (role === 'MARKET') {
-                var pending = other.filter(function (b) { return b.status === 'APPROVED' && b.payment && b.payment.status === 'PENDING'; });
+                var pending = other.filter(function (b) { return b.status === 'APPROVED' && b.payment && ['PENDING', 'PAYMENT_REVIEW', 'PAYMENT_REJECTED'].indexOf(b.payment.status) !== -1; });
                 pending.forEach(function (b) { any = true; wrap.appendChild(payCard(b)); });
             } else {
                 other.filter(function (s) { return s.status === 'LOADING'; }).forEach(function (s) { any = true; wrap.appendChild(loadingCard(s)); });
@@ -672,7 +673,19 @@
         var total = b.breakdown && b.breakdown.totalPrice ? b.breakdown.totalPrice : b.totalPrice;
         c.appendChild(el('div', 'tg-muted', kg(b.quantityKg) + ' · ' + b.farmer.farmName)); var k = el('div', 'tg-row'); k.style.margin = '.5rem 0'; k.appendChild(el('span', 'tg-muted', T("To'lov summasi"))); k.appendChild(el('span', 'tg-price', money(total))); c.appendChild(k);
         var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); btn.type = 'button'; btn.dataset.pay = b.id; btn.appendChild(svg(ICON.shield)); btn.appendChild(el('span', '', T("Kafolat hisobiga to'lash")));
-        btn.onclick = async function () { btn.disabled = true; try { await api('POST', '/payments/init', { bookingId: b.id }); haptic('success'); markStamp(b.id); flashStamp(T('Tasdiqlandi')); toast(T("Pul Kafolat hisobida ushlab turiladi")); go('orders'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } };
+        var st = b.payment && b.payment.status;
+        if (st === 'PAYMENT_REVIEW') { r.lastChild.replaceWith(chip(T("To'lov ko'rib chiqilmoqda"), 'gold')); c.appendChild(el('div', 'tg-muted', T("Chekingiz qabul qilindi! Adminlar tekshirib, tez orada tasdiqlashadi."))); return c; }
+        if (st === 'PAYMENT_REJECTED') c.appendChild(el('div', 'tg-muted', T("To'lov tasdiqlanmadi, iltimos chekni qayta tekshirib yuboring")));
+        var manualPay = async function () {
+            btn.disabled = true;
+            try {
+                var f = window.ManualPay ? await window.ManualPay.load(b.id, { onDone: function () { haptic('success'); } }) : null;
+                if (!f) return false;
+                openSheet(function (card, close) { card.appendChild(el('h3', '', T("To'lovni amalga oshirish"))); card.appendChild(f); var ok = el('button', 'tg-btn tg-btn-block', T('Yopish')); ok.type = 'button'; ok.style.marginTop = '.8rem'; ok.onclick = close; card.appendChild(ok); }, function () { go('orders'); });
+                return true;
+            } catch (e) { toast(errMsg(e)); return true; } finally { btn.disabled = false; }
+        };
+        btn.onclick = async function () { if (await manualPay()) return; btn.disabled = true; try { await api('POST', '/payments/init', { bookingId: b.id }); haptic('success'); markStamp(b.id); flashStamp(T('Tasdiqlandi')); toast(T("Pul Kafolat hisobida ushlab turiladi")); go('orders'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } };
         c.appendChild(btn); return c;
     }
     /** Xaridor: «Qisman qabul qilish / Muammo bor» — pastki oyna; Telegram MainButton shaklni yuboradi */

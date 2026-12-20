@@ -21,6 +21,7 @@ const offer_service_1 = require("../booking/offer.service");
 const complaint_service_1 = require("../complaint/complaint.service");
 const prisma_service_1 = require("../prisma/prisma.service");
 const app_env_module_1 = require("../config/app-env.module");
+const manual_payment_service_1 = require("../payment/manual-payment.service");
 const partial_service_1 = require("../shipment/partial/partial.service");
 const tracking_service_1 = require("../shipment/tracking/tracking.service");
 const partial_messages_1 = require("./partial-messages");
@@ -223,6 +224,22 @@ let TelegramBotService = class TelegramBotService {
                 return this.askContact(String(chat.id));
             const web = this.env.TELEGRAM_WEB_URL;
             return this.reply(String(chat.id), `📞 <b>Qo'llab-quvvatlash</b>\nSavol yoki muammo bo'lsa saytimizdagi «Profil» bo'limidan murojaat yuboring${web ? `: ${(0, telegram_api_1.escapeHtml)(web)}` : ''}.\n\n/unlink — akkauntni bu chatdan uzish\n/help — yordam`);
+        }
+        const mp = manual_payment_service_1.MANUAL_CALLBACK.exec(q.data ?? '');
+        if (mp) {
+            if (!chat)
+                return void (await answer("Noma'lum amal"));
+            try {
+                const manual = this.moduleRef.get(manual_payment_service_1.ManualPaymentService, { strict: false });
+                await answer(await manual.decideFromTelegram(String(chat.id), q.from?.id, mp[1] === 'y', mp[2]), false);
+            }
+            catch (e) {
+                const msg = e instanceof common_1.HttpException ? String(e.getResponse()?.message ?? e.message) : null;
+                if (!msg)
+                    this.logger.warn(`callback ${q.data}: ${e?.message}`);
+                await answer((msg ?? "Xatolik yuz berdi. Keyinroq urinib ko'ring.").slice(0, 190));
+            }
+            return;
         }
         const m = /^(bk|of|oc|cp|pa):([a-z]):([0-9a-f-]{36})$/.exec(q.data ?? '');
         if (!chat || chat.type !== 'private' || !m)

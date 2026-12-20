@@ -81,6 +81,7 @@
     <link rel="stylesheet" href="css/news.css">
     <link rel="stylesheet" href="css/live-map.css">
     <link rel="stylesheet" href="css/partial-escrow.css">
+    <link rel="stylesheet" href="css/manual-pay.css">
     <link rel="stylesheet" href="css/regional-agent.css">
     <link rel="stylesheet" href="css/perf-layout.css">
     <link rel="stylesheet" href="css/hscroll.css">
@@ -1615,6 +1616,17 @@
         </div>
     </div>
 
+    <!-- CHEK ORQALI QO'LDA TO'LOV (manual escrow) -->
+    <div id="manual-pay-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="manual-pay-title" onclick="if (event.target === this) closeManualPayModal()">
+        <div class="auth-card glass relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl border border-blue-500/25 shadow-2xl shadow-blue-500/10 bg-gradient-to-b from-slate-900 to-blue-950/30 p-6 sm:p-8">
+            <button type="button" onclick="closeManualPayModal()" aria-label="Yopish" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl p-1 transition hover:rotate-90 duration-300">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h2 id="manual-pay-title" class="text-2xl font-extrabold tracking-tight text-center mb-4">To'lovni amalga oshirish</h2>
+            <div id="manual-pay-body"></div>
+        </div>
+    </div>
+
     <!-- DASHBOARD (rolga mos boshqaruv sahifasi) -->
     <!-- KATALOG (e'lonlar): bosh sahifadan alohida oyna; nav qidiruvi, filtrlar va pastki "Bozor" tugmasi shuni ochadi -->
     <div id="catalog-view" class="fixed inset-0 z-[44] overflow-y-auto bg-slate-950" role="dialog" aria-modal="false" aria-hidden="true" aria-label="Katalog">
@@ -1865,6 +1877,7 @@
     <script src="js/news-fallback.js" defer></script>
     <script src="js/agro-news.js" defer></script>
     <script src="js/partial-escrow.js" defer></script>
+    <script src="js/manual-pay.js" defer></script>
     <script src="js/regional-agent.js" defer></script>
     <script src="js/pricing-bids.js" defer></script>
     <script src="js/hero-showcase.js" defer></script>
