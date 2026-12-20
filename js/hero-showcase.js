@@ -10,8 +10,8 @@
     if (!root) return;
     var header = document.getElementById('hero-header');
         var cards = Array.prototype.slice.call(root.querySelectorAll('.cs-card'));
-    var dotsBox = root.querySelector('.cs-dots');
-    var INTERVAL = 7500;
+    var stage = root.querySelector('.cs-stage');
+    var INTERVAL = 4000;
 
     // Slaydlar tartibi: 1) Fermer (olmali dehqon), 2) Haydovchi (kuryer), 3) Market egasi (planshetli sotuvchi)
     var ROLES = [
@@ -31,14 +31,6 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function set(id, text) { var e = document.getElementById(id); if (e) e.textContent = text; }
-
-    // Nuqtalar
-    ROLES.forEach(function (r, i) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'cs-dot'; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', r.name); b.dataset.i = String(i);
-        b.addEventListener('click', function () { go(i, true); });
-        dotsBox.appendChild(b);
-    });
 
     // Keyingi rasmni oldindan dekodlaymiz: almashganda sakrash/miltillash bo'lmaydi
     function preloadNext() { var im = cards[(idx + 1) % n].querySelector('.cs-img'); if (im) { im.loading = 'eager'; if (im.decode) im.decode().catch(function () { /* */ }); } }
@@ -65,7 +57,9 @@
             c.setAttribute('aria-current', i === idx ? 'true' : 'false'); c.tabIndex = i === idx ? 0 : -1;
         });
     }
-    cards.forEach(function (c, i) { c.addEventListener('click', function () { if (i !== idx) go(i, true); }); c.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && i !== idx) { e.preventDefault(); go(i, true); } }); });
+    // Rasm konteyneri: chap yarmi — oldingi, o'ng yarmi — keyingi personaj; bosilganda avto-almashish taymeri noldan boshlanadi (restart() go() ichida)
+    stage.addEventListener('click', function (e) { var r = stage.getBoundingClientRect(); go(idx + (e.clientX < r.left + r.width / 2 ? -1 : 1), true, e.clientX < r.left + r.width / 2 ? -1 : 1); });
+    stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(idx + 1, true, 1); } });
 
     // Mobil (<768): sarlavha 24px va 2 qatordan oshmasin — uzun (RU/EN) matnda shrift 18px gacha kichrayadi
     function fitTitle() {
@@ -81,7 +75,6 @@
 
     function paintState() {
         root.dataset.role = ROLES[idx].key; if (header) header.dataset.role = ROLES[idx].key;
-        Array.prototype.forEach.call(dotsBox.children, function (d, i) { d.classList.toggle('on', i === idx); d.setAttribute('aria-selected', String(i === idx)); });
     }
 
     function go(to, user, dir) {
@@ -98,7 +91,7 @@
         restart();
     }
 
-    function tick() { if (!document.hidden && !hovering && !reduce) go(idx + 1, false, 1); }
+    function tick() { if (!document.hidden && !reduce) go(idx + 1, false, 1); }
     function restart() { clearInterval(timer); if (!reduce) timer = setInterval(tick, INTERVAL); }
 
     // Telefon/planshet: barmoq bilan chapga/o'ngga surish (touchstart/touchend, kamida 40px) personajni almashtiradi; vertikal scroll bloklanmaydi
@@ -112,13 +105,6 @@
     }, { passive: true });
     swipeArea.addEventListener('touchcancel', function () { tTrack = false; }, { passive: true });
 
-    var hovering = false;
-    root.addEventListener('pointerenter', function () { hovering = true; });
-    root.addEventListener('pointerleave', function () { hovering = false; });
-    root.addEventListener('focusin', function () { hovering = true; });
-    root.addEventListener('focusout', function () { hovering = false; });
-    document.getElementById('cs-prev').addEventListener('click', function () { go(idx - 1, true, -1); });
-    document.getElementById('cs-next').addEventListener('click', function () { go(idx + 1, true, 1); });
     root.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1, true, -1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1, true, 1); } });
     var cta = document.getElementById('cs-cta');
     if (cta) cta.addEventListener('click', function () { ROLES[idx].go(); });

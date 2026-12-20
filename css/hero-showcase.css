@@ -5,14 +5,8 @@
 #hero-header { transition: background-color .8s ease; position: relative; }
 #hero-header::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 60% 70% at 25% 50%, color-mix(in srgb, var(--cs-accent) 30%, transparent), transparent 70%); transition: background .8s ease; }
 
-.cs { position: relative; width: min(100%, 460px); margin: 0 auto 2.2rem; }
-.cs-stage { position: relative; z-index: 1; aspect-ratio: 6 / 5; isolation: isolate; background: transparent; }
-.cs-ctrl { position: absolute; left: 0; bottom: -2.9rem; z-index: 4; display: flex; align-items: center; gap: .55rem; }
-.cs-arrow { width: 2.4rem; height: 2.4rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: #2D3436; background: #FBF9F6; box-shadow: 5px 5px 10px #e2dcd5, -5px -5px 10px #ffffff; border: 0; cursor: pointer; transition: transform .2s ease; }
-.cs-arrow:hover { transform: scale(1.08); background: var(--cs-soft); }
-.cs-dots { display: flex; gap: .4rem; }
-.cs-dot { width: .55rem; height: .55rem; padding: 0; border: 0; border-radius: 9999px; background: rgba(99,110,114,.35); cursor: pointer; transition: width .3s ease, background-color .5s ease; }
-.cs-dot.on { width: 1.5rem; background: var(--cs-accent); }
+.cs { position: relative; width: min(100%, 460px); margin: 0 auto; }
+.cs-stage { position: relative; z-index: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y; aspect-ratio: 6 / 5; isolation: isolate; background: transparent; }
 
 /* Matn va CTA (rolga mos) */
 .cs-tag { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .95rem; border-radius: 9999px; font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--cs-dark); background: color-mix(in srgb, var(--cs-accent) 22%, transparent); border: 1px solid color-mix(in srgb, var(--cs-accent) 55%, transparent); transition: all .6s ease; }
@@ -26,8 +20,6 @@
 .cs-cta i { transition: transform .2s ease; } .cs-cta:hover i { transform: translateX(3px); }
 
 /* Dark: personaj shaffof, faqat yumshoq urg'u nuri; zaxira (MP4) rejimida toza karta ramkasi */
-html[data-theme="dark"] .cs-arrow { background: #1e293b; color: #e2e8f0; box-shadow: 4px 4px 10px rgba(0,0,0,.5), -2px -2px 6px rgba(255,255,255,.05); }
-html[data-theme="dark"] .cs-dot { background: rgba(148,163,184,.4); }
 html[data-theme="dark"] html[data-theme="dark"] .cs-tag, html[data-theme="dark"] #hero-header .hero-grad { color: var(--cs-light); }
 html[data-theme="dark"] #hero-header .hero-grad { --tw-gradient-stops: var(--cs-light), var(--cs-accent); }
 html[data-theme="dark"] .cs-tag { color: var(--cs-light); }
@@ -35,7 +27,6 @@ html[data-theme="dark"] .cs-tag { color: var(--cs-light); }
 /* Mobil: video tepada, matn pastda; hech narsa ustma-ust tushmaydi */
 @media (max-width: 1023px) {
     .cs { width: min(78vw, 320px); margin-bottom: 3.6rem; }
-        .cs-ctrl { bottom: -3.2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .cs-card, .cs-img, #hero-header .lg\:col-span-7, .cs-cta { transition: none; } }
 
@@ -47,7 +38,6 @@ html[data-theme="dark"] .cs-tag { color: var(--cs-light); }
     #hero-header > .grid > div.cs-col { padding: 0; }
     .cs { width: 100%; max-width: 270px; margin: 0 auto; }
     /* O'tkazgich tugmalari va nuqtalar faqat desktopda; mobilda barmoq bilan surish (touch swipe) */
-    .cs-ctrl { display: none; }
     #hero-header .lg\:col-span-7 { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; padding: 0; }
     #hero-header .lg\:col-span-7 > * { margin: 0; }
     #hero-header .lg\:col-span-7.space-y-6 > * + * { margin-top: 0; }
@@ -104,13 +94,6 @@ html[data-theme="dark"] .cs-ghost { color: #f1f5f9; border-color: rgba(255,255,2
     .cs-ghost { display: inline-flex; }
     #hero-header .cs { width: min(100%, 360px); max-width: 360px; margin: 1.1rem auto 0; }
     #hero-header .cs-stage { max-height: none; }
-    /* Mobil: o'tkazgich strelkalarsiz, faqat nuqtalar stage tagida markazda (barmoq bilan surish ham ishlaydi) */
-    #hero-header .cs-ctrl { display: flex; position: static; justify-content: center; margin-top: .35rem; }
-    #hero-header .cs-arrow { display: none; }
-    #hero-header .cs-dot { position: relative; width: 44px; height: 44px; background: transparent; box-shadow: none; }
-    #hero-header .cs-dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 9999px; background: rgba(99,110,114,.4); transition: width .3s ease, margin .3s ease, background-color .3s ease; }
-    #hero-header .cs-dot.on { width: 44px; background: transparent; }
-    #hero-header .cs-dot.on::after { width: 24px; margin-left: -12px; background: #16DD11; }
 }
 
 /* ===== Personaj sahnasi: yashil doira + belidan yuqori rasm (doiradan tepaga bo'rtib chiqadi) =====

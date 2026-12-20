@@ -326,11 +326,9 @@
         HERO.forEach(function (r, i) {
             var c = el('div', 'cs-card'); c.dataset.i = String(i); c.setAttribute('role', 'button'); c.setAttribute('aria-label', T(r.name));
             var disc = el('i', 'cs-disc'); disc.setAttribute('aria-hidden', 'true'); c.appendChild(disc); var im = el('img', 'cs-img'); im.src = r.img; im.alt = ''; im.width = 900; im.height = 750; im.decoding = 'async'; im.draggable = false; c.appendChild(im);
-            c.addEventListener('click', function () { setRole(i); }); stage.appendChild(c); cards.push(c);
+            stage.appendChild(c); cards.push(c);
         });
-        cs.appendChild(stage); var ctrl = el('div', 'cs-ctrl'); var dots = el('div', 'cs-dots'); dots.setAttribute('role', 'tablist'); var dEls = [];
-        HERO.forEach(function (r, i) { var d = el('button', 'cs-dot'); d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', T(r.name)); d.onclick = function () { setRole(i); }; dots.appendChild(d); dEls.push(d); });
-        ctrl.appendChild(dots); cs.appendChild(ctrl); sec.appendChild(cs);
+        cs.appendChild(stage); sec.appendChild(cs);
         var title = el('h2', 'tg-rh-title'); title.id = 'tg-hero-title'; var sub = el('p', 'tg-rh-sub'); sub.id = 'tg-hero-sub';
         var act = el('div', 'tg-rh-actions'); var cta = el('button', 'tg-btn tg-btn-primary tg-btn-block'); cta.type = 'button'; cta.id = 'tg-hero-cta'; cta.appendChild(el('span')); cta.onclick = function () { HERO[heroIdx.v].go(); };
         var how = el('button', 'tg-btn tg-btn-ghost tg-btn-block', T('Tizim qanday ishlaydi?')); how.type = 'button'; how.id = 'tg-hero-how';
@@ -343,14 +341,18 @@
         function paint() {
             var n = HERO.length, r = HERO[heroIdx.v];
             cs.dataset.dir = heroIdx.prev != null && ((heroIdx.v < heroIdx.prev && !(heroIdx.prev === n - 1 && heroIdx.v === 0)) || (heroIdx.prev === 0 && heroIdx.v === n - 1)) ? 'back' : 'fwd'; cards.forEach(function (c, i) { var rel = (i - heroIdx.v + n) % n; c.classList.toggle('is-on', rel === 0); c.setAttribute('aria-current', String(rel === 0)); });
-            dEls.forEach(function (d, i) { d.classList.toggle('on', i === heroIdx.v); d.setAttribute('aria-selected', String(i === heroIdx.v)); });
             cs.dataset.role = r.key; title.textContent = T(r.lead) + ' ' + T(r.grad); sub.textContent = T(r.sub); cta.firstChild.textContent = T(r.cta); if (sec.isConnected) fit();
         }
         function setRole(i) { i = ((i % HERO.length) + HERO.length) % HERO.length; if (i === heroIdx.v) return; heroIdx.prev = heroIdx.v; heroIdx.v = i; paint(); haptic('success'); }
+        // Chap yarmi — oldingi, o'ng yarmi — keyingi; har 4 s da avto-almashish, bosish/surishda taymer noldan boshlanadi
+        var timer = null, reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function restart() { clearInterval(timer); if (!reduce) timer = setInterval(function () { if (!sec.isConnected) { clearInterval(timer); return; } if (!document.hidden) setRole(heroIdx.v + 1); }, 4000); }
+        function step(d) { setRole(heroIdx.v + d); restart(); }
+        stage.addEventListener('click', function (e) { var r = stage.getBoundingClientRect(); step(e.clientX < r.left + r.width / 2 ? -1 : 1); });
         var tx = 0, ty = 0, track = false;
         stage.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; track = true; }, { passive: true });
-        stage.addEventListener('touchend', function (e) { if (!track) return; track = false; var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) setRole(heroIdx.v + (dx < 0 ? 1 : -1)); }, { passive: true });
-        sec._paint = paint; sec._fit = fit; paint(); setTimeout(function () { if (sec.isConnected) fit(); }, 60); return sec;
+        stage.addEventListener('touchend', function (e) { if (!track) return; track = false; var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) step(dx < 0 ? 1 : -1); }, { passive: true });
+        sec._paint = paint; sec._fit = fit; paint(); restart(); setTimeout(function () { if (sec.isConnected) fit(); }, 60); return sec;
     }
     async function renderMarket() {
         var v = $('tg-view'); v.replaceChildren();
