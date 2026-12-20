@@ -1,6 +1,7 @@
 /* ===== Fluid responsive: qat'iy px o'lcham va breakpoint-ga bog'liq ustunlar → clamp(), aspect-ratio, auto-fit ===== */
-/* Kartochka to'rlari: 1280px da 4 ustun, 360px da 1 ustun, oraliqda proporsional (bitta qoida, breakpoint'siz) */
-html #market-grid, html #lb-grid, html #reviews-feed, html ol.how-steps, html .fluid-grid.grid {
+/* (#market-grid: Uzum uslubidagi ustunlar — css/market-card.css va Tailwind klasslari: 2 / 3 / 4 / 5)
+   Kartochka to'rlari: 1280px da 4 ustun, 360px da 1 ustun, oraliqda proporsional (bitta qoida, breakpoint'siz) */
+html #lb-grid, html #reviews-feed, html ol.how-steps, html .fluid-grid.grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fg-min, 260px)), 1fr));
 }
 html .fluid-grid.grid.fg-narrow, html ol.how-steps { --fg-min: 240px; }

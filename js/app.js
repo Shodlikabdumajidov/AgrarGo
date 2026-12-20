@@ -1135,10 +1135,14 @@
         function payerLabel(p) { return p && p.deliveryPayer === 'FARMER' ? T("Yetkazish: fermer hisobidan") : T("Yetkazish: xaridor hisobidan"); }
 
         function buildMarketCard(p) {
-            const card = el('article', 'glass hover-glow rounded-3xl border border-white/10 hover:border-emerald-500/50 p-6 flex flex-col gap-4');
+            const card = el('article', 'mk-card glass hover-glow rounded-2xl border border-white/10 hover:border-emerald-500/50 flex flex-col');
 
-            if (p.photos && p.photos.length) card.appendChild(photoSlider(p.photos, p.name));
-            const top = el('div', 'flex items-center justify-between gap-2');
+            // Rasm bloki (4:5): ustida ishonch muhri (chapda) va ulashish ikonkasi (o'ngda)
+            const media = el('div', 'mk-media');
+            if (p.photos && p.photos.length) media.appendChild(photoSlider(p.photos, p.name));
+            else media.appendChild(el('div', 'mk-ph', String(p.name || '?').charAt(0).toUpperCase()));
+            card.appendChild(media);
+            const top = el('div', 'mk-top flex items-center justify-between gap-2');
             const cat = el('span', 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider');
             cat.appendChild(el('i', 'fa-solid ' + (CATEGORY_ICONS[p.category] || 'fa-box')));
             cat.appendChild(el('span', '', p.category));
@@ -1150,15 +1154,16 @@
             }
             card.appendChild(top);
 
-            card.appendChild(el('h3', 'text-xl font-extrabold text-white leading-snug break-words', p.name));
+            card.appendChild(el('h3', 'mk-title text-white', p.name));
+            card.appendChild(el('div', 'mk-loc text-slate-400', (p.farmer.isVerified ? '✓ ' : '') + [p.farmer.region, p.farmer.farmName].filter(Boolean).join(' · ')));
 
-            const price = el('div', 'flex items-baseline gap-1.5');
-            price.appendChild(el('span', 'text-3xl font-black text-emerald-400', formatNumber(p.pricePerKg)));
-            price.appendChild(el('span', 'text-sm font-semibold text-slate-400', "so'm / kg"));
+            const price = el('div', 'mk-price flex items-baseline gap-1');
+            price.appendChild(el('span', 'mk-price-n text-emerald-400', formatNumber(p.pricePerKg)));
+            price.appendChild(el('span', 'mk-price-u text-slate-400', "so'm/kg"));
             card.appendChild(price);
-            if (window.Metrology) card.appendChild(window.Metrology.stamp(p)); // GOST / netto / QR-pasport ishonch muhri
+            if (window.Metrology) media.appendChild(window.Metrology.stamp(p, { overlay: true })); // GOST / netto / QR-pasport ishonch muhri
 
-            const facts = el('div', 'grid grid-cols-2 gap-2 text-center');
+            const facts = el('div', 'mk-facts grid grid-cols-2 gap-2 text-center');
             [['Mavjud', formatNumber(p.quantityKg) + ' kg'],
              ['Jami', formatNumber(Number(p.quantityKg) * Number(p.pricePerKg)) + " so'm"]].forEach(function (f) {
                 const cell = el('div', 'rounded-xl bg-slate-950/50 border border-white/5 px-2 py-2');
@@ -1168,7 +1173,7 @@
             });
             card.appendChild(facts);
 
-            const info = el('div', 'space-y-1.5 text-sm text-slate-300');
+            const info = el('div', 'mk-info space-y-1.5 text-sm text-slate-300');
             const line = function (icon, text) {
                 const row = el('div', 'flex items-start gap-2.5');
                 row.appendChild(el('i', 'fa-solid ' + icon + ' text-emerald-400 mt-1 w-4 text-center text-xs'));
@@ -1186,27 +1191,27 @@
             if (harvest) line('fa-calendar-day', "O'rim-yig'im: " + harvest);
             card.appendChild(info);
 
-            const spacer = el('div', 'flex-1');
+            const spacer = el('div', 'mk-spacer flex-1');
             card.appendChild(spacer);
 
-            const lock = el('p', 'text-[11px] text-slate-500 flex items-center gap-1.5');
+            const lock = el('p', 'mk-lock text-[11px] text-slate-500 flex items-center gap-1.5');
             lock.appendChild(el('i', 'fa-solid fa-lock'));
             lock.appendChild(document.createTextNode("Fermer kontakti bron qilingandan keyin ochiladi"));
             card.appendChild(lock);
 
-            const btn = el('button', 'w-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold py-3 rounded-2xl transition duration-200 shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5');
+            const btn = el('button', 'mk-cta w-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold py-3 rounded-2xl transition duration-200 shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5');
             btn.type = 'button';
             btn.appendChild(el('i', 'fa-solid fa-handshake'));
             btn.appendChild(p.isPreHarvest && window.PreHarvest ? window.PreHarvest.bookLabel(p) : el('span', '', 'Bron qilish'));
             btn.addEventListener('click', function () { onBookClick(p); });
             card.appendChild(btn);
-            const offerBtn = el('button', 'offer-btn w-full border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 active:scale-95 font-bold py-2.5 rounded-2xl transition duration-200 flex items-center justify-center gap-2');
+            const offerBtn = el('button', 'offer-btn mk-offer w-full border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 active:scale-95 font-bold py-2.5 rounded-2xl transition duration-200 flex items-center justify-center gap-2');
             offerBtn.type = 'button';
             offerBtn.appendChild(el('i', 'fa-solid fa-comments-dollar'));
             offerBtn.appendChild(el('span', '', "O'z taklifimni berish"));
             offerBtn.addEventListener('click', function () { onOfferClick(p); });
             card.appendChild(offerBtn);
-            if (window.AgShare) card.appendChild(window.AgShare.button(p)); // Telegramga ulashish (js/share.js)
+            if (window.AgShare) media.appendChild(window.AgShare.icon(p)); // Telegramga ulashish (js/share.js)
             return card;
         }
 

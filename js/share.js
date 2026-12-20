@@ -15,6 +15,14 @@
         window.open('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank', 'noopener');
     }
     window.AgShare = {
+        /** Kartaning rasm burchagidagi kichik dumaloq ulashish ikonkasi */
+        icon: function (p) {
+            const b = el('button', 'ag-share-ic'); b.type = 'button';
+            b.appendChild(el('i', 'fa-solid fa-share-nodes'));
+            b.setAttribute('aria-label', T("E'lonni ulashish") + ': ' + p.name); b.title = T('Ulashish');
+            b.addEventListener('click', function (e) { e.stopPropagation(); share(p); });
+            return b;
+        },
         button: function (p) {
             const b = el('button', 'ag-share-btn w-full border border-white/10 text-slate-300 hover:bg-white/5 active:scale-95 font-bold py-2 rounded-2xl transition duration-200 flex items-center justify-center gap-2 text-sm');
             b.type = 'button';

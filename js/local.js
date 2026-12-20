@@ -104,7 +104,7 @@ function cartAdd(item, qty) {
 
 // ---------- Mahalliy bozor kartochkasi va buyurtma oynasi ----------
 function localCard(item, i) {
-    const c = el('article', 'lc-card');
+    const c = el('article', 'lc-card lc-mk-card');
     c.style.setProperty('--i', String(Math.min(i, 12)));
     const ph = el('div', 'lc-ph', item.name.charAt(0).toUpperCase());
     ph.style.setProperty('--h', String(lcHue(item.name)));
@@ -307,7 +307,7 @@ async function loadLocalMarket() {
         if (reqId !== marketRequestId) return;
         document.getElementById('market-count').innerText = items.length ? T('Topildi: {0}', items.length) : '';
         if (!items.length) return renderMarketMessage('fa-basket-shopping', T("Hozircha mahalliy bozorda mahsulot yo'q"), T("Fermerlar Hub omboriga mahsulot topshirgach, bu yerda 10 kg dan buyurtma qilish mumkin bo'ladi."), null, null);
-        const grid = el('div', 'lc-grid');
+        const grid = el('div', 'lc-grid lc-mk');
         items.forEach(function (it, i) { grid.appendChild(localCard(it, i)); });
         marketGrid.replaceChildren(grid);
     } catch (err) {
@@ -344,7 +344,7 @@ async function renderLocalMarketTab(user) {
             const items = await authed('GET', '/local/market' + (qs.length ? '?' + qs.join('&') : ''));
             if (rid !== dashRenderId) return;
             if (!items.length) return res.replaceChildren(emptyState({ art: 'search', compact: true, title: "Mahsulot topilmadi", text: "Boshqa viloyat yoki nom bilan qidirib ko'ring. Yangi mahsulot Hub omboriga kelganda bu yerda paydo bo'ladi." }));
-            const grid = el('div', 'lc-grid');
+            const grid = el('div', 'lc-grid lc-mk');
             items.forEach(function (it, i) { grid.appendChild(localCard(it, i)); });
             res.replaceChildren(grid);
         } catch (err) { if (err.status !== 401 && rid === dashRenderId) res.replaceChildren(dashMessage('fa-triangle-exclamation text-rose-400', lcErr(err), load)); }

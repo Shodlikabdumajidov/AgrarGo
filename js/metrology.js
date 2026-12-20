@@ -139,6 +139,8 @@
             txt.textContent = parts.join(' · ');
         }
         b.appendChild(txt);
+        b.title = txt.textContent; // overlay (ixcham) rejimda matn yashirinadi: sichqoncha/ekran o'qigich uchun
+        if (opts.overlay) b.classList.add('mt-stamp-ov');
         if (p && p.passportCode) {
             b.type = 'button'; b.appendChild(el('span', 'mt-stamp-qr', '▦ QR')); b.setAttribute('aria-label', T("QR-Markirovka Pasportini ko'rish"));
             b.addEventListener('click', function (e) { e.stopPropagation(); (opts.onPassport || openPassport)(p); });
