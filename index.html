@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Mavzu (qorong'i/yorug') sahifa chizilishidan oldin o'rnatiladi: miltillash bo'lmasin -->
     <script>(function () { var t = 'light'; try { var v = localStorage.getItem('agrargo_theme'); if (v === 'light' || v === 'dark') t = v; } catch (e) {} document.documentElement.setAttribute('data-theme', t); var cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.setAttribute('content', t === 'dark' ? 'dark' : 'only light'); })();</script>
-    <title>AgrarGo — Smart Agro-Logistics Ecosystem</title>
+    <title>AgrarGo — Dehqondan do'konga — vositachisiz savdo</title>
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#F5F0EB">
@@ -21,27 +21,27 @@
     <link rel="icon" type="image/png" sizes="512x512" href="images/icons/icon-512.png">
     <link rel="shortcut icon" href="images/icons/icon-192.png">
     <!-- SEO va OpenGraph (Telegram, WhatsApp, Facebook...). Ulashishda rasm/URL absolyut bo'lishi shart: domen o'zgarsa shu yerda almashtiring -->
-    <meta name="description" content="Fermerlar, Haydovchilar va Marketlar uchun aqlli agro-logistika platformasi: vositachisiz bozor, kafolatlangan to'lov (Escrow), GPS kuzatuv va omborxona.">
+    <meta name="description" content="Fermerlar, Haydovchilar va Marketlar uchun aqlli agro-logistika platformasi: vositachisiz bozor, kafolatlangan to'lov, GPS kuzatuv va omborxona.">
     <link rel="canonical" href="https://agrargo.uz/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AgrarGo">
     <meta property="og:url" content="https://agrargo.uz/">
-    <meta property="og:title" content="AgrarGo — Smart Agro-Logistics Ecosystem">
+    <meta property="og:title" content="AgrarGo — Dehqondan do'konga — vositachisiz savdo">
     <meta property="og:description" content="Fermerlar, Haydovchilar va Marketlar uchun aqlli agro-logistika platformasi">
     <meta property="og:image" content="https://agrargo.uz/images/og-banner.jpg">
     <meta property="og:image:secure_url" content="https://agrargo.uz/images/og-banner.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="AgrarGo logotipi: Smart Agro-Logistics Ecosystem">
+    <meta property="og:image:alt" content="AgrarGo logotipi: Dehqondan do'konga — vositachisiz savdo">
     <meta property="og:locale" content="uz_UZ">
     <meta property="og:locale:alternate" content="ru_RU">
     <meta property="og:locale:alternate" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="AgrarGo — Smart Agro-Logistics Ecosystem">
+    <meta name="twitter:title" content="AgrarGo — Dehqondan do'konga — vositachisiz savdo">
     <meta name="twitter:description" content="Fermerlar, Haydovchilar va Marketlar uchun aqlli agro-logistika platformasi">
     <meta name="twitter:image" content="https://agrargo.uz/images/og-banner.jpg">
-    <meta name="twitter:image:alt" content="AgrarGo logotipi: Smart Agro-Logistics Ecosystem">
+    <meta name="twitter:image:alt" content="AgrarGo logotipi: Dehqondan do'konga — vositachisiz savdo">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
@@ -77,6 +77,7 @@
     <link rel="stylesheet" href="css/clay.css">
     <link rel="stylesheet" href="css/otp.css">
     <link rel="stylesheet" href="css/hero-showcase.css">
+    <link rel="stylesheet" href="css/farmer-first.css">
     <link rel="stylesheet" href="css/news.css">
     <link rel="stylesheet" href="css/live-map.css">
     <link rel="stylesheet" href="css/partial-escrow.css">
@@ -109,7 +110,7 @@
     <div id="top-util" class="bg-slate-900 border-b border-white/10 text-sm text-slate-200" role="region" aria-label="AgrarGo">
         <div class="tu-track">
             <div class="tu-set">
-                <a href="#hub" data-scroll="#hub" class="top-link">AgrarGo B2B Hub</a>
+                <a href="#hub" data-scroll="#hub" class="top-link">AgrarGo Savdo markazi</a>
                 <a href="#contact" data-scroll="#contact" class="top-link">Hamkorlik / Aloqa</a>
                 <a href="#tariffs" data-scroll="#tariffs" class="top-link">Logistika Tariflari</a>
                 <a href="#hub" data-scroll="#hub" class="top-link">Market.uz Zanjiri</a>
@@ -129,7 +130,7 @@
         <div class="max-w-7xl mx-auto flex flex-col xl:flex-row justify-between items-center gap-6">
             <div id="nav-left" class="flex items-center gap-6 w-full xl:w-auto justify-between xl:justify-start">
                 <div class="flex items-center gap-5">
-                    <button onclick="toggleSidebar()" class="text-slate-200 hover:text-emerald-400 hover:scale-110 text-3xl transition focus:outline-none p-1.5 bg-slate-900/85 rounded-xl border border-white/10 shadow">
+                    <button onclick="toggleSidebar()" aria-label="Menyu" title="Menyu" class="text-slate-200 hover:text-emerald-400 hover:scale-110 text-3xl transition focus:outline-none p-1.5 bg-slate-900/85 rounded-xl border border-white/10 shadow">
                         <i class="fa-solid fa-bars-staggered"></i>
                     </button>
                     <a href="./" id="logo-link" aria-label="AgrarGo — bosh sahifaga qaytish" class="shrink-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
@@ -197,7 +198,7 @@
                 </button>
                 <div class="relative">
                     <button id="auth-nav-btn" onclick="onAuthButtonClick(event)" aria-haspopup="menu" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-base transition duration-200 shadow-xl shadow-emerald-500/30 flex items-center gap-2.5">
-                        <span id="auth-nav-avatar" class="w-7 h-7 rounded-full overflow-hidden bg-slate-950/15 flex items-center justify-center text-xs font-black shrink-0"><i class="fa-solid fa-user text-sm"></i></span> <span id="auth-nav-label" class="max-w-[10rem] truncate">Kabinetga Kirish</span>
+                        <span id="auth-nav-avatar" class="w-7 h-7 rounded-full overflow-hidden bg-slate-950/15 flex items-center justify-center text-xs font-black shrink-0"><i class="fa-solid fa-user text-sm"></i></span> <span id="auth-nav-label" class="max-w-[10rem] truncate">Kirish</span>
                         <i id="auth-nav-caret" class="fa-solid fa-chevron-down text-xs hidden transition-transform duration-300"></i>
                     </button>
                     <div id="account-menu" role="menu" class="absolute right-0 top-full mt-3 w-72 bg-slate-900/95 backdrop-blur-2xl border border-emerald-500/25 rounded-2xl shadow-2xl shadow-emerald-500/10 z-50 overflow-hidden" onclick="event.stopPropagation()">
@@ -276,7 +277,7 @@
             </a>
             <p class="px-5 py-3 text-xs text-slate-400 font-semibold leading-relaxed bg-slate-950/30 uppercase tracking-widest">Sayt bo'limlari</p>
             <a href="#news" id="sb-news" onclick="toggleSidebar(); openAllNews(); return false;" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-newspaper w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Yangiliklar</span></a>
-            <a href="#hub" data-scroll="#hub" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-cubes w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">AgrarGo B2B Hub</span></a>
+            <a href="#hub" data-scroll="#hub" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-cubes w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">AgrarGo Savdo markazi</span></a>
             <a href="#how" data-scroll="#how" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-route w-5 text-blue-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Tizim qanday ishlaydi?</span></a>
             <a href="#hub" data-scroll="#hub" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-link w-5 text-emerald-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Market.uz Zanjiri</span></a>
             <a href="#tariffs" data-scroll="#tariffs" class="flex items-center gap-3 p-4 pl-5 hover:bg-white/10 transition group"><i class="fa-solid fa-tags w-5 text-blue-400"></i><span class="font-semibold text-slate-200 group-hover:text-emerald-400">Logistika Tariflari</span></a>
@@ -302,17 +303,17 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 12h11l2-8.5H6.4"/></svg>
             <span>Bozor</span>
         </button>
-        <button type="button" class="bn-item" data-bn="prices" aria-label="Narxlar">
+        <button type="button" class="bn-item" data-bn="prices" aria-label="Bugungi bozor narxlari">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
             <span>Narxlar</span>
         </button>
-        <button type="button" class="bn-item" data-bn="eld" aria-label="ELD / Xarita">
+        <button type="button" class="bn-item" data-bn="eld" aria-label="Yuk xaritasi">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 6.5h12v9h-12z"/><path d="M13.5 9.5h4l3 3.2v2.8h-7"/><circle cx="6" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/></svg>
-            <span>ELD / Xarita</span>
+            <span>Xarita</span>
         </button>
-        <button type="button" class="bn-item" data-bn="cabinet" aria-label="Kabinet">
+        <button type="button" class="bn-item" data-bn="cabinet" aria-label="Mening sahifam">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 21c.6-4 3.8-6.2 7.5-6.2s6.9 2.2 7.5 6.2"/></svg>
-            <span id="bn-cabinet-label">Kabinet</span>
+            <span id="bn-cabinet-label">Sahifam</span>
         </button>
     </nav>
 
@@ -345,9 +346,18 @@
                     <span class="hero-lead" id="cs-title-lead">Hosilingizni to'g'ridan-to'g'ri</span> <br class="hidden sm:inline"><span class="hero-grad text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-blue-400" id="cs-title-grad">xaridorga soting</span>
                 </h1>
                 <p class="text-slate-300 text-base sm:text-xl max-w-2xl leading-relaxed font-medium" id="cs-sub">
-                    Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa escrow orqali kafolatlanadi.
+                    Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa kafolatli to'lov bilan himoyalanadi.
                 </p>
                 <div class="cs-cta-row"><button type="button" class="cs-cta" id="cs-cta"><i class="fa-solid fa-arrow-right"></i> <span>Mahsulot joylash</span></button><button type="button" class="cs-ghost" id="cs-more"><span>Tizim qanday ishlaydi?</span></button></div>
+                <div class="ff-strip" id="ff-strip">
+                    <div class="ff-acts">
+                        <button type="button" class="ff-btn ff-btn-main" id="ff-prices"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Bugungi bozor narxlari</span></button>
+                        <button type="button" class="ff-btn" id="ff-sell"><i class="fa-solid fa-seedling" aria-hidden="true"></i><span>Hosilimni sotish</span></button>
+                        <button type="button" class="ff-btn" id="ff-help"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>Yordam / Qo'ng'iroq qilish</span></button>
+                    </div>
+                    <p class="ff-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span>Pul yuk yetkazilgach sizning kartangizga yoki naqd holda omborda beriladi.</span></p>
+                    <p class="ff-note ff-free"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <span>E'lon joylash — bepul</span></p>
+                </div>
             </div>
 
         </div>
@@ -473,6 +483,7 @@
         </div>
 
         <div id="how-panel-farmer" role="tabpanel" aria-labelledby="how-tab-farmer" class="how-panel active">
+            <p class="ff-hint" aria-hidden="true">Batafsil ko'rish uchun bosing</p>
             <ol class="how-steps hw-row" style="--c:#10b981">
                 <li class="how-step hw-pill" tabindex="0">
                     <span class="how-num">01</span>
@@ -496,12 +507,13 @@
                     <span class="how-num">04</span>
                     <div class="how-ico"><i class="fa-solid fa-sack-dollar"></i></div>
                     <h3 class="hw-t">Pulni oling</h3>
-                    <p class="hw-p">Yuk yetkazilgach Escrow'da saqlangan mablag' hisobingizga o'tadi.</p>
+                    <p class="hw-p">Yuk yetkazilgach Kafolat hisobida saqlangan mablag' hisobingizga o'tadi.</p>
                 </li>
             </ol>
         </div>
 
         <div id="how-panel-driver" role="tabpanel" aria-labelledby="how-tab-driver" class="how-panel" hidden>
+            <p class="ff-hint" aria-hidden="true">Batafsil ko'rish uchun bosing</p>
             <ol class="how-steps hw-row" style="--c:#3b82f6">
                 <li class="how-step hw-pill" tabindex="0">
                     <span class="how-num">01</span>
@@ -513,7 +525,7 @@
                     <span class="how-num">02</span>
                     <div class="how-ico"><i class="fa-solid fa-boxes-packing"></i></div>
                     <h3 class="hw-t">Yukni tanlang</h3>
-                    <p class="hw-p">To'lovi Escrow'da kafolatlangan yuklar ro'yxatidan o'zingizga mosini oling.</p>
+                    <p class="hw-p">To'lovi Kafolat hisobida kafolatlangan yuklar ro'yxatidan o'zingizga mosini oling.</p>
                 </li>
                 <li class="how-step hw-pill" tabindex="0">
                     <span class="how-num">03</span>
@@ -531,6 +543,7 @@
         </div>
 
         <div id="how-panel-market" role="tabpanel" aria-labelledby="how-tab-market" class="how-panel" hidden>
+            <p class="ff-hint" aria-hidden="true">Batafsil ko'rish uchun bosing</p>
             <ol class="how-steps hw-row" style="--c:#f59e0b">
                 <li class="how-step hw-pill" tabindex="0">
                     <span class="how-num">01</span>
@@ -547,7 +560,7 @@
                 <li class="how-step hw-pill" tabindex="0">
                     <span class="how-num">03</span>
                     <div class="how-ico"><i class="fa-solid fa-shield-halved"></i></div>
-                    <h3 class="hw-t">Escrow'ga to'lang</h3>
+                    <h3 class="hw-t">Kafolat hisobiga to'lang</h3>
                     <p class="hw-p">Pul yuk yetkazilguncha xavfsiz saqlanadi: fermer ham, siz ham himoyadasiz.</p>
                 </li>
                 <li class="how-step hw-pill" tabindex="0">
@@ -583,12 +596,12 @@
             <article class="tariff hs-tilt glass fx-card hover-glow rounded-3xl border border-white/10 hover:border-emerald-500/50 p-8 flex flex-col gap-6">
                 <div class="space-y-3">
                     <div class="how-ico bg-emerald-500/20 text-emerald-400"><i class="fa-solid fa-truck-ramp-box"></i></div>
-                    <h3 class="text-2xl font-extrabold text-white">Bron yuki</h3>
+                    <h3 class="text-2xl font-extrabold text-white">To'g'ridan-to'g'ri yuk</h3>
                     <p class="text-sm text-slate-400">Fermerdan marketgacha to'g'ridan-to'g'ri reys.</p>
                 </div>
                 <ul class="tariff-list">
                     <li><i class="fa-solid fa-check"></i> Narx haydovchi bilan shaffof kelishiladi</li>
-                    <li><i class="fa-solid fa-check"></i> Escrow orqali kafolatlangan to'lov</li>
+                    <li><i class="fa-solid fa-check"></i> Kafolatli to'lov (yuk yetgach pul sizga beriladi)</li>
                     <li><i class="fa-solid fa-check"></i> GPS kuzatuv va ELD jurnali</li>
                     <li><i class="fa-solid fa-check"></i> Telegram xabarnomalar</li>
                 </ul>
@@ -598,14 +611,14 @@
                 <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-black uppercase tracking-wider whitespace-nowrap">Eng mashhur</span>
                 <div class="space-y-3">
                     <div class="how-ico bg-emerald-500/20 text-emerald-400"><i class="fa-solid fa-warehouse"></i></div>
-                    <h3 class="text-2xl font-extrabold text-white">Omborxona yuki</h3>
+                    <h3 class="text-2xl font-extrabold text-white">Ombordan yetkazish</h3>
                     <p class="text-sm text-slate-400">Omborxonadan marketga: saralangan va shtrix-kodli mahsulot.</p>
                 </div>
                 <ul class="tariff-list">
                     <li><i class="fa-solid fa-check"></i> Xizmat haqi buyurtma summasidan foiz sifatida</li>
                     <li><i class="fa-solid fa-check"></i> Sifat nazorati, saralash va qadoqlash</li>
                     <li><i class="fa-solid fa-check"></i> Dispetcher yuklab tasdiqlaydi</li>
-                    <li><i class="fa-solid fa-check"></i> Escrow, GPS va ELD birga</li>
+                    <li><i class="fa-solid fa-check"></i> Kafolatli to'lov, GPS va ELD birga</li>
                 </ul>
                 <button type="button" data-scroll="#contact" class="tariff-cta hs-magnet tariff-cta-primary mt-auto">Narx so'rash</button>
             </article>
@@ -709,7 +722,7 @@
                 <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div><p>Ha, fermerlar uchun ro'yxatdan o'tish va e'lon joylashtirish mutlaqo bepul.</p></div></div>
             </div>
             <div class="faq-item glass fx-card rounded-2xl border border-white/10">
-                <h3><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a2" id="faq-q2"><span>Kafolatlangan to'lov (Escrow) qanday ishlaydi?</span><i class="fa-solid fa-chevron-down"></i></button></h3>
+                <h3><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a2" id="faq-q2"><span>Kafolatlangan to'lov qanday ishlaydi?</span><i class="fa-solid fa-chevron-down"></i></button></h3>
                 <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div><p>Xaridor to'lagan mablag' yuk yetkazilguncha platformada xavfsiz saqlanadi. Yuk qabul qilinib tasdiqlangach pul fermerga o'tkaziladi, bekor qilinsa xaridorga qaytariladi.</p></div></div>
             </div>
             <div class="faq-item glass fx-card rounded-2xl border border-white/10">
@@ -722,7 +735,7 @@
             </div>
             <div class="faq-item glass fx-card rounded-2xl border border-white/10">
                 <h3><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a5" id="faq-q5"><span>Haydovchi bo'lib qanday yuk olaman?</span><i class="fa-solid fa-chevron-down"></i></button></h3>
-                <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div><p>Haydovchi sifatida ro'yxatdan o'ting, "Mavjud yuklar" bo'limidan to'lovi Escrow'ga o'tgan va transportingizga mos yukni tanlang. Bir vaqtda bitta yuk olinadi.</p></div></div>
+                <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div><p>Haydovchi sifatida ro'yxatdan o'ting, "Mavjud yuklar" bo'limidan to'lovi Kafolat hisobiga o'tgan va transportingizga mos yukni tanlang. Bir vaqtda bitta yuk olinadi.</p></div></div>
             </div>
             <div class="faq-item glass fx-card rounded-2xl border border-white/10">
                 <h3><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a6" id="faq-q6"><span>Xabarnomalarni Telegramda olsam bo'ladimi?</span><i class="fa-solid fa-chevron-down"></i></button></h3>
@@ -800,7 +813,7 @@
         </div>
         <div class="max-w-7xl mx-auto border-t border-white/10 pt-8 text-center text-xs text-slate-500 font-medium">
             <nav class="lg-foot-links" aria-label="Legal">
-                <a href="#offer" onclick="Legal.openOffer(); return false;">Ommaviy offerta</a>
+                <a href="#offer" onclick="Legal.openOffer(); return false;">Foydalanish shartlari</a>
                 <a href="#privacy" onclick="Legal.openOffer('privacy'); return false;">Maxfiylik siyosati</a>
                 <button type="button" onclick="Legal.openCookieSettings()">Cookie sozlamalari</button>
             </nav>
@@ -828,7 +841,7 @@
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold uppercase tracking-widest">
                     <i id="auth-role-icon" class="fa-solid fa-user"></i> <span id="auth-role-badge">AgrarGo</span>
                 </div>
-                <h2 id="auth-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Kabinetga Kirish</h2>
+                <h2 id="auth-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Kirish</h2>
                 <p id="auth-subtitle" class="text-slate-400 text-sm">Telefon raqamingiz va parolingiz bilan kiring.</p>
             </div>
 
@@ -1179,6 +1192,7 @@
                                 <option value="tonna">tonna</option>
                             </select>
                         </div>
+                        <p class="text-xs text-slate-400 mt-1.5">Masalan: 1 yashik ≈ 15–20 kg, 1 qop ≈ 40–50 kg, 1 tonna = 1000 kg.</p>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="prod-price">Narxi (1 kg, so'm)</label>
@@ -1744,11 +1758,11 @@
                     <textarea id="booking-message" name="message" rows="3" maxlength="500" placeholder="Yetkazib berish vaqti, talablar..." class="auth-input resize-none"></textarea>
                 </div>
                 <div class="rounded-2xl bg-blue-500/10 border border-blue-500/25 p-4 space-y-3">
-                    <div class="flex items-center gap-2 text-blue-200 text-sm font-extrabold"><i class="fa-solid fa-shield-halved text-blue-300"></i> Kafolatlangan to'lov (Escrow)</div>
+                    <div class="flex items-center gap-2 text-blue-200 text-sm font-extrabold"><i class="fa-solid fa-shield-halved text-blue-300"></i> Kafolatlangan to'lov</div>
                     <ol class="grid grid-cols-4 gap-1 text-center text-[10px] sm:text-[11px] font-bold leading-tight">
                         <li class="space-y-1"><div class="mx-auto w-7 h-7 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center"><i class="fa-solid fa-paper-plane text-[11px]"></i></div><div class="text-white">Bron so'rovi</div></li>
                         <li class="space-y-1"><div class="mx-auto w-7 h-7 rounded-full border-2 border-white/20 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-check text-[11px]"></i></div><div class="text-slate-400">Fermer tasdiqlaydi</div></li>
-                        <li class="space-y-1"><div class="mx-auto w-7 h-7 rounded-full border-2 border-blue-400/60 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-shield-halved text-[11px]"></i></div><div class="text-slate-300">To'lov: mablag' escrow'da</div></li>
+                        <li class="space-y-1"><div class="mx-auto w-7 h-7 rounded-full border-2 border-blue-400/60 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-shield-halved text-[11px]"></i></div><div class="text-slate-300">To'lov: mablag' kafolat hisobida</div></li>
                         <li class="space-y-1"><div class="mx-auto w-7 h-7 rounded-full border-2 border-white/20 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-truck-fast text-[11px]"></i></div><div class="text-slate-400">Yetkazilgach fermerga o'tadi</div></li>
                     </ol>
                     <p class="text-[11px] text-slate-400 leading-relaxed">To'lov fermer so'rovni tasdiqlagandan keyin amalga oshiriladi (holat: <span class="text-amber-300 font-bold">To'lov kutilmoqda</span>). Mablag' yetkazib berilguncha xavfsiz saqlanadi, bekor bo'lsa to'liq qaytariladi.</p>
@@ -1800,6 +1814,7 @@
     <script src="js/regional-agent.js" defer></script>
     <script src="js/pricing-bids.js" defer></script>
     <script src="js/hero-showcase.js" defer></script>
+    <script src="js/farmer-first.js" defer></script>
     <script src="js/qr-code.js" defer></script>
     <script src="js/metrology.js" defer></script>
     <script src="js/pre-harvest-tare.js" defer></script>

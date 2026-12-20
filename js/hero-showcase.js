@@ -16,13 +16,13 @@
     // Slaydlar tartibi: 1) Fermer (olmali dehqon), 2) Haydovchi (kuryer), 3) Market egasi (planshetli sotuvchi)
     var ROLES = [
         { key: 'farmer', name: 'Fermer', tag: "Dehqon va bog'bonlar uchun", lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting',
-          sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa escrow orqali kafolatlanadi.", cta: 'Mahsulot joylash',
+          sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa kafolatli to'lov bilan himoyalanadi.", cta: 'Mahsulot joylash',
           go: function () { if (typeof onPostAdClick === 'function') onPostAdClick(); } },
         { key: 'driver', name: 'Haydovchi', tag: 'Yuk tashuvchi va logistlar uchun', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring',
           sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: 'Yuk topish',
           go: function () { var u = typeof currentUser === 'function' ? currentUser() : null; if (u && typeof openDashboard === 'function') openDashboard(u.role === 'DRIVER' ? 'loads' : undefined); else if (typeof openAuthModal === 'function') openAuthModal('register', 'DRIVER'); } },
         { key: 'market', name: 'Market egasi', tag: "Bozor, do'kon va ulgurji xaridorlar uchun", lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling',
-          sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha escrow'da xavfsiz.", cta: 'Xarid qilish',
+          sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha kafolat hisobida xavfsiz.", cta: 'Xarid qilish',
           go: function () { if (typeof openCatalog === 'function') openCatalog(); } }
     ];
 

@@ -92,7 +92,7 @@
     } };
 
     // ---------- To'lovlar / Daromad ----------
-    var PAY = { HELD: ["Escrow'da", 'gold'], RELEASED: ["To'langan", 'green'], REFUNDED: ['Qaytarilgan', 'red'], PENDING: ['Kutilmoqda', 'gold'], FAILED: ['Xatolik', 'red'] };
+    var PAY = { HELD: ["Kafolat hisobida", 'gold'], RELEASED: ["To'langan", 'green'], REFUNDED: ['Qaytarilgan', 'red'], PENDING: ['Kutilmoqda', 'gold'], FAILED: ['Xatolik', 'red'] };
     SCREENS.money = { title: "Moliya va To'lovlar", render: function (v) {
         var box = el('div', 'mo-list'); v.appendChild(box);
         load(box, async function () {
@@ -106,7 +106,7 @@
             var p = await A.api('GET', '/payments');
             var amt = function (x) { return Number(role() === 'FARMER' && x.farmerShare !== undefined ? x.farmerShare : x.totalPrice !== undefined ? x.totalPrice : x.amount || 0); };
             var rel = p.filter(function (x) { return x.status === 'RELEASED'; }).reduce(function (a, x) { return a + amt(x); }, 0), held = p.filter(function (x) { return x.status === 'HELD'; }).reduce(function (a, x) { return a + amt(x); }, 0);
-            var t = card('mo-sum'); t.appendChild(el('small', '', role() === 'FARMER' ? T('Hisobga tushgan') : T("To'langan"))); t.appendChild(el('b', '', A.money(rel))); t.appendChild(el('small', '', T("Escrow'da") + ': ' + A.money(held))); 
+            var t = card('mo-sum'); t.appendChild(el('small', '', role() === 'FARMER' ? T('Hisobga tushgan') : T("To'langan"))); t.appendChild(el('b', '', A.money(rel))); t.appendChild(el('small', '', T("Kafolat hisobida") + ': ' + A.money(held))); 
             var rows = p.map(function (x) { var c = card('mo-row'), l = el('div', 'mo-grow'); l.appendChild(el('b', '', (x.productName || (x.booking && x.booking.productName) || T("To'lov")) + '')); l.appendChild(el('small', '', dt(x.createdAt))); c.appendChild(l); var e = el('div', 'mo-end'); e.appendChild(el('b', '', A.money(amt(x)))); var m = PAY[x.status] || [x.status, '']; e.appendChild(A.chip(T(m[0]), m[1])); c.appendChild(e); return c; });
             box.replaceChildren.apply(box, [t].concat(rows.length ? rows : [A.empty(T("Hali to'lovlar yo'q"))]));
         });
@@ -142,7 +142,7 @@
 
     // ---------- Badjlar va reyting ----------
     var BADGE_META = {
-        verified_pro: ['Tasdiqlangan Haydovchi (Verified Pro)', "ID karta, guvohnoma, tex-pasport va Face ID'dan muvaffaqiyatli o'ting."],
+        verified_pro: ['Tasdiqlangan Haydovchi (Tekshirilgan)', "ID karta, guvohnoma, tex-pasport va Face ID'dan muvaffaqiyatli o'ting."],
         speedy: ['Eng Tezkor (Speedy Delivery)', "10 ta yukni o'z vaqtida yoki tezroq yetkazing."],
         safe_hauler: ['Eng Xavfsiz (Safe Hauler)', "25 ta qatnovda yukka biror marta zarar yetkazmang."],
         rookie: ['Boshlovchi Haydovchi (Rookie Driver)', "Birinchi muvaffaqiyatli reysni yakunlang."],
@@ -161,7 +161,7 @@
         big_harvest: ["Katta Hosil do'sti", "Jami 50 000 kg (50 tonna) yukni yetkazing."],
         honest_farmer: ['Halol Fermer', "Tasdiqlangan, 10 ta bitim, bronlarni rad etish ulushi 10% dan kam."],
         fast_loader: ['Tezkor Yuklovchi', "10 ta bronni 2 soat ichida tasdiqlang."],
-        escrow_master: ["Kafolatlangan To'lovchi (Escrow Master)", "10 ta to'lov Escrow'ga o'tgan va birortasi qaytarilmagan."],
+        escrow_master: ["Kafolatlangan To'lovchi (Kafolat ustasi)", "10 ta to'lov Kafolat hisobiga o'tgan va birortasi qaytarilmagan."],
         bulk_buyer: ['Ulgurji Xaridor', "Jami 20 000 kg yukni qabul qiling."],
         reliable_partner: ['Ishonchli Hamkor', "10 ta bitim va 4.5+ reyting (kamida 5 ta baho)."]
     };

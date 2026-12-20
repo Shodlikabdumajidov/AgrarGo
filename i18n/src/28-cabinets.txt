@@ -11,9 +11,8 @@ E'lonlarim ‖ Мои объявления ‖ My listings
 Hub orqali sotish ‖ Продажа через Hub ‖ Sell via Hub
 Bronlar ‖ Брони ‖ Bookings
 Ombor buyurtmalari ‖ Заказы со склада ‖ Warehouse orders
-To'lovlar (Escrow) ‖ Платежи (эскроу) ‖ Payments (escrow)
 Qo'llanma (PDF) ‖ Руководство (PDF) ‖ Guide (PDF)
-Hujjatlar (KYC) ‖ Документы (KYC) ‖ Documents (KYC)
+Hujjatlar tekshiruvi ‖ Документы (KYC) ‖ Documents (KYC)
 Darajalar ‖ Уровни ‖ Levels
 Yuklarim ‖ Мои грузы ‖ My loads
 Balans ‖ Баланс ‖ Balance
@@ -37,9 +36,9 @@ Birinchi e'loningizni joylang: do'konlar uni darhol ko'radi va bron qiladi. ‖ 
 Hosil: {0} ‖ Урожай: {0} ‖ Harvest: {0}
 Narx ‖ Цена ‖ Price
 E'lon o'chirilsinmi? Bronlari bo'lsa o'chirib bo'lmaydi. ‖ Удалить объявление? Если есть брони, удалить нельзя. ‖ Delete the listing? It cannot be deleted if it has bookings.
-Hisobingizga tushgan va escrow'da kutilayotgan yo'l haqi ‖ Поступившая на счёт и ожидающая в эскроу плата за перевозку ‖ Freight fees received and pending in escrow
+Hisobingizga tushgan va kafolat hisobida kutilayotgan yo'l haqi ‖ Поступившая на счёт и ожидающая в эскроу плата за перевозку ‖ Freight fees received and pending in escrow
 Hisobga tushgan ‖ Поступило на счёт ‖ Received
-Escrow'da kutilmoqda ‖ Ожидает в эскроу ‖ Pending in escrow
+Kafolat hisobida kutilmoqda ‖ Ожидает в эскроу ‖ Pending in escrow
 So'nggi tushumlar ‖ Последние поступления ‖ Recent income
 Yetkazilgan va to'lov yopilgan yuklar ‖ Доставленные грузы с закрытой оплатой ‖ Delivered loads with settled payment
 Hali tushum yo'q ‖ Поступлений пока нет ‖ No income yet
@@ -57,6 +56,6 @@ Hududingizdagi to'lovi kafolatlangan yuklar; yo'nalish, yuk turi va tonnaj bo'yi
 2. Mening zakazlarim / Yo'lim ‖ 2. Мои заказы / В пути ‖ 2. My orders / On the road
 Qabul qilgan yuklaringiz, yo'lga chiqish va yetkazish tugmalari, shahar ichi kuryeri shu yerda. ‖ Принятые грузы, кнопки выезда и доставки, городской курьер — здесь. ‖ Your accepted loads, depart and deliver buttons, and the in-city courier are here.
 3. Balans va moliya ‖ 3. Баланс и финансы ‖ 3. Balance and finance
-Hisobingizga tushgan va escrow'da kutilayotgan pul, keshbek. ‖ Деньги, поступившие на счёт и ожидающие в эскроу, кешбэк. ‖ Money received and pending in escrow, cashback.
+Hisobingizga tushgan va kafolat hisobida kutilayotgan pul, keshbek. ‖ Деньги, поступившие на счёт и ожидающие в эскроу, кешбэк. ‖ Money received and pending in escrow, cashback.
 4. Profil ‖ 4. Профиль ‖ 4. Profile
-Mashina ma'lumotlari, hujjatlar (KYC), obuna va Telegram xabarnomalar. ‖ Данные машины, документы (KYC), подписка и уведомления Telegram. ‖ Vehicle details, documents (KYC), subscription and Telegram notifications.
+Mashina ma'lumotlari, hujjatlar tekshiruvi, obuna va Telegram xabarnomalar. ‖ Данные машины, документы (KYC), подписка и уведомления Telegram. ‖ Vehicle details, documents (KYC), subscription and Telegram notifications.

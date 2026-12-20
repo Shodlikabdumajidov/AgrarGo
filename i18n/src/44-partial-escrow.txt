@@ -13,7 +13,7 @@ Masalan: 3 ta yashikdagi pomidorlar ezilgan ‖ Например: помидор
 Foto-dalil (kamida 1 ta, ko'pi bilan {0} ta) ‖ Фото-доказательства (минимум 1, максимум {0}) ‖ Photo evidence (at least 1, at most {0})
 Rasmga olish / tanlash ‖ Сфотографировать / выбрать ‖ Take / choose a photo
 Qisman qabul qilish (PIN bilan) ‖ Принять частично (с PIN-кодом) ‖ Accept partially (with PIN)
-Pul fermer tasdiqlaguncha escrow'da qoladi (24 soat). Fermer rozi bo'lmasa, moderator hal qiladi. ‖ Деньги остаются в эскроу до подтверждения фермера (24 часа). Если фермер не согласен, решает модератор. ‖ The money stays in escrow until the farmer confirms (24 hours). If the farmer disagrees, a moderator decides.
+Pul fermer tasdiqlaguncha kafolat hisobida qoladi (24 soat). Fermer rozi bo'lmasa, moderator hal qiladi. ‖ Деньги остаются в эскроу до подтверждения фермера (24 часа). Если фермер не согласен, решает модератор. ‖ The money stays in escrow until the farmer confirms (24 hours). If the farmer disagrees, a moderator decides.
 Yo'lda buzilgan yuk: haydovchi yo'l haqining {0}% ({1}) moderator ko'rib chiqquncha muzlatiladi. ‖ Груз испорчен в пути: {0}% оплаты водителю ({1}) заморожено до решения модератора. ‖ Load damaged in transit: {0}% of the driver's freight ({1}) is frozen until a moderator reviews it.
 Qabul qilingan miqdor 0 dan jami miqdordan kam bo'lishi kerak ‖ Принятое количество должно быть от 0 и меньше общего ‖ The accepted quantity must be from 0 up to less than the total
 Foto-dalil majburiy: kamida 1 ta rasm yuklang ‖ Фото-доказательство обязательно: загрузите минимум 1 фото ‖ Photo evidence is required: upload at least 1 photo

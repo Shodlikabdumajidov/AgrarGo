@@ -83,7 +83,7 @@
     }
     /** Bron tugmasi matniga NEW nishoni (Oldindan bron qilish) */
     function bookLabel(p) { var s = el('span', 'inline-flex items-center gap-2 flex-wrap justify-center'); s.appendChild(el('span', '', T('Oldindan bron qilish'))); s.appendChild(newPill(false, true)); return s; }
-    function bookNote(p) { return el('div', 'text-xs font-semibold', T("🌱 Bron paytida faqat {0}% avans escrow'ga o'tadi, qolgani hosil mashinaga yuklangach.", p.advancePercent)); }
+    function bookNote(p) { return el('div', 'text-xs font-semibold', T("🌱 Bron paytida faqat {0}% avans kafolat hisobiga o'tadi, qolgani hosil mashinaga yuklangach.", p.advancePercent)); }
 
     /* ---------- Qoldiq to'lov (market) ---------- */
     function balanceControl(bookingId, onChange) {
@@ -92,12 +92,12 @@
             if (!pay || !pay.advancePercent || pay.balancePaidAt || pay.status !== 'HELD') return;
             wrap.style.display = '';
             var head = el('div', 'ph-head'); head.appendChild(el('h3', 'ph-title', '🌱 ' + T("Pre-Harvest: qoldiq to'lov") + ' (' + (100 - pay.advancePercent) + '%)')); head.appendChild(newPill(true, true)); wrap.appendChild(head);
-            wrap.appendChild(el('div', 'ph-hint', T("Hosil mashinaga yuklangach qolgan qismni escrow'ga o'tkazing. Shundan keyin pul fermerga chiqariladi.")));
+            wrap.appendChild(el('div', 'ph-hint', T("Hosil mashinaga yuklangach qolgan qismni kafolat hisobiga o'tkazing. Shundan keyin pul fermerga chiqariladi.")));
             var b = el('button', 'ph-btn main', T("Qoldiqni to'lash")); b.type = 'button';
             var e = el('div', 'ph-err'); e.hidden = true;
             b.addEventListener('click', function () {
                 b.disabled = true; e.hidden = true;
-                api('POST', '/payments/pre-harvest/balance', { bookingId: bookingId }).then(function () { toast(T("Qoldiq escrow'ga o'tkazildi")); if (onChange) onChange(); }).catch(function (x) { e.textContent = errText(x); e.hidden = false; b.disabled = false; });
+                api('POST', '/payments/pre-harvest/balance', { bookingId: bookingId }).then(function () { toast(T("Qoldiq kafolat hisobiga o'tkazildi")); if (onChange) onChange(); }).catch(function (x) { e.textContent = errText(x); e.hidden = false; b.disabled = false; });
             });
             wrap.appendChild(b); wrap.appendChild(e);
         }).catch(function () { });
@@ -156,7 +156,7 @@
             var go = el('button', 'tr-btn main', T("Ijara so'rovini yuborish")); go.type = 'button';
             go.addEventListener('click', function () {
                 go.disabled = true;
-                send().then(function () { toast(T("Ijara so'rovi yuborildi. Tasdiqlangach depozit escrow'da muzlatiladi.")); if (onDone) onDone(); }).catch(function (x) { err.textContent = errText(x); err.hidden = false; }).then(function () { go.disabled = false; });
+                send().then(function () { toast(T("Ijara so'rovi yuborildi. Tasdiqlangach depozit kafolat hisobida muzlatiladi.")); if (onDone) onDone(); }).catch(function (x) { err.textContent = errText(x); err.hidden = false; }).then(function () { go.disabled = false; });
             });
             box.appendChild(go);
         }
@@ -218,7 +218,7 @@
 
     try {
         if (typeof LOCAL_TABS !== 'undefined' && typeof dashContent !== 'undefined' && typeof sectionTitle === 'function') {
-            Object.assign(LOCAL_TABS, { tare: function (user) { dashRenderId++; dashContent.replaceChildren(sectionTitle(T('Tara Ijarasi'), T('Qaytariladigan yashik va poddonlar: depozit escrow\'da kafolatlanadi')), panel(user)); } });
+            Object.assign(LOCAL_TABS, { tare: function (user) { dashRenderId++; dashContent.replaceChildren(sectionTitle(T('Tara Ijarasi'), T('Qaytariladigan yashik va poddonlar: depozit kafolat hisobida kafolatlanadi')), panel(user)); } });
         }
     } catch (e) { /* tg-app */ }
 

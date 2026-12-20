@@ -311,11 +311,11 @@
 
     // ---------- Bosh blok: personajlar karuseli ("Rolni tanlang") ----------
     var HERO = [
-        { key: 'farmer', name: 'Fermer', img: 'images/showcase/farmer.webp', lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting', sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa escrow orqali kafolatlanadi.", cta: 'Mahsulot joylash',
+        { key: 'farmer', name: 'Fermer', img: 'images/showcase/farmer.webp', lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting', sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa kafolatli to'lov bilan himoyalanadi.", cta: 'Mahsulot joylash',
           go: function () { if (S.user.role === 'FARMER') openPostSheet(); else go('market'); } },
         { key: 'driver', name: 'Haydovchi', img: 'images/showcase/driver.webp', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring', sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: 'Yuk topish',
           go: function () { go('logistics'); } },
-        { key: 'market', name: 'Market egasi', img: 'images/showcase/market.webp', lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling', sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha escrow'da xavfsiz.", cta: 'Xarid qilish',
+        { key: 'market', name: 'Market egasi', img: 'images/showcase/market.webp', lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling', sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha kafolat hisobida xavfsiz.", cta: 'Xarid qilish',
           go: function () { var q = $('tg-q'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } } }
     ];
     var heroIdx = { v: -1 };
@@ -332,8 +332,11 @@
         var title = el('h2', 'tg-rh-title'); title.id = 'tg-hero-title'; var sub = el('p', 'tg-rh-sub'); sub.id = 'tg-hero-sub';
         var act = el('div', 'tg-rh-actions'); var cta = el('button', 'tg-btn tg-btn-primary tg-btn-block'); cta.type = 'button'; cta.id = 'tg-hero-cta'; cta.appendChild(el('span')); cta.onclick = function () { HERO[heroIdx.v].go(); };
         var how = el('button', 'tg-btn tg-btn-ghost tg-btn-block', T('Tizim qanday ishlaydi?')); how.type = 'button'; how.id = 'tg-hero-how';
-        how.onclick = function () { openSheet(function (card, close) { card.appendChild(el('h3', '', T('Tizim qanday ishlaydi?'))); card.appendChild(el('p', 'tg-muted', T("Pul Escrow'da ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi."))); var ok = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Yopish')); ok.type = 'button'; ok.onclick = close; ok.style.marginTop = '.8rem'; card.appendChild(ok); }); };
-        act.appendChild(cta); act.appendChild(how); sec.appendChild(title); sec.appendChild(sub); sec.appendChild(act);
+        how.onclick = function () { openSheet(function (card, close) { card.appendChild(el('h3', '', T('Tizim qanday ishlaydi?'))); card.appendChild(el('p', 'tg-muted', T("Pul Kafolat hisobida ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi."))); var ok = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Yopish')); ok.type = 'button'; ok.onclick = close; ok.style.marginTop = '.8rem'; card.appendChild(ok); }); };
+        var pr = el('button', 'tg-btn tg-btn-ghost tg-btn-block', '📈 ' + T('Bugungi bozor narxlari')); pr.type = 'button'; pr.id = 'tg-hero-prices'; pr.onclick = function () { if (window.TGMore) window.TGMore.show('prices'); };
+        var hp = el('button', 'tg-btn tg-btn-ghost tg-btn-block', '📞 ' + T("Yordam / Qo'ng'iroq qilish")); hp.type = 'button'; hp.id = 'tg-hero-help'; hp.onclick = function () { try { window.open('tel:+998781400909', '_self'); } catch (e) { location.href = 'tel:+998781400909'; } };
+        var trust = el('p', 'tg-hero-trust'); trust.textContent = '🛡 ' + T('Pul yuk yetkazilgach sizning kartangizga yoki naqd holda omborda beriladi.'); var free = el('p', 'tg-hero-trust tg-hero-free'); free.textContent = "✅ " + T("E'lon joylash — bepul");
+        act.appendChild(cta); act.appendChild(pr); act.appendChild(how); act.appendChild(hp); act.appendChild(trust); act.appendChild(free); sec.appendChild(title); sec.appendChild(sub); sec.appendChild(act);
         function fit() { // sarlavha 24px va 2 qatordan oshmasin (uzun matnda 18px gacha kichrayadi)
             var fs = 24; title.style.fontSize = fs + 'px';
             while (fs > 18 && Math.round(title.scrollHeight / (fs * 1.25)) > 2) { fs -= 1; title.style.fontSize = fs + 'px'; }
@@ -400,11 +403,11 @@
             card.appendChild(el('div', 'tg-title', p.name)); card.appendChild(el('p', 'tg-muted', money(p.pricePerKg) + '/kg · ' + T('Mavjud') + ': ' + kg(p.quantityKg)));
             var qty = input('number', '0', { id: 'tg-qty', inputMode: 'decimal', min: 1, max: Number(p.quantityKg), step: 'any' }); card.appendChild(fieldLabel(T('Miqdor (kg)'), qty));
             var sum = el('div', 'tg-card'); sum.style.marginTop = '.8rem'; var total = el('div', 'tg-price', '—'); sum.appendChild(el('div', 'tg-muted', T("Mahsulot summasi (yetkazish va xizmat haqi alohida hisoblanadi)"))); sum.appendChild(total); card.appendChild(sum);
-            var info = el('p', 'tg-muted', T("Pul Escrow'da ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi.")); card.appendChild(info);
+            var info = el('p', 'tg-muted', T("Pul Kafolat hisobida ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi.")); card.appendChild(info);
             var fn = async function () {
                 var n = Number(qty.value); if (!(n > 0) || n > Number(p.quantityKg)) { toast(T("Miqdorni to'g'ri kiriting")); return; }
                 Main.progress(true);
-                try { await api('POST', '/bookings', { productId: p.id, quantityKg: n }); haptic('success'); flashStamp(T('Tasdiqlandi')); toast(T("Buyurtma yuborildi. Fermer tasdiqlagach Bitimlar bo'limida Escrow'ga to'laysiz.")); close(); }
+                try { await api('POST', '/bookings', { productId: p.id, quantityKg: n }); haptic('success'); flashStamp(T('Tasdiqlandi')); toast(T("Buyurtma yuborildi. Fermer tasdiqlagach Bitimlar bo'limida Kafolat hisobiga to'laysiz.")); close(); }
                 catch (e) { toast(errMsg(e)); haptic('error'); }
                 Main.progress(false);
             };
@@ -517,7 +520,7 @@
             var price = input('number', '0', { id: 'tg-bid', inputMode: 'numeric', min: 1000, step: 1000, value: rec || '' });
             var note = input('text', T('Izoh (ixtiyoriy)'), { id: 'tg-bid-note', maxLength: 300 });
             card.appendChild(fieldLabel(T("Sizning narxingiz (so'm)"), price)); var nb = fieldLabel(T('Izoh'), note); nb.style.marginTop = '.6rem'; card.appendChild(nb);
-            // Haydovchi taklifi escrow'dagi yo'l haqining 70%–100% oralig'ida bo'ladi (server ham shuni tekshiradi)
+            // Haydovchi taklifi kafolat hisobidagi yo'l haqining 70%–100% oralig'ida bo'ladi (server ham shuni tekshiradi)
             var maxP = rec, minP = Math.ceil(rec * 0.7 / 1000) * 1000;
             range.textContent = rec ? T("Tavsiya oralig'i: {0} – {1}", money(minP), money(maxP)) : T("Xaridor to'lovi hali kafolatlanmagan");
             var fn = async function () {
@@ -664,11 +667,11 @@
     window.addEventListener('hashchange', function () { if (!S.user) return; var t = tabFromHash(); if (t && t !== S.tab) go(t); else openPassportFromHash(); });
     function payCard(b) {
         var c = el('article', 'tg-card'); c.dataset.booking = b.id;
-        var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', b.product.name)); r.appendChild(chip(T("Escrow'ga to'lash kerak"), 'gold')); c.appendChild(r);
+        var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', b.product.name)); r.appendChild(chip(T("Kafolat hisobiga to'lash kerak"), 'gold')); c.appendChild(r);
         var total = b.breakdown && b.breakdown.totalPrice ? b.breakdown.totalPrice : b.totalPrice;
         c.appendChild(el('div', 'tg-muted', kg(b.quantityKg) + ' · ' + b.farmer.farmName)); var k = el('div', 'tg-row'); k.style.margin = '.5rem 0'; k.appendChild(el('span', 'tg-muted', T("To'lov summasi"))); k.appendChild(el('span', 'tg-price', money(total))); c.appendChild(k);
-        var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); btn.type = 'button'; btn.dataset.pay = b.id; btn.appendChild(svg(ICON.shield)); btn.appendChild(el('span', '', T("Escrow'ga to'lash")));
-        btn.onclick = async function () { btn.disabled = true; try { await api('POST', '/payments/init', { bookingId: b.id }); haptic('success'); markStamp(b.id); flashStamp(T('Tasdiqlandi')); toast(T("Pul Escrow'da ushlab turiladi")); go('orders'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } };
+        var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); btn.type = 'button'; btn.dataset.pay = b.id; btn.appendChild(svg(ICON.shield)); btn.appendChild(el('span', '', T("Kafolat hisobiga to'lash")));
+        btn.onclick = async function () { btn.disabled = true; try { await api('POST', '/payments/init', { bookingId: b.id }); haptic('success'); markStamp(b.id); flashStamp(T('Tasdiqlandi')); toast(T("Pul Kafolat hisobida ushlab turiladi")); go('orders'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } };
         c.appendChild(btn); return c;
     }
     /** Xaridor: «Qisman qabul qilish / Muammo bor» — pastki oyna; Telegram MainButton shaklni yuboradi */
@@ -730,10 +733,10 @@
         if (S.user.role === 'MARKET' && a.deliveryPin) { var box = el('div', 'tg-card'); box.style.margin = '.8rem 0 0'; box.appendChild(el('div', 'tg-muted', T('Qabul PIN-kodingiz (yuk yetib kelganda haydovchiga ayting)'))); box.appendChild(el('div', 'tg-pin', a.deliveryPin)); box.appendChild(tgPinNote()); c.appendChild(box); }
         if (S.user.role === 'DRIVER') {
             var hint = el('div', 'tg-muted', T("Yuk yetib kelganda marketdan 4 xonali qabul PIN-kodini oling")); hint.style.marginTop = '.8rem'; c.appendChild(hint);
-            var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); btn.type = 'button'; btn.disabled = true; btn.dataset.deliver = a.id; btn.appendChild(svg(ICON.shield)); btn.appendChild(el('span', '', T("Yetkazdim — Escrow'ni yechish")));
+            var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); btn.type = 'button'; btn.disabled = true; btn.dataset.deliver = a.id; btn.appendChild(svg(ICON.shield)); btn.appendChild(el('span', '', T("Yetkazdim — kafolatli to'lovni yechish")));
             var cur = null; var go2 = async function (pin) {
                 btn.disabled = true; Main.progress(true);
-                try { await api('POST', '/shipments/' + a.id + '/deliver', { pin: pin }); haptic('success'); markStamp(a.id); flashStamp(T('Yetkazildi')); toast(T("Yuk topshirildi. Escrow puli chiqarildi.")); Main.clear(); go('orders'); }
+                try { await api('POST', '/shipments/' + a.id + '/deliver', { pin: pin }); haptic('success'); markStamp(a.id); flashStamp(T('Yetkazildi')); toast(T("Yuk topshirildi. Kafolatli to'lov puli chiqarildi.")); Main.clear(); go('orders'); }
                 catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; }
                 Main.progress(false);
             };
@@ -788,10 +791,10 @@
         api('GET', '/profile/telegram').then(paintTg).catch(function () { nst.textContent = '—'; });
 
         if (window.Legal) {
-            var lc = el('div', 'tg-card tg-col'); lc.appendChild(el('h3', '', T('Ommaviy offerta')));
+            var lc = el('div', 'tg-card tg-col'); lc.appendChild(el('h3', '', T('Foydalanish shartlari')));
             var ost = el('p', 'tg-muted', '…'); lc.appendChild(ost);
             api('GET', '/offer/status').then(function (o) { ost.textContent = o && !o.required ? '✅ ' + T('Offerta qabul qilingan') + ' · ' + (o.acceptedVersion || '') : '⚠️ ' + T('Offerta qabul qilinmagan'); if (o && o.required) { var ab = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Offertani qabul qilish')); ab.type = 'button'; ab.onclick = function () { window.Legal.ensureAccepted(Object.assign({}, S.user, { offerRequired: true }), 'ACTION'); }; lc.appendChild(ab); } }).catch(function () { ost.textContent = ''; });
-            [['Ommaviy offerta', function () { window.Legal.openOffer(); }], ['Maxfiylik siyosati', function () { window.Legal.openOffer('privacy'); }], ['Cookie sozlamalari', function () { window.Legal.openCookieSettings(); }]].forEach(function (x) { var b = el('button', 'tg-btn tg-btn-block', T(x[0])); b.type = 'button'; b.onclick = x[1]; lc.appendChild(b); });
+            [['Foydalanish shartlari', function () { window.Legal.openOffer(); }], ['Maxfiylik siyosati', function () { window.Legal.openOffer('privacy'); }], ['Cookie sozlamalari', function () { window.Legal.openCookieSettings(); }]].forEach(function (x) { var b = el('button', 'tg-btn tg-btn-block', T(x[0])); b.type = 'button'; b.onclick = x[1]; lc.appendChild(b); });
             v.appendChild(lc);
         }
         var tc = el('div', 'tg-card'); tc.appendChild(el('h3', '', T('Mavzu'))); var tg2 = el('div', 'tg-lang'); tg2.style.marginTop = '.6rem'; tg2.id = 'tg-theme';
@@ -803,7 +806,7 @@
         lc.appendChild(lg); v.appendChild(lc);
         if (!(tg && tg.initData)) { var out = el('button', 'tg-btn tg-btn-block', T('Chiqish')); out.type = 'button'; out.onclick = function () { sessionStorage.removeItem('tg_token'); S.token = null; showLogin(); }; v.appendChild(out); }
     }
-    function balanceLabel(role) { return role === 'DRIVER' ? T('Ishlab topilgan') : role === 'FARMER' ? T("Hisobga tushgan") : T("Escrow'da"); }
+    function balanceLabel(role) { return role === 'DRIVER' ? T('Ishlab topilgan') : role === 'FARMER' ? T("Hisobga tushgan") : T("Kafolat hisobida"); }
     async function balance(u) {
         if (u.role === 'DRIVER') { var s = await api('GET', '/shipments/mine'); return money(s.filter(function (x) { return x.status === 'DELIVERED'; }).reduce(function (a, x) { return a + (x.agreedDeliveryFee || (x.price && x.price.deliveryFee) || 0); }, 0)); }
         var p = await api('GET', '/payments');

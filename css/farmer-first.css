@@ -1,0 +1,40 @@
+/* Dehqon uchun birinchi ekran: 3 ta katta tugma + ishonch matni; ochiq narxlar oynasi (Soft Claymorphism) */
+.ff-strip { margin-top: .9rem; display: flex; flex-direction: column; gap: .6rem; align-items: stretch; }
+.ff-acts { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+.ff-btn { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3.25rem; padding: .7rem 1.2rem; border-radius: 1.1rem; border: 1px solid rgba(22,221,17,.35); background: #F7F5EE; color: #0B5F0A; font-weight: 800; font-size: 1.05rem; line-height: 1.2; cursor: pointer; box-shadow: 6px 6px 14px rgba(16,42,67,.14), -4px -4px 10px rgba(255,255,255,.7); -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+.ff-btn:active { transform: scale(.97); }
+.ff-btn-main { background: #16DD11; border-color: #16DD11; color: #06330A; }
+.ff-note { margin: 0; display: flex; gap: .55rem; align-items: flex-start; justify-content: center; text-align: left; font-size: 1.02rem; line-height: 1.4; font-weight: 700; color: #1f3a2c; }
+.ff-note i { margin-top: .2rem; color: #16DD11; }
+.ff-free { font-weight: 800; color: #0B7A0A; }
+html[data-theme="dark"] .ff-note { color: #cbd5e1; }
+html[data-theme="dark"] .ff-free { color: #86efac; }
+@media (max-width: 1023.98px) { .ff-btn { flex: 1 1 100%; } .ff-note { justify-content: flex-start; } }
+@media (min-width: 1024px) { .ff-acts { justify-content: flex-start; } .ff-note { justify-content: flex-start; } }
+
+.ff-ov { position: fixed; inset: 0; z-index: 130; display: flex; align-items: flex-end; justify-content: center; background: rgba(10,15,13,.6); }
+.ff-box { width: min(34rem, 100%); max-height: 88vh; display: flex; flex-direction: column; gap: .7rem; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); background: #F7F5EE; color: #102A43; border-radius: 1.5rem 1.5rem 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.3); font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; }
+@media (min-width: 640px) { .ff-ov { align-items: center; } .ff-box { border-radius: 1.5rem; } }
+.ff-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.ff-head h3 { margin: 0; font-size: 1.3rem; font-weight: 900; }
+.ff-x { width: 2.75rem; height: 2.75rem; border-radius: 9999px; border: 0; background: rgba(16,42,67,.08); color: #102A43; font-size: 1.1rem; cursor: pointer; }
+.ff-q { width: 100%; padding: .8rem 1rem; font-size: 1.05rem; border-radius: 1rem; border: 1px solid rgba(16,42,67,.2); background: #fff; color: #102A43; }
+.ff-list { overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; min-height: 8rem; }
+.ff-row { display: flex; justify-content: space-between; gap: .75rem; padding: .8rem .9rem; border-radius: 1rem; background: #fff; border: 1px solid rgba(16,42,67,.08); }
+.ff-row b { display: block; font-size: 1.08rem; } .ff-row small { display: block; font-size: .9rem; color: #52606d; }
+.ff-row-r { text-align: right; white-space: nowrap; }
+.ff-up { color: #0B7A0A !important; font-weight: 800; } .ff-down { color: #c2410c !important; font-weight: 800; }
+.ff-empty { text-align: center; padding: 1.5rem .5rem; color: #52606d; margin: 0; }
+.ff-foot { margin: 0; font-size: .95rem; color: #52606d; text-align: center; }
+.ff-cta { width: 100%; }
+
+/* Mobil (<1024px): "Batafsil ko'rish uchun bosing" ishorasi; desktopda ko'rinmaydi */
+.ff-hint { display: none; }
+@media (max-width: 1023.98px) {
+  .ff-hint { display: block; margin: 0 0 .5rem; text-align: center; font-size: .95rem; font-weight: 800; color: #0B7A0A; }
+  html[data-theme="dark"] .ff-hint { color: #86efac; }
+  /* Pastki dock yozuvlari: katta va o'qiladigan */
+  #bottom-nav .bn-item { font-size: .8rem; font-weight: 800; }
+  #bottom-nav .bn-item span { font-size: .8rem; }
+  #bottom-nav .bn-item svg { width: 1.55rem; height: 1.55rem; }
+}

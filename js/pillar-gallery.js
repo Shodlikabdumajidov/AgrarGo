@@ -1,7 +1,7 @@
 /* ===== "Daladan peshtaxtagacha": Interaktiv Kengayuvchi Vertikal Pill-Galereya (Accordion Image Pillars) =====
  * 6 ta vertikal oval-kapsula (border-radius: 9999px, balandligi 420px): bittasi kengaygan (flex 3.5), qolganlari ingichka (flex 0.7).
  * Sichqoncha olib borilganda / bosilganda / fokusda / strelkalar bilan kengayadi (transition: flex .5s cubic-bezier(.25,1,.5,1)).
- * Rasmlar: images/journey/*.webp (lazy). Rasm yuklanmasa (sekin internet) — gradient + piktogramma fallback ko'rinib turadi; Escrow uchun SVG illyustratsiya.
+ * Rasmlar: images/journey/*.webp (lazy). Rasm yuklanmasa (sekin internet) — gradient + piktogramma fallback ko'rinib turadi; Kafolatli to'lov uchun SVG illyustratsiya.
  * Mobil (< 768px): 2 ustunli ixcham pill-kartochkalar; tanlangani ostidagi ma'lumot panelida to'liq ko'rinadi. Matnlar T() orqali (uz/ru/en).
  */
 (function () {
@@ -22,7 +22,7 @@
     };
     function icon(k, cls) { return '<svg class="' + (cls || 'pg-ico') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + ICON[k] + '</svg>'; }
 
-    /** Xavfsiz to'lov (Escrow) uchun SVG illyustratsiya: oltin qalqon, tangalar va yashil tasdiq belgisi */
+    /** Xavfsiz to'lov uchun SVG illyustratsiya: oltin qalqon, tangalar va yashil tasdiq belgisi */
     function escrowArt() {
         return '<svg class="pg-art" viewBox="0 0 260 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
             + '<defs><linearGradient id="pg-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F2937"/><stop offset="1" stop-color="#111827"/></linearGradient></defs>'
@@ -42,7 +42,7 @@
         { key: 'cold', img: 'images/journey/cold.webp', ico: 'snow', title: 'Sovutkichli Omborlar', info: 'Zamonaviy saqlash tizimi', g: ['#1F2937', '#16DD11'] },
         { key: 'logistics', img: 'images/journey/logistics.webp', ico: 'truck', title: 'Ishonchli Logistika', info: 'GPS kuzatuvdagi yuk mashinalari', g: ['#111827', '#FACC15'] },
         { key: 'market', img: 'images/journey/market.webp', ico: 'store', title: "Market va Do'konlar", info: 'Shahardagi peshtaxtalar', g: ['#0B8A09', '#FACC15'] },
-        { key: 'escrow', art: true, ico: 'shield', title: "Xavfsiz To'lov (Escrow)", info: 'Kafolatlangan hisob-kitob', g: ['#111827', '#16DD11'] }
+        { key: 'escrow', art: true, ico: 'shield', title: "Xavfsiz To'lov", info: 'Kafolatlangan hisob-kitob', g: ['#111827', '#16DD11'] }
     ];
     var state = { i: 0 }, els = {};
     var narrow = function () { return window.innerWidth < 768; };

@@ -31,7 +31,7 @@ html[data-theme="dark"] .tg-who { color: var(--green); border-color: var(--line)
 .tg-tabs::before { content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5); border-radius: 18px; background: rgba(22,221,17,.17); box-shadow: inset 0 0 0 1px rgba(11,122,10,.2); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .32s cubic-bezier(.34,1.3,.5,1); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .tg-tabs::before { transition: none; } }
 .tg-tabs[hidden] { display: none; }
-.tg-tab { position: relative; z-index: 1; min-height: 52px; border: 0; border-radius: 18px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .64rem; font-weight: 700; color: var(--muted); padding: .2rem 0; min-width: 0; }
+.tg-tab { position: relative; z-index: 1; min-height: 52px; border: 0; border-radius: 18px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .76rem; font-weight: 700; color: var(--muted); padding: .2rem 0; min-width: 0; }
 .tg-tab svg { width: 22px; height: 22px; }
 .tg-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 .1rem; }
 .tg-tab[aria-selected="true"] { color: var(--green); background: transparent; box-shadow: none; }
@@ -183,3 +183,7 @@ html[data-theme="dark"] .tg-otp .tg-otp-msg:not(:empty) { color: #fda4af; }
 .tg-stamp-flash svg { width: 18px; height: 18px; }
 @keyframes tgFlash { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-5deg) scale(1.2); } 17% { opacity: 1; transform: translate(-50%, -50%) rotate(-5deg) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tg-chip-stamp, .tg-stamp-flash { animation: none; } .tg-chip { transition: none; } }
+
+.tg-hero-trust { margin: .35rem 0 0; font-size: .98rem; line-height: 1.4; font-weight: 700; color: var(--ink, #1f3a2c); } .tg-hero-free { color: #0B7A0A; font-weight: 800; }
+html[data-theme="dark"] .tg-hero-trust { color: #cbd5e1; } html[data-theme="dark"] .tg-hero-free { color: #86efac; }
+.tg-tab { font-weight: 800; }

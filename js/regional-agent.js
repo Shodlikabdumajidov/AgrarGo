@@ -119,7 +119,7 @@
             var cNet = kv(T('Dehqon oladigan sof summa'), 'ra-net', 'pe-kv-green');
             var cAgent = kv(T('Sizning agentlik ulushingiz ({0}%)', pctText(ratePct)), 'ra-agent', 'pe-kv-gold');
             body.appendChild(calc);
-            body.appendChild(el('p', 'pe-muted', T("Komissiya mahsulot summasidan yetkazilgach Escrow'dan avtomatik ajratiladi. Dehqonga SMS-chek yuboriladi.")));
+            body.appendChild(el('p', 'pe-muted', T("Komissiya mahsulot summasidan yetkazilgach Kafolat hisobidan avtomatik ajratiladi. Dehqonga SMS-chek yuboriladi.")));
 
             function paintCalc() {
                 var a = opts.getAmount ? opts.getAmount() : null; var g = a ? grossOf(a.qty, a.price) : null;

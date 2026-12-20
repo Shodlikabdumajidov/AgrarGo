@@ -22,7 +22,7 @@ Siz eng yuqori ishonch darajasidasiz. ‖ Вы на высшем уровне д
 Hujjatlarni tasdiqlang: «Tasdiqlangan Haydovchi» badji va ishonch ortadi. ‖ Подтвердите документы: получите бейдж «Проверенный водитель» и больше доверия. ‖ Verify your documents: earn the "Verified Pro" badge and more trust.
 Shaxsni tasdiqlash ‖ Подтверждение личности ‖ Identity verification
 Yangi badj ochildi: {0} ‖ Новый бейдж: {0} ‖ New badge unlocked: {0}
-Tasdiqlangan Haydovchi (Verified Pro) ‖ Проверенный водитель (Verified Pro) ‖ Verified Driver (Verified Pro)
+Tasdiqlangan Haydovchi (Tekshirilgan) ‖ Проверенный водитель (Verified Pro) ‖ Verified Driver (Verified Pro)
 ID karta, guvohnoma, tex-pasport va Face ID'dan muvaffaqiyatli o'ting. ‖ Успешно пройдите проверку ID-карты, прав, техпаспорта и Face ID. ‖ Successfully pass ID card, license, vehicle registration and Face ID checks.
 Eng Tezkor (Speedy Delivery) ‖ Самый быстрый (Speedy Delivery) ‖ Fastest (Speedy Delivery)
 10 ta yukni o'z vaqtida yoki tezroq yetkazing. ‖ Доставьте 10 грузов вовремя или быстрее. ‖ Deliver 10 loads on time or faster.
@@ -60,8 +60,8 @@ Halol Fermer ‖ Честный фермер ‖ Honest Farmer
 Tasdiqlangan, 10 ta bitim, bronlarni rad etish ulushi 10% dan kam. ‖ Подтверждён, 10 сделок, доля отклонённых броней менее 10%. ‖ Verified, 10 deals, under 10% of bookings rejected.
 Tezkor Yuklovchi ‖ Быстрый погрузчик ‖ Fast Loader
 10 ta bronni 2 soat ichida tasdiqlang. ‖ Подтвердите 10 броней в течение 2 часов. ‖ Approve 10 bookings within 2 hours.
-Kafolatlangan To'lovchi (Escrow Master) ‖ Гарантированный плательщик (Escrow Master) ‖ Guaranteed Payer (Escrow Master)
-10 ta to'lov Escrow'ga o'tgan va birortasi qaytarilmagan. ‖ 10 платежей прошли через Escrow, ни один не возвращён. ‖ 10 payments went through Escrow with none refunded.
+Kafolatlangan To'lovchi (Kafolat ustasi) ‖ Гарантированный плательщик (Escrow Master) ‖ Guaranteed Payer (Escrow Master)
+10 ta to'lov Kafolat hisobiga o'tgan va birortasi qaytarilmagan. ‖ 10 платежей прошли через Escrow, ни один не возвращён. ‖ 10 payments went through Escrow with none refunded.
 Ulgurji Xaridor ‖ Оптовый покупатель ‖ Wholesale Buyer
 Jami 20 000 kg yukni qabul qiling. ‖ Примите в сумме 20 000 кг груза. ‖ Receive 20,000 kg of cargo in total.
 Ishonchli Hamkor ‖ Надёжный партнёр ‖ Reliable Partner

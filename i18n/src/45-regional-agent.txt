@@ -11,7 +11,7 @@ Karta yoki telefon raqamini kiriting ‖ Введите номер карты и
 Dehqonni tanlang ‖ Выберите фермера ‖ Select a farmer
 Yangi dehqon qo'shish ‖ Добавить нового фермера ‖ Add a new farmer
 Dehqon oladigan sof summa ‖ Чистая сумма, которую получит фермер ‖ Net amount the farmer receives
-Komissiya mahsulot summasidan yetkazilgach Escrow'dan avtomatik ajratiladi. Dehqonga SMS-chek yuboriladi. ‖ Комиссия автоматически удерживается из Escrow после доставки. Фермеру отправляется SMS-чек. ‖ The commission is deducted from Escrow automatically after delivery. The farmer receives an SMS receipt.
+Komissiya mahsulot summasidan yetkazilgach Kafolat hisobidan avtomatik ajratiladi. Dehqonga SMS-chek yuboriladi. ‖ Комиссия автоматически удерживается из Escrow после доставки. Фермеру отправляется SMS-чек. ‖ The commission is deducted from Escrow automatically after delivery. The farmer receives an SMS receipt.
 Dehqon topilmadi ‖ Фермер не найден ‖ Farmer not found
 Hali dehqon qo'shilmagan. Pastdagi tugma bilan qo'shing. ‖ Фермеров пока нет. Добавьте кнопкой ниже. ‖ No farmers yet. Add one with the button below.
 Dehqonni tanlang yoki yangisini qo'shing ‖ Выберите фермера или добавьте нового ‖ Select a farmer or add a new one

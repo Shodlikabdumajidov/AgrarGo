@@ -800,7 +800,7 @@ function buildShipmentCard(s, viewer) {
         if (s.paymentStatus !== 'HELD') {
             const unpaid = el('p', 'text-xs font-semibold text-amber-300 flex items-center gap-2');
             unpaid.appendChild(el('i', 'fa-solid fa-hourglass-half'));
-            unpaid.appendChild(document.createTextNode("Xaridor to'lovi kutilmoqda. To'lov escrow'ga o'tgach yukni olish mumkin."));
+            unpaid.appendChild(document.createTextNode("Xaridor to'lovi kutilmoqda. To'lov kafolat hisobiga o'tgach yukni olish mumkin."));
             people.appendChild(unpaid);
         } else {
             const safe = el('p', 'text-xs font-semibold text-blue-300 flex items-center gap-2');
@@ -896,7 +896,7 @@ function buildShipmentCard(s, viewer) {
     if (viewer === 'market' && s.status === 'DELIVERED' && s.paymentStatus === 'HELD' && s.bookingId) {
         const note = el('p', 'w-full rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-200 flex items-start gap-2');
         note.appendChild(el('i', 'fa-solid fa-box-open mt-0.5'));
-        note.appendChild(document.createTextNode("Yuk yetib keldi. Qabul qilganingizdan so'ng escrow'dagi pul avtomatik bo'linadi: haydovchiga yetkazish haqi, fermerga mahsulot puli."));
+        note.appendChild(document.createTextNode("Yuk yetib keldi. Qabul qilganingizdan so'ng kafolat hisobidagi pul avtomatik bo'linadi: haydovchiga yetkazish haqi, fermerga mahsulot puli."));
         actions.appendChild(note);
         actions.appendChild(btn('fa-box-open', 'Yukni qabul qildim', 'bg-emerald-500 border-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-lg shadow-emerald-500/25', 'receive'));
     }
@@ -1103,7 +1103,7 @@ async function renderDriverFinance(user) {
     const rid = ++dashRenderId;
     const again = function () { renderDriverFinance(user); };
     const head = el('div', 'flex flex-wrap items-center justify-between gap-3');
-    head.appendChild(sectionTitle('Balans va moliya', T("Hisobingizga tushgan va escrow'da kutilayotgan yo'l haqi")));
+    head.appendChild(sectionTitle('Balans va moliya', T("Hisobingizga tushgan va kafolat hisobida kutilayotgan yo'l haqi")));
     head.appendChild(refreshButton(again));
     dashContent.replaceChildren(head, skeleton('list'));
     let ships, local, cb;
@@ -1121,7 +1121,7 @@ async function renderDriverFinance(user) {
     const pending = sum(held, fee) + sum(lWay, function (o) { return o.courierFee || 0; });
     const stats = el('div', 'grid grid-cols-1 sm:grid-cols-3 gap-4');
     stats.appendChild(statCard('fa-circle-check', "Hisobga tushgan", bdMoney(earned), 'text-emerald-400'));
-    stats.appendChild(statCard('fa-shield-halved', "Escrow'da kutilmoqda", bdMoney(pending), 'text-blue-400'));
+    stats.appendChild(statCard('fa-shield-halved', "Kafolat hisobida kutilmoqda", bdMoney(pending), 'text-blue-400'));
     stats.appendChild(statCard('fa-coins', 'Keshbek balansi', bdMoney(cb ? cb.balance : 0), 'text-amber-300'));
     const rows = paid.map(function (s) { return { at: s.deliveredAt, title: s.cargoName + ' · ' + s.origin.region + ' → ' + s.destination.region, amount: fee(s), kind: T('Yuk tashish') }; })
         .concat(lDone.map(function (o) { return { at: o.deliveredAt, title: o.productName, amount: o.courierFee || 0, kind: T('Shahar ichi') }; }))
@@ -1146,13 +1146,13 @@ const PAYMENT_STATUS = {
     CANCELLED: { label: 'Bekor qilingan',                       short: 'Bekor',      icon: 'fa-ban',            cls: 'bg-slate-500/20 text-slate-300 border-slate-500/30' }
 };
 const PAYMENT_EVENT_LABEL = {
-    PENDING: "To'lov kutilmoqda", HELD: "Mablag' escrow'ga o'tkazildi", RELEASED: "Mablag' fermerga o'tkazildi",
+    PENDING: "To'lov kutilmoqda", HELD: "Mablag' kafolat hisobiga o'tkazildi", RELEASED: "Mablag' fermerga o'tkazildi",
     REFUNDED: "Mablag' xaridorga qaytarildi", CANCELLED: "To'lanmagan buyurtma bekor qilindi"
 };
 const PAYMENT_ACTOR = { MARKET: 'Xaridor', FARMER: 'Fermer', ADMIN: 'Administrator', SYSTEM: 'Tizim' };
 const PAYMENT_STEPS = [
     { key: 'PENDING',  label: "To'lov kutilmoqda",    icon: 'fa-hourglass-half' },
-    { key: 'HELD',     label: "Escrow'da saqlanmoqda", icon: 'fa-shield-halved' },
+    { key: 'HELD',     label: "Kafolat hisobida saqlanmoqda", icon: 'fa-shield-halved' },
     { key: 'RELEASED', label: "To'landi",              icon: 'fa-circle-check' }
 ];
 let dashPayFilter = 'ALL';
@@ -1201,7 +1201,7 @@ function paymentStrip(b, side) {
     left.appendChild(paymentPill(pay.status, false));
     if (pay.status === 'PENDING') {
         left.appendChild(el('p', 'text-[11px] text-slate-400', side === 'market'
-            ? "Yuk faqat to'lov escrow'ga o'tgandan keyin yo'lga chiqadi."
+            ? "Yuk faqat to'lov kafolat hisobiga o'tgandan keyin yo'lga chiqadi."
             : "Xaridor to'lovini kutmoqda. To'lov kafolatlangach yuk haydovchiga ochiladi."));
     } else if (pay.status === 'HELD') {
         left.appendChild(el('p', 'text-[11px] text-slate-400', side === 'farmer'
@@ -1238,7 +1238,7 @@ function paymentRefresh(info, useCb, usable) {
         rows.push(el('div', 'text-xs font-bold text-amber-300', '🪙 − ' + formatNumber(usable) + ' ' + cur + ' (' + T('keshbek') + ')'));
     }
     rows.push(el('div', 'text-3xl font-black text-emerald-400', formatNumber(pay) + ' ' + cur));
-    if (typeof pbEscrowIndicator === 'function') rows.push(pbEscrowIndicator(pay)); // Escrow 20/80 indikatori
+    if (typeof pbEscrowIndicator === 'function') rows.push(pbEscrowIndicator(pay)); // Kafolatli to'lov 20/80 indikatori
     document.getElementById('payment-summary').replaceChildren.apply(document.getElementById('payment-summary'), rows);
     document.getElementById('payment-submit').querySelector('span').innerText = "To'lash — " + formatNumber(pay) + " so'm";
 }
@@ -1277,8 +1277,8 @@ document.getElementById('payment-submit').addEventListener('click', async functi
     try {
         await authed('POST', '/payments/init', { bookingId: paymentInfo.bookingId, useCashback: !!(paymentCb && paymentCb.checked()) });
         closePaymentModal();
-        showSuccessCheck("To'lov Escrow'ga o'tdi", "Mablag' xavfsiz saqlanmoqda");
-        showToast("Mablag' escrow'ga o'tkazildi va xavfsiz saqlanmoqda. Yuk yetkazilgach fermerga o'tadi.", 5000);
+        showSuccessCheck("To'lov Kafolat hisobiga o'tdi", "Mablag' xavfsiz saqlanmoqda");
+        showToast("Mablag' kafolat hisobiga o'tkazildi va xavfsiz saqlanmoqda. Yuk yetkazilgach fermerga o'tadi.", 5000);
         if (dashboardView.classList.contains('open')) selectDashTab(dashTab);
     } catch (err) {
         if (err.status !== 401) showAuthAlert(err.messages, 'error', paymentAlert);
@@ -1464,20 +1464,20 @@ function renderPaymentsView(user) {
 
     const info = el('div', 'rounded-2xl bg-blue-500/10 border border-blue-500/25 px-4 py-3 flex items-start gap-3 text-sm text-blue-200');
     info.appendChild(el('i', 'fa-solid fa-shield-halved mt-0.5 text-blue-300'));
-    info.appendChild(el('span', '', "Kafolatlangan to'lov (Escrow): xaridor to'lagan mablag' yuk yetkazib berilguncha platformada xavfsiz saqlanadi va tasdiqlangach fermerga o'tadi." +
+    info.appendChild(el('span', '', "Kafolatlangan to'lov: xaridor to'lagan mablag' yuk yetkazib berilguncha platformada xavfsiz saqlanadi va tasdiqlangach fermerga o'tadi." +
         (list.some(function (p) { return p.provider === 'simulated'; }) ? " Test rejimi: haqiqiy pul harakati yo'q." : '')));
     nodes.push(info);
 
     const stats = el('div', 'grid grid-cols-2 lg:grid-cols-4 gap-4');
     stats.appendChild(statCard('fa-hourglass-half', viewer === 'market' ? "To'lanishi kerak" : "To'lov kutilmoqda", formatNumber(sum('PENDING')) + " so'm", 'text-amber-400'));
-    stats.appendChild(statCard('fa-shield-halved', viewer === 'market' ? "Escrow'da" : "Escrow'da (kafolatlangan)", formatNumber(sum('HELD')) + " so'm", 'text-blue-400'));
+    stats.appendChild(statCard('fa-shield-halved', viewer === 'market' ? "Kafolat hisobida" : "Kafolat hisobida (kafolatlangan)", formatNumber(sum('HELD')) + " so'm", 'text-blue-400'));
     stats.appendChild(statCard('fa-circle-check', viewer === 'market' ? "To'langan" : 'Qabul qilingan', formatNumber(sum('RELEASED')) + " so'm", 'text-emerald-400'));
     stats.appendChild(statCard('fa-rotate-left', 'Qaytarilgan', formatNumber(sum('REFUNDED')) + " so'm", 'text-rose-400'));
     nodes.push(stats);
 
     const chips = el('div', 'flex flex-wrap gap-2');
     const groups = { ALL: null, PENDING: ['PENDING'], HELD: ['HELD'], RELEASED: ['RELEASED'], CLOSED: ['REFUNDED', 'CANCELLED'] };
-    [['ALL', 'Hammasi'], ['PENDING', 'Kutilmoqda'], ['HELD', "Escrow'da"], ['RELEASED', "To'langan"], ['CLOSED', 'Qaytarilgan / bekor']].forEach(function (f) {
+    [['ALL', 'Hammasi'], ['PENDING', 'Kutilmoqda'], ['HELD', "Kafolat hisobida"], ['RELEASED', "To'langan"], ['CLOSED', 'Qaytarilgan / bekor']].forEach(function (f) {
         const n = groups[f[0]] ? list.filter(function (p) { return groups[f[0]].indexOf(p.status) !== -1; }).length : list.length;
         const c = el('button', 'mp-chip px-4 py-1.5 rounded-full border border-white/15 text-xs font-bold text-slate-300 transition hover:border-emerald-500/50' + (dashPayFilter === f[0] ? ' active' : ''), f[1] + ' (' + n + ')');
         c.type = 'button';
@@ -1491,8 +1491,8 @@ function renderPaymentsView(user) {
     else nodes.push(list.length
         ? emptyState({ art: 'search', compact: true, title: "Bu holatdagi to'lovlar yo'q", text: "Boshqa holatni tanlab ko'ring." })
         : viewer === 'farmer'
-            ? emptyState({ art: 'payments', title: "Hali to'lovlar yo'q", text: "Bron tasdiqlanganda to'lov avtomatik yaratiladi va Escrow'da xavfsiz saqlanadi.", cta: { label: "Kelgan bronlarni ko'rish", icon: 'fa-inbox', fn: function () { selectDashTab('bookings'); } }, secondary: { label: "E'lon qo'shish", icon: 'fa-plus', fn: function () { openProductModal(); } } })
-            : emptyState({ art: 'payments', title: "Hali to'lovlar yo'q", text: "Bron tasdiqlanganda to'lov avtomatik yaratiladi va Escrow'da xavfsiz saqlanadi.", cta: { label: "Katalogga o'tish", icon: 'fa-store', fn: goCatalog } }));
+            ? emptyState({ art: 'payments', title: "Hali to'lovlar yo'q", text: "Bron tasdiqlanganda to'lov avtomatik yaratiladi va Kafolat hisobida xavfsiz saqlanadi.", cta: { label: "Kelgan bronlarni ko'rish", icon: 'fa-inbox', fn: function () { selectDashTab('bookings'); } }, secondary: { label: "E'lon qo'shish", icon: 'fa-plus', fn: function () { openProductModal(); } } })
+            : emptyState({ art: 'payments', title: "Hali to'lovlar yo'q", text: "Bron tasdiqlanganda to'lov avtomatik yaratiladi va Kafolat hisobida xavfsiz saqlanadi.", cta: { label: "Katalogga o'tish", icon: 'fa-store', fn: goCatalog } }));
     dashContent.replaceChildren.apply(dashContent, nodes);
 }
 
@@ -1704,7 +1704,7 @@ function buildTelegramCard() {
     head.appendChild(el('i', 'fa-brands fa-telegram text-3xl text-sky-400'));
     const ht = el('div', 'min-w-0');
     ht.appendChild(el('h3', 'text-lg font-extrabold text-white', 'Telegram xabarnomalar'));
-    ht.appendChild(el('p', 'text-xs text-slate-400', "Bron, taklif, PIN-kod, to'lov (Escrow) va yuk holati haqidagi xabarlar Telegramga keladi."));
+    ht.appendChild(el('p', 'text-xs text-slate-400', "Bron, taklif, PIN-kod, to'lov va yuk holati haqidagi xabarlar Telegramga keladi."));
     head.appendChild(ht);
     card.appendChild(head);
     const body = el('div', 'space-y-3');

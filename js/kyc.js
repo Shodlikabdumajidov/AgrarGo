@@ -58,6 +58,7 @@ async function renderDashVerify(user) {
     else bt.appendChild(el('div', 'text-sm', T('{0}/{1} qadam bajarildi', done, total)));
     banner.appendChild(bt);
     nodes.push(banner);
+    nodes.push(el('p', 'text-sm font-semibold text-slate-300', T("Hujjatlar pulingiz xavfsizligi va aldamchilikning oldini olish uchun kerak. Ular faqat savdo qilish yoki tasdiqlanish kerak bo'lganda so'raladi.")));
     const bar = el('div', 'sub-bar');
     bar.style.maxWidth = 'none';
     const fill = el('i'); fill.style.width = Math.round(done / total * 100) + '%';

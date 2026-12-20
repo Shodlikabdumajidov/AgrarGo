@@ -10,7 +10,7 @@ const SUB_BLOCKED = {
 };
 const SUB_PERKS = {
     FARMER: ["Cheksiz e'lon joylash", "Omborxonaga yuk topshirish", "To'lov kafolati (Escrow) va GPS kuzatuv"],
-    MARKET: ["Fermerlardan to'g'ridan-to'g'ri bron qilish", "Escrow to'lov va yuk kuzatuvi", "Moliya hisobotlari va Excel"],
+    MARKET: ["Fermerlardan to'g'ridan-to'g'ri bron qilish", "Kafolatli to'lov to'lov va yuk kuzatuvi", "Moliya hisobotlari va Excel"],
     DRIVER: ["To'lovi kafolatlangan yuklarni qabul qilish", "GPS va harakat jurnali (ELD)", "Marshrut va daromad statistikasi"]
 };
 let subState = null;

@@ -256,7 +256,7 @@ async function buildRoleCharts(role, bookings) {
         const orders = (await safe(authed('GET', '/warehouse/orders/mine'))) || [];
         const paid = monthlyFromPayments(pays, ['RELEASED'], 'releasedAt', function (p) { return p.amount; });
         const held = monthlyFromPayments(pays, ['HELD'], 'heldAt', function (p) { return p.amount; });
-        wrap.appendChild(barChartCard('Oylik xaridlar', "So'nggi 6 oy: to'langan va Escrow'dagi summa", paid.labels, [{ label: "To'langan", data: paid.data, color: CHART_COLORS.emerald }, { label: "Escrow'da", data: held.data, color: CHART_COLORS.blue }], { fmt: money, axis: moneyShort, stacked: true, cls: 'lg:col-span-2', emptyText: "Birinchi xarid amalga oshgach oylik diagramma shu yerda ko'rinadi." }));
+        wrap.appendChild(barChartCard('Oylik xaridlar', "So'nggi 6 oy: to'langan va Kafolat hisobidagi summa", paid.labels, [{ label: "To'langan", data: paid.data, color: CHART_COLORS.emerald }, { label: "Kafolat hisobida", data: held.data, color: CHART_COLORS.blue }], { fmt: money, axis: moneyShort, stacked: true, cls: 'lg:col-span-2', emptyText: "Birinchi xarid amalga oshgach oylik diagramma shu yerda ko'rinadi." }));
         wrap.appendChild(doughnutCard('Bronlar taqsimoti', "Holat bo'yicha", bookingSlices(function (st) { return bookings.filter(function (b) { return b.status === st; }).length; })));
         wrap.appendChild(doughnutCard('Ombor buyurtmalari', "Holat bo'yicha", WH_ORDER_COLORS.map(function (c) { return [c[0], orders.filter(function (o) { return o.status === c[1]; }).length, c[2]]; }), { cls: 'lg:col-span-3', emptyText: "Omborxonadan buyurtma berganingizda taqsimot shu yerda ko'rinadi." }));
     }
@@ -344,14 +344,14 @@ const TOUR_STEPS = {
     MARKET: [
         { sel: '#dash-content [data-tour="primary"]', title: '1. Bu yerdan mahsulot tanlaysiz', text: "Katalogda fermerlarning tayyor mahsulotlarini ko'ring va bron qiling." },
         tabStep('bookings', '2. Buyurtmalaringiz shu yerda', "Kutilayotgan, yo'ldagi va yetib kelgan yuklar; yo'lda jonli xarita, yetib kelganda «Yukni qabul qildim» tugmasi."),
-        tabStep('payments', '3. Moliya va to\'lovlar', "Escrow hisob, hisob-fakturalar va oylik Excel hisobotlar. Pul yukni qabul qilganingizdan keyin avtomatik haydovchi va fermerga bo'linadi."),
+        tabStep('payments', '3. Moliya va to\'lovlar', "Kafolatli to'lov hisob, hisob-fakturalar va oylik Excel hisobotlar. Pul yukni qabul qilganingizdan keyin avtomatik haydovchi va fermerga bo'linadi."),
         tabStep('profile', '4. Profil va sozlamalar', "Telegram botni ulab, bron va yuk holati xabarlarini oling.")
     ],
     DRIVER: [
         { sel: '#dash-content [data-tour="primary"]', title: "1. Bu yerdan yuklarni ko'rasiz", text: "Hududingizdagi to'lovi kafolatlangan yuklar; yo'nalish, yuk turi va tonnaj bo'yicha filtrlang." },
         tabStep('myloads', "2. Mening zakazlarim / Yo'lim", "Qabul qilgan yuklaringiz, yo'lga chiqish va yetkazish tugmalari, shahar ichi kuryeri shu yerda."),
-        tabStep('dfinance', '3. Balans va moliya', "Hisobingizga tushgan va escrow'da kutilayotgan pul, keshbek."),
-        tabStep('profile', '4. Profil', "Mashina ma'lumotlari, hujjatlar (KYC), obuna va Telegram xabarnomalar.")
+        tabStep('dfinance', '3. Balans va moliya', "Hisobingizga tushgan va kafolat hisobida kutilayotgan pul, keshbek."),
+        tabStep('profile', '4. Profil', "Mashina ma'lumotlari, hujjatlar tekshiruvi, obuna va Telegram xabarnomalar.")
     ],
     DISPATCHER: [
         tabStep('whboard', '1. Ombor zonalari', "Yukni qabul qilish, tekshirish, saqlash va jo'natish zonalari bo'yicha boshqaring."),

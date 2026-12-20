@@ -12,14 +12,14 @@
         good: { t: 'AgrarGo Raqamli Yechimi', i: [["To'g'ridan-to'g'ri B2B savdo:", " Vositachilarsiz adolatli narxdagi savdo zanjiri."], ["Real vaqt ma'lumotlari:", " Bozor narxlari va talab dinamikasini onlayn kuzatish."], ["Ombor xavfsizligi:", " Hosilni omborga joylab, yuqori narxda sotish orqali yuqori daromad."]] }
     };
     var STEPS = {
-        farmer: [["Ro'yxatdan o'ting", "Telefon raqam bilan bepul ro'yxatdan o'ting va xo'jalik ma'lumotlarini kiriting."], ["E'lon joylang", "Mahsulot turi, miqdori va narxini kiriting. Do'konlar e'loningizni darhol ko'radi."], ["Bronni tasdiqlang", "Market bron qilgach tasdiqlang: yuk tashish buyurtmasi avtomatik yaratiladi."], ["Pulni oling", "Yuk yetkazilgach Escrow'da saqlangan mablag' hisobingizga o'tadi."]],
-        driver: [["Profilni to'ldiring", "Transport turi, davlat raqami, yuk sig'imi va faoliyat hududini kiriting."], ["Yukni tanlang", "To'lovi Escrow'da kafolatlangan yuklar ro'yxatidan o'zingizga mosini oling."], ["Yo'lga chiqing", "GPS kuzatuv va ELD jurnali harakatingizni avtomatik yozib boradi."], ["Yetkazing", "Yukni topshiring: yetkazish tasdiqlanadi va hamma tomonga xabar boradi."]],
-        market: [["Katalogdan tanlang", "Fermerlarning e'lonlarini kategoriya, hudud va narx bo'yicha filtrlang."], ["Bron qiling", "Kerakli miqdorni band qiling: narx bron paytida qotiriladi."], ["Escrow'ga to'lang", "Pul yuk yetkazilguncha xavfsiz saqlanadi: fermer ham, siz ham himoyadasiz."], ["Qabul qiling", "Yukni xaritada kuzating, qabul qilib tasdiqlang va fikringizni qoldiring."]]
+        farmer: [["Ro'yxatdan o'ting", "Telefon raqam bilan bepul ro'yxatdan o'ting va xo'jalik ma'lumotlarini kiriting."], ["E'lon joylang", "Mahsulot turi, miqdori va narxini kiriting. Do'konlar e'loningizni darhol ko'radi."], ["Bronni tasdiqlang", "Market bron qilgach tasdiqlang: yuk tashish buyurtmasi avtomatik yaratiladi."], ["Pulni oling", "Yuk yetkazilgach Kafolat hisobida saqlangan mablag' hisobingizga o'tadi."]],
+        driver: [["Profilni to'ldiring", "Transport turi, davlat raqami, yuk sig'imi va faoliyat hududini kiriting."], ["Yukni tanlang", "To'lovi Kafolat hisobida kafolatlangan yuklar ro'yxatidan o'zingizga mosini oling."], ["Yo'lga chiqing", "GPS kuzatuv va ELD jurnali harakatingizni avtomatik yozib boradi."], ["Yetkazing", "Yukni topshiring: yetkazish tasdiqlanadi va hamma tomonga xabar boradi."]],
+        market: [["Katalogdan tanlang", "Fermerlarning e'lonlarini kategoriya, hudud va narx bo'yicha filtrlang."], ["Bron qiling", "Kerakli miqdorni band qiling: narx bron paytida qotiriladi."], ["Kafolat hisobiga to'lang", "Pul yuk yetkazilguncha xavfsiz saqlanadi: fermer ham, siz ham himoyadasiz."], ["Qabul qiling", "Yukni xaritada kuzating, qabul qilib tasdiqlang va fikringizni qoldiring."]]
     };
     var ROLES = [['farmer', 'Fermer'], ['driver', 'Haydovchi'], ['market', 'Market']];
     var TARIFFS = [
-        { n: 'Bron yuki', d: "Fermerdan marketgacha to'g'ridan-to'g'ri reys.", f: ["Narx haydovchi bilan shaffof kelishiladi", "Escrow orqali kafolatlangan to'lov", "GPS kuzatuv va ELD jurnali", "Telegram xabarnomalar"], b: "Narx so'rash" },
-        { n: 'Omborxona yuki', d: "Omborxonadan marketga: saralangan va shtrix-kodli mahsulot.", f: ["Xizmat haqi buyurtma summasidan foiz sifatida", "Sifat nazorati, saralash va qadoqlash", "Dispetcher yuklab tasdiqlaydi", "Escrow, GPS va ELD birga"], b: "Narx so'rash", hot: 'Eng mashhur' },
+        { n: "To'g'ridan-to'g'ri yuk", d: "Fermerdan marketgacha to'g'ridan-to'g'ri reys.", f: ["Narx haydovchi bilan shaffof kelishiladi", "Kafolatli to'lov (yuk yetgach pul sizga beriladi)", "GPS kuzatuv va ELD jurnali", "Telegram xabarnomalar"], b: "Narx so'rash" },
+        { n: 'Ombordan yetkazish', d: "Omborxonadan marketga: saralangan va shtrix-kodli mahsulot.", f: ["Xizmat haqi buyurtma summasidan foiz sifatida", "Sifat nazorati, saralash va qadoqlash", "Dispetcher yuklab tasdiqlaydi", "Kafolatli to'lov, GPS va ELD birga"], b: "Narx so'rash", hot: 'Eng mashhur' },
         { n: 'Korporativ', d: "Tarmoq do'konlari va doimiy buyurtmalar uchun.", f: ["Individual shartlar va hajm chegirmalari", "Doimiy shartnoma va takroriy buyurtma", "Shaxsiy menejer", "Hisobot va integratsiya"], b: "Bog'lanish" }
     ];
     var STATS = [['150+', 'Faol Fermerlar'], ['45+', 'ELD Transporterlar'], ['30%', 'Tejalgan Xarajatlar'], ['12 Tonna', 'Kunlik Yetkazish']];
@@ -225,10 +225,10 @@
     // ---------- FAQ ----------
     var FAQ = [
         ["Fermerlar uchun ro'yxatdan o'tish bepulmi?", "Ha, fermerlar uchun ro'yxatdan o'tish va e'lon joylashtirish mutlaqo bepul."],
-        ["Kafolatlangan to'lov (Escrow) qanday ishlaydi?", "Xaridor to'lagan mablag' yuk yetkazilguncha platformada xavfsiz saqlanadi. Yuk qabul qilinib tasdiqlangach pul fermerga o'tkaziladi, bekor qilinsa xaridorga qaytariladi."],
+        ["Kafolatlangan to'lov qanday ishlaydi?", "Xaridor to'lagan mablag' yuk yetkazilguncha platformada xavfsiz saqlanadi. Yuk qabul qilinib tasdiqlangach pul fermerga o'tkaziladi, bekor qilinsa xaridorga qaytariladi."],
         ["Sifat kafolati qanday nazorat qilinadi?", "Omborxonada yuk tortiladi, sifat bahosi (A/B/C) beriladi va saralanadi. Yo'lda esa GPS kuzatuv va ELD jurnali orqali dispetcher nazorat qiladi."],
         ["Narx tushganda hosilni saqlash mumkinmi?", "Ha. Omborxona (sovutgichli kameralar) orqali mahsulotni saqlab, narx ko'tarilganda sotishingiz mumkin."],
-        ["Haydovchi bo'lib qanday yuk olaman?", "Haydovchi sifatida ro'yxatdan o'ting, \"Mavjud yuklar\" bo'limidan to'lovi Escrow'ga o'tgan va transportingizga mos yukni tanlang. Bir vaqtda bitta yuk olinadi."],
+        ["Haydovchi bo'lib qanday yuk olaman?", "Haydovchi sifatida ro'yxatdan o'ting, \"Mavjud yuklar\" bo'limidan to'lovi Kafolat hisobiga o'tgan va transportingizga mos yukni tanlang. Bir vaqtda bitta yuk olinadi."],
         ["Xabarnomalarni Telegramda olsam bo'ladimi?", "Ha. Profil bo'limida \"Telegram botni ulash\" tugmasini bosing: bron, to'lov va yuk holati haqidagi xabarlar avtomatik keladi."]
     ];
     function faq() {

@@ -710,11 +710,11 @@ function buildWhOrderCard(o, viewer) {
     card.appendChild(parties);
     if (o.note) card.appendChild(el('p', 'text-xs text-slate-400', 'Izoh: ' + o.note));
 
-    // Kafolatlangan to'lov (Escrow): market umumiy summani, fermer sof ulushini, dispetcher hammasini ko'radi
+    // Kafolatlangan to'lov: market umumiy summani, fermer sof ulushini, dispetcher hammasini ko'radi
     if (o.payment) {
         const pr = el('div', 'rounded-xl bg-blue-500/5 border border-blue-500/20 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2');
         const pl = el('div', 'min-w-0');
-        pl.appendChild(el('div', 'text-[10px] font-bold uppercase tracking-wider text-blue-300', "Kafolatlangan to'lov (Escrow)"));
+        pl.appendChild(el('div', 'text-[10px] font-bold uppercase tracking-wider text-blue-300', "Kafolatlangan to'lov"));
         const amt = o.payment.amount != null ? moneyExact(o.payment.amount) : '';
         const line = viewer === 'farmer' ? 'Sizga: ' + moneyExact(o.payment.farmerAmount) + " · xizmat haqi: " + moneyExact(o.payment.feeAmount)
             : viewer === 'ops' ? amt + ' · fermerga: ' + moneyExact(o.payment.farmerAmount) + ' · omborxona haqi: ' + moneyExact(o.payment.feeAmount)

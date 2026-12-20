@@ -102,7 +102,7 @@ E'lonlar ‖ Объявления ‖ Listings
 # --- O'quv qo'llanma ---
 Qo'llanma ‖ Руководство ‖ Guide
 O'quv qo'llanma ‖ Обучающее руководство ‖ User guide
-Qadamma-qadam yo'riqnoma: e'lon, bron, Escrow, to'lovlar va ELD ‖ Пошаговая инструкция: объявление, бронь, эскроу, выплаты и ELD ‖ Step-by-step guide: listings, booking, Escrow, payouts and ELD
+Qadamma-qadam yo'riqnoma: e'lon, bron, Kafolatli to'lov, to'lovlar va ELD ‖ Пошаговая инструкция: объявление, бронь, эскроу, выплаты и ELD ‖ Step-by-step guide: listings, booking, Escrow, payouts and ELD
 PDF yuklab olish ‖ Скачать PDF ‖ Download PDF
 {0} ta qadam ‖ Шагов: {0} ‖ {0} steps
 Qo'llanmani yuklab bo'lmadi. ‖ Не удалось загрузить руководство. ‖ Could not load the guide.

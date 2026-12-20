@@ -36,7 +36,7 @@ Cheksiz e'lon joylash ‖ Неограниченное размещение об
 Omborxonaga yuk topshirish ‖ Сдача груза на склад ‖ Warehouse drop-off
 To'lov kafolati (Escrow) va GPS kuzatuv ‖ Гарантия оплаты (Escrow) и GPS-отслеживание ‖ Payment guarantee (Escrow) and GPS tracking
 Fermerlardan to'g'ridan-to'g'ri bron qilish ‖ Прямое бронирование у фермеров ‖ Book directly from farmers
-Escrow to'lov va yuk kuzatuvi ‖ Escrow-оплата и отслеживание грузов ‖ Escrow payment and cargo tracking
+Kafolatli to'lov to'lov va yuk kuzatuvi ‖ Escrow-оплата и отслеживание грузов ‖ Escrow payment and cargo tracking
 Omborxona buyurtmalari va hisobotlar ‖ Складские заказы и отчёты ‖ Warehouse orders and reports
 To'lovi kafolatlangan yuklarni qabul qilish ‖ Приём грузов с гарантированной оплатой ‖ Accept loads with guaranteed payment
 GPS va harakat jurnali (ELD) ‖ GPS и журнал движения (ELD) ‖ GPS and driving log (ELD)

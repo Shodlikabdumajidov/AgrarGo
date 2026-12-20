@@ -20,7 +20,7 @@ Chakana (Hub) ‖ Розница (Hub) ‖ Retail (Hub)
 Hold (escrow) ‖ Hold (эскроу) ‖ Hold (escrow)
 Ziyon: yaroqsiz qutilar bo'yicha qisman qaytarish ‖ Ущерб: частичный возврат по негодным коробкам ‖ Damage: partial refund for damaged boxes
 Mahsulot summasining foizini qaytarish ‖ Вернуть процент от суммы товара ‖ Refund a percentage of the goods amount
-Escrow'ni fermerga chiqarish ‖ Выплатить эскроу фермеру ‖ Release the escrow to the farmer
+kafolatli to'lovni fermerga chiqarish ‖ Выплатить эскроу фермеру ‖ Release the escrow to the farmer
 To'liq qaytarish (xaridorga) ‖ Полный возврат (покупателю) ‖ Full refund (to the buyer)
 Nizoni hal qilish ‖ Решить спор ‖ Resolve dispute
 Qaror ‖ Решение ‖ Decision
@@ -31,7 +31,7 @@ Yuk holatiga qarab (avtomatik) ‖ По состоянию груза (авто�
 Haydovchi to'liq oladi ‖ Водитель получает полностью ‖ Driver gets the full fee
 Nisbatan qirqiladi ‖ Сокращается пропорционально ‖ Reduced proportionally
 Qaror sababi (audit jurnaliga yoziladi) ‖ Причина решения (записывается в журнал аудита) ‖ Reason (recorded in the audit log)
-Qaror bajarildi: escrow qayta hisoblandi. ‖ Решение выполнено: эскроу пересчитан. ‖ Decision executed: escrow recalculated.
+Qaror bajarildi: kafolatli to'lov qayta hisoblandi. ‖ Решение выполнено: эскроу пересчитан. ‖ Decision executed: escrow recalculated.
 Mahsulot (fermer) ‖ Товар (фермер) ‖ Goods (farmer)
 Komissiya ‖ Комиссия ‖ Commission
 Hub haqi ‖ Плата Hub ‖ Hub fee
@@ -82,7 +82,7 @@ Hisob-kitob izchil: ulushlar, holatlar, qaytarishlar va qadoqlash haqlari jurnal
 Hisob-kitobda nomuvofiqlik aniqlandi: {0} ta ‖ Обнаружены расхождения в расчётах: {0} ‖ Reconciliation issues found: {0}
 Ziyon va nizo qaytarishlari ‖ Возвраты по ущербу и спорам ‖ Damage and dispute refunds
 {0} ta qaror ‖ Решений: {0} ‖ {0} decisions
-Escrow jadvallari ‖ Таблицы эскроу ‖ Escrow tables
+Kafolatli to'lov jadvallari ‖ Таблицы эскроу ‖ Escrow tables
 Hold, Released va Refunded holatidagi to'lovlar; nizoli to'lovga qaror chiqarish mumkin ‖ Платежи в статусах Hold, Released и Refunded; по спорному платежу можно вынести решение ‖ Payments in Hold, Released and Refunded states; a ruling can be issued for a disputed payment
 Qayta hisoblashlar jurnali ‖ Журнал пересчётов ‖ Recalculation log
 Ziyon, qadoqlash haqi ushlanmasi va nizo qarorlari ‖ Ущерб, удержания платы за упаковку и решения по спорам ‖ Damage, packaging fee deductions and dispute rulings

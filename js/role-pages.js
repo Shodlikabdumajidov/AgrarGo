@@ -13,7 +13,7 @@ const ROLE_PAGES = {
         ],
         solutions: [
             ['fa-store', "To'g'ridan-to'g'ri bozor", "E'lon joylashtiring: supermarketlar va do'konlar sizning narxingizda bron qiladi."],
-            ['fa-shield-halved', "Kafolatlangan to'lov (Escrow)", "Xaridor puli yuk yetkazilguncha xavfsiz saqlanadi va tasdiqlangach hisobingizga o'tadi."],
+            ['fa-shield-halved', "Kafolatlangan to'lov", "Xaridor puli yuk yetkazilguncha xavfsiz saqlanadi va tasdiqlangach hisobingizga o'tadi."],
             ['fa-truck-fast', 'Yuk tashish avtomatik', "Bron tasdiqlanishi bilan haydovchi biriktiriladi, yukni jonli xaritada kuzatasiz."],
             ['fa-warehouse', 'Omborxona va sovutgichlar', "Hosilni sifat nazorati bilan omborda saqlang va narx ko'tarilganda soting."]
         ],
@@ -34,7 +34,7 @@ const ROLE_PAGES = {
         ],
         solutions: [
             ['fa-boxes-packing', "Mavjud yuklar ro'yxati", "Hududingizdagi tasdiqlangan va to'lovi kafolatlangan yuklarni tanlab oling."],
-            ['fa-shield-halved', "To'lov kafolati", "Yuk faqat mablag' Escrow'ga o'tgandan keyin olinadi: pulingiz xavfsiz."],
+            ['fa-shield-halved', "To'lov kafolati", "Yuk faqat mablag' Kafolat hisobiga o'tgandan keyin olinadi: pulingiz xavfsiz."],
             ['fa-location-crosshairs', 'GPS kuzatuv va ELD jurnali', "Harakatingiz avtomatik yoziladi, fermer va market yukni jonli ko'radi."],
             ['fa-warehouse', 'Omborxona yuklari', "Omborxonadan ham yuklar chiqadi: dispetcher yuklab tasdiqlagach yo'lga chiqasiz."]
         ],
@@ -55,7 +55,7 @@ const ROLE_PAGES = {
         ],
         solutions: [
             ['fa-handshake', 'Fermerdan bevosita xarid', "Katalogdan mahsulot tanlab, qo'ng'iroqsiz bron qiling."],
-            ['fa-shield-halved', "Escrow: xavfsiz to'lov", "Pul yuk yetkazilguncha muzlatiladi va qabul qilganingizdan keyingina fermerga o'tadi."],
+            ['fa-shield-halved', "Kafolatli to'lov: xavfsiz to'lov", "Pul yuk yetkazilguncha muzlatiladi va qabul qilganingizdan keyingina fermerga o'tadi."],
             ['fa-bell', 'Jonli kuzatuv va xabarnoma', "Yuk xaritada ko'rinadi, holat o'zgarishi Telegramga keladi."],
             ['fa-barcode', 'Sifat nazoratidagi omborxona', "Saralangan, qadoqlangan va shtrix-kodli mahsulotlarni ombordan buyurtma qiling."]
         ],
@@ -206,7 +206,7 @@ function openRolePage(role, toForm) {
     const own = !!user && user.role === role;
     const cta = function () { roleCta(role); };
     const topBtn = document.getElementById('rp-cta-top');
-    topBtn.textContent = own ? "Kabinetga o'tish" : "Ro'yxatdan o'tish / Kirish";
+    topBtn.textContent = own ? "Mening sahifamga o'tish" : "Ro'yxatdan o'tish / Kirish";
     topBtn.onclick = cta;
 
     const nodes = [];
@@ -222,7 +222,7 @@ function openRolePage(role, toForm) {
     h1.id = 'rp-title';
     ht.appendChild(h1);
     ht.appendChild(el('p', 'text-slate-300 text-lg max-w-2xl leading-relaxed', pg.lead));
-    const hb = el('button', 'px-7 py-3.5 rounded-2xl font-extrabold transition shadow-xl ' + th.btn, own ? "Kabinetga o'tish" : "Ro'yxatdan o'tish / Kirish");
+    const hb = el('button', 'px-7 py-3.5 rounded-2xl font-extrabold transition shadow-xl ' + th.btn, own ? "Mening sahifamga o'tish" : "Ro'yxatdan o'tish / Kirish");
     hb.type = 'button';
     hb.addEventListener('click', cta);
     ht.appendChild(hb);

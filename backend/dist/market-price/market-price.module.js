@@ -10,11 +10,12 @@ exports.MarketPriceModule = void 0;
 const common_1 = require("@nestjs/common");
 const admin_module_1 = require("../admin/admin.module");
 const market_price_controller_1 = require("./market-price.controller");
+const market_price_public_controller_1 = require("./market-price-public.controller");
 const market_price_service_1 = require("./market-price.service");
 let MarketPriceModule = class MarketPriceModule {
 };
 exports.MarketPriceModule = MarketPriceModule;
 exports.MarketPriceModule = MarketPriceModule = __decorate([
-    (0, common_1.Module)({ imports: [admin_module_1.AdminModule], controllers: [market_price_controller_1.MarketPriceController], providers: [market_price_service_1.MarketPriceService] })
+    (0, common_1.Module)({ imports: [admin_module_1.AdminModule], controllers: [market_price_controller_1.MarketPriceController, market_price_public_controller_1.MarketPricePublicController], providers: [market_price_service_1.MarketPriceService] })
 ], MarketPriceModule);
 //# sourceMappingURL=market-price.module.js.map

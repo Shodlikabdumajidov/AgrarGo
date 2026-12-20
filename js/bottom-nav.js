@@ -15,6 +15,7 @@ function bnGo(id) {
     else if (id === 'market') { bnCloseOverlays(); scrollToMarket(); }
     else if (id === 'prices') {
         if (user) { if (sidebar.classList.contains('open')) toggleSidebar(); openDashboard('prices'); }
+        else if (window.FarmerFirst) window.FarmerFirst.openPrices();
         else { afterLoginAction = function () { openDashboard('prices'); }; openAuthModal('login'); }
     }
     else if (id === 'eld') openEld();
@@ -34,7 +35,7 @@ function bnSync() {
         b.classList.toggle('active', on);
         if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    document.getElementById('bn-cabinet-label').textContent = T(currentUser() ? 'Kabinet' : 'Kirish');
+    document.getElementById('bn-cabinet-label').textContent = T(currentUser() ? 'Sahifam' : 'Kirish');
     document.body.classList.toggle('bn-hide', notFoundView.classList.contains('open'));
 }
 bottomNav.addEventListener('click', function (e) { const b = e.target.closest('[data-bn]'); if (b) bnGo(b.dataset.bn); });

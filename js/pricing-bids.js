@@ -1,4 +1,4 @@
-/* ===== Dinamik narxlash, haydovchi narx taklifi (Counter-Offer), nizo (Dispute) va Escrow 20/80 indikatori =====
+/* ===== Dinamik narxlash, haydovchi narx taklifi (Counter-Offer), nizo (Dispute) va Kafolatli to'lov 20/80 indikatori =====
  * Server: GET /pricing/road-fee, POST/GET /shipments/:id/bids, POST /shipments/:id/bids/:bidId/accept, POST /shipments/:id/dispute.
  * Umumiy yordamchilar (el, authed, T, bdMoney, formatNumber, openWhModal ...) app.js'dan.
  */
@@ -111,7 +111,7 @@ function pbDisputeButton(s, onDone, full) {
     b.appendChild(el('i', 'fa-solid fa-triangle-exclamation')); b.appendChild(el('span', '', 'Sifatsiz yuk / Rad etish (Dispute)'));
     b.addEventListener('click', function () {
         const f = el('form', 'space-y-3'); f.noValidate = true; f.id = 'dispute-form';
-        f.appendChild(el('p', 'text-sm text-slate-300', T("Yuk sifatsiz yoki qabul qilib bo'lmasa, sababni yozing. Nizo ochiq turganda topshirish bloklanadi va pul escrow'da saqlanadi — dispetcher qaror chiqaradi.")));
+        f.appendChild(el('p', 'text-sm text-slate-300', T("Yuk sifatsiz yoki qabul qilib bo'lmasa, sababni yozing. Nizo ochiq turganda topshirish bloklanadi va pul kafolat hisobida saqlanadi — dispetcher qaror chiqaradi.")));
         const ta = el('textarea', 'auth-input'); ta.rows = 3; ta.maxLength = 500; ta.placeholder = T('Masalan: 30% mahsulot chirigan'); f.appendChild(ta);
         const go = el('button', 'w-full py-3 rounded-xl text-sm font-extrabold bg-rose-500 text-white hover:bg-rose-400 disabled:opacity-50'); go.type = 'submit'; go.textContent = T('Nizo ochish'); f.appendChild(go);
         f.addEventListener('submit', async function (e) {
@@ -131,16 +131,16 @@ function pbDisputeBanner(s) {
     const b = el('div', 'rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 space-y-1'); b.dataset.disputeBanner = '1';
     b.appendChild(el('div', 'font-extrabold flex items-center gap-2', '⚠ ' + T('Nizo ochilgan')));
     b.appendChild(el('div', 'text-xs', d.reason || ''));
-    b.appendChild(el('div', 'text-[11px] text-rose-300/80', T("Topshirish bloklangan, pul escrow'da saqlanmoqda. Dispetcher qaror chiqaradi.")));
+    b.appendChild(el('div', 'text-[11px] text-rose-300/80', T("Topshirish bloklangan, pul kafolat hisobida saqlanmoqda. Dispetcher qaror chiqaradi.")));
     return b;
 }
 
-// ---- Escrow indikatori: backend jami summaning 100% ini escrow'da muzlatadi ----
+// ---- Kafolatli to'lov indikatori: backend jami summaning 100% ini kafolat hisobida muzlatadi ----
 function pbEscrowIndicator(total) {
     const box = el('div', 'pb-escrow'); box.dataset.escrow = '1';
     const head = el('div', 'pb-escrow-head');
     head.appendChild(el('i', 'fa-solid fa-shield-halved'));
-    head.appendChild(el('span', '', T("100% Xavfsiz Escrow (Yuk topshirilguncha muzlatiladi)")));
+    head.appendChild(el('span', '', T("100% xavfsiz kafolatli to'lov (Yuk topshirilguncha muzlatiladi)")));
     box.appendChild(head);
     const bar = el('div', 'pb-escrow-bar'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', '100%');
     const a = el('span', 'pb-escrow-a', '100%'); a.style.width = '100%'; bar.appendChild(a); box.appendChild(bar);

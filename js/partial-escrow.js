@@ -117,7 +117,7 @@
             var pin = el('input', 'pe-input pe-pin'); pin.type = 'text'; pin.id = 'pe-pin'; pin.inputMode = 'numeric'; pin.maxLength = 4; pin.autocomplete = 'one-time-code'; pin.placeholder = '••••'; pinWrap.appendChild(pin); root.appendChild(pinWrap);
             var err = errBox(); err.id = 'pe-error'; root.appendChild(err);
             var go = el('button', 'pe-btn pe-btn-primary pe-btn-wide'); go.type = 'button'; go.id = 'pe-submit'; go.appendChild(el('span', '', '⚠️ ' + T('Qisman qabul qilish (PIN bilan)'))); root.appendChild(go);
-            root.appendChild(el('p', 'pe-muted', T("Pul fermer tasdiqlaguncha escrow'da qoladi (24 soat). Fermer rozi bo'lmasa, moderator hal qiladi.")));
+            root.appendChild(el('p', 'pe-muted', T("Pul fermer tasdiqlaguncha kafolat hisobida qoladi (24 soat). Fermer rozi bo'lmasa, moderator hal qiladi.")));
 
             function repaint() {
                 var r = st.accepted === '' ? null : (function () { try { return calc(terms, st.accepted, st.reason); } catch (e) { return null; } })();

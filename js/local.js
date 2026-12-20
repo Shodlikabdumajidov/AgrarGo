@@ -1,6 +1,6 @@
 /* ===== AgrarGo Hub va Mahalliy bozor (B2C): xaridor, fermer, Hub xodimi, kuryer, administrator =====
  * app.js'dan keyin yuklanadi (umumiy yordamchilar: el, authed, openWhForm, actionBtn, showToast ... shu yerda ishlatiladi).
- * Pul oqimi: xaridor to'laydi -> Escrow'da muzlaydi -> yetkazilgach fermer / Hub / kuryer / platformaga bo'linadi.
+ * Pul oqimi: xaridor to'laydi -> Kafolat hisobida muzlaydi -> yetkazilgach fermer / Hub / kuryer / platformaga bo'linadi.
  */
 
 // ---------- Umumiy ----------
@@ -18,7 +18,7 @@ const SPLIT_META = {
     COURIER: { icon: '🛵', label: 'Kuryerga (yetkazish)' },
     PLATFORM: { icon: '🧾', label: 'Platforma xizmat haqi' }
 };
-const SPLIT_STATE = { HELD: ["Escrow'da", 'text-amber-300'], PAID: ["O'tkazildi", 'text-emerald-300'], REFUNDED: ['Qaytarildi', 'text-slate-300'] };
+const SPLIT_STATE = { HELD: ["Kafolat hisobida", 'text-amber-300'], PAID: ["O'tkazildi", 'text-emerald-300'], REFUNDED: ['Qaytarildi', 'text-slate-300'] };
 
 const lcHue = function (s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
 const lcStatusChip = function (status) {
@@ -54,10 +54,10 @@ function lcBreakdown(b, qtyText) {
     return box;
 }
 
-// Escrow taqsimoti (hamma pul qayerga ketishini ochiq ko'rsatadi)
+// Kafolatli to'lov taqsimoti (hamma pul qayerga ketishini ochiq ko'rsatadi)
 function lcSplits(o) {
     const box = el('div', 'rounded-2xl border border-white/10 bg-slate-950/40 p-3 space-y-2');
-    box.appendChild(el('div', 'text-[11px] font-bold uppercase tracking-wider text-slate-400', T("Escrow: pul qanday taqsimlanadi")));
+    box.appendChild(el('div', 'text-[11px] font-bold uppercase tracking-wider text-slate-400', T("Kafolatli to'lov: pul qanday taqsimlanadi")));
     const total = o.totalPrice || 1;
     const bar = el('div', 'lc-bar');
     (o.splits || []).forEach(function (s, i) { const seg = el('i', i % 2 ? 'r' : 'a'); seg.style.width = (s.amount / total * 100) + '%'; seg.style.opacity = String(1 - i * 0.18); bar.appendChild(seg); });
@@ -194,7 +194,7 @@ function lcQuote() {
             if (seq !== lo.seq) return;
             lo.serviceFee = q.serviceFee; lo.total = q.totalPrice;
             const nodes = [lcBreakdown(q, T('{0} × {1} so\'m', lcKg(qty), formatNumber(q.pricePerKg)))];
-            nodes.push(el('p', 'text-[11px] text-slate-500 mt-2 leading-relaxed', T("To'lov Escrow'da muzlatiladi. Yetkazilgach: mahsulot puli fermerga, Hub haqi omborga, yetkazish haqi kuryerga o'tadi.")));
+            nodes.push(el('p', 'text-[11px] text-slate-500 mt-2 leading-relaxed', T("To'lov Kafolat hisobida muzlatiladi. Yetkazilgach: mahsulot puli fermerga, Hub haqi omborga, yetkazish haqi kuryerga o'tadi.")));
             box.replaceChildren.apply(box, nodes);
         } catch (err) {
             if (seq !== lo.seq) return;
@@ -283,7 +283,7 @@ function renderLocalToolbar() {
     if (bar) return;
     bar = el('div', 'glass rounded-3xl border border-emerald-500/25 p-4 sm:p-5 mb-6 space-y-3');
     bar.id = 'local-toolbar';
-    bar.appendChild(el('p', 'text-sm text-slate-300 leading-relaxed', T("Fermerlar mahsulotni shahringizdagi AgrarGo Hub omboriga topshiradi — siz 10 kg dan buyurtma qilasiz, kuryer bir necha soatda eshigingizgacha olib keladi. To'lov Escrow'da kafolatlanadi.")));
+    bar.appendChild(el('p', 'text-sm text-slate-300 leading-relaxed', T("Fermerlar mahsulotni shahringizdagi AgrarGo Hub omboriga topshiradi — siz 10 kg dan buyurtma qilasiz, kuryer bir necha soatda eshigingizgacha olib keladi. To'lov Kafolat hisobida kafolatlanadi.")));
     const sel = el('select', 'auth-input sm:!w-auto sm:min-w-[14rem]'); sel.id = 'local-region';
     sel.setAttribute('aria-label', T('Viloyat'));
     sel.appendChild(new Option(T('Barcha viloyatlar'), ''));
@@ -435,7 +435,7 @@ async function renderCartTab(user) {
     const receipt = el('div', 'space-y-2');
     receipt.appendChild(el('div', 'text-[11px] font-bold uppercase tracking-wider text-slate-400', T('Umumiy chek')));
     receipt.appendChild(lcBreakdown(sum, T('{0} ta mahsulot', quote.okCount)));
-    receipt.appendChild(el('p', 'text-xs text-slate-400', T("Bitta to'lov: {0} ta buyurtma, {1} ta yetkazish. Har bir buyurtma o'z escrow'iga ega.", quote.okCount, quote.deliveryCount || quote.hubCount)));
+    receipt.appendChild(el('p', 'text-xs text-slate-400', T("Bitta to'lov: {0} ta buyurtma, {1} ta yetkazish. Har bir buyurtma o'z kafolat hisobiga ega.", quote.okCount, quote.deliveryCount || quote.hubCount)));
     nodes.push(receipt);
     if (!lcRequireConsumerSilent(user)) {
         nodes.push(el('p', 'text-sm text-amber-300', T("Buyurtma berish uchun «Xaridor» akkauntidan kiring.")));
@@ -598,7 +598,7 @@ function hubSteps() {
     [['fa-truck-ramp-box', "1. Hub'ga topshiring", "Yirik partiyani (masalan, 1 tonna) viloyatingizdagi Hub omboriga olib boring."],
      ['fa-clipboard-check', '2. Hub qabul qiladi', "Ombor vaznni tekshirib qabul qiladi, qoldiq balansga yoziladi."],
      ['fa-basket-shopping', '3. Aholiga sotiladi', "Xaridorlar 10 kg dan buyurtma qiladi, kuryer shahar ichida yetkazadi."],
-     ['fa-wallet', "4. Pul sizga o'tadi", "To'lov Escrow'da turadi; yetkazilgach mahsulot puli to'liq hisobingizga o'tadi."]].forEach(function (s) {
+     ['fa-wallet', "4. Pul sizga o'tadi", "To'lov Kafolat hisobida turadi; yetkazilgach mahsulot puli to'liq hisobingizga o'tadi."]].forEach(function (s) {
         const c = el('div', 'glass rounded-2xl border border-white/10 p-3 space-y-1.5');
         c.appendChild(el('i', 'fa-solid text-emerald-400 ' + s[0]));
         c.appendChild(el('div', 'font-extrabold text-white text-sm', T(s[1])));
@@ -658,7 +658,7 @@ async function renderDashHub(user) {
         top.appendChild(el('div', 'min-w-0 font-bold text-white', o.productName + ' · ' + lcKg(o.quantityKg) + ' · ' + o.consumerName));
         top.appendChild(lcStatusChip(o.status));
         c.appendChild(top);
-        c.appendChild(el('div', 'text-sm text-emerald-300 font-extrabold', T('Sizga: {0}', bdMoney(o.farmerAmount)) + ' · ' + T(o.status === 'COMPLETED' ? "hisobingizga o'tkazildi" : o.status === 'CANCELLED' ? 'bekor qilindi' : "Escrow'da: yetkazilgach o'tadi")));
+        c.appendChild(el('div', 'text-sm text-emerald-300 font-extrabold', T('Sizga: {0}', bdMoney(o.farmerAmount)) + ' · ' + T(o.status === 'COMPLETED' ? "hisobingizga o'tkazildi" : o.status === 'CANCELLED' ? 'bekor qilindi' : "Kafolat hisobida: yetkazilgach o'tadi")));
         c.appendChild(lcSplits(o));
         nodes.push(c);
     });
@@ -781,7 +781,7 @@ async function renderHubOps(user) {
         }
     } catch (err) { if (err.status !== 401 && rid === dashRenderId) body.replaceChildren(dashMessage('fa-triangle-exclamation text-rose-400', lcErr(err), function () { renderHubOps(user); })); }
 }
-/** Qadoqlashda yaroqsiz qutilar: escrow qayta hisoblanadi — xaridorga ziyon qiymati qaytadi, fermer ulushi kamayadi */
+/** Qadoqlashda yaroqsiz qutilar: kafolatli to'lov qayta hisoblanadi — xaridorga ziyon qiymati qaytadi, fermer ulushi kamayadi */
 function openOrderDamageForm(o, user) {
     openWhForm({
         title: 'Ziyon (OS&D): yaroqsiz qutilar', sub: o.productName + ' · ' + lcKg(o.quantityKg) + ' · ' + T('Mahsulot summasi: {0}', bdMoney(o.productAmount)), icon: 'fa-triangle-exclamation', submit: 'Qayd etish va qayta hisoblash',
@@ -972,7 +972,7 @@ async function renderCourierTab(user) {
     head.appendChild(refreshButton(function () { renderCourierTab(user); }));
     const mode = el('div', 'glass rounded-2xl border border-white/10 p-4 space-y-3');
     mode.appendChild(el('div', 'font-extrabold text-white', me.courierMode ? '🟢 ' + T('Kuryer rejimi yoqilgan') : '⚪ ' + T('Kuryer rejimi o\'chiq')));
-    mode.appendChild(el('p', 'text-xs text-slate-400', T("Yetkazish haqi: {0} (buyurtma topshirilgach, Escrow'dan avtomatik o'tadi). Bir vaqtda {1} tagacha buyurtma olasiz.", bdMoney(me.courierFee), me.maxActive)));
+    mode.appendChild(el('p', 'text-xs text-slate-400', T("Yetkazish haqi: {0} (buyurtma topshirilgach, Kafolat hisobidan avtomatik o'tadi). Bir vaqtda {1} tagacha buyurtma olasiz.", bdMoney(me.courierFee), me.maxActive)));
     const mr = el('div', 'flex flex-wrap items-center gap-2');
     const active = hubs.filter(function (h) { return h.isActive && normRegionClient(h.region) === normRegionClient(user.driver ? user.driver.region : ''); });
     const sel = el('select', 'auth-input sm:!w-auto sm:min-w-[14rem]'); sel.setAttribute('aria-label', T('Hub ombori'));
@@ -1054,7 +1054,7 @@ async function renderDispatchPanel(user) {
     row.appendChild(el('h2', 'text-2xl font-extrabold text-white', 'Dispetcher paneli'));
     row.appendChild(refreshButton(function () { renderDispatchPanel(user); }));
     head.appendChild(row);
-    head.appendChild(el('p', 'text-sm text-slate-400', "Platformadagi haydovchisiz yuklar. To'lovi escrow'ga o'tgan yukni mos haydovchiga biriktiring."));
+    head.appendChild(el('p', 'text-sm text-slate-400', "Platformadagi haydovchisiz yuklar. To'lovi kafolat hisobiga o'tgan yukni mos haydovchiga biriktiring."));
     const stats = el('div', 'grid grid-cols-2 gap-3');
     stats.appendChild(statCard('fa-boxes-packing', 'Bo\'sh yuklar', String(list.length), 'text-amber-400'));
     stats.appendChild(statCard('fa-shield-halved', "To'lovi kafolatlangan", String(list.filter(function (s) { return s.paymentStatus === 'HELD'; }).length), 'text-emerald-400'));
@@ -1107,7 +1107,7 @@ function dispatchCard(s, user) {
     btn.addEventListener('click', function () { openAssignDriverModal(s, user); });
     if (s.status === 'OPEN' && !s.driver) card.appendChild(btn); // nizo kartasida (yo'ldagi yuk) biriktirish tugmasi kerak emas
     const bolRow = el('div', 'flex flex-wrap gap-2'); bolRow.appendChild(bolButtons(s.id)); card.appendChild(bolRow);
-    if (!ready && s.status === 'OPEN') card.appendChild(el('p', 'text-xs text-amber-300', "Xaridor to'lovi escrow'ga o'tgach biriktirish mumkin."));
+    if (!ready && s.status === 'OPEN') card.appendChild(el('p', 'text-xs text-amber-300', "Xaridor to'lovi kafolat hisobiga o'tgach biriktirish mumkin."));
     return card;
 }
 

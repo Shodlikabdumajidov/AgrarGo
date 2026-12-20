@@ -37,7 +37,7 @@ function finLine(label, value, opts) {
 
 // ---------- Nizoni qo'lda hal qilish ----------
 function finResolveDialog(row, again) {
-    const ACTION = { DAMAGE: "Ziyon: yaroqsiz qutilar bo'yicha qisman qaytarish", PERCENT: "Mahsulot summasining foizini qaytarish", RELEASE: "Escrow'ni fermerga chiqarish", REFUND: "To'liq qaytarish (xaridorga)" };
+    const ACTION = { DAMAGE: "Ziyon: yaroqsiz qutilar bo'yicha qisman qaytarish", PERCENT: "Mahsulot summasining foizini qaytarish", RELEASE: "kafolatli to'lovni fermerga chiqarish", REFUND: "To'liq qaytarish (xaridorga)" };
     openWhForm({
         title: 'Nizoni hal qilish', sub: finShort(row.id) + ' · ' + row.product + ' · ' + finMoney(row.total), icon: 'fa-scale-balanced', submit: 'Qarorni bajarish',
         fields: [
@@ -65,7 +65,7 @@ function finResolveDialog(row, again) {
             if (v.deliveryPolicy && (v.action === 'DAMAGE' || v.action === 'PERCENT')) body.deliveryPolicy = v.deliveryPolicy;
             return authed('POST', '/finance/payments/' + row.id + '/resolve', body);
         },
-        done: "Qaror bajarildi: escrow qayta hisoblandi.", after: again
+        done: "Qaror bajarildi: kafolatli to'lov qayta hisoblandi.", after: again
     });
 }
 
@@ -202,7 +202,7 @@ async function renderFinanceTab(user) {
     const two = el('div', 'grid grid-cols-1 lg:grid-cols-2 gap-4');
     two.appendChild(finProfitPanel(sum)); two.appendChild(finCashbackPanel(sum, monthly));
     dashContent.replaceChildren(head, period, banner, stats, two,
-        sectionTitle('Escrow jadvallari', T('Hold, Released va Refunded holatidagi to\'lovlar; nizoli to\'lovga qaror chiqarish mumkin')), finEscrowTable(escrow, again),
+        sectionTitle("Kafolatli to'lov jadvallari", T('Hold, Released va Refunded holatidagi to\'lovlar; nizoli to\'lovga qaror chiqarish mumkin')), finEscrowTable(escrow, again),
         sectionTitle("Qayta hisoblashlar jurnali", T("Ziyon, qadoqlash haqi ushlanmasi va nizo qarorlari")), finAdjustments(adj));
 }
 

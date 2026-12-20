@@ -143,7 +143,7 @@ async function renderAdmDashboard(user) {
     stats.appendChild(statCard('fa-inbox', 'Kutilayotgan bronlar', String(n(s.bookings, 'PENDING')), 'text-amber-400'));
     stats.appendChild(statCard('fa-truck-fast', 'Faol yuklar', String(n(s.shipments, 'LOADING') + n(s.shipments, 'IN_TRANSIT')), 'text-purple-400'));
     stats.appendChild(statCard('fa-wallet', "To'lovlar aylanmasi", money(s.payments.volume), 'text-emerald-400'));
-    stats.appendChild(statCard('fa-shield-halved', "Escrow'da", money(s.payments.heldAmount), 'text-blue-400'));
+    stats.appendChild(statCard('fa-shield-halved', "Kafolat hisobida", money(s.payments.heldAmount), 'text-blue-400'));
     stats.appendChild(statCard('fa-warehouse', 'Ombor qoldig\'i', kg(s.warehouse.totalKg), 'text-amber-400'));
     nodes.push(stats);
     nodes.push(buildAdminCharts(s));
@@ -392,7 +392,7 @@ async function renderAdmPayments(user) {
     const nodes = [admHead("To'lov tranzaksiyalari", again, [excelButton('/reports/admin.xlsx', XLSX_NAME('admin', new Date().toISOString().slice(0, 10)))])];
     const stats = el('div', 'grid grid-cols-2 lg:grid-cols-4 gap-4');
     stats.appendChild(statCard('fa-hourglass-half', "To'lov kutilmoqda", money(sum('PENDING')), 'text-amber-400'));
-    stats.appendChild(statCard('fa-shield-halved', "Escrow'da", money(sum('HELD')), 'text-blue-400'));
+    stats.appendChild(statCard('fa-shield-halved', "Kafolat hisobida", money(sum('HELD')), 'text-blue-400'));
     stats.appendChild(statCard('fa-circle-check', "To'langan", money(sum('RELEASED')), 'text-emerald-400'));
     stats.appendChild(statCard('fa-rotate-left', 'Qaytarilgan', money(sum('REFUNDED')), 'text-rose-400'));
     nodes.push(stats);

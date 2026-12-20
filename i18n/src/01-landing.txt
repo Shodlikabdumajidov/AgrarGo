@@ -1,7 +1,7 @@
 # Format:  o'zbekcha ‖ русский ‖ English     ({0}, {1} — o'zgaruvchan qismlar, har uchala tilda bir xil bo'lishi shart)
 # --- Sahifa sarlavhasi va yuqori panel ---
-AgrarGo — Smart Agro-Logistics Ecosystem ‖ AgrarGo — Экосистема умной агро-логистики ‖ AgrarGo — Smart Agro-Logistics Ecosystem
-AgrarGo B2B Hub ‖ AgrarGo B2B Hub ‖ AgrarGo B2B Hub
+AgrarGo — Dehqondan do'konga — vositachisiz savdo ‖ AgrarGo — Экосистема умной агро-логистики ‖ AgrarGo — Smart Agro-Logistics Ecosystem
+AgrarGo Savdo markazi ‖ AgrarGo B2B Hub ‖ AgrarGo B2B Hub
 Hamkorlik / Aloqa ‖ Сотрудничество / Контакты ‖ Partnership / Contact
 Logistika Tariflari ‖ Логистические тарифы ‖ Logistics Rates
 Market.uz Zanjiri ‖ Сеть Market.uz ‖ Market.uz Network
@@ -15,7 +15,6 @@ Poliz ‖ Бахчевые ‖ Melons
 Don ‖ Зерно ‖ Grain
 Boshqa ‖ Другое ‖ Other
 Filtrlar ‖ Фильтры ‖ Filters
-Kabinetga Kirish ‖ Войти в кабинет ‖ Sign In
 Mening kabinetim ‖ Мой кабинет ‖ My Dashboard
 Mening e'lonlarim ‖ Мои объявления ‖ My Listings
 Profil sozlamalari ‖ Настройки профиля ‖ Profile Settings

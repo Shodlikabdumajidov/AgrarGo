@@ -26,7 +26,7 @@
             grid.replaceChildren();
             const wrap = el('div', 'ag-empty col-span-full');
             wrap.appendChild(el('h3', 'ag-empty-h', T("Bozor endigina ochilmoqda — birinchilardan bo'ling")));
-            wrap.appendChild(el('p', 'ag-empty-p', T("Fermer e'lon joylaydi, do'kon va bozorlar to'g'ridan-to'g'ri xarid qiladi. Pul escrow orqali himoyalanadi, yuk esa tarozi va QR-pasport bilan kuzatiladi.")));
+            wrap.appendChild(el('p', 'ag-empty-p', T("Fermer e'lon joylaydi, do'kon va bozorlar to'g'ridan-to'g'ri xarid qiladi. Pul kafolatli to'lov orqali himoyalanadi, yuk esa tarozi va QR-pasport bilan kuzatiladi.")));
             const cta = el('div', 'ag-empty-cta');
             const a = el('button', 'ag-cta-main', '⚡ ' + T("1 daqiqada birinchi e'lonni joylang")); a.type = 'button'; a.addEventListener('click', function () { onPostAdClick(); });
             const t = el('a', 'ag-cta-alt', '✈ ' + T('Telegram botni ulash')); t.href = 'https://t.me/agrargobot'; t.target = '_blank'; t.rel = 'noopener noreferrer';

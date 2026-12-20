@@ -82,7 +82,7 @@ Yuk olinadigan joy ‖ Место погрузки ‖ Pickup location
 Yetkaziladigan joy ‖ Место доставки ‖ Delivery location
 Haydovchi hali biriktirilmagan. Biriktirilganda ma'lumotlari shu yerda ko'rinadi. ‖ Водитель ещё не назначен. Его данные появятся здесь после назначения. ‖ No driver assigned yet. Their details will appear here once assigned.
 Aniq manzil va aloqa ma'lumotlari yukni biriktirgandan keyin ochiladi. ‖ Точный адрес и контакты откроются после закрепления груза. ‖ The exact address and contact details are revealed after you take the load.
-Xaridor to'lovi kutilmoqda. To'lov escrow'ga o'tgach yukni olish mumkin. ‖ Ожидается оплата покупателя. Груз можно взять после поступления оплаты на эскроу. ‖ Waiting for the buyer's payment. You can take the load once the payment reaches escrow.
+Xaridor to'lovi kutilmoqda. To'lov kafolat hisobiga o'tgach yukni olish mumkin. ‖ Ожидается оплата покупателя. Груз можно взять после поступления оплаты на эскроу. ‖ Waiting for the buyer's payment. You can take the load once the payment reaches escrow.
 To'lov kafolatlangan: yetkazganingizdan keyin pul fermerga o'tadi. ‖ Оплата гарантирована: после доставки деньги перейдут фермеру. ‖ Payment is guaranteed: the money goes to the farmer after delivery.
 Yuk transportingiz sig'imidan og'ir. ‖ Груз тяжелее грузоподъёмности вашего транспорта. ‖ The load is heavier than your vehicle's capacity.
 Yetkazib berilgan: {0} ‖ Доставлено: {0} ‖ Delivered: {0}
@@ -103,28 +103,28 @@ Bu hududdan bo'sh yuk yo'q. Boshqa hududni tanlab ko'ring. ‖ Из этого �
 Hozircha bo'sh yuklar yo'q. Fermer bronni tasdiqlaganda yangi yuk paydo bo'ladi. ‖ Свободных грузов пока нет. Новый груз появится, когда фермер подтвердит бронь. ‖ No free loads yet. A new load appears when a farmer approves a booking.
 # --- To'lovlar (Escrow) ---
 Mablag' xavfsiz saqlanmoqda (Escrow) ‖ Средства надёжно хранятся (эскроу) ‖ Funds are held securely (Escrow)
-Escrow ‖ Эскроу ‖ Escrow
+Kafolatli to'lov ‖ Эскроу ‖ Escrow
 To'landi ‖ Оплачено ‖ Paid
 Xaridorga qaytarilgan ‖ Возвращено покупателю ‖ Refunded to buyer
 Bekor ‖ Отмена ‖ Cancelled
 To'lov kutilmoqda ‖ Ожидается оплата ‖ Payment pending
-Mablag' escrow'ga o'tkazildi ‖ Средства переведены на эскроу ‖ Funds moved to escrow
+Mablag' kafolat hisobiga o'tkazildi ‖ Средства переведены на эскроу ‖ Funds moved to escrow
 Mablag' fermerga o'tkazildi ‖ Средства переведены фермеру ‖ Funds released to the farmer
 Mablag' xaridorga qaytarildi ‖ Средства возвращены покупателю ‖ Funds returned to the buyer
 To'lanmagan buyurtma bekor qilindi ‖ Неоплаченный заказ отменён ‖ Unpaid order cancelled
 Administrator ‖ Администратор ‖ Administrator
 Tizim ‖ Система ‖ System
 Xaridor ‖ Покупатель ‖ Buyer
-Escrow'da saqlanmoqda ‖ Хранится на эскроу ‖ Held in escrow
+Kafolat hisobida saqlanmoqda ‖ Хранится на эскроу ‖ Held in escrow
 To'lov: {0} ‖ Оплата: {0} ‖ Payment: {0}
-Yuk faqat to'lov escrow'ga o'tgandan keyin yo'lga chiqadi. ‖ Груз отправится в путь только после поступления оплаты на эскроу. ‖ The load departs only after the payment reaches escrow.
+Yuk faqat to'lov kafolat hisobiga o'tgandan keyin yo'lga chiqadi. ‖ Груз отправится в путь только после поступления оплаты на эскроу. ‖ The load departs only after the payment reaches escrow.
 Xaridor to'lovini kutmoqda. To'lov kafolatlangach yuk haydovchiga ochiladi. ‖ Ожидается оплата покупателя. После гарантии оплаты груз станет доступен водителям. ‖ Waiting for the buyer's payment. Once it is guaranteed, the load opens to drivers.
 Pul kafolatlangan: yukni xotirjam yuklashingiz mumkin. Yetkazilgach hisobingizga o'tadi. ‖ Деньги гарантированы: можете спокойно грузить. После доставки они поступят на ваш счёт. ‖ The money is guaranteed: you can load with confidence. It reaches your account after delivery.
 Mablag' yetkazib berilguncha xavfsiz saqlanadi. ‖ Средства надёжно хранятся до доставки. ‖ The funds are held securely until delivery.
 To'lash ‖ Оплатить ‖ Pay
 so'm ‖ сум ‖ UZS
 To'lash — {0} so'm ‖ Оплатить — {0} сум ‖ Pay — {0} UZS
-Mablag' escrow'ga o'tkazildi va xavfsiz saqlanmoqda. Yuk yetkazilgach fermerga o'tadi. ‖ Средства переведены на эскроу и надёжно хранятся. После доставки груза они перейдут фермеру. ‖ The funds moved to escrow and are held securely. They go to the farmer after the load is delivered.
+Mablag' kafolat hisobiga o'tkazildi va xavfsiz saqlanmoqda. Yuk yetkazilgach fermerga o'tadi. ‖ Средства переведены на эскроу и надёжно хранятся. После доставки груза они перейдут фермеру. ‖ The funds moved to escrow and are held securely. They go to the farmer after the load is delivered.
 Mablag' hisobingizga o'tkazildi. ‖ Средства переведены на ваш счёт. ‖ The funds were transferred to your account.
 Qabul tasdiqlandi. Mablag' fermerga o'tkazildi. Rahmat! ‖ Получение подтверждено. Средства переведены фермеру. Спасибо! ‖ Receipt confirmed. The funds were released to the farmer. Thank you!
 To'lanmagan buyurtma bekor qilindi. Miqdor e'longa qaytarildi. ‖ Неоплаченный заказ отменён. Количество возвращено в объявление. ‖ The unpaid order was cancelled. The quantity returned to the listing.
@@ -146,11 +146,11 @@ Bekor qilib pulni qaytarish ‖ Отменить и вернуть деньги 
 Pulni qaytarish ‖ Вернуть деньги ‖ Refund
 Tranzaksiyalar tarixi ({0}) ‖ История транзакций ({0}) ‖ Transaction history ({0})
 To'lovlar yuklanmoqda... ‖ Загрузка платежей... ‖ Loading payments...
-Kafolatlangan to'lov (Escrow): xaridor to'lagan mablag' yuk yetkazib berilguncha platformada xavfsiz saqlanadi va tasdiqlangach fermerga o'tadi.{0} ‖ Гарантированная оплата (эскроу): деньги покупателя надёжно хранятся на платформе до доставки груза и после подтверждения переходят фермеру.{0} ‖ Guaranteed payment (Escrow): the buyer's money is held securely on the platform until the load is delivered and goes to the farmer once confirmed.{0}
-Kafolatlangan to'lov (Escrow): xaridor to'lagan mablag' yuk yetkazib berilguncha platformada xavfsiz saqlanadi va tasdiqlangach fermerga o'tadi. ‖ Гарантированная оплата (эскроу): деньги покупателя надёжно хранятся на платформе до доставки груза и после подтверждения переходят фермеру. ‖ Guaranteed payment (Escrow): the buyer's money is held securely on the platform until the load is delivered and goes to the farmer once confirmed.
+Kafolatlangan to'lov: xaridor to'lagan mablag' yuk yetkazib berilguncha platformada xavfsiz saqlanadi va tasdiqlangach fermerga o'tadi.{0} ‖ Гарантированная оплата (эскроу): деньги покупателя надёжно хранятся на платформе до доставки груза и после подтверждения переходят фермеру.{0} ‖ Guaranteed payment (Escrow): the buyer's money is held securely on the platform until the load is delivered and goes to the farmer once confirmed.{0}
+Kafolatlangan to'lov: xaridor to'lagan mablag' yuk yetkazib berilguncha platformada xavfsiz saqlanadi va tasdiqlangach fermerga o'tadi. ‖ Гарантированная оплата (эскроу): деньги покупателя надёжно хранятся на платформе до доставки груза и после подтверждения переходят фермеру. ‖ Guaranteed payment (Escrow): the buyer's money is held securely on the platform until the load is delivered and goes to the farmer once confirmed.
 Test rejimi: haqiqiy pul harakati yo'q. ‖ Тестовый режим: реального движения денег нет. ‖ Test mode: no real money moves.
 To'lanishi kerak ‖ К оплате ‖ To be paid
-Escrow'da (kafolatlangan) ‖ На эскроу (гарантировано) ‖ In escrow (guaranteed)
+Kafolat hisobida (kafolatlangan) ‖ На эскроу (гарантировано) ‖ In escrow (guaranteed)
 Qabul qilingan ‖ Получено ‖ Received
 Qaytarilgan / bekor ‖ Возврат / отмена ‖ Refunded / cancelled
 Bu holatdagi to'lovlar yo'q. ‖ Нет платежей в этом статусе. ‖ No payments with this status.
@@ -169,15 +169,14 @@ Miqdor (kg) ‖ Количество (кг) ‖ Quantity (kg)
 Jami summa ‖ Итоговая сумма ‖ Total amount
 0 so'm ‖ 0 сум ‖ 0 UZS
 Izoh ‖ Комментарий ‖ Note
-Kafolatlangan to'lov (Escrow) ‖ Гарантированная оплата (эскроу) ‖ Guaranteed payment (Escrow)
 Bron so'rovi ‖ Запрос брони ‖ Booking request
 Fermer tasdiqlaydi ‖ Фермер подтверждает ‖ The farmer approves
-To'lov: mablag' escrow'da ‖ Оплата: средства на эскроу ‖ Payment: funds in escrow
+To'lov: mablag' kafolat hisobida ‖ Оплата: средства на эскроу ‖ Payment: funds in escrow
 Yetkazilgach fermerga o'tadi ‖ После доставки переходят фермеру ‖ Released to the farmer after delivery
 To'lov fermer so'rovni tasdiqlagandan keyin amalga oshiriladi (holat: ‖ Оплата производится после подтверждения запроса фермером (статус: ‖ Payment is made after the farmer approves the request (status:
 ). Mablag' yetkazib berilguncha xavfsiz saqlanadi, bekor bo'lsa to'liq qaytariladi. ‖ ). Средства надёжно хранятся до доставки, при отмене возвращаются полностью. ‖ ). The funds are held securely until delivery and fully refunded if cancelled.
 Fermer so'rovni tasdiqlagandan keyingina telefon raqamlar ikkala tomonga ochiladi. ‖ Номера телефонов откроются обеим сторонам только после подтверждения запроса фермером. ‖ Phone numbers are revealed to both sides only after the farmer approves the request.
 Bron so'rovini yuborish ‖ Отправить запрос на бронь ‖ Send booking request
 {0} · {1} kg × {2} so'm ‖ {0} · {1} кг × {2} сум ‖ {0} · {1} kg × {2} UZS
-Mablag' escrow'ga o'tkazildi ({0}) ‖ Средства переведены на эскроу ({0}) ‖ Funds moved to escrow ({0})
+Mablag' kafolat hisobiga o'tkazildi ({0}) ‖ Средства переведены на эскроу ({0}) ‖ Funds moved to escrow ({0})
 Mablag' fermerga o'tkazildi ({0}) ‖ Средства переведены фермеру ({0}) ‖ Funds released to the farmer ({0})

@@ -1,5 +1,5 @@
 /*
- * Huquqiy modullar: Ommaviy offerta (to'liq matn, versiya, aksept) va Cookie roziligi (banner + sozlamalar).
+ * Huquqiy modullar: Foydalanish shartlari (to'liq matn, versiya, aksept) va Cookie roziligi (banner + sozlamalar).
  * Matnlar i18n/src/56-legal.txt da (uz/ru/en). Offerta versiyasi backend/src/offer/offer.ts dagi CURRENT_OFFER_VERSION bilan bir xil bo'lishi shart.
  * API: window.Legal { openOffer(section), openCookieSettings(), needsAccept(user), ensureAccepted(user), setApi(fn), consentCheckbox(form) }
  *      window.AgrarCookies { get(), allowed('analytics'|'functional'), pref(key[, value]) }
@@ -15,24 +15,24 @@
     var SECTIONS = [
         { id: 'general', title: '1. Umumiy qoidalar va qonunchilik asosi', p: [
             "Ushbu hujjat O'zbekiston Respublikasi Fuqarolik kodeksining 369-moddasi (Ofertaga taklif etish. Ommaviy oferta) va 370-moddasi (Aksept), «Elektron tijorat to'g'risida»gi O'zbekiston Respublikasi Qonuni (O'RQ-792-son, 2022-yil 29-sentabr) hamda «Iste'molchilarning huquqlarini himoya qilish to'g'risida»gi Qonun (221-I-son, 1996-yil 26-aprel) talablariga muvofiq ishlab chiqilgan rasmiy ommaviy oferta hisoblanadi.",
-            "Foydalanuvchi platformada ro'yxatdan o'tish tugmasini bosishi, «Ommaviy offerta shartlariga roziman» belgisini qo'yishi yoki platforma xizmatlaridan amalda foydalanishi Fuqarolik kodeksining 370-moddasiga ko'ra ofertaning to'liq va shartsiz aksepti (qabul qilinishi) hisoblanadi."] },
+            "Foydalanuvchi platformada ro'yxatdan o'tish tugmasini bosishi, «Foydalanish shartlariga roziman» belgisini qo'yishi yoki platforma xizmatlaridan amalda foydalanishi Fuqarolik kodeksining 370-moddasiga ko'ra ofertaning to'liq va shartsiz aksepti (qabul qilinishi) hisoblanadi."] },
         { id: 'terms', title: '2. Asosiy tushunchalar', list: true, p: [
             "Platforma (AgrarGo) — qishloq xo'jaligi mahsulotlari savdosi, yuk tashish logistikasi, tara ijarasi va xavfsiz to'lov xizmatlarini taqdim etuvchi elektron platforma (veb-sayt va Telegram Mini App).",
             "Fermer / Ishlab chiqaruvchi — platformada qishloq xo'jaligi mahsulotini sotuvga qo'yuvchi foydalanuvchi.",
             "Xaridor (Market / Ulgurji savdogar) — mahsulotni platforma orqali xarid qiluvchi foydalanuvchi.",
             "Haydovchi / Logistika ijrochisi — yukni tashishni amalga oshiruvchi foydalanuvchi.",
             "Hududiy Agent — platforma nomidan hududda mahsulotni qabul qilish, tekshirish va hujjatlashtirishda ishtirok etuvchi vakil.",
-            "Escrow hisob — xaridor to'lagan mablag'ni bitim shartlari bajarilguncha ushlab turish uchun mo'ljallangan hisob (hozircha sinov/demo rejimida simulyatsiya qilinadi).",
+            "Kafolatli to'lov hisob — xaridor to'lagan mablag'ni bitim shartlari bajarilguncha ushlab turish uchun mo'ljallangan hisob (hozircha sinov/demo rejimida simulyatsiya qilinadi).",
             "Pre-Harvest (Forvard buyurtma) — hosil yig'ilishidan oldin kelishilgan narxda avans to'lab mahsulotni oldindan bron qilish.",
             "Tara ijarasi — standart yashik va poddonlarni garov (depozit) evaziga vaqtincha ijaraga olish xizmati.",
             "QR-Markirovka Pasporti — partiyaning Brutto/Tara/Netto vazni, navi va tarozi ma'lumotlarini o'z ichiga olgan QR-kodli elektron pasport."] },
         { id: 'subject', title: '3. Platforma xizmatlari predmeti', p: [
-            "AgrarGo qishloq xo'jaligi mahsulotlarini ishlab chiqaruvchi va xaridor o'rtasida vositachilarsiz elektron savdo, yuk tashish logistikasi, standartlashtirilgan qadoq (tara) ijarasi va to'lov (Escrow) hisob-kitobi xizmatlarini taqdim etadi. Hozirgi sinov/demo rejimida to'lovlar va Escrow hisob-kitobi simulyatsiya qilinadi."] },
+            "AgrarGo qishloq xo'jaligi mahsulotlarini ishlab chiqaruvchi va xaridor o'rtasida vositachilarsiz elektron savdo, yuk tashish logistikasi, standartlashtirilgan qadoq (tara) ijarasi va to'lov hisob-kitobi xizmatlarini taqdim etadi. Hozirgi sinov/demo rejimida to'lovlar va Kafolatli to'lov hisob-kitobi simulyatsiya qilinadi."] },
         { id: 'metrology', title: '4. Standartlashtirish, metrologiya va sifat talablari', p: [
             "Platformada barcha o'lchovlar faqat Xalqaro birliklar tizimi (kg, tonna, mm — GOST 8.417) asosida yuritiladi.",
             "Sotuvchi mahsulotning Brutto va Netto vazni, navdorligi (Oliy, 1-nav, 2-nav) hamda tarozi qiyoslash ma'lumotlari (O'z DSt 8.003:2005) to'g'riligi uchun javobgardir."] },
-        { id: 'payments', title: "5. To'lovlar va Escrow (xavfsiz bitim) tartibi", p: [
-            "Sinov/demo rejimida to'lovlar va Escrow hisob-kitobi simulyatsiya qilinadi: haqiqiy pul mablag'lari ko'chirilmaydi va haqiqiy to'lov provayderi ulanmagan. Haqiqiy to'lov provayderi ulangach, xaridor to'lagan mablag' mahsulot kelishilgan sifat va vaznda yetkazib berilgunga qadar Escrow hisobida saqlanadi.",
+        { id: 'payments', title: "5. To'lovlar va Kafolatli to'lov (xavfsiz bitim) tartibi", p: [
+            "Sinov/demo rejimida to'lovlar va Kafolatli to'lov hisob-kitobi simulyatsiya qilinadi: haqiqiy pul mablag'lari ko'chirilmaydi va haqiqiy to'lov provayderi ulanmagan. Haqiqiy to'lov provayderi ulangach, xaridor to'lagan mablag' mahsulot kelishilgan sifat va vaznda yetkazib berilgunga qadar Kafolatli to'lov hisobida saqlanadi.",
             "Pre-Harvest (oldindan bron qilish): xaridor kelishilgan summaning 10%–30% miqdorida avans kiritadi, qoldiq summa yuk ortilganda to'lanadi. Fors-major holatlaridan tashqari sotuvchi aybi bilan mahsulot yetkazilmasa, avans xaridorga 100% qaytariladi."] },
         { id: 'tare', title: "6. Tara (yashik va poddon) ijarasi qoidalari (GOST 17812-72 / GOST 21133-87)", p: [
             "Ijaraga olingan standart tara uchun garov (depozit) ijara davomida muzlatiladi (sinov rejimida simulyatsiya qilinadi). Tara butun holatda qaytarilganda garov summasi 100% qaytariladi. Tara shikastlangan yoki yo'qolgan deb belgilansa, garov summasi to'liq ushlab qolinadi va tara provayderiga o'tadi; zarar miqdoriga qarab qisman hisob-kitob qilish hozircha mavjud emas."] },
@@ -101,7 +101,7 @@
             };
             foot.appendChild(msg); foot.appendChild(ok);
         }
-        var ov = modal(tr('AgrarGo Ommaviy offertasi'), tr('Versiya: {0}', OFFER_VERSION) + ' · ' + tr('Kuchga kirgan sana: {0}', OFFER_DATE), body, foot, 'lg-offer');
+        var ov = modal(tr('AgrarGo Foydalanish shartlari'), tr('Versiya: {0}', OFFER_VERSION) + ' · ' + tr('Kuchga kirgan sana: {0}', OFFER_DATE), body, foot, 'lg-offer');
         if (opts.accept) ov.dataset.locked = '1'; // yangi versiyani ko'rmasdan yopib bo'lmaydi (✕ — keyinroq)
         if (opts.accept) { var xb = ov.querySelector('.lg-x'); xb.onclick = function () { closeModal(); }; }
         if (section) setTimeout(function () { var t = text.querySelector('#lg-s-' + section); if (t) t.scrollIntoView({ block: 'start' }); }, 30);
@@ -117,7 +117,7 @@
     function promptAccept(ctx) {
         if (prompting || !getApi()) return; prompting = true;
         var body = el('div', 'lg-body lg-body-s');
-        body.appendChild(el('p', 'lg-lead', tr("Ommaviy offerta yangi versiyasi ({0}) chiqdi. Platformadan foydalanishni davom ettirish uchun uni o'qib chiqing va qayta tasdiqlang.", OFFER_VERSION)));
+        body.appendChild(el('p', 'lg-lead', tr("Foydalanish shartlari yangi versiyasi ({0}) chiqdi. Platformadan foydalanishni davom ettirish uchun uni o'qib chiqing va qayta tasdiqlang.", OFFER_VERSION)));
         var foot = el('div', 'lg-foot');
         var read = el('button', 'lg-btn', tr('Offerta bilan tanishish')); read.type = 'button';
         read.onclick = function () { openOffer(null, { accept: { context: ctx || 'RE_ACCEPT', onDone: function () { prompting = false; } } }); };
@@ -156,7 +156,7 @@
             var parts = tr("Men {0} va {1} shartlari bilan tanishdim va ularni to'liq qabul qilaman.", PH1, PH2).split(/(\u0001|\u0002)/);
             parts.forEach(function (p) {
                 if (p === PH1 || p === PH2) {
-                    var a = el('a', 'lg-link', p === PH1 ? tr('Ommaviy offerta') : tr('Maxfiylik siyosati')); a.href = '#'; a.setAttribute('data-lg', p === PH1 ? 'offer' : 'privacy');
+                    var a = el('a', 'lg-link', p === PH1 ? tr('Foydalanish shartlari') : tr('Maxfiylik siyosati')); a.href = '#'; a.setAttribute('data-lg', p === PH1 ? 'offer' : 'privacy');
                     a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openOffer(p === PH1 ? null : 'privacy'); };
                     txt.appendChild(a);
                 } else if (p) txt.appendChild(document.createTextNode(p));

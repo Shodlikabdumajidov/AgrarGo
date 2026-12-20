@@ -1,6 +1,6 @@
 /* ===== AgrarGo Ekotizim Xabi: interaktiv izometrik xarita (Interactive Isometric Ecosystem Map) =====
  * Markazda 3D halqali AgrarGo logotipi (yashil #16DD11 / oltin #FACC15 / qora #111827), undan 6 tomonga izometrik yo'llar va
- * ularning uchida 6 ta 3D izometrik ob'ekt: Farm, Warehouse, Driver, ELD GPS, Market, Hub & Escrow.
+ * ularning uchida 6 ta 3D izometrik ob'ekt: Farm, Warehouse, Driver, ELD GPS, Market, Hub & Kafolatli to'lov.
  * Hamma narsa shu fayldagi kichik izometrik chizish yordamchilari (box/poly/tree...) bilan SVG ko'rinishida quriladi: rasm fayl yo'q.
  * Yo'llar bo'ylab yorug'lik impulslari va mini yuk mashinalari (SMIL animateMotion) harakatlanadi; prefers-reduced-motion'da statik.
  * Hover / fokus / bosish: ob'ekt translateY(-6px) ko'tariladi, #16DD11 nur bilan ajraladi, pastda Soft Claymorphism kartochkada to'liq tavsif va tezkor kirish tugmasi.
@@ -148,8 +148,8 @@
         { key: 'market', title: 'AgrarGo Market', sub: "Supermarket va do'konlar", art: artMarket, color: '#FACC15',
           text: "Shahardagi B2B xaridorlar va savdo tarmoqlari: sifatli hosilni to'g'ridan-to'g'ri fermerdan oling, PIN-kod bilan qabul qiling.", cta: "Katalogga o'tish",
           go: function () { if (typeof openCatalog === 'function') openCatalog(); } },
-        { key: 'hub', title: 'AgrarGo Hub & Escrow', sub: "24/7 dispetcherlik va xavfsiz to'lov", art: artHub, color: '#16DD11',
-          text: "Markaziy dispetcherlik 24/7 qo'llab-quvvatlaydi. Pul Escrow'da saqlanadi va yuk PIN-kod bilan topshirilgach fermerga o'tadi.", cta: "Aloqaga chiqish",
+        { key: 'hub', title: 'AgrarGo Hub va kafolatli to\'lov', sub: "24/7 dispetcherlik va xavfsiz to'lov", art: artHub, color: '#16DD11',
+          text: "Markaziy dispetcherlik 24/7 qo'llab-quvvatlaydi. Pul Kafolat hisobida saqlanadi va yuk PIN-kod bilan topshirilgach fermerga o'tadi.", cta: "Aloqaga chiqish",
           go: function () { var c = document.getElementById('contact'); if (c) c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } }
     ];
 

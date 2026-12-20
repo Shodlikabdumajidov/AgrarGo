@@ -10,11 +10,11 @@ Mahsulot turi, miqdori va narxini kiriting. Do'konlar e'loningizni darhol ko'rad
 Bronni tasdiqlang ‖ Подтвердите бронь ‖ Confirm the booking
 Market bron qilgach tasdiqlang: yuk tashish buyurtmasi avtomatik yaratiladi. ‖ Подтвердите бронь магазина: заказ на перевозку создаётся автоматически. ‖ Confirm the market's booking: a transport order is created automatically.
 Pulni oling ‖ Получите деньги ‖ Get paid
-Yuk yetkazilgach Escrow'da saqlangan mablag' hisobingizga o'tadi. ‖ После доставки груза средства из Escrow поступают на ваш счёт. ‖ Once the cargo is delivered, the funds held in Escrow go to your account.
+Yuk yetkazilgach Kafolat hisobida saqlangan mablag' hisobingizga o'tadi. ‖ После доставки груза средства из Escrow поступают на ваш счёт. ‖ Once the cargo is delivered, the funds held in Escrow go to your account.
 Profilni to'ldiring ‖ Заполните профиль ‖ Complete your profile
 Transport turi, davlat raqami, yuk sig'imi va faoliyat hududini kiriting. ‖ Укажите тип транспорта, госномер, грузоподъёмность и регион работы. ‖ Enter your vehicle type, plate number, capacity and operating region.
 Yukni tanlang ‖ Выберите груз ‖ Choose a load
-To'lovi Escrow'da kafolatlangan yuklar ro'yxatidan o'zingizga mosini oling. ‖ Выберите подходящий груз из списка с гарантированной оплатой в Escrow. ‖ Pick a suitable load from the list of cargo with payment guaranteed in Escrow.
+To'lovi Kafolat hisobida kafolatlangan yuklar ro'yxatidan o'zingizga mosini oling. ‖ Выберите подходящий груз из списка с гарантированной оплатой в Escrow. ‖ Pick a suitable load from the list of cargo with payment guaranteed in Escrow.
 Yo'lga chiqing ‖ Отправляйтесь в путь ‖ Hit the road
 GPS kuzatuv va ELD jurnali harakatingizni avtomatik yozib boradi. ‖ GPS-отслеживание и журнал ELD автоматически записывают ваше движение. ‖ GPS tracking and the ELD log record your driving automatically.
 Yetkazing ‖ Доставьте ‖ Deliver
@@ -23,7 +23,7 @@ Katalogdan tanlang ‖ Выберите в каталоге ‖ Choose from the 
 Fermerlarning e'lonlarini kategoriya, hudud va narx bo'yicha filtrlang. ‖ Фильтруйте объявления фермеров по категории, региону и цене. ‖ Filter farmers' listings by category, region and price.
 Bron qiling ‖ Забронируйте ‖ Book it
 Kerakli miqdorni band qiling: narx bron paytida qotiriladi. ‖ Забронируйте нужное количество: цена фиксируется при бронировании. ‖ Reserve the amount you need: the price is locked at booking.
-Escrow'ga to'lang ‖ Оплатите в Escrow ‖ Pay into Escrow
+Kafolat hisobiga to'lang ‖ Оплатите в Escrow ‖ Pay into Escrow
 Pul yuk yetkazilguncha xavfsiz saqlanadi: fermer ham, siz ham himoyadasiz. ‖ Деньги надёжно хранятся до доставки: защищены и фермер, и вы. ‖ The money is held safely until delivery: both the farmer and you are protected.
 Qabul qiling ‖ Примите груз ‖ Receive it
 Yukni xaritada kuzating, qabul qilib tasdiqlang va fikringizni qoldiring. ‖ Следите за грузом на карте, примите и подтвердите, затем оставьте отзыв. ‖ Track the cargo on the map, confirm receipt and leave your feedback.
@@ -34,28 +34,28 @@ E'lon va hosil ‖ Объявление и урожай ‖ Listing and harvest
 Sifat nazorati va saqlash ‖ Контроль качества и хранение ‖ Quality control and storage
 Logistika ‖ Логистика ‖ Logistics
 GPS va ELD kuzatuv ‖ GPS и ELD-мониторинг ‖ GPS and ELD tracking
-Bron va Escrow to'lov ‖ Бронь и оплата через Escrow ‖ Booking and Escrow payment
+Bron va Kafolatli to'lov to'lov ‖ Бронь и оплата через Escrow ‖ Booking and Escrow payment
 Xaridor ‖ Покупатель ‖ Buyer
 Yangi va sifatli mahsulot ‖ Свежая и качественная продукция ‖ Fresh, quality produce
 Shaffof narx ‖ Прозрачная цена ‖ Transparent price
 Dehqon belgilagan narx bron paytida qotiriladi va o'zgarmaydi. ‖ Цена, указанная фермером, фиксируется при бронировании и не меняется. ‖ The farmer's price is locked at booking and does not change.
-Mablag' Escrow'da saqlanadi va yetkazilgach fermerga o'tadi. ‖ Средства хранятся в Escrow и после доставки переходят фермеру. ‖ Funds are held in Escrow and go to the farmer after delivery.
+Mablag' Kafolat hisobida saqlanadi va yetkazilgach fermerga o'tadi. ‖ Средства хранятся в Escrow и после доставки переходят фермеру. ‖ Funds are held in Escrow and go to the farmer after delivery.
 Yuk xaritada ko'rinadi va har bosqichda Telegram xabari keladi. ‖ Груз виден на карте, а на каждом этапе приходит уведомление в Telegram. ‖ The cargo is visible on the map and a Telegram message arrives at every stage.
 Shaffof tariflar, yashirin to'lovlarsiz ‖ Прозрачные тарифы без скрытых платежей ‖ Transparent rates, no hidden fees
 Yuk tashish turini tanlang. Aniq narx masofa, yuk og'irligi va mavsumga qarab hisoblanadi. ‖ Выберите тип перевозки. Точная цена рассчитывается по расстоянию, весу груза и сезону. ‖ Choose a transport type. The exact price depends on distance, cargo weight and season.
-Bron yuki ‖ Груз по брони ‖ Booking cargo
+To'g'ridan-to'g'ri yuk ‖ Груз по брони ‖ Booking cargo
 Fermerdan marketgacha to'g'ridan-to'g'ri reys. ‖ Прямой рейс от фермера до магазина. ‖ A direct trip from the farmer to the market.
 Narx haydovchi bilan shaffof kelishiladi ‖ Цена прозрачно согласуется с водителем ‖ The price is agreed transparently with the driver
-Escrow orqali kafolatlangan to'lov ‖ Гарантированная оплата через Escrow ‖ Payment guaranteed through Escrow
+Kafolatli to'lov (yuk yetgach pul sizga beriladi) ‖ Гарантированная оплата через Escrow ‖ Payment guaranteed through Escrow
 Telegram xabarnomalar ‖ Уведомления в Telegram ‖ Telegram notifications
 Narx so'rash ‖ Запросить цену ‖ Request a price
 Eng mashhur ‖ Самый популярный ‖ Most popular
-Omborxona yuki ‖ Груз со склада ‖ Warehouse cargo load
+Ombordan yetkazish ‖ Груз со склада ‖ Warehouse cargo load
 Omborxonadan marketga: saralangan va shtrix-kodli mahsulot. ‖ Со склада в магазин: отсортированная продукция со штрихкодом. ‖ From the warehouse to the market: sorted, barcoded produce.
 Xizmat haqi buyurtma summasidan foiz sifatida ‖ Комиссия — процент от суммы заказа ‖ Service fee as a percentage of the order amount
 Sifat nazorati, saralash va qadoqlash ‖ Контроль качества, сортировка и упаковка ‖ Quality control, sorting and packaging
 Dispetcher yuklab tasdiqlaydi ‖ Диспетчер подтверждает погрузку ‖ The dispatcher confirms loading
-Escrow, GPS va ELD birga ‖ Escrow, GPS и ELD вместе ‖ Escrow, GPS and ELD together
+Kafolatli to'lov, GPS va ELD birga ‖ Escrow, GPS и ELD вместе ‖ Escrow, GPS and ELD together
 Korporativ ‖ Корпоративный ‖ Corporate
 Tarmoq do'konlari va doimiy buyurtmalar uchun. ‖ Для сетевых магазинов и постоянных заказов. ‖ For store chains and regular orders.
 Individual shartlar va hajm chegirmalari ‖ Индивидуальные условия и скидки за объём ‖ Individual terms and volume discounts
@@ -83,14 +83,14 @@ Aloqa va SMS ‖ Связь и SMS ‖ Communication and SMS
 Platformaning ishlash tartibi bo'yicha qisqa javoblar. ‖ Краткие ответы о том, как работает платформа. ‖ Short answers about how the platform works.
 Fermerlar uchun ro'yxatdan o'tish bepulmi? ‖ Бесплатна ли регистрация для фермеров? ‖ Is registration free for farmers?
 Ha, fermerlar uchun ro'yxatdan o'tish va e'lon joylashtirish mutlaqo bepul. ‖ Да, регистрация и размещение объявлений для фермеров абсолютно бесплатны. ‖ Yes, registration and posting listings are completely free for farmers.
-Kafolatlangan to'lov (Escrow) qanday ishlaydi? ‖ Как работает гарантированная оплата (Escrow)? ‖ How does guaranteed payment (Escrow) work?
+Kafolatlangan to'lov qanday ishlaydi? ‖ Как работает гарантированная оплата (Escrow)? ‖ How does guaranteed payment (Escrow) work?
 Xaridor to'lagan mablag' yuk yetkazilguncha platformada xavfsiz saqlanadi. Yuk qabul qilinib tasdiqlangach pul fermerga o'tkaziladi, bekor qilinsa xaridorga qaytariladi. ‖ Деньги покупателя надёжно хранятся на платформе до доставки груза. После подтверждения получения они переводятся фермеру, а при отмене возвращаются покупателю. ‖ The buyer's money is held securely on the platform until delivery. Once receipt is confirmed it goes to the farmer; if cancelled it is returned to the buyer.
 Sifat kafolati qanday nazorat qilinadi? ‖ Как контролируется гарантия качества? ‖ How is the quality guarantee controlled?
 Omborxonada yuk tortiladi, sifat bahosi (A/B/C) beriladi va saralanadi. Yo'lda esa GPS kuzatuv va ELD jurnali orqali dispetcher nazorat qiladi. ‖ На складе груз взвешивается, ему присваивается оценка качества (A/B/C) и он сортируется. В пути диспетчер контролирует его через GPS и журнал ELD. ‖ At the warehouse the cargo is weighed, graded (A/B/C) and sorted. On the road the dispatcher monitors it through GPS and the ELD log.
 Narx tushganda hosilni saqlash mumkinmi? ‖ Можно ли хранить урожай, когда цена падает? ‖ Can I store the harvest when prices fall?
 Ha. Omborxona (sovutgichli kameralar) orqali mahsulotni saqlab, narx ko'tarilganda sotishingiz mumkin. ‖ Да. Вы можете хранить продукцию на складе (холодильные камеры) и продать, когда цена вырастет. ‖ Yes. You can store produce in the warehouse (cold rooms) and sell when prices rise.
 Haydovchi bo'lib qanday yuk olaman? ‖ Как водителю получить груз? ‖ How do I get cargo as a driver?
-Haydovchi sifatida ro'yxatdan o'ting, "Mavjud yuklar" bo'limidan to'lovi Escrow'ga o'tgan va transportingizga mos yukni tanlang. Bir vaqtda bitta yuk olinadi. ‖ Зарегистрируйтесь как водитель и в разделе «Доступные грузы» выберите груз с оплатой в Escrow, подходящий вашему транспорту. За раз берётся один груз. ‖ Sign up as a driver, and in "Available loads" pick cargo whose payment is in Escrow and that fits your vehicle. You can take one load at a time.
+Haydovchi sifatida ro'yxatdan o'ting, "Mavjud yuklar" bo'limidan to'lovi Kafolat hisobiga o'tgan va transportingizga mos yukni tanlang. Bir vaqtda bitta yuk olinadi. ‖ Зарегистрируйтесь как водитель и в разделе «Доступные грузы» выберите груз с оплатой в Escrow, подходящий вашему транспорту. За раз берётся один груз. ‖ Sign up as a driver, and in "Available loads" pick cargo whose payment is in Escrow and that fits your vehicle. You can take one load at a time.
 Xabarnomalarni Telegramda olsam bo'ladimi? ‖ Можно ли получать уведомления в Telegram? ‖ Can I get notifications in Telegram?
 Ha. Profil bo'limida "Telegram botni ulash" tugmasini bosing: bron, to'lov va yuk holati haqidagi xabarlar avtomatik keladi. ‖ Да. В профиле нажмите «Подключить Telegram-бота»: уведомления о брони, оплате и статусе груза будут приходить автоматически. ‖ Yes. In your profile press "Connect Telegram bot": booking, payment and shipment status messages arrive automatically.
 Ilovani telefonga o'rnatish mumkinmi? ‖ Можно ли установить приложение на телефон? ‖ Can I install the app on my phone?

@@ -146,7 +146,7 @@
             document.getElementById('auth-role-badge').innerText = showRole ? meta.badge : 'AgrarGo';
             document.getElementById('auth-role-icon').className = 'fa-solid ' + (showRole ? meta.icon : 'fa-user');
             document.getElementById('auth-title').innerText = isLogin
-                ? (loginRole ? meta.label + ' sifatida kirish' : 'Kabinetga Kirish')
+                ? (loginRole ? meta.label + ' sifatida kirish' : 'Kirish')
                 : meta.regTitle;
             document.getElementById('auth-subtitle').innerText = isLogin
                 ? 'Telefon raqamingiz va parolingiz bilan kiring.'
@@ -202,7 +202,7 @@
             }
         }
 
-        // Ommaviy offerta aksepti (js/legal.js) shu so'rov funksiyasidan foydalanadi
+        // Foydalanish shartlari aksepti (js/legal.js) shu so'rov funksiyasidan foydalanadi
         window.__legalApi = function (method, path, body) { return apiRequest(method, path, body, storageGet(TOKEN_KEY)); };
 
         function authRequest(path, payload, token) {
@@ -302,7 +302,7 @@
             const user = currentUser();
             document.dispatchEvent(new CustomEvent('auth:change', { detail: { role: user ? user.role : null } }));
             const avatarBox = document.getElementById('auth-nav-avatar');
-            document.getElementById('auth-nav-label').innerText = user ? user.fullName : 'Kabinetga Kirish';
+            document.getElementById('auth-nav-label').innerText = user ? user.fullName : 'Kirish';
             document.getElementById('auth-nav-caret').classList.toggle('hidden', !user);
             const navBtn = document.getElementById('auth-nav-btn');
             navBtn.classList.toggle('is-compact', !!user); // kirgan foydalanuvchi: 40x40 ixcham tugma, ichida rolning bosh harfi
@@ -319,8 +319,8 @@
             if (typeof renderDashHeader === 'function') renderDashHeader();
             try { bnSync(); } catch (e) { /* pastki panel hali yaratilmagan */ }
             const al = document.getElementById('auth-nav-btn');
-            al.setAttribute('aria-label', user ? user.fullName : 'Kabinetga Kirish');
-            al.title = user ? user.fullName : 'Kabinetga Kirish';
+            al.setAttribute('aria-label', user ? user.fullName : 'Kirish');
+            al.title = user ? user.fullName : 'Kirish';
         }
 
         // Sahifa ochilganda sessiya yangilanadi (rasm, rol ma'lumotlari); token yaroqsiz bo'lsa jimgina tozalanadi
@@ -708,7 +708,7 @@
                 if (addr && addr !== f.address.dataset.orig) await apiRequest('PATCH', '/profile', { address: addr }, token).catch(function () {});
                 if (!editing) editingProduct = saved; // rasm yuklash xato bo'lsa qayta urinish dublikat e'lon yaratmasin
                 for (const file of prodPhotos.pending.slice()) { await uploadProductPhoto(saved.id, file, token); prodPhotos.pending.shift(); }
-                if (trBlock && trBlock.enabled()) { try { await trBlock.submit(); showToast(T("Ijara so'rovi yuborildi. Tasdiqlangach depozit escrow'da muzlatiladi."), 4500); trBlock.reset(); } catch (e) { showToast(e.message || T('Xatolik yuz berdi'), 5000); } }
+                if (trBlock && trBlock.enabled()) { try { await trBlock.submit(); showToast(T("Ijara so'rovi yuborildi. Tasdiqlangach depozit kafolat hisobida muzlatiladi."), 4500); trBlock.reset(); } catch (e) { showToast(e.message || T('Xatolik yuz berdi'), 5000); } }
                 if (raAgentPanel) raAgentPanel.reset();
                 showAuthAlert(editing ? "E'lon yangilandi!" : "E'lon muvaffaqiyatli joylandi!", 'success', productAlert);
                 setTimeout(function () {
@@ -1317,19 +1317,19 @@
             FARMER: {
                 products: [['products', "E'lonlarim"], ['hub', 'Hub orqali sotish'], ['warehouse', 'Omborxona']],
                 bookings: [['bookings', 'Bronlar'], ['offers', 'Kutishdagi takliflar'], ['shipments', 'Yuk tashish'], ['whorders', 'Ombor buyurtmalari']],
-                payments: [['payments', "To'lovlar (Escrow)"], ['cashback', 'Keshbek']],
-                profile: [['profile', 'Profil'], ['complaints', 'Shikoyatlar / Spam'], ['verify', 'Hujjatlar (KYC)'], ['subscription', 'Obuna'], ['badges', 'Ishonch badjlari'], ['guide', "Qo'llanma (PDF)"]]
+                payments: [['payments', "To'lovlar"], ['cashback', 'Keshbek']],
+                profile: [['profile', 'Profil'], ['complaints', 'Shikoyatlar / Spam'], ['verify', 'Hujjatlar tekshiruvi'], ['subscription', 'Obuna'], ['badges', 'Ishonch badjlari'], ['guide', "Qo'llanma (PDF)"]]
             },
             MARKET: {
                 overview: [['overview', 'Bosh sahifa'], ['catalog', "Fermer e'lonlari"], ['lmarket', 'Hub zaxirasi'], ['lcart', 'Savatcha'], ['prices', 'Bozor narxlari']],
                 bookings: [['bookings', 'Bronlarim'], ['offers', 'Takliflarim'], ['lorders', 'Hub buyurtmalari'], ['shipments', "Yo'ldagi va yetib kelgan yuklar"]],
-                payments: [['payments', "To'lovlar (Escrow)"], ['cashback', 'Keshbek']],
-                profile: [['profile', 'Profil'], ['complaints', 'Shikoyatlar / Spam'], ['verify', 'Hujjatlar (KYC)'], ['subscription', 'Obuna'], ['badges', 'Ishonch badjlari'], ['guide', "Qo'llanma (PDF)"]]
+                payments: [['payments', "To'lovlar"], ['cashback', 'Keshbek']],
+                profile: [['profile', 'Profil'], ['complaints', 'Shikoyatlar / Spam'], ['verify', 'Hujjatlar tekshiruvi'], ['subscription', 'Obuna'], ['badges', 'Ishonch badjlari'], ['guide', "Qo'llanma (PDF)"]]
             },
             DRIVER: {
                 myloads: [['myloads', 'Yuklarim'], ['courier', 'Shahar ichi kuryeri']],
                 dfinance: [['dfinance', 'Balans'], ['cashback', 'Keshbek']],
-                profile: [['profile', 'Profil'], ['complaints', 'Shikoyatlar / Spam'], ['verify', 'Hujjatlar (KYC)'], ['subscription', 'Obuna'], ['badges', 'Darajalar'], ['guide', "Qo'llanma"]]
+                profile: [['profile', 'Profil'], ['complaints', 'Shikoyatlar / Spam'], ['verify', 'Hujjatlar tekshiruvi'], ['subscription', 'Obuna'], ['badges', 'Darajalar'], ['guide', "Qo'llanma"]]
             }
         };
         /** Ekran qaysi menyu bo'limiga tegishli (menyuda uni ajratib ko'rsatish uchun) */
@@ -3530,7 +3530,7 @@
             const btn = excelButton('/reports/market.xlsx', 'AgrarGo-market.xlsx');
             btn.addEventListener('click', function (e) { e.stopImmediatePropagation(); downloadFile('/reports/market.xlsx?month=' + encodeURIComponent(sel.value), XLSX_NAME('market', sel.value), btn); }, true);
             wrap.appendChild(btn);
-            wrap.appendChild(el('p', 'text-xs text-slate-400 basis-full', "Fayl: xulosa, bronlar, to'lovlar (Escrow holati bilan) va ombor buyurtmalari."));
+            wrap.appendChild(el('p', 'text-xs text-slate-400 basis-full', "Fayl: xulosa, bronlar, to'lovlar (Kafolatli to'lov holati bilan) va ombor buyurtmalari."));
             return wrap;
         }
 
@@ -3725,7 +3725,7 @@
 
         // ===== Ishonchlilik statusi, badjlar =====
         const BADGE_META = {
-            verified_pro: ['Tasdiqlangan Haydovchi (Verified Pro)', "ID karta, guvohnoma, tex-pasport va Face ID'dan muvaffaqiyatli o'ting."],
+            verified_pro: ['Tasdiqlangan Haydovchi (Tekshirilgan)', "ID karta, guvohnoma, tex-pasport va Face ID'dan muvaffaqiyatli o'ting."],
             speedy: ['Eng Tezkor (Speedy Delivery)', "10 ta yukni o'z vaqtida yoki tezroq yetkazing."],
             safe_hauler: ['Eng Xavfsiz (Safe Hauler)', "25 ta qatnovda yukka biror marta zarar yetkazmang."],
             rookie: ['Boshlovchi Haydovchi (Rookie Driver)', "Birinchi muvaffaqiyatli reysni yakunlang."],
@@ -3744,7 +3744,7 @@
             big_harvest: ["Katta Hosil do'sti", "Jami 50 000 kg (50 tonna) yukni yetkazing."],
             honest_farmer: ['Halol Fermer', "Tasdiqlangan, 10 ta bitim, bronlarni rad etish ulushi 10% dan kam."],
             fast_loader: ['Tezkor Yuklovchi', "10 ta bronni 2 soat ichida tasdiqlang."],
-            escrow_master: ["Kafolatlangan To'lovchi (Escrow Master)", "10 ta to'lov Escrow'ga o'tgan va birortasi qaytarilmagan."],
+            escrow_master: ["Kafolatlangan To'lovchi (Kafolat ustasi)", "10 ta to'lov Kafolat hisobiga o'tgan va birortasi qaytarilmagan."],
             bulk_buyer: ['Ulgurji Xaridor', "Jami 20 000 kg yukni qabul qiling."],
             reliable_partner: ['Ishonchli Hamkor', "10 ta bitim va 4.5+ reyting (kamida 5 ta baho)."]
         };
@@ -4338,7 +4338,7 @@
             guideState.role = user.role === 'ADMIN' ? 'FARMER' : user.role;
             guideState.data = null;
             const head = el('div', 'flex flex-wrap items-end justify-between gap-4');
-            head.appendChild(sectionTitle("O'quv qo'llanma", "Qadamma-qadam yo'riqnoma: e'lon, bron, Escrow, to'lovlar va ELD"));
+            head.appendChild(sectionTitle("O'quv qo'llanma", "Qadamma-qadam yo'riqnoma: e'lon, bron, Kafolatli to'lov, to'lovlar va ELD"));
             const pdfBtn = actionBtn('fa-file-pdf', 'PDF yuklab olish', true, function () {
                 const lang = (window.I18N && I18N.lang) || 'uz';
                 downloadFile('/guide/pdf?lang=' + lang, 'AgrarGo-guide-' + lang + '.pdf', pdfBtn);
@@ -4912,7 +4912,7 @@
             return box;
         }
 
-        // ===== ELD / Xarita: yon menyu va pastki navigatsiya uchun yagona kirish nuqtasi =====
+        // ===== Yuk xaritasi: yon menyu va pastki navigatsiya uchun yagona kirish nuqtasi =====
         // Haydovchi: harakat jurnali (ELD); fermer/market: jonli xaritali yuklar; admin/dispetcher: yuklar. Kirmagan: haydovchi tanishtiruv sahifasi.
         function openEld() {
             if (sidebar.classList.contains('open')) toggleSidebar();

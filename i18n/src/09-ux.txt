@@ -45,7 +45,7 @@ Barcha hududlar ‖ Все регионы ‖ All regions
 Hozircha bo'sh yuklar yo'q ‖ Свободных грузов пока нет ‖ No free cargo yet
 Fermer bronni tasdiqlaganda yangi yuk shu yerda paydo bo'ladi. ‖ Когда фермер подтвердит бронь, здесь появится новый груз. ‖ A new load appears here when a farmer confirms a booking.
 Hali to'lovlar yo'q ‖ Платежей пока нет ‖ No payments yet
-Bron tasdiqlanganda to'lov avtomatik yaratiladi va Escrow'da xavfsiz saqlanadi. ‖ При подтверждении брони платёж создаётся автоматически и надёжно хранится в Escrow. ‖ When a booking is confirmed a payment is created automatically and held safely in Escrow.
+Bron tasdiqlanganda to'lov avtomatik yaratiladi va Kafolat hisobida xavfsiz saqlanadi. ‖ При подтверждении брони платёж создаётся автоматически и надёжно хранится в Escrow. ‖ When a booking is confirmed a payment is created automatically and held safely in Escrow.
 E'lon qo'shish ‖ Добавить объявление ‖ Add listing
 Bu holatdagi to'lovlar yo'q ‖ Платежей с этим статусом нет ‖ No payments with this status
 Hali harakat jurnali yo'q ‖ Журнала движения пока нет ‖ No driving log yet
@@ -66,7 +66,7 @@ Holat bo'yicha ‖ По статусам ‖ By status
 Ombor qoldiqlari ‖ Остатки на складе ‖ Warehouse stock
 Omborga yuk yuborganingizda qoldiqlar shu yerda ko'rinadi. ‖ Когда вы отправите груз на склад, остатки появятся здесь. ‖ When you send cargo to the warehouse, the stock appears here.
 Oylik xaridlar ‖ Закупки по месяцам ‖ Monthly purchases
-So'nggi 6 oy: to'langan va Escrow'dagi summa ‖ Последние 6 месяцев: оплаченная сумма и сумма в Escrow ‖ Last 6 months: paid amount and amount in Escrow
+So'nggi 6 oy: to'langan va Kafolat hisobidagi summa ‖ Последние 6 месяцев: оплаченная сумма и сумма в Escrow ‖ Last 6 months: paid amount and amount in Escrow
 To'langan ‖ Оплачено ‖ Paid
 Birinchi xarid amalga oshgach oylik diagramma shu yerda ko'rinadi. ‖ После первой покупки здесь появится диаграмма по месяцам. ‖ After the first purchase, the monthly chart appears here.
 Ombor buyurtmalari ‖ Заказы со склада ‖ Warehouse orders
@@ -85,7 +85,7 @@ Mahsulot turi, miqdori va narxini kiriting: do'konlar e'loningizni darhol ko'rad
 Market bron qilganda xabar keladi. Tasdiqlagach yuk tashish buyurtmasi avtomatik yaratiladi. ‖ Когда магазин забронирует, придёт уведомление. После подтверждения заказ на перевозку создаётся автоматически. ‖ You get a notification when a market books. After you confirm, a transport order is created automatically.
 3. Bu yerdan yuklaringizni kuzatasiz ‖ 3. Здесь вы отслеживаете грузы ‖ 3. Track your cargo from here
 Haydovchi, yuk holati va jonli xarita shu bo'limda. ‖ Водитель, статус груза и живая карта — в этом разделе. ‖ The driver, cargo status and live map are in this section.
-4. To'lovlar va Escrow ‖ 4. Платежи и Escrow ‖ 4. Payments and Escrow
+4. To'lovlar va Kafolatli to'lov ‖ 4. Платежи и Escrow ‖ 4. Payments and Escrow
 Xaridor puli xavfsiz saqlanadi va yuk yetkazilgach hisobingizga o'tadi. ‖ Деньги покупателя надёжно хранятся и после доставки груза поступают на ваш счёт. ‖ The buyer's money is held safely and goes to your account after delivery.
 5. Omborxona ‖ 5. Склад ‖ 5. Warehouse
 Hosilni sifat nazorati bilan saqlang va narx ko'tarilganda soting. ‖ Храните урожай с контролем качества и продавайте, когда цена вырастет. ‖ Store the harvest with quality control and sell when prices rise.
@@ -97,7 +97,7 @@ Katalogda fermerlarning e'lonlarini ko'ring, filtrlang va bron qiling. ‖ Пр�
 Barcha bronlar, ularning holati va fermer aloqa ma'lumotlari. ‖ Все брони, их статус и контакты фермера. ‖ All bookings, their status and the farmer's contact details.
 3. Bu yerdan yuklarni kuzatasiz ‖ 3. Здесь вы отслеживаете грузы ‖ 3. Track cargo from here
 Yuk yo'lga chiqqach jonli xaritada ko'rasiz. ‖ Когда груз отправится в путь, вы увидите его на живой карте. ‖ Once the cargo is on its way you'll see it on the live map.
-4. Xavfsiz to'lov (Escrow) ‖ 4. Безопасная оплата (Escrow) ‖ 4. Secure payment (Escrow)
+4. Xavfsiz to'lov ‖ 4. Безопасная оплата (Escrow) ‖ 4. Secure payment (Escrow)
 Pul yuk yetkazilguncha muzlatiladi va qabul qilganingizdan keyin fermerga o'tadi. ‖ Деньги замораживаются до доставки и переходят фермеру после вашего подтверждения получения. ‖ Money is frozen until delivery and goes to the farmer after you confirm receipt.
 5. Omborxonadan buyurtma ‖ 5. Заказ со склада ‖ 5. Order from the warehouse
 Saralangan va shtrix-kodli mahsulotlarni to'g'ridan-to'g'ri ombordan oling. ‖ Получайте отсортированную продукцию со штрихкодом прямо со склада. ‖ Get sorted, barcoded produce directly from the warehouse.
