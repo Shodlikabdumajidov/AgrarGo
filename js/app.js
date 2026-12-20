@@ -1032,6 +1032,7 @@
             if (!data.items.length) {
                 const filtered = marketActiveFilterCount() > 0;
                 if (meta.total > 0 && marketState.page > meta.totalPages) { marketState.page = meta.totalPages; return loadMarket(); }
+                if (!filtered && !marketState.q && window.MarketEmpty) { document.getElementById('market-pagination').replaceChildren(); return window.MarketEmpty.render(marketGrid); }
                 return renderMarketMessage('fa-magnifying-glass', filtered ? 'Hech narsa topilmadi' : "Hozircha e'lonlar yo'q",
                     filtered ? "So'rovingiz bo'yicha faol e'lon yo'q. Filtrlarni o'zgartirib ko'ring." : "Fermerlar e'lon joylashi bilan bu yerda ko'rinadi.",
                     filtered ? 'Filtrlarni tozalash' : null, clearMarketFilters);
@@ -1155,6 +1156,7 @@
             price.appendChild(el('span', 'text-3xl font-black text-emerald-400', formatNumber(p.pricePerKg)));
             price.appendChild(el('span', 'text-sm font-semibold text-slate-400', "so'm / kg"));
             card.appendChild(price);
+            if (window.Metrology) card.appendChild(window.Metrology.stamp(p)); // GOST / netto / QR-pasport ishonch muhri
 
             const facts = el('div', 'grid grid-cols-2 gap-2 text-center');
             [['Mavjud', formatNumber(p.quantityKg) + ' kg'],

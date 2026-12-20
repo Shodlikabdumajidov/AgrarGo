@@ -7,3 +7,29 @@
 }
 .dash-side .dash-tab.active > * { color: inherit; }
 html[data-theme="light"] .dash-side .dash-tab.active { box-shadow: 6px 6px 12px rgba(22,221,17,.35), -4px -4px 8px #ffffff; }
+
+/* ===== Ulashilgan e'lon (?lot=<id>) bozor tepasida ===== */
+.ag-lot-pin { max-width: 26rem; margin: 0 auto 1.5rem; padding: .75rem; border-radius: 1.5rem; border: 2px solid #16DD11; background: rgba(22,221,17,.07); box-shadow: 0 0 0 6px rgba(22,221,17,.1); }
+.ag-lot-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
+.ag-lot-tag { font-size: .8rem; font-weight: 800; color: #4ade80; }
+.ag-lot-x { min-height: 44px; padding: 0 .9rem; border-radius: 9999px; border: 1px solid rgba(148,163,184,.4); background: transparent; color: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; }
+.ag-lot-miss { padding: .75rem; font-size: .85rem; text-align: center; color: #94a3b8; }
+html[data-theme="light"] .ag-lot-tag { color: #0B7A0A; }
+
+/* ===== Bozor bo'sh holati: yo'l-yo'riq + NAMUNA kartochkalar ===== */
+.ag-empty { text-align: center; padding: 2rem 0; }
+.ag-empty-h { font-size: clamp(1.25rem, 4vw, 1.75rem); font-weight: 800; margin-bottom: .5rem; }
+.ag-empty-p { max-width: 38rem; margin: 0 auto 1.25rem; font-size: .9rem; opacity: .8; }
+.ag-empty-cta { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-bottom: 1.5rem; }
+.ag-cta-main, .ag-cta-alt { min-height: 48px; padding: 0 1.4rem; border-radius: 9999px; font-weight: 800; font-size: .9rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none; }
+.ag-cta-main { background: #16DD11; color: #0A0F0D; border: 0; }
+.ag-cta-alt { border: 2px solid currentColor; color: inherit; background: transparent; }
+.ag-empty-note { font-size: .75rem; opacity: .65; margin-bottom: .75rem; }
+.ag-demo-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; text-align: left; }
+.ag-demo-card { position: relative; padding: 1.1rem; border-radius: 1.5rem; border: 1px dashed rgba(148,163,184,.5); display: grid; gap: .55rem; opacity: .92; }
+.ag-demo-ribbon { position: absolute; top: .7rem; right: .7rem; padding: .1rem .55rem; border-radius: 9999px; background: #FACC15; color: #1f2937; font-size: .65rem; font-weight: 900; letter-spacing: .06em; }
+.ag-demo-name { font-weight: 800; font-size: 1.05rem; padding-right: 4.5rem; }
+.ag-demo-meta { font-size: .78rem; opacity: .7; }
+.ag-demo-price b { font-size: 1.6rem; font-weight: 900; color: #4ade80; margin-right: .3rem; } html[data-theme="light"] .ag-demo-price b { color: #0B7A0A; }
+.ag-demo-price span { font-size: .8rem; opacity: .7; }
+.ag-demo-btn { min-height: 44px; border-radius: 9999px; border: 1px solid rgba(22,221,17,.5); background: transparent; color: inherit; font-weight: 700; font-size: .8rem; cursor: pointer; }

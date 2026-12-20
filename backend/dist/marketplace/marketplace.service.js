@@ -44,6 +44,20 @@ const PUBLIC_PRODUCT_SELECT = {
         },
     },
 };
+function toPublicProduct({ farmer, createdByAgentId, createdByAgent, managedFarmer, ...product }) {
+    return {
+        ...product,
+        agent: createdByAgentId && createdByAgent ? { fullName: createdByAgent.fullName, managedFarmer: managedFarmer ?? null } : null,
+        farmer: {
+            fullName: farmer.user.fullName,
+            penaltyPoints: farmer.user.penaltyPoints,
+            farmName: farmer.farmName,
+            region: farmer.region,
+            district: farmer.district,
+            isVerified: farmer.isVerified,
+        },
+    };
+}
 let MarketplaceService = class MarketplaceService {
     constructor(prisma) {
         this.prisma = prisma;
@@ -87,18 +101,7 @@ let MarketplaceService = class MarketplaceService {
                 _max: { pricePerKg: true, quantityKg: true },
             }),
         ]);
-        const items = rows.map(({ farmer, createdByAgentId, createdByAgent, managedFarmer, ...product }) => ({
-            ...product,
-            agent: createdByAgentId && createdByAgent ? { fullName: createdByAgent.fullName, managedFarmer: managedFarmer ?? null } : null,
-            farmer: {
-                fullName: farmer.user.fullName,
-                penaltyPoints: farmer.user.penaltyPoints,
-                farmName: farmer.farmName,
-                region: farmer.region,
-                district: farmer.district,
-                isVerified: farmer.isVerified,
-            },
-        }));
+        const items = rows.map(toPublicProduct);
         return {
             items,
             meta: {
@@ -109,6 +112,14 @@ let MarketplaceService = class MarketplaceService {
                 },
             },
         };
+    }
+    async lot(id) {
+        if (!/^[A-Za-z0-9_-]{8,64}$/.test(id))
+            throw new common_1.NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
+        const row = await this.prisma.product.findFirst({ where: { id, status: client_1.ProductStatus.ACTIVE, quantityKg: { gt: 0 } }, select: PUBLIC_PRODUCT_SELECT });
+        if (!row)
+            throw new common_1.NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
+        return toPublicProduct(row);
     }
     async passport(code) {
         const c = String(code ?? '').toUpperCase();

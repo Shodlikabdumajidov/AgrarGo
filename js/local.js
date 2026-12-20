@@ -117,6 +117,7 @@ function localCard(item, i) {
     row.appendChild(el('div', 'text-xl font-black text-emerald-300', T("{0} so'm / kg", formatNumber(item.pricePerKg))));
     row.appendChild(el('div', 'text-[11px] text-slate-400 text-right', T('{0} dan', lcKg(item.minOrderKg)) + ' · ' + T('Mavjud: {0}', lcKg(item.availableKg))));
     c.appendChild(row);
+    if (window.Metrology) c.appendChild(window.Metrology.hubStamp());
     c.appendChild(el('div', 'text-xs text-sky-300 font-semibold', '🏬 ' + item.hub.name + ' · ' + item.hub.region));
     const chips = el('div', 'flex flex-wrap gap-1.5');
     lcSizes(item).forEach(function (kg) {

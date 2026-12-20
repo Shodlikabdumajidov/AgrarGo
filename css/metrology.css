@@ -80,3 +80,15 @@ html[data-theme="light"] .mt-chip { background: #F7F5EE; color: #111827; border-
 .mt-cert-badge[hidden] { display: none; }
 .mt-net-l { padding-right: 2.6rem; font-weight: 800; }
 .mt-print { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; justify-content: center; }
+
+/* ===== Ishonch muhri (stamp): karta tepasida ixcham 1 qatorli belgi ===== */
+.mt-stamp { display: flex; align-items: center; gap: .45rem; width: 100%; box-sizing: border-box; min-height: 30px; padding: .2rem .6rem .2rem .25rem; border-radius: 9999px; border: 1px dashed rgba(22,221,17,.55); background: rgba(22,221,17,.08); color: #86efac; font: inherit; font-size: .72rem; font-weight: 800; line-height: 1.2; text-align: left; }
+button.mt-stamp { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mt-stamp-seal { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #16DD11; color: #0A0F0D; font-size: .8rem; font-weight: 900; }
+.mt-stamp-tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-stamp-qr { flex: none; padding: .05rem .4rem; border-radius: 9999px; background: rgba(22,221,17,.2); font-size: .68rem; }
+.mt-stamp-pend { border-color: rgba(250,204,21,.6); background: rgba(250,204,21,.1); color: #fde68a; } .mt-stamp-pend .mt-stamp-seal { background: #FACC15; }
+.mt-stamp-none { border-color: rgba(148,163,184,.4); background: rgba(148,163,184,.08); color: #94a3b8; font-weight: 700; } .mt-stamp-none .mt-stamp-seal { background: #64748b; color: #fff; }
+html[data-theme="light"] .mt-stamp-ok { color: #0B7A0A; background: #E4F7E1; }
+html[data-theme="light"] .mt-stamp-pend { color: #92400E; background: #FEF3C7; }
+html[data-theme="light"] .mt-stamp-none { color: #636E72; background: #EFEBE3; }
