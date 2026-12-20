@@ -40,7 +40,7 @@ const PUBLIC_PRODUCT_SELECT = {
             region: true,
             district: true,
             isVerified: true,
-            user: { select: { fullName: true, penaltyPoints: true } },
+            user: { select: { fullName: true, penaltyPoints: true, isVerified: true } },
         },
     },
 };
@@ -54,7 +54,7 @@ function toPublicProduct({ farmer, createdByAgentId, createdByAgent, managedFarm
             farmName: farmer.farmName,
             region: farmer.region,
             district: farmer.district,
-            isVerified: farmer.isVerified,
+            isVerified: farmer.user.isVerified || farmer.isVerified,
         },
     };
 }
