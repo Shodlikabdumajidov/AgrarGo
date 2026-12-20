@@ -1,5 +1,5 @@
 /* ===== Main (Hero): Interactive Character Showcase =====
- * P3.mp4 — Fermer (1-slayd), P2.mp4 — Haydovchi, P1.mp4 — Market egasi (repo ildizidagi videolar). Orqa fon shaffof: alpha kanalli WebM (images/showcase/p*.webm, tools/make-showcase-alpha.py); alpha qo'llamaydigan brauzerlarda (Safari) asl MP4.
+ * Haqiqiy personaj rasmlari (shaffof WebP, belidan yuqori): images/showcase/farmer|driver|market.webp. Orqada yashil doira, personaj undan biroz bo'rtib chiqadi (css/hero-showcase.css). alpha qo'llamaydigan brauzerlarda (Safari) asl MP4.
  * Aktiv personaj katta ko'rinadi; < > tugmalari va nuqtalar orqali (hamda har 7.5 s da,
  * agar foydalanuvchi tegmasa) silliq fade + scale/slide bilan almashadi. Sarlavha, tushuntirish, CTA va urg'u rangi rolga mos o'zgaradi.
  * Matnlar o'zbekcha manba sifatida DOM'ga yoziladi: i18n engine (UZ/RU/EN) ularni avtomatik tarjima qiladi (i18n/src/41-hero-showcase.txt).
@@ -9,27 +9,19 @@
     var root = document.getElementById('hero-showcase');
     if (!root) return;
     var header = document.getElementById('hero-header');
-    var videos = Array.prototype.slice.call(root.querySelectorAll('.cs-video'));
-    var cards = Array.prototype.slice.call(root.querySelectorAll('.cs-card'));
+        var cards = Array.prototype.slice.call(root.querySelectorAll('.cs-card'));
     var dotsBox = root.querySelector('.cs-dots');
     var INTERVAL = 7500;
 
-    // Shaffof orqa fon: VP9 alpha WebM (Chrome/Edge/Firefox). Safari alpha'ni ko'rsatmaydi: u yerda asl MP4 (oq fon CSS bilan karta ichiga singdiriladi)
-    var isSafari = /^((?!chrome|chromium|android).)*safari/i.test(navigator.userAgent);
-    var test = document.createElement('video');
-    var useAlpha = !isSafari && !!test.canPlayType && test.canPlayType('video/webm; codecs="vp9"') !== '';
-    root.classList.toggle('cs-alpha', useAlpha); root.classList.toggle('cs-noalpha', !useAlpha);
-    videos.forEach(function (v) { v.src = useAlpha ? v.dataset.webm : v.dataset.mp4; });
-
-    // Slaydlar tartibi: 1) Fermer (P3 video — olmali dehqon), 2) Haydovchi (P2 — kuryer), 3) Market egasi (P1 — planshetli sotuvchi)
+    // Slaydlar tartibi: 1) Fermer (olmali dehqon), 2) Haydovchi (kuryer), 3) Market egasi (planshetli sotuvchi)
     var ROLES = [
-        { key: 'farmer', name: 'Fermer', poster: 'images/showcase/p3.webp', tag: "Dehqon va bog'bonlar uchun", lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting',
+        { key: 'farmer', name: 'Fermer', tag: "Dehqon va bog'bonlar uchun", lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting',
           sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa escrow orqali kafolatlanadi.", cta: 'Mahsulot joylash',
           go: function () { if (typeof onPostAdClick === 'function') onPostAdClick(); } },
-        { key: 'driver', name: 'Haydovchi', poster: 'images/showcase/p2.webp', tag: 'Yuk tashuvchi va logistlar uchun', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring',
+        { key: 'driver', name: 'Haydovchi', tag: 'Yuk tashuvchi va logistlar uchun', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring',
           sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: 'Yuk topish',
           go: function () { var u = typeof currentUser === 'function' ? currentUser() : null; if (u && typeof openDashboard === 'function') openDashboard(u.role === 'DRIVER' ? 'loads' : undefined); else if (typeof openAuthModal === 'function') openAuthModal('register', 'DRIVER'); } },
-        { key: 'market', name: 'Market egasi', poster: 'images/showcase/p1.webp', tag: "Bozor, do'kon va ulgurji xaridorlar uchun", lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling',
+        { key: 'market', name: 'Market egasi', tag: "Bozor, do'kon va ulgurji xaridorlar uchun", lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling',
           sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha escrow'da xavfsiz.", cta: 'Xarid qilish',
           go: function () { if (typeof openCatalog === 'function') openCatalog(); } }
     ];
@@ -48,8 +40,8 @@
         dotsBox.appendChild(b);
     });
 
-    function play(v) { try { var p = v.play(); if (p && p.catch) p.catch(function () { /* autoplay bloklangan: poster ko'rinib turadi */ }); } catch (e) { /* */ } }
-    function preloadNext() { var nv = videos[(idx + 1) % n]; if (nv && nv.preload !== 'auto') { nv.preload = 'auto'; try { nv.load(); } catch (e) { /* */ } } }
+    // Keyingi rasmni oldindan dekodlaymiz: almashganda sakrash/miltillash bo'lmaydi
+    function preloadNext() { var im = cards[(idx + 1) % n].querySelector('.cs-img'); if (im) { im.loading = 'eager'; if (im.decode) im.decode().catch(function () { /* */ }); } }
 
     function paintText(animate) {
         var r = ROLES[idx];
@@ -66,14 +58,12 @@
         setTimeout(function () { apply(); box.classList.remove('cs-swap'); }, 220);
     }
 
-    // Karusel: aktiv markazda (scale 1.05), qo'shnilari yonlarda (scale .9, opacity .75)
+    // Karusel: faqat aktiv personaj ko'rinadi (fade + slide); qolganlari shaffof
     function paintCards() {
         cards.forEach(function (c, i) {
-            var rel = (i - idx + n) % n;
-            c.classList.toggle('is-active', rel === 0); c.classList.toggle('is-next', rel === 1); c.classList.toggle('is-prev', rel === n - 1);
-            c.setAttribute('aria-current', rel === 0 ? 'true' : 'false'); c.tabIndex = rel === 0 ? 0 : -1;
+            c.classList.toggle('is-on', i === idx);
+            c.setAttribute('aria-current', i === idx ? 'true' : 'false'); c.tabIndex = i === idx ? 0 : -1;
         });
-        videos.forEach(function (v, i) { v.classList.toggle('is-on', i === idx); });
     }
     cards.forEach(function (c, i) { c.addEventListener('click', function () { if (i !== idx) go(i, true); }); c.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && i !== idx) { e.preventDefault(); go(i, true); } }); });
 
@@ -99,10 +89,10 @@
         if (to === idx) return;
         var from = idx; idx = to;
         var d = dir || (to > from || (from === n - 1 && to === 0) ? 1 : -1);
-        var fv = videos[from], tv = videos[to];
+        var fv = cards[from], tv = cards[to];
         root.dataset.dir = d > 0 ? 'fwd' : 'back';
-        fv.classList.add('is-out'); tv.classList.remove('is-out'); try { tv.currentTime = 0; } catch (e) { /* */ } play(tv);
-        setTimeout(function () { fv.classList.remove('is-out'); if (idx !== from) { try { fv.pause(); } catch (e) { /* */ } } }, reduce ? 0 : 700);
+        fv.classList.add('is-out'); tv.classList.remove('is-out');
+        setTimeout(function () { fv.classList.remove('is-out'); }, reduce ? 0 : 700);
         paintCards(); paintState(); paintText(true); preloadNext();
         if (user) { touched = true; }
         restart();
@@ -133,13 +123,9 @@
     var cta = document.getElementById('cs-cta');
     if (cta) cta.addEventListener('click', function () { ROLES[idx].go(); });
 
-    // Faqat ko'rinib turgan aktiv video o'ynaydi (batareya/CPU)
-    document.addEventListener('visibilitychange', function () { var v = videos[idx]; if (document.hidden) { try { v.pause(); } catch (e) { /* */ } } else play(v); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (en) { var v = videos[idx]; if (en.isIntersecting) play(v); else { try { v.pause(); } catch (e) { /* */ } } }); }, { threshold: 0.1 }).observe(root);
 
-    paintCards(); paintState(); paintText(false); play(videos[0]); preloadNext();
+    paintCards(); paintState(); paintText(false); preloadNext();
     var more = document.getElementById('cs-more'); if (more) more.addEventListener('click', function () { var h = document.getElementById('how'); if (h) h.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
-    window.addEventListener('load', function () { videos.forEach(function (v) { if (v.preload !== 'auto') { v.preload = 'auto'; } }); }); // keyingi videolar oldindan yuklanadi
     restart();
     window.HeroShowcase = { go: function (i) { go(i, true); }, stop: function () { clearInterval(timer); timer = null; }, index: function () { return idx; }, roles: ROLES.map(function (r) { return r.key; }) };
 })();

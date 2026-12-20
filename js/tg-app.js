@@ -309,13 +309,13 @@
     // =========================================================
     var CATS = [['', 'Barchasi'], ['Sabzavot', 'Sabzavot'], ['Meva', 'Meva'], ['Poliz', 'Poliz'], ['Don', 'Don']];
 
-    // ---------- Bosh blok: 3D personajlar karuseli ("Rolni tanlang") ----------
+    // ---------- Bosh blok: personajlar karuseli ("Rolni tanlang") ----------
     var HERO = [
-        { key: 'farmer', name: 'Fermer', img: 'images/showcase/p3.webp', lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting', sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa escrow orqali kafolatlanadi.", cta: 'Mahsulot joylash',
+        { key: 'farmer', name: 'Fermer', img: 'images/showcase/farmer.webp', lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting', sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa escrow orqali kafolatlanadi.", cta: 'Mahsulot joylash',
           go: function () { if (S.user.role === 'FARMER') openPostSheet(); else go('market'); } },
-        { key: 'driver', name: 'Haydovchi', img: 'images/showcase/p2.webp', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring', sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: 'Yuk topish',
+        { key: 'driver', name: 'Haydovchi', img: 'images/showcase/driver.webp', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring', sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: 'Yuk topish',
           go: function () { go('logistics'); } },
-        { key: 'market', name: 'Market egasi', img: 'images/showcase/p1.webp', lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling', sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha escrow'da xavfsiz.", cta: 'Xarid qilish',
+        { key: 'market', name: 'Market egasi', img: 'images/showcase/market.webp', lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling', sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha escrow'da xavfsiz.", cta: 'Xarid qilish',
           go: function () { var q = $('tg-q'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } } }
     ];
     var heroIdx = { v: -1 };
@@ -325,7 +325,7 @@
         var cs = el('div', 'cs'); var stage = el('div', 'cs-stage'); var cards = [];
         HERO.forEach(function (r, i) {
             var c = el('div', 'cs-card'); c.dataset.i = String(i); c.setAttribute('role', 'button'); c.setAttribute('aria-label', T(r.name));
-            var im = el('img', 'cs-img'); im.src = r.img; im.alt = ''; im.decoding = 'async'; c.appendChild(im);
+            var disc = el('i', 'cs-disc'); disc.setAttribute('aria-hidden', 'true'); c.appendChild(disc); var im = el('img', 'cs-img'); im.src = r.img; im.alt = ''; im.width = 900; im.height = 750; im.decoding = 'async'; im.draggable = false; c.appendChild(im);
             c.addEventListener('click', function () { setRole(i); }); stage.appendChild(c); cards.push(c);
         });
         cs.appendChild(stage); var ctrl = el('div', 'cs-ctrl'); var dots = el('div', 'cs-dots'); dots.setAttribute('role', 'tablist'); var dEls = [];
@@ -342,11 +342,11 @@
         }
         function paint() {
             var n = HERO.length, r = HERO[heroIdx.v];
-            cards.forEach(function (c, i) { var rel = (i - heroIdx.v + n) % n; c.classList.toggle('is-active', rel === 0); c.classList.toggle('is-next', rel === 1); c.classList.toggle('is-prev', rel === n - 1); c.setAttribute('aria-current', String(rel === 0)); });
+            cs.dataset.dir = heroIdx.prev != null && ((heroIdx.v < heroIdx.prev && !(heroIdx.prev === n - 1 && heroIdx.v === 0)) || (heroIdx.prev === 0 && heroIdx.v === n - 1)) ? 'back' : 'fwd'; cards.forEach(function (c, i) { var rel = (i - heroIdx.v + n) % n; c.classList.toggle('is-on', rel === 0); c.setAttribute('aria-current', String(rel === 0)); });
             dEls.forEach(function (d, i) { d.classList.toggle('on', i === heroIdx.v); d.setAttribute('aria-selected', String(i === heroIdx.v)); });
             cs.dataset.role = r.key; title.textContent = T(r.lead) + ' ' + T(r.grad); sub.textContent = T(r.sub); cta.firstChild.textContent = T(r.cta); if (sec.isConnected) fit();
         }
-        function setRole(i) { i = ((i % HERO.length) + HERO.length) % HERO.length; if (i === heroIdx.v) return; heroIdx.v = i; paint(); haptic('success'); }
+        function setRole(i) { i = ((i % HERO.length) + HERO.length) % HERO.length; if (i === heroIdx.v) return; heroIdx.prev = heroIdx.v; heroIdx.v = i; paint(); haptic('success'); }
         var tx = 0, ty = 0, track = false;
         stage.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; track = true; }, { passive: true });
         stage.addEventListener('touchend', function (e) { if (!track) return; track = false; var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) setRole(heroIdx.v + (dx < 0 ? 1 : -1)); }, { passive: true });

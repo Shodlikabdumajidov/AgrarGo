@@ -17,13 +17,6 @@ html .fluid-grid.grid.fg-stats { --fg-min: 200px; }
 .eco-card-ico svg { height: auto; aspect-ratio: 150 / 118; }
 .eco-tile-art { height: auto; aspect-ratio: 150 / 104; }
 
-/* Hero personajlar karuseli (mobil): kenglik va balandlik ekranga proporsional */
-@media (max-width: 767px) {
-    #hero-header .cs { --cs-w: clamp(132px, 46vw, 190px); width: min(100%, 340px); }
-    #hero-header .cs-stage { height: auto; aspect-ratio: 340 / 250; max-height: 290px; }
-    #hero-header .cs-card { width: var(--cs-w); margin-left: calc(var(--cs-w) / -2); }
-}
-
 /* Kabinet kartochka ro'yxatlari (JS: fluid-cards / fluid-cards-lg): breakpoint'siz auto-fit */
 .fluid-cards, .fluid-cards-lg { display: grid; gap: clamp(.75rem, .45rem + 1.2vw, 1.25rem); }
 .fluid-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
