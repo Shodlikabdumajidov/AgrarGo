@@ -8,14 +8,13 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateProductDto = void 0;
 const mapped_types_1 = require("@nestjs/mapped-types");
 const client_1 = require("@prisma/client");
 const class_validator_1 = require("class-validator");
 const create_product_dto_1 = require("./create-product.dto");
-class UpdateProductDto extends (0, mapped_types_1.PartialType)(create_product_dto_1.CreateProductDto) {
+class UpdateProductDto extends (0, mapped_types_1.PartialType)((0, mapped_types_1.OmitType)(create_product_dto_1.CreateProductDto, ['managedFarmerId'])) {
 }
 exports.UpdateProductDto = UpdateProductDto;
 __decorate([
@@ -23,6 +22,6 @@ __decorate([
     (0, class_validator_1.IsIn)([client_1.ProductStatus.ACTIVE, client_1.ProductStatus.ARCHIVED], {
         message: "Holat faqat ACTIVE yoki ARCHIVED bo'lishi mumkin",
     }),
-    __metadata("design:type", typeof (_a = typeof client_1.ProductStatus !== "undefined" && client_1.ProductStatus) === "function" ? _a : Object)
+    __metadata("design:type", String)
 ], UpdateProductDto.prototype, "status", void 0);
 //# sourceMappingURL=update-product.dto.js.map

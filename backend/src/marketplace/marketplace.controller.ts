@@ -12,6 +12,12 @@ export class MarketplaceController {
     return this.marketplace.list(query);
   }
 
+  /** Bitta faol e'lon (ulashish havolasi uchun) */
+  @Get('lot/:id')
+  lot(@Param('id') id: string) {
+    return this.marketplace.lot(id);
+  }
+
   /** Ochiq QR-Markirovka Pasporti (e'lon yoki buyurtma kodi bo'yicha) */
   @Get('passport/:code')
   passport(@Param('code') code: string) {

@@ -17,6 +17,8 @@ const path_1 = require("path");
 const profile_service_1 = require("../profile/profile.service");
 const client_1 = require("@prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
+const pre_harvest_1 = require("../pre-harvest/pre-harvest");
+const metrology_1 = require("./metrology");
 exports.PRODUCT_PHOTO_DIR = (0, path_1.join)(profile_service_1.UPLOADS_DIR, 'products');
 exports.MAX_PRODUCT_PHOTO_BYTES = 4 * 1024 * 1024;
 exports.MAX_PRODUCT_PHOTOS = 5;
@@ -25,13 +27,26 @@ let ProductService = class ProductService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    create(farmerId, dto) {
-        return this.prisma.product.create({ data: { ...this.toData(dto), farmerId } });
+    async create(farmerId, dto, userId) {
+        const { managedFarmerId, ...rest } = dto;
+        if (!managedFarmerId)
+            return this.prisma.product.create({ data: { ...this.toData(rest), farmerId, passportCode: await this.newPassportCode() } });
+        const agent = userId ? await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, isVerifiedAgent: true, isActive: true, agentCommissionRate: true } }) : null;
+        if (!agent || !agent.isActive || !agent.isVerifiedAgent)
+            throw new common_1.ForbiddenException("Dehqon nomidan e'lon joylash faqat tasdiqlangan hududiy agentlarga ruxsat etiladi");
+        const mf = await this.prisma.managedFarmer.findFirst({ where: { id: managedFarmerId, agentId: agent.id }, select: { id: true } });
+        if (!mf)
+            throw new common_1.NotFoundException('Dehqon topilmadi');
+        return this.prisma.product.create({
+            data: { ...this.toData(rest), farmerId, createdByAgentId: agent.id, managedFarmerId: mf.id, agentCommissionRate: agent.agentCommissionRate, passportCode: await this.newPassportCode() },
+            include: { managedFarmer: { select: { id: true, fullName: true, village: true } } },
+        });
     }
     findAllByFarmer(farmerId, query) {
         return this.prisma.product.findMany({
             where: { farmerId, ...(query.status && { status: query.status }) },
             orderBy: { createdAt: 'desc' },
+            include: { managedFarmer: { select: { id: true, fullName: true, village: true } } },
         });
     }
     async findOneByFarmer(farmerId, id) {
@@ -41,8 +56,11 @@ let ProductService = class ProductService {
         return product;
     }
     async update(farmerId, id, dto) {
-        await this.findOneByFarmer(farmerId, id);
-        return this.prisma.product.update({ where: { id }, data: this.toData(dto) });
+        const cur = await this.findOneByFarmer(farmerId, id);
+        const pk = dto.packagingType !== undefined || dto.crateCount !== undefined || dto.grossWeightKg !== undefined;
+        const merged = pk ? { ...dto, packagingType: dto.packagingType ?? cur.packagingType ?? undefined, crateCount: dto.crateCount ?? cur.crateCount ?? undefined, grossWeightKg: dto.grossWeightKg ?? (cur.grossWeightKg ? Number(cur.grossWeightKg) : undefined) } : dto;
+        const withPrice = merged.isPreHarvest && merged.pricePerKg === undefined ? { ...merged, pricePerKg: Number(cur.pricePerKg) } : merged;
+        return this.prisma.product.update({ where: { id }, data: { ...this.toData(withPrice), ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
     }
     async remove(farmerId, id) {
         await this.findOneByFarmer(farmerId, id);
@@ -92,10 +110,49 @@ let ProductService = class ProductService {
         await fs_1.promises.unlink((0, path_1.join)(exports.PRODUCT_PHOTO_DIR, url.slice(PHOTO_URL_PREFIX.length).replace(/[\\/]/g, ''))).catch(() => undefined);
     }
     toData(dto) {
-        const { harvestDate, ...rest } = dto;
+        const { harvestDate, isPreHarvest, expectedHarvestDate, advancePercent, weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, ...rest } = dto;
+        const metro = this.metro({ weightUnit, caliberUnit, scaleCertNumber, qualityGrade, caliberMm, defectPercent, recommendedTempC, packagingType, crateCount, grossWeightKg, quantityKg: rest.quantityKg });
+        const base = { ...rest, ...metro, ...this.preHarvest({ isPreHarvest, expectedHarvestDate, advancePercent, pricePerKg: rest.pricePerKg }) };
         if (harvestDate === null)
-            return { ...rest, harvestDate: null };
-        return harvestDate ? { ...rest, harvestDate: new Date(harvestDate) } : rest;
+            return { ...base, harvestDate: null };
+        return harvestDate ? { ...base, harvestDate: new Date(harvestDate) } : base;
+    }
+    preHarvest(i) {
+        if (i.isPreHarvest === undefined)
+            return {};
+        try {
+            return (0, pre_harvest_1.preHarvestData)(i);
+        }
+        catch (e) {
+            if (e instanceof pre_harvest_1.PreHarvestError)
+                throw new common_1.BadRequestException(e.message);
+            throw e;
+        }
+    }
+    metro(m) {
+        try {
+            return (0, metrology_1.metrologyData)(m);
+        }
+        catch (e) {
+            if (e instanceof metrology_1.MetrologyError)
+                throw new common_1.BadRequestException(e.message);
+            throw e;
+        }
+    }
+    async newPassportCode() {
+        for (let i = 0; i < 12; i++) {
+            const code = (0, metrology_1.genPassportCode)();
+            const [p, b] = await Promise.all([this.prisma.product.findUnique({ where: { passportCode: code }, select: { id: true } }), this.prisma.booking.findUnique({ where: { passportCode: code }, select: { id: true } })]);
+            if (!p && !b)
+                return code;
+        }
+        throw new common_1.ConflictException('Pasport kodi yaratilmadi, qayta urinib ko\'ring');
+    }
+    async passport(farmerId, id) {
+        let p = await this.findOneByFarmer(farmerId, id);
+        if (!p.passportCode)
+            p = await this.prisma.product.update({ where: { id }, data: { passportCode: await this.newPassportCode() } });
+        return (0, metrology_1.passportView)({ ...p, ownerId: p.createdByAgentId ?? p.farmerId, viaAgent: !!p.createdByAgentId });
     }
 };
 exports.ProductService = ProductService;

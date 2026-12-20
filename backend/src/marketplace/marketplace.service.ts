@@ -39,6 +39,24 @@ const PUBLIC_PRODUCT_SELECT = {
   },
 } satisfies Prisma.ProductSelect;
 
+type PublicRow = Prisma.ProductGetPayload<{ select: typeof PUBLIC_PRODUCT_SELECT }>;
+
+/** Ochiq ko'rinish: farmer ichki tuzilmasi tekislanadi, agent nishoni qo'shiladi */
+function toPublicProduct({ farmer, createdByAgentId, createdByAgent, managedFarmer, ...product }: PublicRow) {
+  return {
+    ...product,
+    agent: createdByAgentId && createdByAgent ? { fullName: createdByAgent.fullName, managedFarmer: managedFarmer ?? null } : null,
+    farmer: {
+      fullName: farmer.user.fullName,
+      penaltyPoints: farmer.user.penaltyPoints,
+      farmName: farmer.farmName,
+      region: farmer.region,
+      district: farmer.district,
+      isVerified: farmer.isVerified,
+    },
+  };
+}
+
 @Injectable()
 export class MarketplaceService {
   constructor(private readonly prisma: PrismaService) {}
@@ -86,18 +104,7 @@ export class MarketplaceService {
       }),
     ]);
 
-    const items = rows.map(({ farmer, createdByAgentId, createdByAgent, managedFarmer, ...product }) => ({
-      ...product,
-      agent: createdByAgentId && createdByAgent ? { fullName: createdByAgent.fullName, managedFarmer: managedFarmer ?? null } : null,
-      farmer: {
-        fullName: farmer.user.fullName,
-        penaltyPoints: farmer.user.penaltyPoints,
-        farmName: farmer.farmName,
-        region: farmer.region,
-        district: farmer.district,
-        isVerified: farmer.isVerified,
-      },
-    }));
+    const items = rows.map(toPublicProduct);
 
     return {
       items,
@@ -109,6 +116,14 @@ export class MarketplaceService {
         },
       },
     };
+  }
+
+  /** Ulashish havolasi (?lot=<id>): bitta faol e'lon, ro'yxat bilan bir xil ochiq maydonlar */
+  async lot(id: string) {
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(id)) throw new NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
+    const row = await this.prisma.product.findFirst({ where: { id, status: ProductStatus.ACTIVE, quantityKg: { gt: 0 } }, select: PUBLIC_PRODUCT_SELECT });
+    if (!row) throw new NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
+    return toPublicProduct(row);
   }
 
   /** Ochiq Raqamli Yuk Yorlig'i: e'lon yoki buyurtma pasport kodi (AGR-STD-YYYY-XXXX) bo'yicha; shaxsiy ma'lumotsiz */

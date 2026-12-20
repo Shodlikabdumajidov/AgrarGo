@@ -33,11 +33,11 @@ html[data-theme="light"] .dash-tab, html[data-theme="light"] .auth-tab, html[dat
 html[data-theme="light"] .ag-switch button, html[data-theme="light"] .ag-viewtoggle button, html[data-theme="light"] .bdg, html[data-theme="light"] .filter-chip {
     background: var(--clay-card); border: 1px solid rgba(255,255,255,.9); border-radius: 9999px; box-shadow: var(--clay-out-sm); color: var(--clay-ink);
 }
-html[data-theme="light"] .dash-tab.active, html[data-theme="light"] .auth-tab.active, html[data-theme="light"] .role-pill.active, html[data-theme="light"] .mp-chip.active,
+html[data-theme="light"] .auth-tab.active, html[data-theme="light"] .role-pill.active, html[data-theme="light"] .mp-chip.active,
 html[data-theme="light"] .dp-pill.active, html[data-theme="light"] .ag-switch button[aria-checked="true"], html[data-theme="light"] .ag-viewtoggle button[aria-pressed="true"] {
     background: linear-gradient(135deg, #16DD11, #16DD11); color: #1f3a31; border-color: rgba(255,255,255,.6); box-shadow: 6px 6px 12px rgba(22,221,17,.45), -4px -4px 8px #ffffff;
 }
-html[data-theme="light"] .dash-tab:hover:not(.active), html[data-theme="light"] .mp-chip:hover:not(.active), html[data-theme="light"] .dp-pill:hover:not(.active) { background: var(--clay-bg2); }
+html[data-theme="light"] .mp-chip:hover:not(.active), html[data-theme="light"] .dp-pill:hover:not(.active) { background: var(--clay-bg2); }
 html[data-theme="light"] #auth-tabs, html[data-theme="light"] .ag-switch, html[data-theme="light"] .ag-viewtoggle { background: var(--clay-bg); border: 0; box-shadow: var(--clay-in); border-radius: 9999px; }
 html[data-theme="light"] .dash-subnav { background: linear-gradient(180deg, #F5F0EB 70%, rgba(245,240,235,0)); }
 

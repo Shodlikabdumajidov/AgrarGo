@@ -18,14 +18,23 @@ const platform_express_1 = require("@nestjs/platform-express");
 const multer_1 = require("multer");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../common/current-user.decorator");
+const prisma_service_1 = require("../prisma/prisma.service");
 const throttle_profile_1 = require("../security/throttle-profile");
 const profile_service_1 = require("./profile.service");
 let ProfileController = class ProfileController {
-    constructor(profile) {
+    constructor(profile, prisma) {
         this.profile = profile;
+        this.prisma = prisma;
     }
     get(user) {
         return this.profile.get(user.id);
+    }
+    async language(user, body) {
+        const lang = body?.lang;
+        if (lang !== 'uz' && lang !== 'ru' && lang !== 'en')
+            throw new common_1.BadRequestException("Til: uz, ru yoki en");
+        await this.prisma.user.update({ where: { id: user.id }, data: { language: lang } });
+        return { language: lang };
     }
     update(user, body) {
         return this.profile.update(user.id, user.role, body);
@@ -51,6 +60,14 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], ProfileController.prototype, "get", null);
+__decorate([
+    (0, common_1.Patch)('language'),
+    __param(0, (0, current_user_decorator_1.CurrentUser)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], ProfileController.prototype, "language", null);
 __decorate([
     (0, common_1.Patch)(),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
@@ -96,6 +113,6 @@ __decorate([
 exports.ProfileController = ProfileController = __decorate([
     (0, common_1.Controller)('profile'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
-    __metadata("design:paramtypes", [profile_service_1.ProfileService])
+    __metadata("design:paramtypes", [profile_service_1.ProfileService, prisma_service_1.PrismaService])
 ], ProfileController);
 //# sourceMappingURL=profile.controller.js.map

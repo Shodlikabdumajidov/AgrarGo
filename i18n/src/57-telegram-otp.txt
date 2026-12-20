@@ -4,3 +4,8 @@ Botda «Start» bosing, so'ng «Raqamni yuborish» tugmasi bilan raqamingizni ta
 Kod Telegram botga yuborildi. Telegramni oching va kodni shu yerga kiriting. ‖ Код отправлен в Telegram-бот. Откройте Telegram и введите код здесь. ‖ The code was sent to the Telegram bot. Open Telegram and enter the code here.
 Kod Telegram botga yuboriladi (akkauntingiz botga ulangan bo'lishi kerak). ‖ Код отправляется в Telegram-бот (аккаунт должен быть привязан к боту). ‖ The code is sent to the Telegram bot (your account must be linked to the bot).
 {0} raqami uchun Telegram botdan olgan {1} xonali kodni kiriting. ‖ Введите {1}-значный код из Telegram-бота для номера {0}. ‖ Enter the {1}-digit code from the Telegram bot for {0}.
+PIN-kodlar Telegram botdagi chatingizga ham yuboriladi ‖ PIN-коды также приходят в ваш чат Telegram-бота ‖ PIN codes are also sent to your Telegram bot chat
+PIN-kod Telegramga kelishi uchun botni ulang ‖ Подключите бота, чтобы PIN-код приходил в Telegram ‖ Connect the bot so the PIN code arrives in Telegram
+Telegram botni ulash ‖ Подключить Telegram-бота ‖ Connect Telegram bot
+Fermer Telegram botni ulamagan: kod yuborilmadi ‖ Фермер не подключил Telegram-бота: код не отправлен ‖ The farmer has not connected the Telegram bot: code not sent
+Fermer Telegram botni ulamagan: xabar bormadi. Fermerga botni ulashni ayting: {0} ‖ Фермер не подключил Telegram-бота: сообщение не доставлено. Попросите фермера подключить бота: {0} ‖ The farmer has not connected the Telegram bot: message not delivered. Ask the farmer to connect it: {0}

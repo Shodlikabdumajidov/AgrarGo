@@ -13,9 +13,10 @@ class TelegramSmsProvider {
         const u = await this.prisma.user.findUnique({ where: { phone: to }, select: { telegramChatId: true, isActive: true } });
         if (!u?.telegramChatId || !u.isActive) {
             logger.warn(`${to.slice(0, 7)}*** uchun Telegram chat ulanmagan: kod yuborilmadi`);
-            return;
+            return { delivered: false };
         }
         await this.api.sendMessage(u.telegramChatId, `🔐 <b>AgrarGo</b>\n\n${text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}`);
+        return { delivered: true };
     }
 }
 exports.TelegramSmsProvider = TelegramSmsProvider;

@@ -8,7 +8,8 @@ export const SMS_PROVIDER = 'SMS_PROVIDER_ADAPTER';
  */
 export interface SmsProvider {
   readonly name: string;
-  send(to: string, text: string): Promise<void>;
+  /** `{ delivered: false }` — xabar yetkazilmadi (masalan, Telegram chat ulanmagan). `void` — yuborildi deb hisoblanadi. */
+  send(to: string, text: string): Promise<void | { delivered: boolean }>;
 }
 
 const logger = new Logger('SMS');

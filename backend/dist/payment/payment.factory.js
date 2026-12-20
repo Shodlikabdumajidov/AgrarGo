@@ -12,7 +12,7 @@ function computeAmount(quantityKg, pricePerKg) {
 async function createPaymentForBooking(tx, bookingId, pricing) {
     const booking = await tx.booking.findUniqueOrThrow({
         where: { id: bookingId },
-        select: { quantityKg: true, pricePerKg: true, deliveryPayer: true, product: { select: { farmer: { select: { region: true } } } }, market: { select: { region: true } } },
+        select: { quantityKg: true, pricePerKg: true, deliveryPayer: true, product: { select: { isPreHarvest: true, advancePercent: true, farmer: { select: { region: true } } } }, market: { select: { region: true } } },
     });
     const gross = computeAmount(booking.quantityKg, booking.pricePerKg);
     const q = pricing.quote(booking.product.farmer.region, booking.market.region, gross, booking.quantityKg);
@@ -24,6 +24,7 @@ async function createPaymentForBooking(tx, bookingId, pricing) {
         data: {
             bookingId,
             amount,
+            advancePercent: booking.product.isPreHarvest ? booking.product.advancePercent : null,
             deliveryPayer: booking.deliveryPayer,
             deliveryFee: q.deliveryFee,
             serviceFee: q.serviceFee,

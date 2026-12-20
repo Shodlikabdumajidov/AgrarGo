@@ -27,7 +27,7 @@ exports.TelegramModule = TelegramModule = __decorate([
             telegram_bot_service_1.TelegramBotService,
             notification_service_1.NotificationService,
         ],
-        exports: [notification_service_1.NotificationService, telegram_service_1.TelegramService],
+        exports: [notification_service_1.NotificationService, telegram_service_1.TelegramService, telegram_api_1.TELEGRAM_API],
     })
 ], TelegramModule);
 //# sourceMappingURL=telegram.module.js.map

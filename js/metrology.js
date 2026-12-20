@@ -123,6 +123,38 @@
     // ---------- Bozor kartochkasi: ixcham standart nishonlari ----------
     function chip(text, cls) { return el('span', 'mt-chip' + (cls ? ' ' + cls : ''), text); }
     function hasData(p) { return !!(p && (p.qualityGrade || p.packagingType || p.netWeightKg || p.isMetrologicallyVerified)); }
+    /** Ixcham ishonch muhri (karta tepasida, 1 qator): standart + sof vazn + QR-pasport. Ma'lumot bo'lmasa — xira «tekshirilmagan» belgisi */
+    function stamp(p, opts) {
+        opts = opts || {};
+        var has = hasData(p), ok = !!(p && p.isMetrologicallyVerified);
+        var std = p && p.packagingType && PACKAGING[p.packagingType] && PACKAGING[p.packagingType].std;
+        var b = el(p && p.passportCode ? 'button' : 'div', 'mt-stamp ' + (ok ? 'mt-stamp-ok' : has ? 'mt-stamp-pend' : 'mt-stamp-none'));
+        b.setAttribute('data-mt', 'stamp');
+        var seal = el('span', 'mt-stamp-seal', ok ? '✓' : has ? '≈' : '!'); seal.setAttribute('aria-hidden', 'true'); b.appendChild(seal);
+        var txt = el('span', 'mt-stamp-tx');
+        if (!has) txt.textContent = T('Tarozi tekshirilmagan');
+        else {
+            var parts = [std || T('Standart tara')];
+            if (p.netWeightKg) parts.push(T('Netto {0} kg', fmt(Number(p.netWeightKg))));
+            txt.textContent = parts.join(' · ');
+        }
+        b.appendChild(txt);
+        b.title = txt.textContent; // overlay (ixcham) rejimda matn yashirinadi: sichqoncha/ekran o'qigich uchun
+        if (opts.overlay) b.classList.add('mt-stamp-ov');
+        if (p && p.passportCode) {
+            b.type = 'button'; b.appendChild(el('span', 'mt-stamp-qr', '▦ QR')); b.setAttribute('aria-label', T("QR-Markirovka Pasportini ko'rish"));
+            b.addEventListener('click', function (e) { e.stopPropagation(); (opts.onPassport || openPassport)(p); });
+        }
+        return b;
+    }
+    /** LOCAL (Hub) kartasi uchun: tovar Hub qabulidan o'tgan (tortilgan, QR bilan qayd etilgan) */
+    function hubStamp() {
+        var b = el('div', 'mt-stamp mt-stamp-ok'); b.setAttribute('data-mt', 'hub-stamp');
+        var seal = el('span', 'mt-stamp-seal', '✓'); seal.setAttribute('aria-hidden', 'true'); b.appendChild(seal);
+        b.appendChild(el('span', 'mt-stamp-tx', T("Hub'da tortilgan · QR nazorat")));
+        return b;
+    }
+
     /** Standart pasporti nishonlari. Ma'lumot bo'lmasa null. opts.onPassport(p) — tugma bosilganda (standart: openPassport) */
     function badges(p, opts) {
         if (!hasData(p)) return null; opts = opts || {};
@@ -189,7 +221,7 @@
         if (typeof openWhModal === 'function') openWhModal(title, sub, node);
     }
 
-    window.Metrology = { configure: configure, formBlock: formBlock, badges: badges, openPassport: openPassport, calcNet: calcNet, newPill: newPill, PACKAGING: PACKAGING, GRADES: GRADES, hasData: hasData };
+    window.Metrology = { configure: configure, formBlock: formBlock, badges: badges, stamp: stamp, hubStamp: hubStamp, openPassport: openPassport, calcNet: calcNet, newPill: newPill, PACKAGING: PACKAGING, GRADES: GRADES, hasData: hasData };
 
     // QR orqali kirish: #passport/AGR-STD-2026-XXXX havolasi pasportni ochadi
     function routeHash() {

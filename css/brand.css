@@ -8,15 +8,15 @@
 
 /* ---------- 1) Asosiy CTA tugmalar: #16DD11 fon + to'q qora (#0A0F0D) qalin yozuv (ikkala rejimda) ---------- */
 .bg-emerald-500, .bg-emerald-400, .auth-submit, #auth-modal .auth-submit, .cta-big, .cs-cta, .gc-quick, .nw-login, .nw-all,
-.pe-btn-primary, .tg-btn-primary, .dash-tab.active, .auth-tab.active, .role-pill.active, .mp-chip.active, .dp-pill.active,
+.pe-btn-primary, .tg-btn-primary, .auth-tab.active, .role-pill.active, .mp-chip.active, .dp-pill.active,
 .nw-chip.on, .tg-seg[aria-pressed="true"], .tg-tab[aria-selected="true"] .tg-ico-bg, .ra-switch[aria-checked="true"]::before,
 html[data-theme="light"] .bg-emerald-500, html[data-theme="light"] .auth-submit, html[data-theme="light"] #auth-modal .auth-submit, html[data-theme="light"] .gc-quick, html[data-theme="light"] .ag-soon,
-html[data-theme="light"] .dash-tab.active, html[data-theme="light"] .auth-tab.active, html[data-theme="light"] .role-pill.active, html[data-theme="light"] .mp-chip.active, html[data-theme="light"] .dp-pill.active,
+html[data-theme="light"] .auth-tab.active, html[data-theme="light"] .role-pill.active, html[data-theme="light"] .mp-chip.active, html[data-theme="light"] .dp-pill.active,
 html[data-theme="light"] .ag-switch button[aria-checked="true"], html[data-theme="light"] .ag-viewtoggle button[aria-pressed="true"], html[data-theme="light"] .nw-chip.on {
     background: var(--brand) !important; background-image: none !important; color: var(--brand-on) !important; font-weight: 800;
     border-color: transparent !important; text-shadow: none;
 }
-.bg-emerald-500 *, .bg-emerald-400 *, .auth-submit *, .cs-cta *, .nw-login *, .nw-all *, .pe-btn-primary *, .tg-btn-primary *, .dash-tab.active *, .auth-tab.active *, .role-pill.active *, .mp-chip.active * { color: inherit !important; }
+.bg-emerald-500 *, .bg-emerald-400 *, .auth-submit *, .cs-cta *, .nw-login *, .nw-all *, .pe-btn-primary *, .tg-btn-primary *, .auth-tab.active *, .role-pill.active *, .mp-chip.active * { color: inherit !important; }
 .bg-emerald-500:hover, .bg-emerald-400:hover, .hover\:bg-emerald-400:hover, .auth-submit:hover:not(:disabled), #auth-modal .auth-submit:hover:not(:disabled), .cta-big:hover, .cs-cta:hover, .gc-quick:hover, .nw-login:hover, .nw-all:hover,
 .pe-btn-primary:hover, .tg-btn-primary:hover,
 html[data-theme="light"] .bg-emerald-500:hover, html[data-theme="light"] .hover\:bg-emerald-400:hover, html[data-theme="light"] .auth-submit:hover:not(:disabled), html[data-theme="light"] .gc-quick:hover, html[data-theme="light"] button.bg-emerald-500:not(:disabled):hover {
@@ -24,7 +24,7 @@ html[data-theme="light"] .bg-emerald-500:hover, html[data-theme="light"] .hover\
 }
 .bg-emerald-500, .auth-submit, .cta-big, .cs-cta, .nw-login, .nw-all, .pe-btn-primary, .tg-btn-primary { box-shadow: 0 10px 22px -10px rgba(22,221,17,.65); }
 html[data-theme="light"] .bg-emerald-500, html[data-theme="light"] .auth-submit, html[data-theme="light"] .cs-cta, html[data-theme="light"] .nw-login, html[data-theme="light"] .nw-all { box-shadow: 6px 6px 14px rgba(22,221,17,.28), -4px -4px 10px #ffffff; }
-.dash-tab.active, .auth-tab.active, .role-pill.active, .mp-chip.active { box-shadow: 0 8px 18px -10px rgba(22,221,17,.7); }
+.auth-tab.active, .role-pill.active, .mp-chip.active { box-shadow: 0 8px 18px -10px rgba(22,221,17,.7); }
 
 /* ---------- Brend rangidagi matn va chegaralar: emerald -> #16DD11 (qora fonda), yorug' fonda #0B7A0A ---------- */
 html[data-theme="dark"] .text-emerald-200, html[data-theme="dark"] .text-emerald-300, html[data-theme="dark"] .text-emerald-400, html[data-theme="dark"] .text-emerald-500,
@@ -36,7 +36,7 @@ html[data-theme="dark"] .bg-emerald-500\/25, html[data-theme="dark"] .hover\:bg-
 html[data-theme="dark"] .border-emerald-500\/15 { border-color: rgba(22,221,17,.15); } html[data-theme="dark"] .border-emerald-500\/20 { border-color: rgba(22,221,17,.2); } html[data-theme="dark"] .border-emerald-500\/25 { border-color: rgba(22,221,17,.25); }
 html[data-theme="dark"] .border-emerald-500\/30, html[data-theme="dark"] .border-emerald-400\/40 { border-color: rgba(22,221,17,.35); } html[data-theme="dark"] .border-emerald-500\/40, html[data-theme="dark"] .hover\:border-emerald-500\/40:hover { border-color: rgba(22,221,17,.45); }
 html[data-theme="dark"] .border-emerald-500\/50, html[data-theme="dark"] .hover\:border-emerald-500\/50:hover, html[data-theme="dark"] .hover\:border-emerald-500:hover, html[data-theme="dark"] .border-emerald-500 { border-color: rgba(22,221,17,.6); }
-.dash-tab.active, .ds-trigger[aria-expanded="true"] { border-color: transparent; }
+.ds-trigger[aria-expanded="true"] { border-color: transparent; }
 
 /* ---------- Sariq aksent (#FACC15): lupa, reyting yulduzchalari, muhim belgilar ---------- */
 .text-amber-300, .text-amber-400, .text-yellow-400, .text-yellow-300 { color: var(--brand-accent); }

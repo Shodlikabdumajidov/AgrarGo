@@ -372,13 +372,14 @@ export class ShipmentService {
   /** Yuklash joyiga yetib keldi: fermer telefoniga 4 xonali kod yuboriladi. Ombor yuki dispetcher tomonidan jo'natiladi, shuning uchun kerak emas. */
   async arrived(driverId: string, id: string) {
     const s = await this.prisma.shipment.findFirst({
-      where: { id, driverId }, select: { status: true, isSigned: true, warehouseOrderId: true, pickupPin: true, farmer: { select: { user: { select: { phone: true } } } } },
+      where: { id, driverId }, select: { status: true, isSigned: true, warehouseOrderId: true, pickupPin: true, farmer: { select: { user: { select: { phone: true, telegramChatId: true } } } } },
     });
     if (!s) throw new NotFoundException('Yuk topilmadi');
     // PIN rejimi: SMS-kod o'rniga fermerga Telegram orqali «haydovchi yetib keldi» xabari (fermer haydovchining PIN-kodini so'raydi)
     if (this.env.PIN_ENFORCE && s.pickupPin && s.status === ShipmentStatus.LOADING && !s.warehouseOrderId) {
       this.notify.driverArrived(id);
-      return { notified: true };
+      // telegramLinked=false: fermer botni ulamagan, xabar bormaydi (haydovchi fermerga botni ulashni aytadi)
+      return { notified: true, telegramLinked: !!s.farmer.user.telegramChatId, botLink: `https://t.me/${this.env.TELEGRAM_BOT_USERNAME}` };
     }
     this.assertSignable(s);
     return this.ebol.issue('SHIPMENT', id, s.farmer.user.phone);

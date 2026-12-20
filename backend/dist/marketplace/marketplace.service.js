@@ -13,6 +13,7 @@ exports.MarketplaceService = void 0;
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
+const metrology_1 = require("../product/metrology");
 const PUBLIC_PRODUCT_SELECT = {
     id: true,
     name: true,
@@ -20,10 +21,19 @@ const PUBLIC_PRODUCT_SELECT = {
     quantityKg: true,
     pricePerKg: true,
     harvestDate: true,
+    isPreHarvest: true,
+    expectedHarvestDate: true,
+    advancePercent: true,
+    lockedPricePerKg: true,
     description: true,
     photos: true,
     deliveryPayer: true,
     createdAt: true,
+    createdByAgentId: true,
+    qualityGrade: true, caliberMm: true, defectPercent: true, recommendedTempC: true, packagingType: true, crateCount: true, grossWeightKg: true, netWeightKg: true,
+    isMetrologicallyVerified: true, tolerancePercent: true, scaleCertNumber: true, passportCode: true,
+    managedFarmer: { select: { fullName: true, village: true } },
+    createdByAgent: { select: { fullName: true } },
     farmer: {
         select: {
             farmName: true,
@@ -34,6 +44,20 @@ const PUBLIC_PRODUCT_SELECT = {
         },
     },
 };
+function toPublicProduct({ farmer, createdByAgentId, createdByAgent, managedFarmer, ...product }) {
+    return {
+        ...product,
+        agent: createdByAgentId && createdByAgent ? { fullName: createdByAgent.fullName, managedFarmer: managedFarmer ?? null } : null,
+        farmer: {
+            fullName: farmer.user.fullName,
+            penaltyPoints: farmer.user.penaltyPoints,
+            farmName: farmer.farmName,
+            region: farmer.region,
+            district: farmer.district,
+            isVerified: farmer.isVerified,
+        },
+    };
+}
 let MarketplaceService = class MarketplaceService {
     constructor(prisma) {
         this.prisma = prisma;
@@ -77,17 +101,7 @@ let MarketplaceService = class MarketplaceService {
                 _max: { pricePerKg: true, quantityKg: true },
             }),
         ]);
-        const items = rows.map(({ farmer, ...product }) => ({
-            ...product,
-            farmer: {
-                fullName: farmer.user.fullName,
-                penaltyPoints: farmer.user.penaltyPoints,
-                farmName: farmer.farmName,
-                region: farmer.region,
-                district: farmer.district,
-                isVerified: farmer.isVerified,
-            },
-        }));
+        const items = rows.map(toPublicProduct);
         return {
             items,
             meta: {
@@ -98,6 +112,31 @@ let MarketplaceService = class MarketplaceService {
                 },
             },
         };
+    }
+    async lot(id) {
+        if (!/^[A-Za-z0-9_-]{8,64}$/.test(id))
+            throw new common_1.NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
+        const row = await this.prisma.product.findFirst({ where: { id, status: client_1.ProductStatus.ACTIVE, quantityKg: { gt: 0 } }, select: PUBLIC_PRODUCT_SELECT });
+        if (!row)
+            throw new common_1.NotFoundException("E'lon topilmadi yoki sotilib bo'lgan");
+        return toPublicProduct(row);
+    }
+    async passport(code) {
+        const c = String(code ?? '').toUpperCase();
+        if (!metrology_1.PASSPORT_RE.test(c))
+            throw new common_1.NotFoundException('Pasport topilmadi');
+        let p = await this.prisma.product.findUnique({ where: { passportCode: c } });
+        let order = null;
+        if (!p) {
+            const b = await this.prisma.booking.findUnique({ where: { passportCode: c }, include: { product: true } });
+            if (b) {
+                p = b.product;
+                order = { passportCode: c };
+            }
+        }
+        if (!p || p.status === 'FROZEN')
+            throw new common_1.NotFoundException('Pasport topilmadi');
+        return { ...(0, metrology_1.passportView)({ ...p, passportCode: c, ownerId: p.createdByAgentId ?? p.farmerId, viaAgent: !!p.createdByAgentId }), kind: order ? 'ORDER' : 'LISTING' };
     }
 };
 exports.MarketplaceService = MarketplaceService;
