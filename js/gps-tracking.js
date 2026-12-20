@@ -1377,6 +1377,7 @@ function buildPaymentCard(p, viewer) {
         banner.appendChild(txt);
         card.appendChild(banner);
     } else {
+        if (p.status === 'PAYMENT_REVIEW' || p.status === 'PAYMENT_REJECTED') card.appendChild(paymentPill(p.status, false));
         card.appendChild(paymentStepper(p));
     }
 
@@ -1492,7 +1493,7 @@ function renderPaymentsView(user) {
     nodes.push(info);
 
     const stats = el('div', 'grid grid-cols-2 lg:grid-cols-4 gap-4');
-    stats.appendChild(statCard('fa-hourglass-half', viewer === 'market' ? "To'lanishi kerak" : "To'lov kutilmoqda", formatNumber(sum('PENDING')) + " so'm", 'text-amber-400'));
+    stats.appendChild(statCard('fa-hourglass-half', viewer === 'market' ? "To'lanishi kerak" : "To'lov kutilmoqda", formatNumber(sum('PENDING') + sum('PAYMENT_REVIEW') + sum('PAYMENT_REJECTED')) + " so'm", 'text-amber-400'));
     stats.appendChild(statCard('fa-shield-halved', viewer === 'market' ? "Kafolat hisobida" : "Kafolat hisobida (kafolatlangan)", formatNumber(sum('HELD')) + " so'm", 'text-blue-400'));
     stats.appendChild(statCard('fa-circle-check', viewer === 'market' ? "To'langan" : 'Qabul qilingan', formatNumber(sum('RELEASED')) + " so'm", 'text-emerald-400'));
     stats.appendChild(statCard('fa-rotate-left', 'Qaytarilgan', formatNumber(sum('REFUNDED')) + " so'm", 'text-rose-400'));
