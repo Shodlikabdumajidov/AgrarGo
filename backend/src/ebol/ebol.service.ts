@@ -49,8 +49,13 @@ export class EBolService {
     });
     if (saved.count === 0) throw new ConflictException('Yuk allaqachon imzolangan');
     try {
-      await this.sms.send(farmerPhone, `AgrarGo e-BOL: yukni topshirish kodi ${code}. Faqat haydovchi yukni olayotganda ayting. ${this.env.EBOL_OTP_TTL_MIN} daqiqa amal qiladi.`);
+      const sent = await this.sms.send(farmerPhone, `AgrarGo e-BOL: yukni topshirish kodi ${code}. Faqat haydovchi yukni olayotganda ayting. ${this.env.EBOL_OTP_TTL_MIN} daqiqa amal qiladi.`);
+      if (sent && sent.delivered === false) {
+        await this.table(kind).updateMany({ where: { id }, data: { pickupOtp: null, pickupOtpExpiresAt: null } });
+        throw new ConflictException({ statusCode: 409, code: 'TELEGRAM_NOT_LINKED', message: "Fermer Telegram botni ulamagan, kod yuborilmadi. Fermer botda «Start» ni bosib raqamini ulashi kerak", botLink: `https://t.me/${this.env.TELEGRAM_BOT_USERNAME}` });
+      }
     } catch (e) {
+      if (e instanceof HttpException) throw e;
       logger.error(`e-BOL SMS yuborilmadi (${kind} ${id}): ${(e as Error).message}`);
       await this.table(kind).updateMany({ where: { id }, data: { pickupOtp: null, pickupOtpExpiresAt: null } });
       throw new ServiceUnavailableException("SMS yuborib bo'lmadi. Birozdan keyin qayta urinib ko'ring");

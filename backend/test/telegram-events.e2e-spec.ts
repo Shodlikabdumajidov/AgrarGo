@@ -160,7 +160,7 @@ describe('Telegram: real vaqt xabarnomalari, tezkor tugmalar va xatolarga chidam
     sent.length = 0;
     const arr = await send('post', w.driver, `/shipments/${sh.id}/arrived`);
     expect(arr.status).toBe(200);
-    expect(arr.body).toEqual({ notified: true });
+    expect(arr.body).toMatchObject({ notified: true, telegramLinked: true });
     await notify.flush();
     const arrived = to(131).find((m) => m.text.includes('yetib keldi'))!;
     expect(arrived.text).toContain('PIN-kod');

@@ -21,7 +21,7 @@ function ebolPanel(opts) {
     box.appendChild(title);
     if (opts.signed) return box;
 
-    const hint = el('p', 'text-xs text-slate-300', T("Yuklash joyiga yetib kelgach «Kod yuborish» ni bosing: fermer telefoniga 4 xonali kod boradi. Fermer kodni aytgach, uni kiriting."));
+    const hint = el('p', 'text-xs text-slate-300', T("Yuklash joyiga yetib kelgach «Kod yuborish» ni bosing: fermerning Telegram botiga 4 xonali kod boradi. Fermer kodni aytgach, uni kiriting."));
     const row = el('div', 'flex flex-wrap items-stretch gap-2');
     const send = el('button', 'flex items-center gap-2 px-4 py-2.5 rounded-xl border border-sky-400/40 text-sky-200 text-sm font-extrabold hover:bg-sky-400/10 transition disabled:opacity-50');
     send.type = 'button';
@@ -44,11 +44,15 @@ function ebolPanel(opts) {
         try {
             const r = await authed('POST', EBOL_API[opts.kind].otp(opts.id));
             if (r && r.__queued) { send.disabled = false; return; }
-            status.textContent = T('Kod {0} raqamiga yuborildi. Muddati: {1} gacha.', r.phone, new Date(r.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+            status.textContent = T('Kod Telegram botga yuborildi ({0}). Muddati: {1} gacha.', r.phone, new Date(r.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
             input.focus();
             setTimeout(function () { send.disabled = false; }, (r.resendAfterSeconds || 60) * 1000); // serverdagi kutish vaqti bilan bir xil
         } catch (err) {
-            if (err.status !== 401) { status.textContent = lcErr(err); showToast(lcErr(err), 5000, 'error'); }
+            if (err.code === 'TELEGRAM_NOT_LINKED') {
+                status.textContent = lcErr(err) + ' ';
+                if (err.botLink) { const a = el('a', 'underline text-sky-300 break-all', err.botLink); a.href = err.botLink; a.target = '_blank'; a.rel = 'noopener noreferrer'; status.appendChild(a); }
+                showToast(T('Fermer Telegram botni ulamagan: kod yuborilmadi'), 6000, 'error');
+            } else if (err.status !== 401) { status.textContent = lcErr(err); showToast(lcErr(err), 5000, 'error'); }
             send.disabled = false;
         }
     });

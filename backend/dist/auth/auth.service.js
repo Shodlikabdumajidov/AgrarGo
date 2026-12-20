@@ -54,34 +54,39 @@ const role_labels_1 = require("../common/role-labels");
 const public_user_1 = require("../common/public-user");
 const app_env_module_1 = require("../config/app-env.module");
 const prisma_service_1 = require("../prisma/prisma.service");
+const webapp_auth_1 = require("../telegram/webapp-auth");
+const telegram_service_1 = require("../telegram/telegram.service");
 const phone_otp_service_1 = require("./password/phone-otp.service");
+const offer_1 = require("../offer/offer");
 const subscription_logic_1 = require("../subscription/subscription.logic");
 const TIMING_DUMMY_HASH = bcrypt.hashSync('timing-protection-dummy', 10);
+const OFFER_REQUIRED_MESSAGE = "Ro'yxatdan o'tish uchun Ommaviy offerta shartlarini qabul qilishingiz kerak";
 exports.USER_WITH_PROFILES = { farmer: true, driver: true, market: true, consumer: true };
 let AuthService = class AuthService {
-    constructor(prisma, jwt, phoneOtp, env) {
+    constructor(prisma, jwt, phoneOtp, telegram, env) {
         this.prisma = prisma;
         this.jwt = jwt;
         this.phoneOtp = phoneOtp;
+        this.telegram = telegram;
         this.env = env;
     }
-    registerFarmer(dto) {
-        const { phone, password, fullName, otpToken, ...farm } = dto;
-        return this.register(client_1.Role.FARMER, dto, { farmer: { create: farm } });
+    registerFarmer(dto, meta) {
+        const { phone, password, fullName, otpToken, acceptOffer, ...farm } = dto;
+        return this.register(client_1.Role.FARMER, dto, { farmer: { create: farm } }, meta);
     }
-    registerDriver(dto) {
-        const { phone, password, fullName, otpToken, plateNumber, ...driver } = dto;
+    registerDriver(dto, meta) {
+        const { phone, password, fullName, otpToken, acceptOffer, plateNumber, ...driver } = dto;
         return this.register(client_1.Role.DRIVER, dto, {
             driver: { create: { ...driver, plateNumber: plateNumber.replace(/[\s-]/g, '').toUpperCase() } },
-        });
+        }, meta);
     }
-    registerMarket(dto) {
-        const { phone, password, fullName, otpToken, ...market } = dto;
-        return this.register(client_1.Role.MARKET, dto, { market: { create: market } });
+    registerMarket(dto, meta) {
+        const { phone, password, fullName, otpToken, acceptOffer, ...market } = dto;
+        return this.register(client_1.Role.MARKET, dto, { market: { create: market } }, meta);
     }
-    registerConsumer(dto) {
-        const { phone, password, fullName, otpToken, ...consumer } = dto;
-        return this.register(client_1.Role.CONSUMER, dto, { consumer: { create: consumer } });
+    registerConsumer(dto, meta) {
+        const { phone, password, fullName, otpToken, acceptOffer, ...consumer } = dto;
+        return this.register(client_1.Role.CONSUMER, dto, { consumer: { create: consumer } }, meta);
     }
     async login(dto) {
         const user = await this.prisma.user.findUnique({
@@ -98,7 +103,24 @@ let AuthService = class AuthService {
         }
         return this.buildResponse(user);
     }
-    async register(role, base, profile) {
+    async loginByTelegramInitData(initData) {
+        if (!this.env.TELEGRAM_BOT_TOKEN)
+            throw new common_1.ServiceUnavailableException('Telegram bot hozircha sozlanmagan');
+        const r = (0, webapp_auth_1.verifyInitData)(initData, this.env.TELEGRAM_BOT_TOKEN, this.env.WEBAPP_AUTH_MAX_AGE_SEC);
+        if (!r.ok)
+            throw new common_1.UnauthorizedException('Telegram initData yaroqsiz yoki eskirgan');
+        const user = await this.prisma.user.findUnique({ where: { telegramChatId: String(r.user.id) }, include: exports.USER_WITH_PROFILES });
+        if (!user || !user.isActive) {
+            return { linked: false, telegramUser: { id: r.user.id, firstName: r.user.first_name ?? '', languageCode: r.user.language_code ?? null }, botUsername: this.env.TELEGRAM_BOT_USERNAME };
+        }
+        if (user.bannedAt)
+            throw new common_1.UnauthorizedException(`Akkauntingiz qizil yulduzchalar (${user.penaltyPoints}/5) sababli BANNED qilindi`);
+        return { linked: true, ...this.buildResponse(user) };
+    }
+    async register(role, base, profile, meta) {
+        if (this.env.OFFER_ENFORCE && base.acceptOffer !== true)
+            throw new common_1.BadRequestException(OFFER_REQUIRED_MESSAGE);
+        const offer = base.acceptOffer === true ? (0, offer_1.offerAcceptData)(meta?.ip) : null;
         const existing = await this.prisma.user.findUnique({
             where: { phone: base.phone },
             select: { role: true },
@@ -110,9 +132,11 @@ let AuthService = class AuthService {
         const passwordHash = await bcrypt.hash(base.password, 10);
         try {
             const user = await this.prisma.user.create({
-                data: { phone: base.phone, passwordHash, fullName: base.fullName, role, trialEndsAt: (0, subscription_logic_1.trialEndsFromNow)(), ...profile },
+                data: { phone: base.phone, passwordHash, fullName: base.fullName, role, trialEndsAt: (0, subscription_logic_1.trialEndsFromNow)(), ...profile,
+                    ...(offer ? { ...offer, offerAcceptances: { create: { version: offer.offerVersion, context: 'REGISTER', ip: offer.offerAcceptedIp, userAgent: meta?.userAgent?.slice(0, 300), acceptedAt: offer.offerAcceptedAt } } } : {}) },
                 include: exports.USER_WITH_PROFILES,
             });
+            await this.telegram.linkChatAfterRegister(user.id, base.otpToken);
             await this.phoneOtp.consume(base.otpToken);
             return this.buildResponse(user);
         }
@@ -139,9 +163,10 @@ let AuthService = class AuthService {
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([
     (0, common_1.Injectable)(),
-    __param(3, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
+    __param(4, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService,
         jwt_1.JwtService,
-        phone_otp_service_1.PhoneOtpService, Object])
+        phone_otp_service_1.PhoneOtpService,
+        telegram_service_1.TelegramService, Object])
 ], AuthService);
 //# sourceMappingURL=auth.service.js.map

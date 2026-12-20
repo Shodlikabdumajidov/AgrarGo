@@ -17,6 +17,8 @@ const auth_module_1 = require("./auth/auth.module");
 const booking_module_1 = require("./booking/booking.module");
 const complaint_module_1 = require("./complaint/complaint.module");
 const leaderboard_module_1 = require("./leaderboard/leaderboard.module");
+const news_module_1 = require("./news/news.module");
+const offer_module_1 = require("./offer/offer.module");
 const app_env_module_1 = require("./config/app-env.module");
 const health_controller_1 = require("./health/health.controller");
 const documents_module_1 = require("./documents/documents.module");
@@ -35,6 +37,8 @@ const marketplace_module_1 = require("./marketplace/marketplace.module");
 const payment_module_1 = require("./payment/payment.module");
 const prisma_module_1 = require("./prisma/prisma.module");
 const product_module_1 = require("./product/product.module");
+const agent_module_1 = require("./agent/agent.module");
+const tare_module_1 = require("./tare/tare.module");
 const profile_module_1 = require("./profile/profile.module");
 const app_throttler_guard_1 = require("./security/app-throttler.guard");
 const throttling_1 = require("./security/throttling");
@@ -67,12 +71,16 @@ exports.AppModule = AppModule = __decorate([
             }),
             prisma_module_1.PrismaModule,
             auth_module_1.AuthModule,
+            offer_module_1.OfferModule,
             product_module_1.ProductModule,
+            agent_module_1.AgentModule,
+            tare_module_1.TareModule,
             marketplace_module_1.MarketplaceModule,
             profile_module_1.ProfileModule,
             booking_module_1.BookingModule,
             complaint_module_1.ComplaintModule,
             leaderboard_module_1.LeaderboardModule,
+            news_module_1.NewsModule,
             shipment_module_1.ShipmentModule,
             payment_module_1.PaymentModule,
             subscription_module_1.SubscriptionModule,

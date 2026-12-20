@@ -246,7 +246,7 @@
                     console.error('[API xato]', method, path, '->', res.status, { yuborildi: sent, javob: data });
                 } catch (e) {}
                 if (res.status === 402 && data && data.code === 'SUBSCRIPTION_REQUIRED') setTimeout(handleSubscriptionRequired, 0);
-                throw { status: res.status, messages: messages, raw: typeof raw === 'string' ? raw : null, code: data && data.code, productId: data && data.productId };
+                throw { status: res.status, messages: messages, raw: typeof raw === 'string' ? raw : null, code: data && data.code, productId: data && data.productId, botLink: data && data.botLink };
             }
             return data;
         }
@@ -4817,7 +4817,8 @@
                 }
                 const done = kind === 'advance' ? await authed('PATCH', '/shipments/' + s.id + '/advance') : await authed('POST', '/shipments/' + s.id + '/' + kind, ack ? { acknowledgeRisk: true } : undefined);
                 if (done && done.__queued) { button.disabled = false; return; }
-                showToast(SHIPMENT_DONE_MSG[kind === 'advance' ? s.status : kind], 3500);
+                if (kind === 'arrived' && done && done.telegramLinked === false) showToast(T("Fermer Telegram botni ulamagan: xabar bormadi. Fermerga botni ulashni ayting: {0}", done.botLink || ''), 9000, 'info');
+                else showToast(SHIPMENT_DONE_MSG[kind === 'advance' ? s.status : kind], 3500);
                 if (kind === 'accept') {
                     dashShipFilter = 'ALL';
                     selectDashTab('myloads');
@@ -4834,6 +4835,41 @@
         }
 
         // PIN-kod tasdiqlash: ko'rsatish (kod egasi) va kiritish (tasdiqlovchi) bloklari
+        /**
+         * PIN-kodlar Telegram bot orqali ham yuboriladi. Foydalanuvchi botni ulamagan bo'lsa: «Telegram botni ulash»
+         * tugmasi (t.me/<bot>?start=...) chiqadi, ulangach holat avtomatik yangilanadi.
+         */
+        function tgLinkNote() {
+            const box = el('div', 'w-full text-xs');
+            const paint = function (st) {
+                if (!box.isConnected && box.dataset.done) return;
+                if (!st || !st.enabled) { box.replaceChildren(); return; }
+                if (st.linked) { box.replaceChildren(el('p', 'text-emerald-300 font-semibold', '✅ ' + T('PIN-kodlar Telegram botdagi chatingizga ham yuboriladi'))); return; }
+                const row = el('div', 'rounded-xl border border-sky-500/40 bg-sky-500/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2');
+                row.appendChild(el('span', 'text-sky-100 font-semibold', T('PIN-kod Telegramga kelishi uchun botni ulang')));
+                const b = el('button', 'px-3 py-2 min-h-[44px] rounded-lg bg-sky-500 text-white font-extrabold hover:bg-sky-400');
+                b.type = 'button'; b.textContent = T('Telegram botni ulash');
+                b.addEventListener('click', async function () {
+                    b.disabled = true;
+                    try {
+                        const link = await authed('POST', '/profile/telegram/link');
+                        window.open(link.url, '_blank', 'noopener');
+                        const a = el('a', 'block underline break-all text-sky-200 mt-1', link.url); a.href = link.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                        row.appendChild(a);
+                        const until = new Date(link.expiresAt).getTime();
+                        const t = setInterval(async function () {
+                            if (!box.isConnected || Date.now() > until) return clearInterval(t);
+                            try { const cur = await authed('GET', '/profile/telegram'); if (cur.linked) { clearInterval(t); paint(cur); } } catch (e) {}
+                        }, 3000);
+                    } catch (err) { if (err.status !== 401) showToast(err.raw || (err.messages && err.messages[0]) || '', 5000, 'error'); }
+                    b.disabled = false;
+                });
+                row.appendChild(b);
+                box.replaceChildren(row);
+            };
+            authed('GET', '/profile/telegram').then(paint).catch(function () {});
+            return box;
+        }
         function pinShowBox(title, pin, hint) {
             const b = el('div', 'w-full rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 flex items-center justify-between gap-3');
             b.dataset.pinShow = pin;
@@ -4983,6 +5019,7 @@
                 } else {
                     // PIN-kod: haydovchi kodini fermerga aytadi, fermer o'z kabinetida kiritadi (yoqilgan bo'lsa «Yo'lga chiqdim» o'rniga)
                     if (s.pin && s.pin.pickup) actions.appendChild(pinShowBox(T('Yuklash PIN-kodingiz'), s.pin.pickup, T('Yuk ortilganda shu kodni fermerga ayting: u o\'z kabinetida kiritadi.')));
+                    if (s.pin && s.pin.pickup) actions.appendChild(tgLinkNote());
                     if (s.pin && s.pin.enforced) actions.appendChild(btn('fa-location-dot', 'Yetib keldim (fermerga xabar)', 'border-sky-500/40 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20', 'arrived'));
                     if (!(s.pin && s.pin.enforced)) {
                     // e-BOL: fermer SMS-kodi bilan imzo. Majburiy bo'lmasa (ebolRequired=false) oddiy «Yo'lga chiqdim» ham ishlaydi
@@ -5004,6 +5041,7 @@
             }
             // Fermer: haydovchi yuk ortishda aytgan PIN-kodni kiritadi
             if (viewer === 'farmer' && s.status === 'LOADING' && s.driver && s.pin && s.pin.awaiting === 'PICKUP') {
+                actions.appendChild(tgLinkNote());
                 actions.appendChild(pinEntryBox(T('Haydovchining PIN-kodi'), T('Yuklashni tasdiqlash'), async function (pin) {
                     await authed('POST', '/shipments/' + s.id + '/confirm-pickup', { pin: pin });
                     showToast(T("Yuk yo'lga chiqdi"), 3500, 'success');
@@ -5013,6 +5051,7 @@
             // Market: o'z qabul PIN-kodini ko'radi va yetkazganda haydovchiga aytadi
             if (viewer === 'market' && s.pin && s.pin.delivery && (s.status === 'LOADING' || s.status === 'IN_TRANSIT')) {
                 actions.appendChild(pinShowBox(T('Qabul PIN-kodingiz'), s.pin.delivery, T("Yuk yetib kelganda shu kodni haydovchiga ayting. Boshqa hech kimga bermang.")));
+                actions.appendChild(tgLinkNote());
             }
             // Qisman qabul qilish va foto-dalil (Partial Escrow): xaridor tugmasi, hamma ishtirokchilar uchun holat kartochkasi
             if (window.PartialEscrow) {

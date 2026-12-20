@@ -12,12 +12,12 @@ Rol o'zgarsa xodimning sessiyalari yopiladi: qayta kirishi kerak. ‖ При с�
 Panel roli yangilandi. ‖ Роль панели обновлена. ‖ Panel role updated.
 e-BOL imzolangan ‖ e-BOL подписан ‖ e-BOL signed
 e-BOL: fermer kodi bilan imzolash ‖ e-BOL: подписание кодом фермера ‖ e-BOL: sign with the farmer's code
-Yuklash joyiga yetib kelgach «Kod yuborish» ni bosing: fermer telefoniga 4 xonali kod boradi. Fermer kodni aytgach, uni kiriting. ‖ По прибытии на место погрузки нажмите «Отправить код»: фермеру придёт 4-значный код. Введите его, когда фермер назовёт. ‖ On arrival at the pickup point press "Send code": the farmer gets a 4-digit code. Enter it once the farmer tells you.
+Yuklash joyiga yetib kelgach «Kod yuborish» ni bosing: fermerning Telegram botiga 4 xonali kod boradi. Fermer kodni aytgach, uni kiriting. ‖ По прибытии на место погрузки нажмите «Отправить код»: фермеру в Telegram-бот придёт 4-значный код. Когда фермер назовёт код, введите его. ‖ On arrival at the pickup point press “Send code”: a 4-digit code goes to the farmer's Telegram bot. Enter it once the farmer tells you.
 Yetib keldim: kod yuborish ‖ Я на месте: отправить код ‖ I've arrived: send code
 Fermerdan olingan kod ‖ Код, полученный от фермера ‖ Code received from the farmer
 Imzolash ‖ Подписать ‖ Sign
 Imzolash va yo'lga chiqish ‖ Подписать и выехать ‖ Sign and depart
-Kod {0} raqamiga yuborildi. Muddati: {1} gacha. ‖ Код отправлен на номер {0}. Действует до {1}. ‖ Code sent to {0}. Valid until {1}.
+Kod Telegram botga yuborildi ({0}). Muddati: {1} gacha. ‖ Код отправлен в Telegram-бот ({0}). Действует до {1}. ‖ Code sent to the Telegram bot ({0}). Valid until {1}.
 e-BOL imzolandi ‖ e-BOL подписан ‖ e-BOL signed
 Hub buyurtmasi ‖ Заказ Hub ‖ Hub order
 ID nusxalandi ‖ ID скопирован ‖ ID copied

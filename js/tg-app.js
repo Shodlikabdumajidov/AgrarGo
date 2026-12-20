@@ -682,12 +682,26 @@
         pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); onValid(pin.value.length === 4 ? pin.value : null); });
         return pin;
     }
+    /** PIN-kod Telegram botga ham yuboriladi; bot ulanmagan bo'lsa «Telegramni ulash» havolasi chiqadi */
+    function tgPinNote() {
+        var box = el('div', 'tg-muted');
+        api('GET', '/profile/telegram').then(function (st) {
+            if (!st || !st.enabled) return;
+            if (st.linked) { box.textContent = '✅ ' + T('PIN-kodlar Telegram botdagi chatingizga ham yuboriladi'); return; }
+            box.textContent = T('PIN-kod Telegramga kelishi uchun botni ulang') + ' ';
+            var b = el('button', 'tg-btn tg-btn-block', T('Telegram botni ulash')); b.type = 'button';
+            b.onclick = async function () { b.disabled = true; try { var l = await api('POST', '/profile/telegram/link'); if (tg && tg.openTelegramLink) tg.openTelegramLink(l.url); else window.open(l.url, '_blank', 'noopener'); } catch (e) { toast(errMsg(e)); } b.disabled = false; };
+            box.appendChild(b);
+        }).catch(function () {});
+        return box;
+    }
     function loadingCard(s) {
         var c = el('article', 'tg-card'); c.dataset.shipment = s.id;
         var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', s.cargoName)); r.appendChild(chip(T('Yuklanmoqda'), 'gold')); c.appendChild(r);
         c.appendChild(el('div', 'tg-muted', s.origin.region + ' → ' + s.destination.region + ' · ' + kg(s.weightKg)));
-        if (S.user.role === 'DRIVER' && s.pin && s.pin.pickup) { c.appendChild(el('div', 'tg-muted', T('Yuklash PIN-kodingiz (fermerga ayting)'))); c.appendChild(el('div', 'tg-pin', s.pin.pickup)); }
+        if (S.user.role === 'DRIVER' && s.pin && s.pin.pickup) { c.appendChild(el('div', 'tg-muted', T('Yuklash PIN-kodingiz (fermerga ayting)'))); c.appendChild(el('div', 'tg-pin', s.pin.pickup)); c.appendChild(tgPinNote()); }
         if (S.user.role === 'FARMER') {
+            c.appendChild(tgPinNote());
             c.appendChild(el('div', 'tg-muted', T("Yuklashdan oldin haydovchidan 4 xonali PIN-kodni so'rang"))); var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('PIN bilan yuklashni tasdiqlash')); btn.type = 'button'; btn.disabled = true;
             var fn = async function (pin) { btn.disabled = true; Main.progress(true); try { await api('POST', '/shipments/' + s.id + '/confirm-pickup', { pin: pin }); haptic('success'); markStamp(s.id); flashStamp(T('Tasdiqlandi')); toast(T("Yuk yo'lga chiqdi")); Main.clear(); go('orders'); } catch (e) { toast(errMsg(e)); haptic('error'); btn.disabled = false; } Main.progress(false); };
             var cur = null; var pinEl = pinInput(function (p) { cur = p; btn.disabled = !p; if (p) Main.set(T('✅ PIN bilan tasdiqlash'), function () { fn(cur); }); else Main.clear(); }); btn.onclick = function () { if (cur) fn(cur); };
@@ -709,7 +723,7 @@
                 var peb = window.PartialEscrow.button(function () { openPartialSheet(a); }); peb.style.marginTop = '.8rem'; c.appendChild(peb);
             }
         }
-        if (S.user.role === 'MARKET' && a.deliveryPin) { var box = el('div', 'tg-card'); box.style.margin = '.8rem 0 0'; box.appendChild(el('div', 'tg-muted', T('Qabul PIN-kodingiz (yuk yetib kelganda haydovchiga ayting)'))); box.appendChild(el('div', 'tg-pin', a.deliveryPin)); c.appendChild(box); }
+        if (S.user.role === 'MARKET' && a.deliveryPin) { var box = el('div', 'tg-card'); box.style.margin = '.8rem 0 0'; box.appendChild(el('div', 'tg-muted', T('Qabul PIN-kodingiz (yuk yetib kelganda haydovchiga ayting)'))); box.appendChild(el('div', 'tg-pin', a.deliveryPin)); box.appendChild(tgPinNote()); c.appendChild(box); }
         if (S.user.role === 'DRIVER') {
             var hint = el('div', 'tg-muted', T("Yuk yetib kelganda marketdan 4 xonali qabul PIN-kodini oling")); hint.style.marginTop = '.8rem'; c.appendChild(hint);
             var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', ''); btn.type = 'button'; btn.disabled = true; btn.dataset.deliver = a.id; btn.appendChild(svg(ICON.shield)); btn.appendChild(el('span', '', T("Yetkazdim — Escrow'ni yechish")));

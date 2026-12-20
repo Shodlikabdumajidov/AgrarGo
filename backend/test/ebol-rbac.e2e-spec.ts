@@ -129,6 +129,21 @@ describe('e-BOL: yuk (Shipment)', () => {
     expect((await send('patch', w.driver, `/shipments/${w.id}/advance`)).body.status).toBe('DELIVERED');
   });
 
+  it("fermer Telegram botni ulamagan: kod yuborilmaydi, 409 TELEGRAM_NOT_LINKED + bot havolasi, kod bazada qolmaydi", async () => {
+    const w = await loading();
+    const smsAny: any = t.app.get(SMS_PROVIDER);
+    const prev = smsAny.send;
+    smsAny.send = async () => ({ delivered: false });
+    try {
+      const r = await send('post', w.driver, `/shipments/${w.id}/arrived`);
+      expect(r.status).toBe(409);
+      expect(r.body).toMatchObject({ code: 'TELEGRAM_NOT_LINKED' });
+      expect(r.body.botLink).toMatch(/^https:\/\/t\.me\/[A-Za-z0-9_]+$/);
+      const row = await t.prisma.shipment.findUniqueOrThrow({ where: { id: w.id } });
+      expect(row.pickupOtp).toBeNull();
+    } finally { smsAny.send = prev; }
+  });
+
   it("begona haydovchi/rol kira olmaydi; kodsiz, muddati o'tgan va 5 marta noto'g'ri kod bloklanadi; qayta yuborish 60 s kutadi", async () => {
     const w = await loading();
     const other = await registerDriver(t.http);
