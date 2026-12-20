@@ -8,3 +8,5 @@ Parol yangilandi. Yangi parol bilan kiring. ‖ Пароль обновлён. �
 Boshqa bo'limlar ‖ Другие разделы ‖ Other sections
 Savat ‖ Корзина ‖ Cart
 Zakazlar ‖ Заказы ‖ Orders
+Ulashish ‖ Поделиться ‖ Share
+E'lonni ulashish ‖ Поделиться объявлением ‖ Share listing

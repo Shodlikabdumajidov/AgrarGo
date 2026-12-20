@@ -7,7 +7,7 @@
     'use strict';
     var root = document.getElementById('preloader'); if (!root) return;
     var blocks = root.querySelectorAll('.pl-bar i'), N = blocks.length, shown = 0, closing = false, loaded = document.readyState === 'complete', t0 = Date.now();
-    var MIN_MS = 700, MAX_MS = 6000, tick = 0;
+    var MIN_MS = 700, MAX_MS = 3000, tick = 0;
     function paint(n) { for (; shown < n && shown < N; shown++) blocks[shown].classList.add('on'); }
     function finish() {
         if (closing) return; closing = true; clearInterval(tick); paint(N); root.classList.add('pl-hide');
@@ -19,7 +19,7 @@
         if (loaded) paint(Math.min(N, shown + 3)); // yuklangach tez to'ladi
         else paint(Math.min(N - 2, Math.floor(el / 380))); // 10/12 gacha vaqt bo'yicha
     }, 90);
-    if (!loaded) window.addEventListener('load', function () { loaded = true; maybeClose(); });
+    if (!loaded) document.addEventListener('DOMContentLoaded', function () { loaded = true; maybeClose(); }); // barcha defer skriptlar bajarilgach yopiladi; rasm/video kutilmaydi
     setTimeout(finish, MAX_MS);
     if (loaded) maybeClose();
 })();

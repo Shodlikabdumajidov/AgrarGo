@@ -42,8 +42,6 @@
     <meta name="twitter:description" content="Fermerlar, Haydovchilar va Marketlar uchun aqlli agro-logistika platformasi">
     <meta name="twitter:image" content="https://agrargo.uz/images/og-banner.jpg">
     <meta name="twitter:image:alt" content="AgrarGo logotipi: Smart Agro-Logistics Ecosystem">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
@@ -53,7 +51,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap&subset=latin,cyrillic" rel="stylesheet">
     <!-- AOS Animation Library CSS -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <script src="js/tailwind-config.js"></script>
     <script src="js/perf.js"></script>
     <link rel="stylesheet" href="css/base.css">
 
@@ -94,6 +91,8 @@
     <link rel="stylesheet" href="css/dock.css">
     <link rel="stylesheet" href="css/fluid.css">
     <link rel="stylesheet" href="css/cabinet.css">
+    <!-- Statik Tailwind (tools/tailwind/build.sh): CDN runtime o'rniga; avvalgidek eng oxirida, shunda utility klasslar kaskadda ustun -->
+    <link rel="stylesheet" href="css/tailwind.css">
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
     <!-- YUKLANISH EKRANI: resurslar yuklangach silliq yo'qoladi -->
@@ -1773,6 +1772,7 @@
     <script src="js/live-tracking-map.js" defer></script>
     <script src="js/otp.js" defer></script>
     <script src="js/app.js" defer></script>
+    <script src="js/share.js" defer></script>
     <script src="js/password.js" defer></script>
     <script src="js/warehouse.js" defer></script>
     <script src="js/admin.js" defer></script>

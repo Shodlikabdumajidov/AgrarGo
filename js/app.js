@@ -1204,6 +1204,7 @@
             offerBtn.appendChild(el('span', '', "O'z taklifimni berish"));
             offerBtn.addEventListener('click', function () { onOfferClick(p); });
             card.appendChild(offerBtn);
+            if (window.AgShare) card.appendChild(window.AgShare.button(p)); // Telegramga ulashish (js/share.js)
             return card;
         }
 
