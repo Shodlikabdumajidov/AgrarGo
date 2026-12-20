@@ -22,6 +22,15 @@ describe('Authentication (e2e)', () => {
       }
     });
 
+    it("fermer faqat ism va telefon bilan ro'yxatdan o'ta oladi (parol, xo'jalik nomi, hudud ixtiyoriy)", async () => {
+      const phone = nextPhone();
+      const res = await t.http().post('/auth/farmer/register').send({ phone, fullName: 'Ali Valiyev' });
+      expect(res.status).toBe(201);
+      expect(res.body.user).toMatchObject({ role: 'FARMER', farmer: { farmName: 'Ali Valiyev', region: '', district: '' } });
+      const row = await t.prisma.user.findUniqueOrThrow({ where: { phone } });
+      expect(row.passwordHash).toMatch(/^\$2[aby]\$/);
+    });
+
     it("parol bazada bcrypt xesh sifatida saqlanadi", async () => {
       const a = await registerFarmer(t.http);
       const row = await t.prisma.user.findUniqueOrThrow({ where: { id: a.user.id } });

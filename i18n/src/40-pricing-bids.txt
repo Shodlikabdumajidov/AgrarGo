@@ -31,14 +31,14 @@ Takliflarni ko'rish ‖ Посмотреть предложения ‖ View off
 Hozircha takliflar yo'q. ‖ Пока предложений нет. ‖ No offers yet.
 Taklif qabul qilindi: haydovchi biriktirildi. ‖ Предложение принято: водитель назначен. ‖ Offer accepted: driver assigned.
 Sifatsiz yuk / Rad etish (Dispute) ‖ Некачественный груз / Отказ (спор) ‖ Poor-quality cargo / Reject (Dispute)
-Yuk sifatsiz yoki qabul qilib bo'lmasa, sababni yozing. Nizo ochiq turganda topshirish bloklanadi va pul kafolat hisobida saqlanadi — dispetcher qaror chiqaradi. ‖ Если груз некачественный или его нельзя принять, укажите причину. Пока спор открыт, выдача блокируется, а деньги остаются в эскроу — решение выносит диспетчер. ‖ If the cargo is poor quality or cannot be accepted, state the reason. While a dispute is open, handover is blocked and the money stays in escrow — the dispatcher decides.
+Yuk sifatsiz yoki qabul qilib bo'lmasa, sababni yozing. Nizo ochiq turganda topshirish bloklanadi va pul kafolat hisobida saqlanadi — dispetcher qaror chiqaradi. ‖ Если груз некачественный или его нельзя принять, укажите причину. Пока спор открыт, выдача блокируется, а деньги остаются в гарантийный счёт — решение выносит диспетчер. ‖ If the cargo is poor quality or cannot be accepted, state the reason. While a dispute is open, handover is blocked and the money stays in guaranteed payment — the dispatcher decides.
 Masalan: 30% mahsulot chirigan ‖ Например: 30% товара испорчено ‖ E.g. 30% of the goods are spoiled
 Nizo ochish ‖ Открыть спор ‖ Open dispute
 Sababni yozing (kamida 5 ta belgi). ‖ Укажите причину (минимум 5 символов). ‖ State the reason (at least 5 characters).
 Nizo ochildi. Dispetcher ko'rib chiqadi. ‖ Спор открыт. Диспетчер рассмотрит. ‖ Dispute opened. The dispatcher will review it.
 Nizo ochilgan ‖ Спор открыт ‖ Dispute opened
-Topshirish bloklangan, pul kafolat hisobida saqlanmoqda. Dispetcher qaror chiqaradi. ‖ Выдача заблокирована, деньги хранятся в эскроу. Решение вынесет диспетчер. ‖ Handover is blocked and the money is held in escrow. The dispatcher will decide.
-Kafolat (Escrow): jami summaning 20% band qilinadi ‖ Гарантия (эскроу): резервируется 20% общей суммы ‖ Guarantee (escrow): 20% of the total is reserved
+Topshirish bloklangan, pul kafolat hisobida saqlanmoqda. Dispetcher qaror chiqaradi. ‖ Выдача заблокирована, деньги хранятся в гарантийный счёт. Решение вынесет диспетчер. ‖ Handover is blocked and the money is held in guaranteed payment. The dispatcher will decide.
+Kafolat (Escrow): jami summaning 20% band qilinadi ‖ Гарантия (гарантийный счёт): резервируется 20% общей суммы ‖ Guarantee (guaranteed payment): 20% of the total is reserved
 Kafolat (band): {0} ‖ Гарантия (резерв): {0} ‖ Guarantee (reserved): {0}
 Qolgan 80%: {0} ‖ Остальные 80%: {0} ‖ Remaining 80%: {0}
 Platforma xizmat haqi (1.5%, maks. 300 000 so'm) ‖ Сервисный сбор платформы (1,5%, макс. 300 000 сум) ‖ Platform service fee (1.5%, max 300,000 UZS)
@@ -50,5 +50,5 @@ Sifatsiz yuk / rad etish bo'yicha nizolar. Nizoni yopsangiz, topshirish davom et
 Nizoni yopish (Resolve Dispute) ‖ Закрыть спор (Resolve Dispute) ‖ Resolve Dispute
 Nizo yopilsinmi? Topshirish davom etadi. ‖ Закрыть спор? Выдача продолжится. ‖ Close the dispute? Handover will continue.
 Nizo yopildi. ‖ Спор закрыт. ‖ Dispute closed.
-100% xavfsiz kafolatli to'lov (Yuk topshirilguncha muzlatiladi) ‖ 100% безопасный эскроу (замораживается до выдачи груза) ‖ 100% Secure Escrow (frozen until the cargo is delivered)
+100% xavfsiz kafolatli to'lov (Yuk topshirilguncha muzlatiladi) ‖ 100% безопасный гарантийный счёт (замораживается до выдачи груза) ‖ 100% Secure guaranteed payment (frozen until the cargo is delivered)
 Muzlatiladi: {0} ‖ Будет заморожено: {0} ‖ Frozen: {0}

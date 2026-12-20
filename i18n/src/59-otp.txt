@@ -18,7 +18,7 @@ Bu e'lon topilmadi yoki sotilib bo'lgan. Quyida boshqa e'lonlarni ko'ring. ‖ �
 NAMUNA ‖ ОБРАЗЕЦ ‖ SAMPLE
 Shunga o'xshash e'lon joylash ‖ Разместить похожее объявление ‖ Post a similar listing
 Bozor endigina ochilmoqda — birinchilardan bo'ling ‖ Рынок только открывается — станьте одним из первых ‖ The market is just opening — be among the first
-Fermer e'lon joylaydi, do'kon va bozorlar to'g'ridan-to'g'ri xarid qiladi. Pul kafolatli to'lov orqali himoyalanadi, yuk esa tarozi va QR-pasport bilan kuzatiladi. ‖ Фермер размещает объявление, магазины и рынки покупают напрямую. Деньги защищены эскроу, а груз отслеживается по весам и QR-паспорту. ‖ Farmers post listings, shops and markets buy directly. Money is protected by escrow and cargo is tracked with scale readings and a QR passport.
+Fermer e'lon joylaydi, do'kon va bozorlar to'g'ridan-to'g'ri xarid qiladi. Pul kafolatli to'lov orqali himoyalanadi, yuk esa tarozi va QR-pasport bilan kuzatiladi. ‖ Фермер размещает объявление, магазины и рынки покупают напрямую. Деньги защищены гарантийный счёт, а груз отслеживается по весам и QR-паспорту. ‖ Farmers post listings, shops and markets buy directly. Money is protected by guaranteed payment and cargo is tracked with scale readings and a QR passport.
 1 daqiqada birinchi e'lonni joylang ‖ Разместите первое объявление за 1 минуту ‖ Post your first listing in 1 minute
 Quyida e'lon qanday ko'rinishi namunasi (haqiqiy e'lon emas): ‖ Ниже — образец того, как выглядит объявление (это не реальное объявление): ‖ Below is a sample of how a listing looks (not a real listing):
 Samarqand olmasi (Golden) ‖ Самаркандские яблоки (Голден) ‖ Samarkand apples (Golden)
@@ -81,3 +81,11 @@ o'zgarmagan ‖ без изменений ‖ unchanged
 Kafolat ustasi ‖ Мастер гарантии ‖ Guarantee Master
 Hujjatlar pulingiz xavfsizligi va aldamchilikning oldini olish uchun kerak. Ular faqat savdo qilish yoki tasdiqlanish kerak bo'lganda so'raladi. ‖ Документы нужны для безопасности ваших денег и защиты от мошенничества. Они запрашиваются только при торговле или когда нужна верификация. ‖ Documents are needed to keep your money safe and prevent fraud. They are requested only when you trade or need verification.
 Masalan: 1 yashik ≈ 15–20 kg, 1 qop ≈ 40–50 kg, 1 tonna = 1000 kg. ‖ Например: 1 ящик ≈ 15–20 кг, 1 мешок ≈ 40–50 кг, 1 тонна = 1000 кг. ‖ For example: 1 crate ≈ 15–20 kg, 1 sack ≈ 40–50 kg, 1 tonne = 1000 kg.
+Yuk topish / Haydovchi bo'lish ‖ Найти груз / Стать водителем ‖ Find a load / Become a driver
+Yo'l xaritasi ‖ Карта маршрутов ‖ Route map
+Savolingiz bormi? Operator yordam beradi. ‖ Есть вопрос? Поможет оператор. ‖ Have a question? An operator will help you.
+Qo'shimcha ma'lumotlar (ixtiyoriy — keyinroq ham to'ldirsangiz bo'ladi) ‖ Дополнительные данные (необязательно — можно заполнить позже) ‖ Additional details (optional — you can fill them in later)
+Hozircha faqat ism va telefon yetarli. Qolganini keyin to'ldirasiz. ‖ Пока достаточно только имени и телефона. Остальное заполните позже. ‖ Only your name and phone are enough for now. You can fill in the rest later.
+Parol (ixtiyoriy) ‖ Пароль (необязательно) ‖ Password (optional)
+Parol qo'ymasangiz, keyingi safar «Parolni unutdingizmi?» orqali SMS kod bilan yangi parol qo'yasiz. ‖ Если не зададите пароль, в следующий раз установите его через «Забыли пароль?» с помощью SMS-кода. ‖ If you skip the password, next time set one via “Forgot password?” with an SMS code.
+Xo'jalik nomi kamida 2 ta belgi bo'lsin yoki bo'sh qoldiring. ‖ Название хозяйства — минимум 2 символа, или оставьте пустым. ‖ Farm name must be at least 2 characters, or leave it empty.

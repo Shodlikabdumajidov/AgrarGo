@@ -344,23 +344,21 @@ const REGISTER_CONFIG = {
     },
     FARMER: {
         path: '/auth/farmer/register',
+        // Soddalashtirilgan: faqat ism va telefon majburiy; qolganlari ixtiyoriy (keyin "Mening sahifam"da to'ldiriladi)
         collect: function (f) {
-            const payload = {
-                fullName: f.fullName.value.trim(), phone: normalizePhone(f.phone.value),
-                farmName: f.farmName.value.trim(), region: f.region.value,
-                district: f.district.value.trim(), password: f.password.value
-            };
-            const stir = f.stir.value.trim();
+            const payload = { fullName: f.fullName.value.trim(), phone: normalizePhone(f.phone.value) };
+            const farmName = f.farmName.value.trim(), district = f.district.value.trim(), stir = f.stir.value.trim();
+            if (farmName) payload.farmName = farmName;
+            if (f.region.value) payload.region = f.region.value;
+            if (district) payload.district = district;
             if (stir) payload.stir = stir; // STIR ixtiyoriy
+            if (f.password.value) payload.password = f.password.value;
             const errors = [];
             if (payload.fullName.length < 2) errors.push('Ism va familiyani kiriting.');
             if (!/^\+998\d{9}$/.test(payload.phone)) errors.push(PHONE_ERR);
-            if (payload.farmName.length < 2) errors.push("Xo'jalik nomini kiriting.");
-            if (!payload.region) errors.push('Viloyatni tanlang.');
-            if (!payload.district) errors.push('Tumanni kiriting.');
+            if (farmName && farmName.length < 2) errors.push("Xo'jalik nomi kamida 2 ta belgi bo'lsin yoki bo'sh qoldiring.");
             if (stir && !/^\d{9}$/.test(stir)) errors.push("STIR 9 ta raqamdan iborat bo'lishi kerak.");
-            const pwProblem = passwordProblems(payload.password)[0];
-            if (pwProblem) errors.push(pwProblem);
+            if (payload.password) { const pwProblem = passwordProblems(payload.password)[0]; if (pwProblem) errors.push(pwProblem); }
             return { payload: payload, errors: errors };
         }
     },

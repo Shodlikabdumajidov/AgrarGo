@@ -15,12 +15,12 @@ Parol bilan kirish ‖ Войти по паролю ‖ Sign in with password
 Ma'lumotni yuklab bo'lmadi ‖ Не удалось загрузить данные ‖ Could not load the data
 Yangi uzilgan meva-sabzavotlar: to'g'ridan-to'g'ri fermerdan ‖ Свежесобранные овощи и фрукты — напрямую от фермера ‖ Freshly picked fruit and vegetables — straight from the farmer
 Mahsulot yoki fermer nomi... ‖ Продукт или имя фермера... ‖ Product or farmer name...
-Sotib olish (Escrow) ‖ Купить (Escrow) ‖ Buy (Escrow)
+Sotib olish (Escrow) ‖ Купить (гарантийный счёт) ‖ Buy (guaranteed payment)
 E'lonlar topilmadi ‖ Объявления не найдены ‖ No listings found
 Mahsulot summasi (yetkazish va xizmat haqi alohida hisoblanadi) ‖ Сумма за товар (доставка и сервисный сбор считаются отдельно) ‖ Product amount (delivery and service fee are calculated separately)
-Pul Kafolat hisobida ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi. ‖ Деньги удерживаются в Escrow и после доставки переходят фермеру по PIN-коду. ‖ The money is held in Escrow and goes to the farmer after delivery with the PIN code.
+Pul Kafolat hisobida ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi. ‖ Деньги удерживаются в гарантийный счёт и после доставки переходят фермеру по PIN-коду. ‖ The money is held in guaranteed payment and goes to the farmer after delivery with the PIN code.
 Miqdorni to'g'ri kiriting ‖ Введите корректное количество ‖ Enter a valid quantity
-Buyurtma yuborildi. Fermer tasdiqlagach Bitimlar bo'limida Kafolat hisobiga to'laysiz. ‖ Заказ отправлен. После подтверждения фермера вы оплатите в Escrow в разделе «Сделки». ‖ Order sent. Once the farmer confirms, you pay into Escrow in the Deals section.
+Buyurtma yuborildi. Fermer tasdiqlagach Bitimlar bo'limida Kafolat hisobiga to'laysiz. ‖ Заказ отправлен. После подтверждения фермера вы оплатите в гарантийный счёт в разделе «Сделки». ‖ Order sent. Once the farmer confirms, you pay into guaranteed payment in the Deals section.
 Rasm tanlanmagan ‖ Фото не выбрано ‖ No photo selected
 {0} ta rasm tanlandi ‖ Выбрано фото: {0} ‖ {0} photo(s) selected
 Kameradan rasm olish ‖ Сделать фото камерой ‖ Take a photo with the camera
@@ -60,10 +60,10 @@ Hozircha yuklar yo'q ‖ Пока нет грузов ‖ No loads yet
 Faol bitimlar ‖ Активные сделки ‖ Active deals
 Yo'ldagi yuklarni jonli kuzating, yetib kelganda PIN-kod bilan tasdiqlang ‖ Следите за грузами в пути онлайн и подтвердите получение PIN-кодом ‖ Track loads on the road live and confirm arrival with the PIN code
 Hozir faol bitim yo'q ‖ Сейчас нет активных сделок ‖ No active deals right now
-Kafolat hisobiga to'lash kerak ‖ Нужно оплатить в Escrow ‖ Payment into Escrow required
+Kafolat hisobiga to'lash kerak ‖ Нужно оплатить в гарантийный счёт ‖ Payment into guaranteed payment required
 To'lov summasi ‖ Сумма платежа ‖ Payment amount
-Kafolat hisobiga to'lash ‖ Оплатить в Escrow ‖ Pay into Escrow
-Pul Kafolat hisobida ushlab turiladi ‖ Деньги удерживаются в Escrow ‖ The money is held in Escrow
+Kafolat hisobiga to'lash ‖ Оплатить в гарантийный счёт ‖ Pay into guaranteed payment
+Pul Kafolat hisobida ushlab turiladi ‖ Деньги удерживаются в гарантийный счёт ‖ The money is held in guaranteed payment
 Yuklash PIN-kodingiz (fermerga ayting) ‖ Ваш PIN-код загрузки (назовите фермеру) ‖ Your loading PIN (tell the farmer)
 Yuklashdan oldin haydovchidan 4 xonali PIN-kodni so'rang ‖ Перед загрузкой попросите у водителя 4-значный PIN-код ‖ Before loading, ask the driver for the 4-digit PIN
 PIN bilan yuklashni tasdiqlash ‖ Подтвердить загрузку PIN-кодом ‖ Confirm loading with PIN
@@ -71,9 +71,9 @@ PIN bilan yuklashni tasdiqlash ‖ Подтвердить загрузку PIN-�
 Xaritada kuzatish ‖ Следить на карте ‖ Track on the map
 Qabul PIN-kodingiz (yuk yetib kelganda haydovchiga ayting) ‖ Ваш PIN-код приёмки (назовите водителю, когда груз приедет) ‖ Your receiving PIN (tell the driver when the load arrives)
 Yuk yetib kelganda marketdan 4 xonali qabul PIN-kodini oling ‖ Когда груз приедет, возьмите у маркета 4-значный PIN-код приёмки ‖ When the load arrives, get the 4-digit receiving PIN from the market
-Yetkazdim — kafolatli to'lovni yechish ‖ Доставил — снять Escrow ‖ Delivered — release Escrow
-Yuk topshirildi. Kafolatli to'lov puli chiqarildi. ‖ Груз сдан. Деньги из Escrow выплачены. ‖ Load handed over. The Escrow money was released.
-✅ PIN bilan tasdiqlash (Escrow) ‖ ✅ Подтвердить PIN-кодом (Escrow) ‖ ✅ Confirm with PIN (Escrow)
+Yetkazdim — kafolatli to'lovni yechish ‖ Доставил — снять гарантийный счёт ‖ Delivered — release guaranteed payment
+Yuk topshirildi. Kafolatli to'lov puli chiqarildi. ‖ Груз сдан. Деньги из гарантийный счёт выплачены. ‖ Load handed over. The guaranteed payment money was released.
+✅ PIN bilan tasdiqlash (Escrow) ‖ ✅ Подтвердить PIN-кодом (гарантийный счёт) ‖ ✅ Confirm with PIN (guaranteed payment)
 Hali natija yo'q ‖ Пока нет результатов ‖ No results yet
 Bugungi bozor narxlari ‖ Рыночные цены сегодня ‖ Today's market prices
 Bozorlar bo'yicha o'rtacha narx (so'm/kg) ‖ Средняя цена по рынкам (сум/кг) ‖ Average price across markets (UZS/kg)

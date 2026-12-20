@@ -36,9 +36,9 @@ Birinchi e'loningizni joylang: do'konlar uni darhol ko'radi va bron qiladi. ‖ 
 Hosil: {0} ‖ Урожай: {0} ‖ Harvest: {0}
 Narx ‖ Цена ‖ Price
 E'lon o'chirilsinmi? Bronlari bo'lsa o'chirib bo'lmaydi. ‖ Удалить объявление? Если есть брони, удалить нельзя. ‖ Delete the listing? It cannot be deleted if it has bookings.
-Hisobingizga tushgan va kafolat hisobida kutilayotgan yo'l haqi ‖ Поступившая на счёт и ожидающая в эскроу плата за перевозку ‖ Freight fees received and pending in escrow
+Hisobingizga tushgan va kafolat hisobida kutilayotgan yo'l haqi ‖ Поступившая на счёт и ожидающая в гарантийный счёт плата за перевозку ‖ Freight fees received and pending in guaranteed payment
 Hisobga tushgan ‖ Поступило на счёт ‖ Received
-Kafolat hisobida kutilmoqda ‖ Ожидает в эскроу ‖ Pending in escrow
+Kafolat hisobida kutilmoqda ‖ Ожидает в гарантийный счёт ‖ Pending in guaranteed payment
 So'nggi tushumlar ‖ Последние поступления ‖ Recent income
 Yetkazilgan va to'lov yopilgan yuklar ‖ Доставленные грузы с закрытой оплатой ‖ Delivered loads with settled payment
 Hali tushum yo'q ‖ Поступлений пока нет ‖ No income yet
@@ -49,13 +49,13 @@ E'lonlar, Hub orqali sotish va omborxona shu bo'limda: yuqoridagi tugmalar bilan
 3. Zakazlar va yuk tashish ‖ 3. Заказы и перевозки ‖ 3. Orders and freight
 Bronlarni tasdiqlaysiz, haydovchi va yuk holatini kuzatasiz, ombor buyurtmalarini ko'rasiz. ‖ Подтверждайте брони, следите за водителем и грузом, смотрите заказы со склада. ‖ Confirm bookings, track the driver and cargo, view warehouse orders.
 4. Moliya va to'lovlar ‖ 4. Финансы и платежи ‖ 4. Finance and payments
-Xaridor puli xavfsiz (Escrow) saqlanadi va yuk yetkazilgach hisobingizga o'tadi; keshbek ham shu yerda. ‖ Деньги покупателя хранятся в эскроу и после доставки груза переходят на ваш счёт; кешбэк тоже здесь. ‖ The buyer's money is held in escrow and goes to your account after delivery; cashback is here too.
+Xaridor puli xavfsiz (Escrow) saqlanadi va yuk yetkazilgach hisobingizga o'tadi; keshbek ham shu yerda. ‖ Деньги покупателя хранятся в гарантийный счёт и после доставки груза переходят на ваш счёт; кешбэк тоже здесь. ‖ The buyer's money is held in guaranteed payment and goes to your account after delivery; cashback is here too.
 5. Profil va sozlamalar ‖ 5. Профиль и настройки ‖ 5. Profile and settings
 Ma'lumotlar, Telegram bot, obuna, ishonch badjlari va qo'llanma (PDF) shu bo'limda. ‖ Данные, Telegram-бот, подписка, значки доверия и руководство (PDF) — в этом разделе. ‖ Details, Telegram bot, subscription, trust badges and the guide (PDF) are in this section.
 Hududingizdagi to'lovi kafolatlangan yuklar; yo'nalish, yuk turi va tonnaj bo'yicha filtrlang. ‖ Грузы в вашем регионе с гарантированной оплатой; фильтруйте по направлению, типу груза и тоннажу. ‖ Loads in your region with guaranteed payment; filter by route, cargo type and tonnage.
 2. Mening zakazlarim / Yo'lim ‖ 2. Мои заказы / В пути ‖ 2. My orders / On the road
 Qabul qilgan yuklaringiz, yo'lga chiqish va yetkazish tugmalari, shahar ichi kuryeri shu yerda. ‖ Принятые грузы, кнопки выезда и доставки, городской курьер — здесь. ‖ Your accepted loads, depart and deliver buttons, and the in-city courier are here.
 3. Balans va moliya ‖ 3. Баланс и финансы ‖ 3. Balance and finance
-Hisobingizga tushgan va kafolat hisobida kutilayotgan pul, keshbek. ‖ Деньги, поступившие на счёт и ожидающие в эскроу, кешбэк. ‖ Money received and pending in escrow, cashback.
+Hisobingizga tushgan va kafolat hisobida kutilayotgan pul, keshbek. ‖ Деньги, поступившие на счёт и ожидающие в гарантийный счёт, кешбэк. ‖ Money received and pending in guaranteed payment, cashback.
 4. Profil ‖ 4. Профиль ‖ 4. Profile
 Mashina ma'lumotlari, hujjatlar tekshiruvi, obuna va Telegram xabarnomalar. ‖ Данные машины, документы (KYC), подписка и уведомления Telegram. ‖ Vehicle details, documents (KYC), subscription and Telegram notifications.

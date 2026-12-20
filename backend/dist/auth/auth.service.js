@@ -50,6 +50,7 @@ const common_1 = require("@nestjs/common");
 const jwt_1 = require("@nestjs/jwt");
 const client_1 = require("@prisma/client");
 const bcrypt = __importStar(require("bcrypt"));
+const crypto_1 = require("crypto");
 const role_labels_1 = require("../common/role-labels");
 const public_user_1 = require("../common/public-user");
 const app_env_module_1 = require("../config/app-env.module");
@@ -71,8 +72,9 @@ let AuthService = class AuthService {
         this.env = env;
     }
     registerFarmer(dto, meta) {
-        const { phone, password, fullName, otpToken, acceptOffer, ...farm } = dto;
-        return this.register(client_1.Role.FARMER, dto, { farmer: { create: farm } }, meta);
+        const { phone, password, fullName, otpToken, acceptOffer, farmName, region, district, ...rest } = dto;
+        const base = { ...dto, password: password ?? `Ag${(0, crypto_1.randomBytes)(12).toString('base64url')}9a` };
+        return this.register(client_1.Role.FARMER, base, { farmer: { create: { ...rest, farmName: farmName?.trim() || fullName.trim(), region: region ?? '', district: district ?? '' } } }, meta);
     }
     registerDriver(dto, meta) {
         const { phone, password, fullName, otpToken, acceptOffer, plateNumber, ...driver } = dto;

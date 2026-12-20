@@ -27,7 +27,7 @@ Kuryer yo'lda ‖ Курьер в пути ‖ Courier on the way
 O'tkazildi ‖ Переведено ‖ Transferred
 Hub: saqlash va qadoqlash ‖ Hub: хранение и упаковка ‖ Hub: storage and packing
 Shahar ichi yetkazish ‖ Доставка по городу ‖ City delivery
-Kafolatli to'lov: pul qanday taqsimlanadi ‖ Эскроу: как распределяются деньги ‖ Escrow: how the money is split
+Kafolatli to'lov: pul qanday taqsimlanadi ‖ Гарантийный счёт: как распределяются деньги ‖ guaranteed payment: how the money is split
 Savatga ‖ В корзину ‖ To cart
 Eng kam buyurtma: {0} ‖ Минимальный заказ: {0} ‖ Minimum order: {0}
 Hisoblanmoqda... ‖ Считаем... ‖ Calculating...
@@ -43,7 +43,7 @@ Mahalliy bozorni yuklab bo'lmadi ‖ Не удалось загрузить ме
 Shahringizdagi Hub ombordan 10 kg dan buyurtma qiling: kuryer bir necha soatda yetkazadi ‖ Заказывайте от 10 кг со склада Hub в вашем городе: курьер доставит за несколько часов ‖ Order from 10 kg from the Hub warehouse in your city: a courier delivers within hours
 Mahsulot nomi bo'yicha qidiring... ‖ Поиск по названию товара... ‖ Search by product name...
 Boshqa viloyat yoki nom bilan qidirib ko'ring. Yangi mahsulot Hub omboriga kelganda bu yerda paydo bo'ladi. ‖ Попробуйте другой регион или название. Новые товары появятся здесь, когда поступят на склад Hub. ‖ Try another region or name. New products appear here once they reach the Hub warehouse.
-Har bir mahsulot alohida buyurtma bo'ladi: o'z escrow to'lovi va kuryer yetkazishi bilan ‖ Каждый товар — отдельный заказ: со своей эскроу-оплатой и доставкой курьером ‖ Each product is a separate order: with its own escrow payment and courier delivery
+Har bir mahsulot alohida buyurtma bo'ladi: o'z escrow to'lovi va kuryer yetkazishi bilan ‖ Каждый товар — отдельный заказ: со своей гарантийный счёт-оплатой и доставкой курьером ‖ Each product is a separate order: with its own guaranteed payment and courier delivery
 Savatchangiz bo'sh ‖ Корзина пуста ‖ Your cart is empty
 Mahalliy bozorga o'tish ‖ Перейти на местный рынок ‖ Go to the local market
 Qator jami: {0} ‖ Итого по позиции: {0} ‖ Line total: {0}
@@ -62,7 +62,7 @@ Mahalliy bozordan 10 kg dan buyurtma qiling. ‖ Заказывайте на м�
 2. Hub qabul qiladi ‖ 2. Hub принимает ‖ 2. The Hub receives it
 3. Aholiga sotiladi ‖ 3. Продаётся жителям ‖ 3. Sold to residents
 4. Pul sizga o'tadi ‖ 4. Деньги переводятся вам ‖ 4. You get paid
-To'lov Kafolat hisobida turadi; yetkazilgach mahsulot puli to'liq hisobingizga o'tadi. ‖ Оплата хранится в эскроу; после доставки полная стоимость товара переводится вам. ‖ The payment stays in escrow; after delivery the full product price is paid out to you.
+To'lov Kafolat hisobida turadi; yetkazilgach mahsulot puli to'liq hisobingizga o'tadi. ‖ Оплата хранится в гарантийный счёт; после доставки полная стоимость товара переводится вам. ‖ The payment stays in guaranteed payment; after delivery the full product price is paid out to you.
 Mahsulotingizni Hub omboriga topshiring va mahalliy aholiga chakana soting ‖ Сдайте товар на склад Hub и продавайте жителям в розницу ‖ Hand your produce to the Hub warehouse and sell it to residents at retail
 Mening mahsulotlarim ‖ Мои товары ‖ My products
 Mahsulot yo'q ‖ Нет товаров ‖ No products
@@ -70,7 +70,7 @@ Avval «Mening e'lonlarim» bo'limida mahsulot joylang. ‖ Сначала ра�
 Topshirishlar tarixi ‖ История сдач ‖ Handover history
 Hub qabulini kutmoqda ‖ Ожидает приёмки Hub ‖ Waiting for Hub intake
 Chakana sotuvlar va pul oqimi ‖ Розничные продажи и денежный поток ‖ Retail sales and cash flow
-Kafolat hisobida: yetkazilgach o'tadi ‖ В эскроу: перейдёт после доставки ‖ In escrow: paid after delivery
+Kafolat hisobida: yetkazilgach o'tadi ‖ В гарантийный счёт: перейдёт после доставки ‖ In guaranteed payment: paid after delivery
 Omborimda (B2B): {0} ‖ На моём складе (B2B): {0} ‖ In my stock (B2B): {0}
 Chakana sotuvda ‖ В розничной продаже ‖ On retail sale
 Chakana sotuv o'chiq ‖ Розничная продажа выключена ‖ Retail sale is off

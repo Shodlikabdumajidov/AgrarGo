@@ -146,7 +146,7 @@
           text: "Real vaqtdagi GPS kuzatuv, ELD xarita va Telegram Live-Location nazorati: yuk qayerdaligini har daqiqada ko'ring.", cta: 'Xaritani ochish',
           go: function () { if (typeof openEld === 'function') openEld(); } },
         { key: 'market', title: 'AgrarGo Market', sub: "Supermarket va do'konlar", art: artMarket, color: '#FACC15',
-          text: "Shahardagi B2B xaridorlar va savdo tarmoqlari: sifatli hosilni to'g'ridan-to'g'ri fermerdan oling, PIN-kod bilan qabul qiling.", cta: "Katalogga o'tish",
+          text: "Shahardagi B2B xaridorlar va savdo tarmoqlari: sifatli hosilni to'g'ridan-to'g'ri fermerdan oling, tasdiqlash kodi bilan qabul qiling.", cta: "Katalogga o'tish",
           go: function () { if (typeof openCatalog === 'function') openCatalog(); } },
         { key: 'hub', title: 'AgrarGo Hub va kafolatli to\'lov', sub: "24/7 dispetcherlik va xavfsiz to'lov", art: artHub, color: '#16DD11',
           text: "Markaziy dispetcherlik 24/7 qo'llab-quvvatlaydi. Pul Kafolat hisobida saqlanadi va yuk PIN-kod bilan topshirilgach fermerga o'tadi.", cta: "Aloqaga chiqish",

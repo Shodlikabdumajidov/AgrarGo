@@ -311,11 +311,11 @@
 
     // ---------- Bosh blok: personajlar karuseli ("Rolni tanlang") ----------
     var HERO = [
-        { key: 'farmer', name: 'Fermer', img: 'images/showcase/farmer.webp', lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting', sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa kafolatli to'lov bilan himoyalanadi.", cta: 'Mahsulot joylash',
+        { key: 'farmer', name: 'Fermer', img: 'images/showcase/farmer.webp', lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting', sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa kafolatli to'lov bilan himoyalanadi.", cta: 'Hosilimni sotish',
           go: function () { if (S.user.role === 'FARMER') openPostSheet(); else go('market'); } },
-        { key: 'driver', name: 'Haydovchi', img: 'images/showcase/driver.webp', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring', sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: 'Yuk topish',
+        { key: 'driver', name: 'Haydovchi', img: 'images/showcase/driver.webp', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring', sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: "Yuk topish / Haydovchi bo'lish",
           go: function () { go('logistics'); } },
-        { key: 'market', name: 'Market egasi', img: 'images/showcase/market.webp', lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling', sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha kafolat hisobida xavfsiz.", cta: 'Xarid qilish',
+        { key: 'market', name: 'Market egasi', img: 'images/showcase/market.webp', lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling', sub: "Sifatli mahsulotni to'g'ri narxda toping, tasdiqlash kodi bilan qabul qiling — pulingiz yuk topshirilguncha kafolat hisobida xavfsiz.", cta: 'Xarid qilish',
           go: function () { var q = $('tg-q'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } } }
     ];
     var heroIdx = { v: -1 };
@@ -335,8 +335,8 @@
         how.onclick = function () { openSheet(function (card, close) { card.appendChild(el('h3', '', T('Tizim qanday ishlaydi?'))); card.appendChild(el('p', 'tg-muted', T("Pul Kafolat hisobida ushlab turiladi va yuk yetkazilgach PIN-kod bilan fermerga o'tadi."))); var ok = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('Yopish')); ok.type = 'button'; ok.onclick = close; ok.style.marginTop = '.8rem'; card.appendChild(ok); }); };
         var pr = el('button', 'tg-btn tg-btn-ghost tg-btn-block', '📈 ' + T('Bugungi bozor narxlari')); pr.type = 'button'; pr.id = 'tg-hero-prices'; pr.onclick = function () { if (window.TGMore) window.TGMore.show('prices'); };
         var hp = el('button', 'tg-btn tg-btn-ghost tg-btn-block', '📞 ' + T("Yordam / Qo'ng'iroq qilish")); hp.type = 'button'; hp.id = 'tg-hero-help'; hp.onclick = function () { try { window.open('tel:+998781400909', '_self'); } catch (e) { location.href = 'tel:+998781400909'; } };
-        var trust = el('p', 'tg-hero-trust'); trust.textContent = '🛡 ' + T('Pul yuk yetkazilgach sizning kartangizga yoki naqd holda omborda beriladi.'); var free = el('p', 'tg-hero-trust tg-hero-free'); free.textContent = "✅ " + T("E'lon joylash — bepul");
-        act.appendChild(cta); act.appendChild(pr); act.appendChild(how); act.appendChild(hp); act.appendChild(trust); act.appendChild(free); sec.appendChild(title); sec.appendChild(sub); sec.appendChild(act);
+        var trust = el('p', 'tg-hero-trust'); trust.textContent = '🛡 ' + T('Pul yuk yetkazilgach sizning kartangizga yoki naqd holda omborda beriladi.'); var op = el('p', 'tg-hero-trust'); op.textContent = '🎧 ' + T('Savolingiz bormi? Operator yordam beradi.'); var free = el('p', 'tg-hero-trust tg-hero-free'); free.textContent = "✅ " + T("E'lon joylash — bepul");
+        act.appendChild(cta); act.appendChild(pr); act.appendChild(how); act.appendChild(hp); act.appendChild(trust); act.appendChild(op); act.appendChild(free); sec.appendChild(title); sec.appendChild(sub); sec.appendChild(act);
         function fit() { // sarlavha 24px va 2 qatordan oshmasin (uzun matnda 18px gacha kichrayadi)
             var fs = 24; title.style.fontSize = fs + 'px';
             while (fs > 18 && Math.round(title.scrollHeight / (fs * 1.25)) > 2) { fs -= 1; title.style.fontSize = fs + 'px'; }
@@ -348,8 +348,9 @@
         }
         function setRole(i) { i = ((i % HERO.length) + HERO.length) % HERO.length; if (i === heroIdx.v) return; heroIdx.prev = heroIdx.v; heroIdx.v = i; paint(); haptic('success'); }
         // Chap yarmi — oldingi, o'ng yarmi — keyingi; har 4 s da avto-almashish, bosish/surishda taymer noldan boshlanadi
+        var paused = false, holdT = null; sec.addEventListener('touchstart', function () { paused = true; clearTimeout(holdT); }, { passive: true }); ['touchend', 'touchcancel'].forEach(function (ev) { sec.addEventListener(ev, function () { clearTimeout(holdT); holdT = setTimeout(function () { paused = false; }, 2500); }, { passive: true }); }); sec.addEventListener('mouseenter', function () { paused = true; }); sec.addEventListener('mouseleave', function () { paused = false; }); sec.addEventListener('focusin', function () { paused = true; }); sec.addEventListener('focusout', function () { paused = false; });
         var timer = null, reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        function restart() { clearInterval(timer); if (!reduce) timer = setInterval(function () { if (!sec.isConnected) { clearInterval(timer); return; } if (!document.hidden) setRole(heroIdx.v + 1); }, 4000); }
+        function restart() { clearInterval(timer); if (!reduce) timer = setInterval(function () { if (!sec.isConnected) { clearInterval(timer); return; } if (!document.hidden && !paused) setRole(heroIdx.v + 1); }, 9500); }
         function step(d) { setRole(heroIdx.v + d); restart(); }
         stage.addEventListener('click', function (e) { var r = stage.getBoundingClientRect(); step(e.clientX < r.left + r.width / 2 ? -1 : 1); });
         var tx = 0, ty = 0, track = false;

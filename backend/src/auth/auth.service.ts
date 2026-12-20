@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Inject, Injectable, ServiceUnav
 import { JwtService } from '@nestjs/jwt';
 import { Prisma, Role } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { randomBytes } from 'crypto';
 import { roleTakenMessage, ROLE_LABEL } from '../common/role-labels';
 import { publicUser } from '../common/public-user';
 import { APP_ENV } from '../config/app-env.module';
@@ -40,8 +41,10 @@ export class AuthService {
   ) {}
 
   registerFarmer(dto: RegisterFarmerDto, meta?: ClientMeta) {
-    const { phone, password, fullName, otpToken, acceptOffer, ...farm } = dto;
-    return this.register(Role.FARMER, dto, { farmer: { create: farm } }, meta);
+    const { phone, password, fullName, otpToken, acceptOffer, farmName, region, district, ...rest } = dto;
+    // Soddalashtirilgan ro'yxat: yo'q maydonlar default: xo'jalik nomi = ism; hudud keyin to'ldiriladi; parol tasodifiy (SMS orqali tiklanadi)
+    const base: RegisterBaseDto = { ...dto, password: password ?? `Ag${randomBytes(12).toString('base64url')}9a` };
+    return this.register(Role.FARMER, base, { farmer: { create: { ...rest, farmName: farmName?.trim() || fullName.trim(), region: region ?? '', district: district ?? '' } } }, meta);
   }
 
   registerDriver(dto: RegisterDriverDto, meta?: ClientMeta) {

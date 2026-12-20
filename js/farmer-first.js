@@ -42,8 +42,18 @@
     function help() { window.location.href = 'tel:+998781400909'; }
     function init() {
         var p = document.getElementById('ff-prices'), s = document.getElementById('ff-sell'), h = document.getElementById('ff-help');
-        if (p) p.addEventListener('click', openPrices); if (s) s.addEventListener('click', sell); if (h) h.addEventListener('click', help);
+        if (p) p.addEventListener('click', function () { if (role === 'driver') openMap(); else openPrices(); }); if (s) s.addEventListener('click', sell); if (h) h.addEventListener('click', help);
     }
+    // Slaydga (rolga) moslash: haydovchida ikkinchi tugma — "Yo'l xaritasi", fermer va marketda — "Bugungi bozor narxlari"
+    var role = 'farmer';
+    function openMap() { if (typeof openEld === 'function') openEld(); else openPrices(); }
+    function paintRole(r) {
+        role = r || 'farmer'; var p = document.getElementById('ff-prices'); if (!p) return;
+        var sp = p.querySelector('span'), ic = p.querySelector('i');
+        if (sp) sp.textContent = role === 'driver' ? "Yo'l xaritasi" : 'Bugungi bozor narxlari';
+        if (ic) ic.className = role === 'driver' ? 'fa-solid fa-route' : 'fa-solid fa-chart-line';
+    }
+    document.addEventListener('hero:role', function (e) { paintRole(e.detail); });
     window.FarmerFirst = { openPrices: openPrices, close: close };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

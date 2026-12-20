@@ -23,8 +23,8 @@ Real vaqtdagi GPS kuzatuv, ELD xarita va Telegram Live-Location nazorati: yuk qa
 Xaritani ochish ‖ Открыть карту ‖ Open the map
 AgrarGo Market ‖ AgrarGo Market ‖ AgrarGo Market
 Supermarket va do'konlar ‖ Супермаркеты и магазины ‖ Supermarkets and stores
-Shahardagi B2B xaridorlar va savdo tarmoqlari: sifatli hosilni to'g'ridan-to'g'ri fermerdan oling, PIN-kod bilan qabul qiling. ‖ B2B-покупатели и торговые сети города: берите качественный урожай напрямую у фермера и принимайте по PIN-коду. ‖ B2B buyers and retail chains in the city: get quality produce straight from the farmer and accept it with a PIN code.
-AgrarGo Hub va kafolatli to'lov ‖ AgrarGo Hub & Escrow ‖ AgrarGo Hub & Escrow
+Shahardagi B2B xaridorlar va savdo tarmoqlari: sifatli hosilni to'g'ridan-to'g'ri fermerdan oling, tasdiqlash kodi bilan qabul qiling. ‖ B2B-покупатели и торговые сети города: берите качественный урожай напрямую у фермера и принимайте по PIN-коду. ‖ B2B buyers and retail chains in the city: get quality produce straight from the farmer and accept it with a PIN code.
+AgrarGo Hub va kafolatli to'lov ‖ AgrarGo Hub & гарантийный счёт ‖ AgrarGo Hub & guaranteed payment
 24/7 dispetcherlik va xavfsiz to'lov ‖ Диспетчерская 24/7 и безопасная оплата ‖ 24/7 dispatching and safe payment
-Markaziy dispetcherlik 24/7 qo'llab-quvvatlaydi. Pul Kafolat hisobida saqlanadi va yuk PIN-kod bilan topshirilgach fermerga o'tadi. ‖ Центральная диспетчерская поддерживает 24/7. Деньги хранятся в эскроу и переходят фермеру после сдачи груза по PIN-коду. ‖ Central dispatch supports you 24/7. The money stays in escrow and goes to the farmer once the cargo is handed over with a PIN code.
+Markaziy dispetcherlik 24/7 qo'llab-quvvatlaydi. Pul Kafolat hisobida saqlanadi va yuk PIN-kod bilan topshirilgach fermerga o'tadi. ‖ Центральная диспетчерская поддерживает 24/7. Деньги хранятся в гарантийный счёт и переходят фермеру после сдачи груза по PIN-коду. ‖ Central dispatch supports you 24/7. The money stays in guaranteed payment and goes to the farmer once the cargo is handed over with a PIN code.
 Aloqaga chiqish ‖ Связаться с нами ‖ Get in touch

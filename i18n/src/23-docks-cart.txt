@@ -71,7 +71,7 @@ Hamma mahsulotlar uchun bitta to'lov: tizim ularni Hub va fermerlar bo'yicha o'z
 Ba'zi mahsulotlarni sotib olib bo'lmaydi: ularni olib tashlang yoki miqdorini o'zgartiring. ‖ Некоторые товары купить нельзя: удалите их или измените количество. ‖ Some products cannot be bought: remove them or change the quantity.
 Muammoli mahsulotlarni olib tashlash ‖ Убрать проблемные товары ‖ Remove problem items
 Umumiy chek ‖ Общий чек ‖ Combined receipt
-Bitta to'lov: {0} ta alohida buyurtma ({1} ta Hub). Har biri o'z kafolat hisobiga va topshirish kodiga ega. ‖ Одна оплата: {0} отдельных заказов ({1} Hub). У каждого свой эскроу и код получения. ‖ One payment: {0} separate orders ({1} Hubs). Each has its own escrow and handover code.
+Bitta to'lov: {0} ta alohida buyurtma ({1} ta Hub). Har biri o'z kafolat hisobiga va topshirish kodiga ega. ‖ Одна оплата: {0} отдельных заказов ({1} Hub). У каждого свой гарантийный счёт и код получения. ‖ One payment: {0} separate orders ({1} Hubs). Each has its own guaranteed payment and handover code.
 To'langan: {0} · buyurtmalar: {1} ‖ Оплачено: {0} · заказов: {1} ‖ Paid: {0} · orders: {1}
 Kodni faqat kuryer buyurtmani topshirganda ayting. Kodlar «Buyurtmalarim» bo'limida ham bor. ‖ Называйте код только курьеру при вручении. Коды также есть в разделе «Мои заказы». ‖ Tell the code only to the courier on delivery. Codes are also in "My orders".
 Bitta to'lov, {0} ta alohida buyurtma ‖ Одна оплата, {0} отдельных заказов ‖ One payment, {0} separate orders
@@ -82,8 +82,8 @@ Mavjud: {0} ‖ В наличии: {0} ‖ Available: {0}
 {0} so'm / kg · {1} · fermer: {2} ‖ {0} сум / кг · {1} · фермер: {2} ‖ {0} UZS / kg · {1} · farmer: {2}
 {0} – {1} ‖ {0} – {1} ‖ {0} – {1}
 {0} × {1} so'm ‖ {0} × {1} сум ‖ {0} × {1} UZS
-To'lov Kafolat hisobida muzlatiladi. Yetkazilgach: mahsulot puli fermerga, Hub haqi omborga, yetkazish haqi kuryerga o'tadi. ‖ Оплата замораживается в эскроу. После доставки: деньги за товар — фермеру, плата за хранение — складу, плата за доставку — курьеру. ‖ The payment is frozen in escrow. After delivery: the product price goes to the farmer, the storage fee to the warehouse and the delivery fee to the courier.
-Fermerlar mahsulotni shahringizdagi AgrarGo Hub omboriga topshiradi — siz 10 kg dan buyurtma qilasiz, kuryer bir necha soatda eshigingizgacha olib keladi. To'lov Kafolat hisobida kafolatlanadi. ‖ Фермеры сдают товар на склад AgrarGo Hub в вашем городе — вы заказываете от 10 кг, курьер привозит к двери за несколько часов. Оплата гарантирована эскроу. ‖ Farmers hand their produce to the AgrarGo Hub warehouse in your city — you order from 10 kg and a courier brings it to your door within hours. Payment is guaranteed by escrow.
+To'lov Kafolat hisobida muzlatiladi. Yetkazilgach: mahsulot puli fermerga, Hub haqi omborga, yetkazish haqi kuryerga o'tadi. ‖ Оплата замораживается в гарантийный счёт. После доставки: деньги за товар — фермеру, плата за хранение — складу, плата за доставку — курьеру. ‖ The payment is frozen in guaranteed payment. After delivery: the product price goes to the farmer, the storage fee to the warehouse and the delivery fee to the courier.
+Fermerlar mahsulotni shahringizdagi AgrarGo Hub omboriga topshiradi — siz 10 kg dan buyurtma qilasiz, kuryer bir necha soatda eshigingizgacha olib keladi. To'lov Kafolat hisobida kafolatlanadi. ‖ Фермеры сдают товар на склад AgrarGo Hub в вашем городе — вы заказываете от 10 кг, курьер привозит к двери за несколько часов. Оплата гарантирована гарантийный счёт. ‖ Farmers hand their produce to the AgrarGo Hub warehouse in your city — you order from 10 kg and a courier brings it to your door within hours. Payment is guaranteed by guaranteed payment.
 Fermerlar Hub omboriga mahsulot topshirgach, bu yerda 10 kg dan buyurtma qilish mumkin bo'ladi. ‖ Когда фермеры сдадут товар на склад Hub, здесь можно будет заказать от 10 кг. ‖ Once farmers hand produce to the Hub warehouse, you can order from 10 kg here.
 Yetkazib berish ‖ Доставка ‖ Delivery
 Tuman / mahalla ‖ Район / махалля ‖ District / neighbourhood
@@ -98,7 +98,7 @@ To'lov xaridorga to'liq qaytariladi, qoldiq omborga qaytadi. ‖ Оплата в
 Chakana sotuvda: {0} so'm/kg ‖ В розничной продаже: {0} сум/кг ‖ On retail sale: {0} UZS/kg
 Omborda: {0} · sotuvga tayyor: {1} · buyurtmalarga band: {2} ‖ На складе: {0} · готово к продаже: {1} · занято заказами: {2} ‖ In stock: {0} · ready to sell: {1} · reserved by orders: {2}
 biriktirilmagan ‖ не назначены ‖ none assigned
-Yetkazish haqi: {0} (buyurtma topshirilgach, Kafolat hisobidan avtomatik o'tadi). Bir vaqtda {1} tagacha buyurtma olasiz. ‖ Плата за доставку: {0} (переводится из эскроу автоматически после вручения). Одновременно можно взять до {1} заказов. ‖ Delivery fee: {0} (paid from escrow automatically after handover). You can take up to {1} orders at a time.
+Yetkazish haqi: {0} (buyurtma topshirilgach, Kafolat hisobidan avtomatik o'tadi). Bir vaqtda {1} tagacha buyurtma olasiz. ‖ Плата за доставку: {0} (переводится из гарантийный счёт автоматически после вручения). Одновременно можно взять до {1} заказов. ‖ Delivery fee: {0} (paid from guaranteed payment automatically after handover). You can take up to {1} orders at a time.
 Yakunlangan yetkazishlar: {0} · jami daromad: {1} ‖ Завершённых доставок: {0} · общий доход: {1} ‖ Completed deliveries: {0} · total earnings: {1}
 E'lonlarni yuklab bo'lmadi. ‖ Не удалось загрузить объявления. ‖ Could not load the listings.
 Kitobni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring. ‖ Не удалось загрузить книгу. Проверьте интернет и повторите попытку. ‖ Could not load the book. Check your connection and try again.
@@ -107,7 +107,7 @@ AgrarBook topilmadi yoki eski versiya ‖ AgrarBook topilmadi yoki eski versiya 
 [Kitob] renderer: ‖ [Kitob] renderer: ‖ [Kitob] renderer:
 Bitta yetkazish: {0} ta mahsulot birga olinadi ‖ Одна доставка: {0} товара берутся вместе ‖ One delivery: {0} products are picked up together
 Bitta kuryer bu Hub'dan hammasini birga olib boradi: yetkazish haqi bitta, kod bitta. ‖ Один курьер заберёт всё с этого Hub вместе: одна плата за доставку, один код. ‖ One courier takes everything from this Hub together: one delivery fee, one code.
-Bitta to'lov: {0} ta buyurtma, {1} ta yetkazish. Har bir buyurtma o'z kafolat hisobiga ega. ‖ Одна оплата: заказов {0}, доставок {1}. У каждого заказа свой эскроу. ‖ One payment: {0} orders, {1} deliveries. Each order has its own escrow.
+Bitta to'lov: {0} ta buyurtma, {1} ta yetkazish. Har bir buyurtma o'z kafolat hisobiga ega. ‖ Одна оплата: заказов {0}, доставок {1}. У каждого заказа свой гарантийный счёт. ‖ One payment: {0} orders, {1} deliveries. Each order has its own guaranteed payment.
 Shu Hub'dagi boshqa mahsulotlar bilan bitta kuryerda, bir xil kod bilan keladi. ‖ Приедет одним курьером вместе с другими товарами с этого Hub, с одним кодом. ‖ Arrives with the same courier as your other products from this Hub, with the same code.
 Bitta kuryer: {0} ta mahsulot ‖ Один курьер: товаров {0} ‖ One courier: {0} products
 Hammasini qadoqlashni boshlash ‖ Начать упаковку всех ‖ Start packing all

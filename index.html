@@ -348,14 +348,14 @@
                 <p class="text-slate-300 text-base sm:text-xl max-w-2xl leading-relaxed font-medium" id="cs-sub">
                     Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa kafolatli to'lov bilan himoyalanadi.
                 </p>
-                <div class="cs-cta-row"><button type="button" class="cs-cta" id="cs-cta"><i class="fa-solid fa-arrow-right"></i> <span>Mahsulot joylash</span></button><button type="button" class="cs-ghost" id="cs-more"><span>Tizim qanday ishlaydi?</span></button></div>
+                <div class="cs-cta-row"><button type="button" class="cs-cta" id="cs-cta"><i class="fa-solid fa-arrow-right"></i> <span>Hosilimni sotish</span></button><button type="button" class="cs-ghost" id="cs-more"><span>Tizim qanday ishlaydi?</span></button></div>
                 <div class="ff-strip" id="ff-strip">
                     <div class="ff-acts">
                         <button type="button" class="ff-btn ff-btn-main" id="ff-prices"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Bugungi bozor narxlari</span></button>
-                        <button type="button" class="ff-btn" id="ff-sell"><i class="fa-solid fa-seedling" aria-hidden="true"></i><span>Hosilimni sotish</span></button>
                         <button type="button" class="ff-btn" id="ff-help"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>Yordam / Qo'ng'iroq qilish</span></button>
                     </div>
                     <p class="ff-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span>Pul yuk yetkazilgach sizning kartangizga yoki naqd holda omborda beriladi.</span></p>
+                    <p class="ff-note"><i class="fa-solid fa-headset" aria-hidden="true"></i> <span>Savolingiz bormi? Operator yordam beradi.</span></p>
                     <p class="ff-note ff-free"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <span>E'lon joylash — bepul</span></p>
                 </div>
             </div>
@@ -897,6 +897,9 @@
                         <input id="reg-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" class="auth-input">
                     </div>
                 </div>
+                <details class="reg-more">
+                    <summary class="reg-more-sum"><i class="fa-solid fa-circle-plus" aria-hidden="true"></i> <span>Qo'shimcha ma'lumotlar (ixtiyoriy — keyinroq ham to'ldirsangiz bo'ladi)</span></summary>
+                    <div class="space-y-4 pt-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="reg-farmName">Xo'jalik nomi</label>
                     <input id="reg-farmName" name="farmName" type="text" placeholder="Ali Agro" class="auth-input">
@@ -932,9 +935,13 @@
                     <input id="reg-stir" name="stir" type="text" inputmode="numeric" maxlength="9" placeholder="9 ta raqam" class="auth-input">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="reg-password">Parol</label>
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="reg-password">Parol <span class="text-slate-500 normal-case font-medium">(ixtiyoriy)</span></label>
                     <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="Kamida 8 ta belgi" class="auth-input">
+                    <p class="text-xs text-slate-400 mt-1.5">Parol qo'ymasangiz, keyingi safar «Parolni unutdingizmi?» orqali SMS kod bilan yangi parol qo'yasiz.</p>
                 </div>
+                    </div>
+                </details>
+                <p class="reg-quick">Hozircha faqat ism va telefon yetarli. Qolganini keyin to'ldirasiz.</p>
                 <button type="submit" class="auth-submit w-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-extrabold py-3.5 rounded-2xl transition duration-200 shadow-xl shadow-emerald-500/30 flex items-center justify-center gap-2.5">
                     <i class="fa-solid fa-message"></i> <span>Kodni yuborish</span>
                 </button>
@@ -1202,6 +1209,32 @@
                 <div id="prod-rate-hint" class="hidden rate-hint" role="status" aria-live="polite"></div>
                 <div id="metro-slot"></div>
                 <div id="ph-slot"></div>
+                <div id="prod-geo" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="prod-region">Viloyat</label>
+                        <select id="prod-region" class="auth-input">
+                            <option value="">Tanlang...</option>
+                            <option value="Toshkent shahri">Toshkent shahri</option>
+                            <option value="Toshkent viloyati">Toshkent viloyati</option>
+                            <option value="Andijon">Andijon</option>
+                            <option value="Buxoro">Buxoro</option>
+                            <option value="Farg'ona">Farg'ona</option>
+                            <option value="Jizzax">Jizzax</option>
+                            <option value="Namangan">Namangan</option>
+                            <option value="Navoiy">Navoiy</option>
+                            <option value="Qashqadaryo">Qashqadaryo</option>
+                            <option value="Qoraqalpog'iston">Qoraqalpog'iston</option>
+                            <option value="Samarqand">Samarqand</option>
+                            <option value="Sirdaryo">Sirdaryo</option>
+                            <option value="Surxondaryo">Surxondaryo</option>
+                            <option value="Xorazm">Xorazm</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="prod-district">Tuman</label>
+                        <input id="prod-district" type="text" placeholder="Urgut" class="auth-input">
+                    </div>
+                </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" for="prod-address">Manzil <span class="text-slate-500 normal-case font-medium">(yuk olib ketiladigan joy)</span></label>
                     <input id="prod-address" name="address" type="text" maxlength="200" autocomplete="street-address" placeholder="Viloyat, tuman, ko'cha" class="auth-input">

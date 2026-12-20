@@ -3,7 +3,7 @@ Narx: {0} — {1} ‖ Цена: {0} — {1} ‖ Price: {0} — {1}
 Miqdor: {0} — {1} kg ‖ Количество: {0} — {1} кг ‖ Quantity: {0} — {1} kg
 Bron tasdiqlandi! ‖ Бронь подтверждена! ‖ Booking confirmed!
 Yuk tashish buyurtmasi yaratildi ‖ Заказ на перевозку создан ‖ Transport order created
-To'lov Kafolat hisobiga o'tdi ‖ Платёж поступил в Escrow ‖ Payment moved to Escrow
+To'lov Kafolat hisobiga o'tdi ‖ Платёж поступил в гарантийный счёт ‖ Payment moved to guaranteed payment
 Muqovani o'zgartirish ‖ Изменить обложку ‖ Change cover
 Muqova yuklash ‖ Загрузить обложку ‖ Upload cover
 Muqovani olib tashlash ‖ Удалить обложку ‖ Remove cover

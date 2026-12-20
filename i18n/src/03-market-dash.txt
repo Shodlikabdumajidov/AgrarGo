@@ -186,7 +186,7 @@ Yuklanmoqda... ‖ Загрузка... ‖ Loading...
 hozirgina ‖ только что ‖ just now
 # --- Telegram bot ---
 Telegram xabarnomalar ‖ Уведомления в Telegram ‖ Telegram notifications
-Bron, to'lov va yuk holati haqidagi xabarlar Telegramga keladi. ‖ Уведомления о бронях, платежах (Escrow) и статусе груза приходят в Telegram. ‖ Booking, payment (Escrow) and shipment status updates are sent to Telegram.
+Bron, to'lov va yuk holati haqidagi xabarlar Telegramga keladi. ‖ Уведомления о бронях, платежах (гарантийный счёт) и статусе груза приходят в Telegram. ‖ Booking, payment (guaranteed payment) and shipment status updates are sent to Telegram.
 Telegram ulangan ‖ Telegram подключён ‖ Telegram connected
 Uzish ‖ Отключить ‖ Disconnect
 Telegramni uzasizmi? Xabarnomalar kelmay qoladi. ‖ Отключить Telegram? Уведомления перестанут приходить. ‖ Disconnect Telegram? You will stop receiving notifications.

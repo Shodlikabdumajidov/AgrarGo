@@ -4,7 +4,7 @@ Chek (PDF) ‖ Чек (PDF) ‖ Receipt (PDF)
 Excel'ga yuklash (.xlsx) ‖ Выгрузить в Excel (.xlsx) ‖ Export to Excel (.xlsx)
 Hisobot davri ‖ Период отчёта ‖ Report period
 Barcha vaqt ‖ За всё время ‖ All time
-Fayl: xulosa, bronlar, to'lovlar (Kafolatli to'lov holati bilan) va ombor buyurtmalari. ‖ Файл: сводка, брони, платежи (со статусом Escrow) и складские заказы. ‖ File: summary, bookings, payments (with Escrow status) and warehouse orders.
+Fayl: xulosa, bronlar, to'lovlar (Kafolatli to'lov holati bilan) va ombor buyurtmalari. ‖ Файл: сводка, брони, платежи (со статусом гарантийный счёт) и складские заказы. ‖ File: summary, bookings, payments (with guaranteed payment status) and warehouse orders.
 Fayl yuklab olindi ‖ Файл скачан ‖ File downloaded
 Serverga ulanib bo'lmadi. Internet aloqasini tekshiring. ‖ Не удалось подключиться к серверу. Проверьте интернет. ‖ Could not reach the server. Check your internet connection.
 Hujjat topilmadi (to'lov hali boshlanmagan bo'lishi mumkin). ‖ Документ не найден (возможно, оплата ещё не начата). ‖ Document not found (the payment may not have started yet).

@@ -13,5 +13,5 @@ Ishonchli Logistika ‖ Надёжная логистика ‖ Reliable logisti
 GPS kuzatuvdagi yuk mashinalari ‖ Грузовики под GPS-контролем ‖ Trucks under GPS tracking
 Market va Do'konlar ‖ Магазины и маркеты ‖ Markets and stores
 Shahardagi peshtaxtalar ‖ Городские прилавки ‖ City shelves
-Xavfsiz To'lov ‖ Безопасная оплата (Escrow) ‖ Safe payment (Escrow)
+Xavfsiz To'lov ‖ Безопасная оплата (гарантийный счёт) ‖ Safe payment (guaranteed payment)
 Kafolatlangan hisob-kitob ‖ Гарантированный расчёт ‖ Guaranteed settlement

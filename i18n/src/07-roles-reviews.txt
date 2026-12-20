@@ -99,7 +99,7 @@ Reyslar, soatlar va masofa qo'lda yozilar, bahsli holatlar isbotsiz qolardi. ‖
 Mavjud yuklar ro'yxati ‖ Список доступных грузов ‖ Available cargo list
 Hududingizdagi tasdiqlangan va to'lovi kafolatlangan yuklarni tanlab oling. ‖ Выбирайте подтверждённые грузы в вашем регионе с гарантированной оплатой. ‖ Pick confirmed cargo in your region with guaranteed payment.
 To'lov kafolati ‖ Гарантия оплаты ‖ Payment guarantee
-Yuk faqat mablag' Kafolat hisobiga o'tgandan keyin olinadi: pulingiz xavfsiz. ‖ Груз берётся только после поступления средств в Escrow: ваши деньги в безопасности. ‖ Cargo is taken only after funds reach Escrow: your money is safe.
+Yuk faqat mablag' Kafolat hisobiga o'tgandan keyin olinadi: pulingiz xavfsiz. ‖ Груз берётся только после поступления средств в гарантийный счёт: ваши деньги в безопасности. ‖ Cargo is taken only after funds reach guaranteed payment: your money is safe.
 GPS kuzatuv va ELD jurnali ‖ GPS-отслеживание и журнал ELD ‖ GPS tracking and ELD log
 Harakatingiz avtomatik yoziladi, fermer va market yukni jonli ko'radi. ‖ Ваше движение записывается автоматически, фермер и магазин видят груз в реальном времени. ‖ Your driving is logged automatically and the farmer and market see the cargo live.
 Omborxona yuklari ‖ Грузы со склада ‖ Warehouse cargo
@@ -120,7 +120,7 @@ Yukni kuzatib bo'lmasdi ‖ Груз нельзя было отследить �
 Buyurtma qayerdaligi noma'lum, zaxirani rejalash qiyin edi. ‖ Было неизвестно, где заказ, и сложно планировать запасы. ‖ Nobody knew where the order was, making stock planning hard.
 Fermerdan bevosita xarid ‖ Покупка напрямую у фермера ‖ Buy directly from farmers
 Katalogdan mahsulot tanlab, qo'ng'iroqsiz bron qiling. ‖ Выберите товар в каталоге и забронируйте без звонков. ‖ Choose a product from the catalogue and book without phone calls.
-Kafolatli to'lov: xavfsiz to'lov ‖ Escrow: безопасная оплата ‖ Escrow: secure payment
+Kafolatli to'lov: xavfsiz to'lov ‖ гарантийный счёт: безопасная оплата ‖ guaranteed payment: secure payment
 Pul yuk yetkazilguncha muzlatiladi va qabul qilganingizdan keyingina fermerga o'tadi. ‖ Деньги замораживаются до доставки и переходят фермеру только после вашего подтверждения. ‖ Money is frozen until delivery and goes to the farmer only after you confirm receipt.
 Jonli kuzatuv va xabarnoma ‖ Живое отслеживание и уведомления ‖ Live tracking and notifications
 Yuk xaritada ko'rinadi, holat o'zgarishi Telegramga keladi. ‖ Груз виден на карте, изменения статуса приходят в Telegram. ‖ The cargo is visible on the map and status changes arrive in Telegram.

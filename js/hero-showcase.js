@@ -11,23 +11,23 @@
     var header = document.getElementById('hero-header');
         var cards = Array.prototype.slice.call(root.querySelectorAll('.cs-card'));
     var stage = root.querySelector('.cs-stage');
-    var INTERVAL = 4000;
+    var INTERVAL = 9500; // o'qishga ulgursin: 9.5 soniya
 
     // Slaydlar tartibi: 1) Fermer (olmali dehqon), 2) Haydovchi (kuryer), 3) Market egasi (planshetli sotuvchi)
     var ROLES = [
         { key: 'farmer', name: 'Fermer', tag: "Dehqon va bog'bonlar uchun", lead: "Hosilingizni to'g'ridan-to'g'ri", grad: 'xaridorga soting',
-          sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa kafolatli to'lov bilan himoyalanadi.", cta: 'Mahsulot joylash',
+          sub: "Vositachisiz, o'z narxingizda soting: do'konlar e'loningizni darhol ko'radi, pul esa kafolatli to'lov bilan himoyalanadi.", cta: 'Hosilimni sotish',
           go: function () { if (typeof onPostAdClick === 'function') onPostAdClick(); } },
         { key: 'driver', name: 'Haydovchi', tag: 'Yuk tashuvchi va logistlar uchun', lead: "Bo'sh yo'lingizni", grad: 'daromadga aylantiring',
-          sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: 'Yuk topish',
+          sub: "Yo'nalishingizdagi tayyor yuklarni toping, o'z narxingizni taklif qiling va yo'l haqini kafolatli oling.", cta: "Yuk topish / Haydovchi bo'lish",
           go: function () { var u = typeof currentUser === 'function' ? currentUser() : null; if (u && typeof openDashboard === 'function') openDashboard(u.role === 'DRIVER' ? 'loads' : undefined); else if (typeof openAuthModal === 'function') openAuthModal('register', 'DRIVER'); } },
         { key: 'market', name: 'Market egasi', tag: "Bozor, do'kon va ulgurji xaridorlar uchun", lead: 'Yangi hosilni fermerdan', grad: 'bevosita xarid qiling',
-          sub: "Sifatli mahsulotni to'g'ri narxda toping, PIN-kod bilan qabul qiling — pulingiz yuk topshirilguncha kafolat hisobida xavfsiz.", cta: 'Xarid qilish',
+          sub: "Sifatli mahsulotni to'g'ri narxda toping, tasdiqlash kodi bilan qabul qiling — pulingiz yuk topshirilguncha kafolat hisobida xavfsiz.", cta: 'Xarid qilish',
           go: function () { if (typeof openCatalog === 'function') openCatalog(); } }
     ];
 
 
-    var n = ROLES.length, idx = 0, timer = null, touched = false;
+    var n = ROLES.length, idx = 0, timer = null, touched = false, paused = false;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function set(id, text) { var e = document.getElementById(id); if (e) e.textContent = text; }
@@ -75,6 +75,7 @@
 
     function paintState() {
         root.dataset.role = ROLES[idx].key; if (header) header.dataset.role = ROLES[idx].key;
+        document.dispatchEvent(new CustomEvent('hero:role', { detail: ROLES[idx].key }));
     }
 
     function go(to, user, dir) {
@@ -91,8 +92,21 @@
         restart();
     }
 
-    function tick() { if (!document.hidden && !reduce) go(idx + 1, false, 1); }
+    function tick() { if (!document.hidden && !reduce && !paused) go(idx + 1, false, 1); }
     function restart() { clearInterval(timer); if (!reduce) timer = setInterval(tick, INTERVAL); }
+
+    // Pauza: sichqoncha/fokus rasm yoki matn ustida, yoki barmoq tegib turganda taymer to'xtaydi; chiqqanda noldan davom etadi
+    var holdTimer = null;
+    function hold() { paused = true; clearTimeout(holdTimer); }
+    function release(delay) { clearTimeout(holdTimer); holdTimer = setTimeout(function () { paused = false; restart(); }, delay || 0); }
+    [root, header && header.querySelector('.lg\\:col-span-7')].forEach(function (z) {
+        if (!z) return;
+        z.addEventListener('mouseenter', hold); z.addEventListener('mouseleave', function () { release(0); });
+        z.addEventListener('focusin', hold); z.addEventListener('focusout', function () { release(0); });
+        z.addEventListener('touchstart', hold, { passive: true });
+        z.addEventListener('touchend', function () { release(2500); }, { passive: true });
+        z.addEventListener('touchcancel', function () { release(2500); }, { passive: true });
+    });
 
     // Telefon/planshet: barmoq bilan chapga/o'ngga surish (touchstart/touchend, kamida 40px) personajni almashtiradi; vertikal scroll bloklanmaydi
     var tx = 0, ty = 0, tTrack = false;

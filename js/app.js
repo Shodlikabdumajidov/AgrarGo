@@ -590,6 +590,9 @@
                 const ad = (u && u.farmer && u.farmer.address) || '';
                 if (!f.address.value) f.address.value = ad;
                 f.address.dataset.orig = ad;
+                // Ro'yxatdan o'tishda hudud so'ralmagan bo'lsa (soddalashtirilgan ro'yxat), birinchi e'londa to'ldiriladi
+                const geo = document.getElementById('prod-geo'), need = !!(u && u.farmer && !(u.farmer.region && u.farmer.district));
+                if (geo) { geo.classList.toggle('hidden', !need); geo.dataset.need = need ? '1' : ''; document.getElementById('prod-region').value = (u && u.farmer && u.farmer.region) || ''; document.getElementById('prod-district').value = (u && u.farmer && u.farmer.district) || ''; }
             }).catch(function () {});
             // Hududiy Agent: faqat yangi e'londa, tasdiqlangan agentga "Dehqon nomidan joylash" kaliti ko'rinadi
             const raSlot = document.getElementById('ra-slot');
@@ -673,6 +676,10 @@
             if (!payload.category) errors.push('Toifani tanlang.'); // toifa katalog filtri uchun majburiy
             const addr = f.address.value.trim();
             if (addr && addr.length < 3) errors.push("Manzilni to'liq kiriting.");
+            const geoEl = document.getElementById('prod-geo'), geoNeed = !!(geoEl && geoEl.dataset.need === '1');
+            const gRegion = document.getElementById('prod-region').value, gDistrict = document.getElementById('prod-district').value.trim();
+            if (geoNeed && !gRegion) errors.push('Viloyatni tanlang.');
+            if (geoNeed && gDistrict.length < 2) errors.push('Tumanni kiriting.');
             if (prodPhotos.existing.length + prodPhotos.pending.length < 1) errors.push("Kamida 1 ta rasm yuklang (mahsulotning haqiqiy holati).");
             if (raAgentPanel && !editingProduct) {
                 const raErr = raAgentPanel.validate(); if (raErr) errors.push(raErr);
@@ -697,6 +704,7 @@
 
             setLoading(productForm, true);
             try {
+                if (geoNeed) { await apiRequest('PATCH', '/profile', { region: gRegion, district: gDistrict }, token); geoEl.dataset.need = ''; }
                 const saved = editing ? await apiRequest('PUT', '/products/' + editing.id, payload, token) : await apiRequest('POST', '/products', payload, token);
                 if (saved && saved.__queued) { closeProductModal(); return; } // oflayn saqlandi: xabar allaqachon ko'rsatilgan
                 // Rasmlar: olib tashlanganlari o'chiriladi (katta indeksdan), yangilari ketma-ket yuklanadi

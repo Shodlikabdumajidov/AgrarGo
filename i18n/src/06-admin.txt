@@ -2,7 +2,7 @@
 Bloklanganlar ‖ Заблокированные ‖ Blocked
 Faol yuklar ‖ Активные грузы ‖ Active loads
 To'lovlar aylanmasi ‖ Оборот платежей ‖ Payment turnover
-Kafolat hisobida ‖ На эскроу ‖ In escrow
+Kafolat hisobida ‖ На гарантийный счёт ‖ In guaranteed payment
 Ombor qoldig'i ‖ Остаток на складе ‖ Warehouse stock
 Foydalanuvchilar rollar bo'yicha ‖ Пользователи по ролям ‖ Users by role
 So'nggi 14 kunda ro'yxatdan o'tganlar ‖ Регистрации за последние 14 дней ‖ Sign-ups in the last 14 days

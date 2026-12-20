@@ -60,8 +60,8 @@ Halol Fermer ‖ Честный фермер ‖ Honest Farmer
 Tasdiqlangan, 10 ta bitim, bronlarni rad etish ulushi 10% dan kam. ‖ Подтверждён, 10 сделок, доля отклонённых броней менее 10%. ‖ Verified, 10 deals, under 10% of bookings rejected.
 Tezkor Yuklovchi ‖ Быстрый погрузчик ‖ Fast Loader
 10 ta bronni 2 soat ichida tasdiqlang. ‖ Подтвердите 10 броней в течение 2 часов. ‖ Approve 10 bookings within 2 hours.
-Kafolatlangan To'lovchi (Kafolat ustasi) ‖ Гарантированный плательщик (Escrow Master) ‖ Guaranteed Payer (Escrow Master)
-10 ta to'lov Kafolat hisobiga o'tgan va birortasi qaytarilmagan. ‖ 10 платежей прошли через Escrow, ни один не возвращён. ‖ 10 payments went through Escrow with none refunded.
+Kafolatlangan To'lovchi (Kafolat ustasi) ‖ Гарантированный плательщик (гарантийный счёт Master) ‖ Guaranteed Payer (guaranteed payment Master)
+10 ta to'lov Kafolat hisobiga o'tgan va birortasi qaytarilmagan. ‖ 10 платежей прошли через гарантийный счёт, ни один не возвращён. ‖ 10 payments went through guaranteed payment with none refunded.
 Ulgurji Xaridor ‖ Оптовый покупатель ‖ Wholesale Buyer
 Jami 20 000 kg yukni qabul qiling. ‖ Примите в сумме 20 000 кг груза. ‖ Receive 20,000 kg of cargo in total.
 Ishonchli Hamkor ‖ Надёжный партнёр ‖ Reliable Partner
