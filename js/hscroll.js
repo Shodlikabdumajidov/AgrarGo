@@ -18,6 +18,13 @@
     var K = 2.5; // 1px sahifa skrolli = K px gorizontal siljish (g'ildirak 2.5x tezroq, native skroll — preventDefault yo'q)
     var on = false, W = 0, maxX = 0, hsTop = 0, navH = 96, cur = 0, target = 0, raf = 0, activeIdx = -1, fitT = 0;
     var root = document.documentElement;
+    // "Yuqoriga chiqish" tugmasi (faqat desktop gorizontal rejimda; mobilda CSS bilan yashirin)
+    var topBtn = document.createElement('button');
+    topBtn.type = 'button'; topBtn.className = 'hs-top'; topBtn.setAttribute('aria-label', 'Yuqoriga chiqish'); topBtn.title = 'Yuqoriga chiqish';
+    topBtn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    document.body.appendChild(topBtn);
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); });
+    var topShown = false;
     var decos = [];
 
     // ---------- Gorizontal rejim ----------
@@ -44,6 +51,8 @@
     function start() { hsTop = hs.getBoundingClientRect().top + window.scrollY - navH; return hsTop; }
     function render() {
         raf = 0;
+        var show = window.scrollY >= hsTop - 50;
+        if (show !== topShown) { topShown = show; topBtn.classList.toggle('is-on', show); }
         var y = (window.scrollY - hsTop) * K;
         target = Math.min(maxX, Math.max(0, y));
         cur = reduce() ? target : cur + (target - cur) * 0.22;
@@ -81,7 +90,7 @@
     }
     function disable() {
         if (!on) return;
-        on = false; hs.classList.remove('is-h'); root.classList.remove('hs-on');
+        on = false; hs.classList.remove('is-h'); root.classList.remove('hs-on'); topBtn.classList.remove('is-on'); topShown = false;
         panels.forEach(function (p) { if (p.firstElementChild) p.firstElementChild.style.zoom = ''; });
         hs.style.height = ''; track.style.transform = ''; hs.style.removeProperty('--hs-w'); hs.style.removeProperty('--hs-top');
         decos.forEach(function (d) { d.el.remove(); }); decos = [];
