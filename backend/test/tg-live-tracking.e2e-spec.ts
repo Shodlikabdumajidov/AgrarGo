@@ -92,8 +92,10 @@ describe('Telegram bot: Live Location kuzatuv, SIGNAL_LOST, Mini App avtorizatsi
     it("ulanmagan /start: «Telefon raqamni ulashish» (request_contact) tugmasi chiqadi", async () => {
       await upd({ message: { text: '/start', chat: { id: 601, type: 'private' }, from: { id: 601 } } });
       const m = to(601)[0];
-      expect(m.reply).toEqual([[{ text: '📱 Telefon raqamni ulashish', requestContact: true }]]);
-      expect(m.text).toContain('Telefon raqamni ulashish');
+      // /start (ulanmagan): xush kelibsiz xabari + Inline menyu (Kod olish / Raqamni ulash tugmasi `lk:c`), pastki klaviatura olib tashlanadi
+      expect(m.reply).toBe('remove');
+      expect(m.text).toContain('AgrarGo botiga xush kelibsiz');
+      expect(JSON.stringify(m.keyboard)).toContain('lk:c');
     });
     it("o'z kontakti: akkaunt ulanadi, pastki klaviatura olib tashlanadi va «AgrarGo Ilovasini Ochish» (web_app) tugmasi yuboriladi", async () => {
       const driver = await registerDriver(t.http);
@@ -104,7 +106,7 @@ describe('Telegram bot: Live Location kuzatuv, SIGNAL_LOST, Mini App avtorizatsi
       expect(ms[0].text).toContain('Ulandi'); expect(ms[0].reply).toBe('remove');
       expect(ms[1].keyboard).toEqual([[{ text: '🌾 AgrarGo Ilovasini Ochish', webApp: 'https://agrargo.example/tg-app' }]]);
       sent = []; await upd({ message: { text: '/start', chat: { id: 602, type: 'private' }, from: { id: 602 } } });
-      expect(to(602)[0].text).toContain('Xush kelibsiz'); expect(to(602)[1].keyboard?.[0][0].webApp).toBe('https://agrargo.example/tg-app');
+      expect(to(602)[0].text).toContain('Xush kelibsiz'); expect(to(602)[0].keyboard?.[0][0].webApp).toBe('https://agrargo.example/tg-app');
     });
     it("boshqa odamning kontakti, noma'lum raqam va band chat rad etiladi", async () => {
       const a = await registerFarmer(t.http), b = await registerMarket(t.http);

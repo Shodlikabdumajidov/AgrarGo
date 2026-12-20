@@ -54,7 +54,11 @@ let AgentNotifyService = class AgentNotifyService {
                 if (claimed.count === 0)
                     continue;
                 try {
-                    await this.sms.send(r.managedFarmer.phone, (0, agent_messages_1.buildAgentSms)((0, agent_messages_1.normLang)(r.managedFarmer.language), { kind: 'SOLD', product: r.productName, amount: (0, agent_messages_1.fmtMoney)(r.farmerNet), agent: r.agent.fullName, partial: r.partial }));
+                    const res = await this.sms.send(r.managedFarmer.phone, (0, agent_messages_1.buildAgentSms)((0, agent_messages_1.normLang)(r.managedFarmer.language), { kind: 'SOLD', product: r.productName, amount: (0, agent_messages_1.fmtMoney)(r.farmerNet), agent: r.agent.fullName, partial: r.partial }));
+                    if (res && res.delivered === false) {
+                        this.logger.warn(`Agent SMS yetkazilmadi (${r.id}): ${r.managedFarmer.phone.slice(0, 7)}*** Telegram botni ulamagan`);
+                        continue;
+                    }
                     sent++;
                 }
                 catch (e) {
@@ -74,7 +78,11 @@ let AgentNotifyService = class AgentNotifyService {
             const p = s?.booking?.product;
             if (!p?.managedFarmer || !p.createdByAgent)
                 return false;
-            await this.sms.send(p.managedFarmer.phone, (0, agent_messages_1.buildAgentSms)((0, agent_messages_1.normLang)(p.managedFarmer.language), { kind: 'PARTIAL_PROPOSED', product: p.name, agent: p.createdByAgent.fullName }));
+            const res = await this.sms.send(p.managedFarmer.phone, (0, agent_messages_1.buildAgentSms)((0, agent_messages_1.normLang)(p.managedFarmer.language), { kind: 'PARTIAL_PROPOSED', product: p.name, agent: p.createdByAgent.fullName }));
+            if (res && res.delivered === false) {
+                this.logger.warn(`Qisman qabul xabari yetkazilmadi: ${p.managedFarmer.phone.slice(0, 7)}*** Telegram botni ulamagan`);
+                return false;
+            }
             return true;
         }
         catch (e) {

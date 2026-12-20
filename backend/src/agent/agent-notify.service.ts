@@ -41,7 +41,8 @@ export class AgentNotifyService implements OnModuleInit, OnModuleDestroy {
         const claimed = await this.prisma.agentEarning.updateMany({ where: { id: r.id, smsSentAt: null }, data: { smsSentAt: new Date() } });
         if (claimed.count === 0) continue;
         try {
-          await this.sms.send(r.managedFarmer.phone, buildAgentSms(normLang(r.managedFarmer.language), { kind: 'SOLD', product: r.productName, amount: fmtMoney(r.farmerNet), agent: r.agent.fullName, partial: r.partial }));
+          const res = await this.sms.send(r.managedFarmer.phone, buildAgentSms(normLang(r.managedFarmer.language), { kind: 'SOLD', product: r.productName, amount: fmtMoney(r.farmerNet), agent: r.agent.fullName, partial: r.partial }));
+          if (res && res.delivered === false) { this.logger.warn(`Agent SMS yetkazilmadi (${r.id}): ${r.managedFarmer.phone.slice(0, 7)}*** Telegram botni ulamagan`); continue; }
           sent++;
         } catch (e) {
           await this.prisma.agentEarning.update({ where: { id: r.id }, data: { smsSentAt: null } }).catch(() => undefined);
@@ -58,7 +59,8 @@ export class AgentNotifyService implements OnModuleInit, OnModuleDestroy {
       const s = await this.prisma.shipment.findUnique({ where: { id: shipmentId }, select: { booking: { select: { product: { select: { name: true, managedFarmer: { select: { phone: true, language: true } }, createdByAgent: { select: { fullName: true } } } } } } } });
       const p = s?.booking?.product;
       if (!p?.managedFarmer || !p.createdByAgent) return false;
-      await this.sms.send(p.managedFarmer.phone, buildAgentSms(normLang(p.managedFarmer.language), { kind: 'PARTIAL_PROPOSED', product: p.name, agent: p.createdByAgent.fullName }));
+      const res = await this.sms.send(p.managedFarmer.phone, buildAgentSms(normLang(p.managedFarmer.language), { kind: 'PARTIAL_PROPOSED', product: p.name, agent: p.createdByAgent.fullName }));
+      if (res && res.delivered === false) { this.logger.warn(`Qisman qabul xabari yetkazilmadi: ${p.managedFarmer.phone.slice(0, 7)}*** Telegram botni ulamagan`); return false; }
       return true;
     } catch (e) { this.logger.error(`Qisman qabul SMS: ${(e as Error).message}`); return false; }
   }

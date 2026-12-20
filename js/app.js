@@ -1841,6 +1841,7 @@
                 b.addEventListener('click', function () { dashBookingFilter = 'ALL'; dashShipFilter = 'ALL'; dashPayFilter = 'ALL'; payConfirm = null; selectDashTab(t[0]); });
                 return b;
             }));
+            buildDashDock(user);
             dashboardView.classList.add('open');
             dashboardView.setAttribute('aria-hidden', 'false');
             syncScrollLock();
@@ -1850,7 +1851,108 @@
             setTimeout(function () { maybeStartTour(user); }, 1500); // birinchi kirishda interaktiv qo'llanma
         }
 
+
+        /**
+         * Mobil pastki «Dock»: 5 ta qisqa tab (4 asosiy + «Yana»). Faol tab ostida yumshoq yashil «kapsula» transform bilan sirpanadi.
+         * Qolgan bo'limlar «Yana» bottom-sheet'ida. Desktop (≥1024px) yon panel o'zgarmaydi: dock CSS bilan yashirin.
+         */
+        const DOCK_SHORT = { overview: 'Asosiy', products: "E'lonlar", bookings: 'Zakazlar', agrostore: "Do'kon", loads: 'Yuklar', myloads: "Yo'lim", dfinance: 'Moliya', payments: 'Moliya', profile: 'Profil', news: 'Yangiliklar', tare: 'Tara', agent: 'Agent', asposts: "E'lonlar", lmarket: 'Bozor', dispatch: 'Asosiy', whboard: 'Zonalar', whunits: 'Kameralar', whorders: 'Zakazlar', 'adm-dashboard': 'Panel', 'adm-users': 'Foydalanuvchi', 'adm-products': 'Mahsulot' };
+        let dockMore = [];
+        function dockLabel(t) { return DOCK_SHORT[t[0]] ? T(DOCK_SHORT[t[0]]) : String(T(t[2]) || '').split(/[\s\/(&]+/)[0]; }
+        function buildDashDock(user) {
+            let dock = document.getElementById('dash-dock');
+            if (!dock) {
+                dock = el('nav', 'dash-dock');
+                dock.id = 'dash-dock';
+                dock.setAttribute('aria-label', 'Kabinet bo\'limlari');
+                dashboardView.appendChild(dock);
+            }
+            const tabs = dashTabsFor(user).filter(function (t) { return t[3] !== 'soon'; });
+            const more = tabs.length > 5;
+            const main = more ? tabs.slice(0, 4) : tabs;
+            dockMore = more ? tabs.slice(4) : [];
+            const inner = el('div', 'dock-in');
+            inner.style.setProperty('--n', String(main.length + (more ? 1 : 0)));
+            inner.appendChild(el('span', 'dock-pill'));
+            main.forEach(function (t) {
+                const b = el('button', 'dock-btn');
+                b.type = 'button';
+                b.dataset.tab = t[0];
+                b.appendChild(el('i', 'fa-solid ' + t[1]));
+                b.appendChild(el('span', 'dock-lbl', dockLabel(t)));
+                b.appendChild(el('span', 'dock-badge hidden'));
+                b.addEventListener('click', function () { dashBookingFilter = 'ALL'; dashShipFilter = 'ALL'; dashPayFilter = 'ALL'; payConfirm = null; selectDashTab(t[0]); });
+                inner.appendChild(b);
+            });
+            if (more) {
+                const b = el('button', 'dock-btn');
+                b.type = 'button';
+                b.dataset.tab = '__more';
+                b.setAttribute('aria-haspopup', 'dialog');
+                b.appendChild(el('i', 'fa-solid fa-ellipsis'));
+                b.appendChild(el('span', 'dock-lbl', T('Yana')));
+                b.addEventListener('click', openDockSheet);
+                inner.appendChild(b);
+            }
+            dock.replaceChildren(inner);
+            try { new MutationObserver(function () { dockBadges(); }).observe(document.getElementById('dash-tabs'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+            dockSync(dashGroupOf(user.role, dashTab));
+        }
+        function dockBadges() {
+            document.querySelectorAll('#dash-dock .dock-btn').forEach(function (b) {
+                const src = document.getElementById('dash-badge-' + b.dataset.tab);
+                const dst = b.querySelector('.dock-badge');
+                if (!dst) return;
+                const n = src && !src.classList.contains('hidden') ? src.textContent : '';
+                dst.textContent = n;
+                dst.classList.toggle('hidden', !n);
+            });
+        }
+        function dockSync(menuTab) {
+            const inner = document.querySelector('#dash-dock .dock-in');
+            if (!inner) return;
+            const btns = Array.prototype.slice.call(inner.querySelectorAll('.dock-btn'));
+            let idx = btns.findIndex(function (b) { return b.dataset.tab === menuTab; });
+            if (idx < 0) idx = btns.findIndex(function (b) { return b.dataset.tab === '__more'; });
+            btns.forEach(function (b, i) { b.classList.toggle('active', i === idx); if (i === idx) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+            inner.style.setProperty('--i', String(Math.max(0, idx)));
+            inner.classList.toggle('dock-none', idx < 0);
+            dockBadges();
+        }
+        function closeDockSheet() { const s = document.getElementById('dock-sheet'); if (s) s.remove(); }
+        function openDockSheet() {
+            closeDockSheet();
+            const cur = dashGroupOf((currentUser() || {}).role, dashTab);
+            const wrap = el('div', 'dock-sheet');
+            wrap.id = 'dock-sheet';
+            const back = el('div', 'dock-sheet-bg');
+            back.addEventListener('click', closeDockSheet);
+            const panel = el('div', 'dock-sheet-panel');
+            panel.setAttribute('role', 'dialog');
+            panel.setAttribute('aria-label', T('Yana'));
+            panel.appendChild(el('div', 'dock-sheet-grip'));
+            panel.appendChild(el('div', 'dock-sheet-title', T('Boshqa bo\'limlar')));
+            const grid = el('div', 'dock-sheet-grid');
+            dockMore.forEach(function (t) {
+                const b = el('button', 'dock-sheet-item' + (t[0] === cur ? ' active' : ''));
+                b.type = 'button';
+                b.appendChild(el('span', 'dock-sheet-ic', ''));
+                b.firstChild.appendChild(el('i', 'fa-solid ' + t[1]));
+                b.appendChild(el('span', 'dock-sheet-tx', T(t[2])));
+                b.addEventListener('click', function () { closeDockSheet(); dashBookingFilter = 'ALL'; dashShipFilter = 'ALL'; dashPayFilter = 'ALL'; payConfirm = null; selectDashTab(t[0]); });
+                grid.appendChild(b);
+            });
+            panel.appendChild(grid);
+            wrap.appendChild(back);
+            wrap.appendChild(panel);
+            document.body.appendChild(wrap);
+            const first = grid.querySelector('button'); if (first) first.focus();
+        }
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDockSheet(); });
+        document.addEventListener('i18n:change', function () { const u = currentUser(); if (u && document.getElementById('dash-dock')) { closeDockSheet(); buildDashDock(u); } });
+
         function closeDashboard() {
+            closeDockSheet();
             stopPricesBg();
             dashboardView.classList.remove('open');
             dashboardView.setAttribute('aria-hidden', 'true');
@@ -1872,6 +1974,7 @@
                 b.classList.toggle('active', on);
                 if (on) b.scrollIntoView({ inline: 'center', block: 'nearest' }); // pastki panelda (mobil) / Sidebar'da (desktop) faol tab ko'rinib turadi
             });
+            dockSync(menuTab);
             dashScroll.scrollTo({ top: 0, behavior: 'auto' }); // faqat Main tepaga qaytadi, Sidebar o'z joyida
             renderSubBanner();
             if (tab === 'products') renderFarmerListings(user);
@@ -2922,7 +3025,7 @@
             head.appendChild(chips);
             const nodes = [head];
             if (data.items.length) {
-                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-5');
+                const grid = el('div', 'fluid-cards-lg');
                 data.items.forEach(function (it) { grid.appendChild(buildWhPost(it, 'owner')); });
                 nodes.push(grid);
                 if (data.total > data.items.length) nodes.push(el('p', 'text-xs text-slate-500 text-center', 'Eng so\'nggi ' + data.items.length + ' ta yuk ko\'rsatildi (jami ' + data.total + ').'));
@@ -2967,7 +3070,7 @@
             head.appendChild(filters);
             const nodes = [head];
             if (data.items.length) {
-                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-5');
+                const grid = el('div', 'fluid-cards-lg');
                 data.items.forEach(function (it) { grid.appendChild(buildWhPost(it, 'market')); });
                 nodes.push(grid);
                 const pager = el('div', 'flex items-center justify-center gap-3');
@@ -3153,7 +3256,7 @@
             const items = list.filter(function (o) { return whOrderFilter === 'ALL' || (whOrderFilter === 'OPEN' ? open(o) : !open(o)); });
             const nodes = [head];
             if (items.length) {
-                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-4');
+                const grid = el('div', 'fluid-cards-lg');
                 items.forEach(function (o) { grid.appendChild(buildWhOrderCard(o, viewer)); });
                 nodes.push(grid);
             } else nodes.push(list.length
@@ -3491,7 +3594,7 @@
             head.appendChild(bt);
             const nodes = [head];
             if (units.length) {
-                const grid = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-4');
+                const grid = el('div', 'fluid-cards-lg');
                 units.forEach(function (u) { grid.appendChild(whUnitCard(u)); });
                 nodes.push(grid);
             } else {
@@ -6855,7 +6958,7 @@
             const list = document.getElementById('rp-review-list');
             if (!list || rpRole !== role) return;
             if (!list.childNodes.length) {
-                const g = el('div', 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5');
+                const g = el('div', 'fluid-cards');
                 reviewSkeletonCards(3).forEach(function (c) { g.appendChild(c); });
                 list.appendChild(g);
             }
@@ -6865,7 +6968,7 @@
             if (rpRole !== role) return;
             const nodes = [buildRatingSummary(data.stats, role)];
             if (data.items.length) {
-                const grid = el('div', 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5');
+                const grid = el('div', 'fluid-cards');
                 data.items.forEach(function (r) { grid.appendChild(buildReviewCard(r, false)); });
                 nodes.push(grid);
                 if (data.stats.byRole[role].count > data.items.length) {
@@ -7878,7 +7981,7 @@
                 const chips = el('div', 'flex gap-2 flex-wrap');
                 for (let i = 0; i < 4; i++) chips.appendChild(sk(i % 2 ? 'sk-round h-9 w-28' : 'sk-round h-9 w-24'));
                 root.appendChild(chips);
-                const g = el('div', 'grid grid-cols-1 xl:grid-cols-2 gap-4');
+                const g = el('div', 'fluid-cards-lg');
                 for (let i = 0; i < 4; i++) g.appendChild(skCardRow());
                 root.appendChild(g);
             } else if (kind === 'table') {

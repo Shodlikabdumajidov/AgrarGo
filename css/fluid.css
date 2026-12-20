@@ -22,3 +22,29 @@ html .fluid-grid.grid.fg-stats { --fg-min: 200px; }
     #hero-header .cs-stage { height: auto; aspect-ratio: 340 / 250; max-height: 290px; }
     #hero-header .cs-card { width: var(--cs-w); margin-left: calc(var(--cs-w) / -2); }
 }
+
+/* Kabinet kartochka ro'yxatlari (JS: fluid-cards / fluid-cards-lg): breakpoint'siz auto-fit */
+.fluid-cards, .fluid-cards-lg { display: grid; gap: clamp(.75rem, .45rem + 1.2vw, 1.25rem); }
+.fluid-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.fluid-cards-lg { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.fluid-cards > *, .fluid-cards-lg > * { min-width: 0; max-width: 100%; }
+
+/* Mobil hit-target ≥44×44px (WCAG 2.5.5): yuqori panel tugmalari */
+@media (max-width: 1023px) {
+    html #theme-toggle, html #nav-search-toggle, html #lang-btn, html #auth-nav-btn { min-width: 44px; min-height: 44px; }
+    html #auth-nav-btn, html #auth-nav-btn.is-compact { width: 44px !important; height: 44px !important; min-height: 44px !important; }
+    html #main-nav button, html #dashboard-view header button { min-width: 44px; min-height: 44px; }
+    html #logo-link { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+.my-rating-chip.hidden { display: none; }
+
+/* ≤400px: 44px hit-target'lar yuqori panelni ikki qatorga bo'lib yubormasin */
+@media (max-width: 400px) {
+    html #main-nav { padding-left: .5rem; padding-right: .5rem; }
+    html #main-nav > div { gap: .25rem; }
+    html #nav-left { gap: .25rem; }
+    html #nav-left > div { gap: .4rem; }
+    html #nav-right { gap: .15rem !important; }
+    html #main-nav .brand-logo-nav { width: 88px; height: auto; }
+}

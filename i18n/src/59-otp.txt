@@ -5,3 +5,4 @@ Kodni qayta yuborish: {0} ‖ Отправить код повторно: {0} �
 Kod qayta yuborildi ‖ Код отправлен повторно ‖ Code resent
 Parollar mos kelmadi ‖ Пароли не совпадают ‖ Passwords do not match
 Parol yangilandi. Yangi parol bilan kiring. ‖ Пароль обновлён. Войдите с новым паролем. ‖ Password updated. Sign in with the new password.
+Boshqa bo'limlar ‖ Другие разделы ‖ Other sections
