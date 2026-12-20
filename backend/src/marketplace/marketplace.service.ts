@@ -34,7 +34,7 @@ const PUBLIC_PRODUCT_SELECT = {
       region: true,
       district: true,
       isVerified: true,
-      user: { select: { fullName: true, penaltyPoints: true } },
+      user: { select: { fullName: true, penaltyPoints: true, isVerified: true } },
     },
   },
 } satisfies Prisma.ProductSelect;
@@ -52,7 +52,8 @@ function toPublicProduct({ farmer, createdByAgentId, createdByAgent, managedFarm
       farmName: farmer.farmName,
       region: farmer.region,
       district: farmer.district,
-      isVerified: farmer.isVerified,
+      // KYC administrator tasdig'i User.isVerified da saqlanadi (Farmer.isVerified eski maydon): ikkalasidan biri bo'lsa tasdiqlangan
+      isVerified: farmer.user.isVerified || farmer.isVerified,
     },
   };
 }
