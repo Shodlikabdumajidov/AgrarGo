@@ -1,9 +1,10 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, UploadedFile, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, Param, Query, Res, ParseUUIDPipe, Post, UploadedFile, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
 import { AnyFilesInterceptor, FileFieldsInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import { AdminRole, PaymentStage, Role } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { memoryStorage } from 'multer';
+import type { Response } from 'express';
 import { StaffAuditInterceptor } from '../admin/audit.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminRoles } from '../common/admin-roles.decorator';
@@ -50,6 +51,14 @@ export class DealController {
   @Get('payments/pending')
   @Roles(Role.ADMIN)
   pending() { return this.deals.pendingPayments(); }
+
+  /** Chekning o'z saqlovimizdagi nusxasi (administrator). kind=escrow — kafolatli to'lov cheki */
+  @Get('payments/:paymentId/receipt')
+  @Roles(Role.ADMIN)
+  async receiptFile(@Param('paymentId', ParseUUIDPipe) id: string, @Query('kind') kind: string, @Res() res: Response) {
+    const f = await this.deals.receiptFile(id, kind === 'escrow' ? 'escrow' : 'deal');
+    res.setHeader('Content-Type', f.contentType); res.setHeader('Cache-Control', 'private, no-store'); res.end(f.data);
+  }
 
   @Post('payments/:paymentId/approve')
   @HttpCode(200)

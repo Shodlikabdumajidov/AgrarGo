@@ -46,15 +46,17 @@ let BatchService = class BatchService {
                 throw new common_1.NotFoundException('Partiya topilmadi');
             if (b.status !== client_1.BatchStatus.OPEN)
                 throw new common_1.ConflictException(b.status === client_1.BatchStatus.FULL ? "Partiya to'lgan" : "Partiya yig'ishga yopilgan");
+            const mine = await tx.batchParticipation.findUnique({ where: { batchId_farmerId: { batchId, farmerId } } });
+            const delta = t.sub(mine?.tons ?? new client_1.Prisma.Decimal(0));
             const left = b.targetTons.sub(b.collectedTons);
-            if (t.gt(left))
+            if (delta.gt(left))
                 throw new common_1.ConflictException(`Partiyada faqat ${left.toNumber()} t joy qoldi`);
             await tx.batchParticipation.upsert({
                 where: { batchId_farmerId: { batchId, farmerId } },
                 create: { batchId, farmerId, tons: t, productId: productId ?? null },
-                update: { tons: { increment: t }, ...(productId && { productId }) },
+                update: { tons: t, ...(productId && { productId }) },
             });
-            const collected = b.collectedTons.add(t);
+            const collected = b.collectedTons.add(delta);
             return tx.shipmentBatch.update({
                 where: { id: batchId }, data: { collectedTons: collected, status: collected.gte(b.targetTons) ? client_1.BatchStatus.FULL : client_1.BatchStatus.OPEN },
                 include: { _count: { select: { participations: true } } },

@@ -235,23 +235,23 @@ model Booking {
 
   // ---- Bitim (Deal) qoidalari: sifat nizosini oldindan hal qilish ----
   // Ruxsat etilgan nobud (%): pomidor 12, kartoshka 3, boshqalar 5 (bron paytida qotiriladi)
-  allowedSpoilagePercent Decimal       @default(5) @db.Decimal(5, 2)
+  allowedSpoilagePercent Decimal        @default(5) @db.Decimal(5, 2)
   packagingKind          PackagingKind? // xaridor tanlagan qadoq (narx shu qadoq narxida qotiriladi)
   loadingPhotos          String[] // yuklashda 3 ta majburiy rasm: umumiy ko'rinish, yaqin plan, tarozi
-  loadingWeightKg        Decimal?      @db.Decimal(12, 2)
+  loadingWeightKg        Decimal?       @db.Decimal(12, 2)
   loadedAt               DateTime?
   deliveryPhotos         String[] // qabulda e'tiroz uchun dalil rasmlar
   deliveredAt            DateTime?
   disputeDeadline        DateTime? // yuk yetib borgandan +2 soat
-  disputeStatus          DisputeStatus @default(NONE)
-  disputeSpoilagePercent Decimal?      @db.Decimal(5, 2)
+  disputeStatus          DisputeStatus  @default(NONE)
+  disputeSpoilagePercent Decimal?       @db.Decimal(5, 2)
   disputeNote            String?
   receiptAcceptedAt      DateTime? // do'kon qabulni tasdiqlagan: nizo oynasi yopiladi
   // ---- Bosqichli to'lov (bo'nak + qoldiq) ----
-  stagedPayment          Boolean       @default(false)
+  stagedPayment          Boolean        @default(false)
   depositPercent         Int?
-  depositAmount          Decimal?      @db.Decimal(20, 2)
-  remainingAmount        Decimal?      @db.Decimal(20, 2)
+  depositAmount          Decimal?       @db.Decimal(20, 2)
+  remainingAmount        Decimal?       @db.Decimal(20, 2)
   dealStage              DealStage?
   dealPayments           DealPayment[]
   history                DealHistory[]
@@ -294,20 +294,21 @@ enum DealPaymentStatus {
 
 /// Bosqichli to'lov (bo'nak / qoldiq) cheklari. Chek rasmi SAQLANMAYDI: faqat SHA-256 xeshi va Telegram havolasi (dublikat himoyasi: receiptHash unikal).
 model DealPayment {
-  id           String            @id @default(uuid())
-  dealId       String
-  deal         Booking           @relation(fields: [dealId], references: [id], onDelete: Restrict)
-  payerId      String
-  payer        User              @relation("DealPaymentPayer", fields: [payerId], references: [id], onDelete: Restrict)
-  amount       Decimal           @db.Decimal(20, 2)
-  paymentStage PaymentStage
-  receiptImage String? // Telegram havolasi: tg:<chatId>:<messageId>
-  receiptHash  String            @unique
-  status       DealPaymentStatus @default(PENDING)
-  verifiedBy   String?
-  verifiedAt   DateTime?
-  rejectReason String?
-  createdAt    DateTime          @default(now())
+  id              String            @id @default(uuid())
+  dealId          String
+  deal            Booking           @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  payerId         String
+  payer           User              @relation("DealPaymentPayer", fields: [payerId], references: [id], onDelete: Restrict)
+  amount          Decimal           @db.Decimal(20, 2)
+  paymentStage    PaymentStage
+  receiptImage    String? // Telegram havolasi: tg:<chatId>:<messageId>
+  receiptImageUrl String? // doimiy nusxa o'z saqlovimizda (STORAGE_DRIVER)
+  receiptHash     String            @unique
+  status          DealPaymentStatus @default(PENDING)
+  verifiedBy      String?
+  verifiedAt      DateTime?
+  rejectReason    String?
+  createdAt       DateTime          @default(now())
 
   @@index([dealId, paymentStage, status])
 }
@@ -670,6 +671,7 @@ model Payment {
   payoutPaidBy          String?
   payoutNote            String?
   receiptHash           String?             @unique // chek rasmi SHA-256: bir chek ikki marta ishlatilmasin
+  receiptImageUrl       String? // chekning doimiy nusxasi o'z saqlovimizda (STORAGE_DRIVER): local://... yoki s3://...
   provider              String
   providerRef           String?
   heldAt                DateTime?

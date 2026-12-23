@@ -22,6 +22,7 @@ const current_user_decorator_1 = require("../common/current-user.decorator");
 const roles_decorator_1 = require("../common/roles.decorator");
 const roles_guard_1 = require("../common/roles.guard");
 const create_product_dto_1 = require("./dto/create-product.dto");
+const prisma_service_1 = require("../prisma/prisma.service");
 const product_service_1 = require("./product.service");
 class OperatorProductDto {
 }
@@ -36,14 +37,32 @@ __decorate([
     __metadata("design:type", create_product_dto_1.CreateProductDto)
 ], OperatorProductDto.prototype, "product", void 0);
 let OperatorProductController = class OperatorProductController {
-    constructor(products) {
+    constructor(products, prisma) {
         this.products = products;
+        this.prisma = prisma;
+    }
+    async farmers(q) {
+        const t = String(q ?? '').trim().slice(0, 40);
+        if (t.length < 3)
+            return [];
+        const rows = await this.prisma.farmer.findMany({
+            where: { user: { isActive: true, OR: [{ phone: { contains: t.replace(/\s/g, '') } }, { fullName: { contains: t, mode: 'insensitive' } }] } },
+            take: 10, select: { farmName: true, region: true, district: true, user: { select: { fullName: true, phone: true } } },
+        });
+        return rows.map((r) => ({ phone: r.user.phone, fullName: r.user.fullName, farmName: r.farmName, region: r.region, district: r.district }));
     }
     create(u, dto) {
         return this.products.createByOperator(u.id, dto.farmerPhone, dto.product);
     }
 };
 exports.OperatorProductController = OperatorProductController;
+__decorate([
+    (0, common_1.Get)('farmers'),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], OperatorProductController.prototype, "farmers", null);
 __decorate([
     (0, common_1.Post)(),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
@@ -56,6 +75,6 @@ exports.OperatorProductController = OperatorProductController = __decorate([
     (0, common_1.Controller)('admin/operator-products'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
-    __metadata("design:paramtypes", [product_service_1.ProductService])
+    __metadata("design:paramtypes", [product_service_1.ProductService, prisma_service_1.PrismaService])
 ], OperatorProductController);
 //# sourceMappingURL=operator-product.controller.js.map

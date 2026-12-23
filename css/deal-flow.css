@@ -1,0 +1,36 @@
+/* Bosqichli to'lov (bo'nak → yuklash → qabul/qoldiq), nizo va holat tarixi (Soft Claymorphism, Light/Dark) */
+.df { margin: .7rem 0 0; padding: .8rem .85rem; border-radius: 1.2rem; background: #F7F5EE; color: #102A43; border: 1px solid rgba(22,221,17,.28); box-shadow: 6px 6px 14px -9px rgba(16,42,67,.28), -5px -5px 12px -8px rgba(255,255,255,.9); text-align: left; }
+.df-steps { display: flex; gap: .35rem; margin: 0 0 .6rem; padding: 0; list-style: none; }
+.df-step { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem; text-align: center; font-size: .72rem; line-height: 1.2; font-weight: 800; color: #52606d; }
+.df-dot { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: .9rem; background: rgba(16,42,67,.12); color: #52606d; }
+.df-step.is-done .df-dot { background: #16DD11; color: #06330A; }
+.df-step.is-now .df-dot { background: #fff; color: #0B5A0A; box-shadow: 0 0 0 3px #16DD11; }
+.df-step.is-now, .df-step.is-done { color: #102A43; }
+.df-lbl { overflow-wrap: anywhere; }
+.df-msg { margin: .4rem 0; font-size: .92rem; line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
+.df-msg.df-warn { padding: .5rem .7rem; border-radius: .9rem; background: rgba(245,158,11,.18); color: #92400e; }
+.df-msg.df-bad { color: #b91c1c; }
+.df-card { margin: .4rem 0; padding: .55rem .7rem; border-radius: .9rem; background: rgba(22,221,17,.1); font-size: .95rem; font-weight: 800; overflow-wrap: anywhere; }
+.df-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3rem; margin-top: .45rem; padding: 0 1rem; border: 0; border-radius: 1.1rem; background: #16DD11; color: #06330A; font-size: 1.02rem; font-weight: 900; cursor: pointer; }
+.df-btn.df-sec { background: rgba(16,42,67,.1); color: #102A43; }
+.df-btn.df-danger { background: rgba(185,28,28,.14); color: #991b1b; }
+.df-btn:disabled { opacity: .55; cursor: not-allowed; }
+.df-btn:focus-visible, .df-in:focus-visible { outline: 3px solid rgba(22,221,17,.55); outline-offset: 2px; }
+.df-lab { display: block; margin: .45rem 0 0; font-size: .85rem; font-weight: 800; }
+.df-in { display: block; width: 100%; min-height: 2.8rem; margin-top: .2rem; padding: .35rem .7rem; font-size: 1rem; border-radius: 1rem; border: 1px solid rgba(16,42,67,.25); background: #fff; color: #102A43; box-sizing: border-box; }
+.df-hist { margin: .6rem 0 0; padding: .5rem 0 0; list-style: none; border-top: 1px dashed rgba(16,42,67,.2); font-size: .8rem; line-height: 1.35; font-weight: 600; color: #52606d; }
+.df-hist li { margin: .15rem 0; overflow-wrap: anywhere; }
+.df-hist b { color: #102A43; }
+.df-kyc { margin: .5rem 0; padding: .5rem .7rem; border-radius: .9rem; background: rgba(245,158,11,.18); color: #92400e; font-size: .88rem; font-weight: 800; }
+html[data-theme="dark"] .df { background: #1d2a1f; color: #f1f5f9; border-color: rgba(22,221,17,.35); box-shadow: none; }
+html[data-theme="dark"] .df-step, html[data-theme="dark"] .df-hist { color: #aeb9c4; }
+html[data-theme="dark"] .df-step.is-now, html[data-theme="dark"] .df-step.is-done, html[data-theme="dark"] .df-hist b { color: #f1f5f9; }
+html[data-theme="dark"] .df-dot { background: rgba(255,255,255,.14); color: #cbd5e1; }
+html[data-theme="dark"] .df-step.is-done .df-dot { background: #16DD11; color: #06330A; }
+html[data-theme="dark"] .df-step.is-now .df-dot { background: #0f1a12; color: #4ade80; }
+html[data-theme="dark"] .df-card { background: rgba(22,221,17,.14); }
+html[data-theme="dark"] .df-in { background: #0f1a12; color: #f1f5f9; border-color: rgba(255,255,255,.22); }
+html[data-theme="dark"] .df-btn.df-sec { background: rgba(255,255,255,.12); color: #f1f5f9; }
+html[data-theme="dark"] .df-btn.df-danger { background: rgba(248,113,113,.18); color: #fca5a5; }
+html[data-theme="dark"] .df-msg.df-warn, html[data-theme="dark"] .df-kyc { background: rgba(245,158,11,.22); color: #fcd34d; }
+html[data-theme="dark"] .df-msg.df-bad { color: #fca5a5; }

@@ -27,6 +27,7 @@ const metrology_1 = require("../product/metrology");
 const app_env_module_1 = require("../config/app-env.module");
 const kyc_gate_1 = require("../kyc/kyc-gate");
 const deal_rules_1 = require("../deal/deal.rules");
+const client_2 = require("@prisma/client");
 const BOOKING_INCLUDE = {
     product: {
         select: {
@@ -128,10 +129,22 @@ let BookingService = class BookingService {
             await tx.priceOffer.update({ where: { id: offerId }, data: { bookingId: booking.id } });
             await (0, shipment_factory_1.createShipmentForBooking)(tx, booking.id);
             await (0, payment_factory_1.createPaymentForBooking)(tx, booking.id, this.pricing);
+            await this.applyStagedDefault(tx, booking.id);
             return booking.id;
         });
         this.notify.bookingApproved(bookingId);
         return bookingId;
+    }
+    async applyStagedDefault(tx, bookingId) {
+        if (!this.env.STAGED_PAYMENT_DEFAULT)
+            return;
+        const pay = await tx.payment.findUnique({ where: { bookingId }, select: { amount: true, deliveryFee: true, serviceFee: true, hubFee: true } });
+        if (!pay)
+            return;
+        const percent = this.env.DEPOSIT_DEFAULT_PERCENT;
+        const { depositAmount, remainingAmount } = (0, deal_rules_1.splitDeposit)(pay.amount.add(pay.deliveryFee).add(pay.serviceFee).add(pay.hubFee).toNumber(), percent);
+        await tx.booking.update({ where: { id: bookingId }, data: { stagedPayment: true, depositPercent: percent, depositAmount: new client_1.Prisma.Decimal(depositAmount), remainingAmount: new client_1.Prisma.Decimal(remainingAmount), dealStage: client_2.DealStage.DEPOSIT_PENDING } });
+        await tx.dealHistory.create({ data: { dealId: bookingId, fromStatus: null, toStatus: client_2.DealStage.DEPOSIT_PENDING, changedBy: 'SYSTEM', note: `Bosqichli to'lov (sukut): bo'nak ${percent}%` } });
     }
     async listForMarket(marketId, query) {
         const rows = await this.prisma.booking.findMany({
@@ -156,6 +169,7 @@ let BookingService = class BookingService {
         await this.decide(id, { product: { farmerId } }, client_1.BookingStatus.APPROVED, false, async (tx) => {
             await (0, shipment_factory_1.createShipmentForBooking)(tx, id);
             await (0, payment_factory_1.createPaymentForBooking)(tx, id, this.pricing);
+            await this.applyStagedDefault(tx, id);
         });
         this.notify.bookingApproved(id);
         return this.reload(id, 'farmer');
@@ -204,6 +218,8 @@ let BookingService = class BookingService {
             createdAt: b.createdAt,
             decidedAt: b.decidedAt,
             passportCode: b.passportCode,
+            packagingKind: b.packagingKind,
+            deal: { stagedPayment: b.stagedPayment, dealStage: b.dealStage, depositPercent: b.depositPercent, depositAmount: b.depositAmount, remainingAmount: b.remainingAmount, disputeStatus: b.disputeStatus, receiptAcceptedAt: b.receiptAcceptedAt, loadedAt: b.loadedAt, allowedSpoilagePercent: b.allowedSpoilagePercent },
             product: { id: b.product.id, name: b.product.name, category: b.product.category, status: b.product.status, isPreHarvest: b.product.isPreHarvest, expectedHarvestDate: b.product.expectedHarvestDate },
             payment: b.payment,
             breakdown: this.breakdown(b),

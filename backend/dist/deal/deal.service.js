@@ -21,6 +21,7 @@ const path_1 = require("path");
 const log_1 = require("../common/log");
 const app_env_module_1 = require("../config/app-env.module");
 const kyc_gate_1 = require("../kyc/kyc-gate");
+const storage_service_1 = require("../storage/storage.service");
 const prisma_service_1 = require("../prisma/prisma.service");
 const profile_service_1 = require("../profile/profile.service");
 const telegram_api_1 = require("../telegram/telegram-api");
@@ -40,10 +41,11 @@ const BOOKING_SEL = {
     shipment: { select: { status: true, deliveredAt: true } },
 };
 let DealService = class DealService {
-    constructor(prisma, env, api) {
+    constructor(prisma, env, api, storage) {
         this.prisma = prisma;
         this.env = env;
         this.api = api;
+        this.storage = storage;
         this.logger = new common_1.Logger('Deal');
     }
     async load(id) {
@@ -99,6 +101,8 @@ let DealService = class DealService {
             this.prisma.dealPayment.findMany({ where: { dealId: id }, orderBy: { createdAt: 'asc' }, select: { id: true, paymentStage: true, amount: true, status: true, verifiedAt: true, rejectReason: true, createdAt: true } }),
             this.prisma.dealHistory.findMany({ where: { dealId: id }, orderBy: { createdAt: 'asc' }, select: { fromStatus: true, toStatus: true, changedBy: true, note: true, createdAt: true } }),
         ]);
+        const kyc = await this.prisma.user.findUnique({ where: { id: user.id }, select: { kycStatus: true } });
+        const kycWarning = !isAdmin && !!kyc && kyc.kycStatus !== 'VERIFIED' && kyc.kycStatus !== 'PENDING' && this.env.KYC_ENFORCE_MODE === 'warn';
         const deadline = d.disputeDeadline ?? (d.shipment?.deliveredAt ? (0, deal_rules_1.disputeDeadlineOf)(d.shipment.deliveredAt) : null);
         const windowOpen = !!deadline && !d.receiptAcceptedAt && d.disputeStatus === client_1.DisputeStatus.NONE && Date.now() <= deadline.getTime();
         return {
@@ -107,33 +111,33 @@ let DealService = class DealService {
             allowedSpoilagePercent: d.allowedSpoilagePercent, loadingPhotos: d.loadingPhotos, loadingWeightKg: d.loadingWeightKg, loadedAt: d.loadedAt,
             deliveryPhotos: d.deliveryPhotos, deliveredAt: d.shipment?.deliveredAt ?? d.deliveredAt, disputeDeadline: deadline, disputeWindowOpen: windowOpen,
             disputeStatus: d.disputeStatus, disputeSpoilagePercent: d.disputeSpoilagePercent, receiptAcceptedAt: d.receiptAcceptedAt,
-            payments, history,
+            payments, history, kycWarning,
             card: user.role === 'MARKET' && d.stagedPayment ? { cardNumber: this.env.PAYMENT_CARD_NUMBER, cardHolder: this.env.PAYMENT_CARD_HOLDER } : undefined,
         };
     }
     async startStaged(user, id, depositPercent) {
         const d = await this.load(id);
         this.asMarket(user, d);
-        await (0, kyc_gate_1.assertKycForPayment)(this.prisma, this.env, user.id);
+        const kycOk = await (0, kyc_gate_1.assertKycForPayment)(this.prisma, this.env, user.id);
         if (!Number.isInteger(depositPercent) || depositPercent < deal_rules_1.DEPOSIT_MIN || depositPercent > deal_rules_1.DEPOSIT_MAX)
             throw new common_1.BadRequestException(`Bo'nak ${deal_rules_1.DEPOSIT_MIN}% dan ${deal_rules_1.DEPOSIT_MAX}% gacha bo'lishi kerak`);
         if (d.status !== 'APPROVED')
             throw new common_1.ConflictException("Bosqichli to'lov faqat fermer tasdiqlagan bronda boshlanadi");
-        if (d.stagedPayment)
-            throw new common_1.ConflictException("Bu bitimda bosqichli to'lov allaqachon boshlangan");
+        if (d.stagedPayment && (d.dealStage !== client_1.DealStage.DEPOSIT_PENDING || (await this.prisma.dealPayment.count({ where: { dealId: id } })) > 0))
+            throw new common_1.ConflictException("Bu bitimda bo'nak allaqachon to'langan yoki chek yuborilgan: foizni o'zgartirib bo'lmaydi");
         if (d.payment && d.payment.status !== 'PENDING')
             throw new common_1.ConflictException("Bu bitim uchun to'lov allaqachon boshlangan (kafolatli to'lov)");
         const { depositAmount, remainingAmount } = (0, deal_rules_1.splitDeposit)(this.total(d).toNumber(), depositPercent);
         await this.prisma.$transaction(async (tx) => {
             const set = await tx.booking.updateMany({
-                where: { id, stagedPayment: false },
+                where: { id, OR: [{ stagedPayment: false }, { dealStage: client_1.DealStage.DEPOSIT_PENDING }] },
                 data: { stagedPayment: true, depositPercent, depositAmount: new client_1.Prisma.Decimal(depositAmount), remainingAmount: new client_1.Prisma.Decimal(remainingAmount), dealStage: client_1.DealStage.DEPOSIT_PENDING },
             });
             if (set.count === 0)
                 throw new common_1.ConflictException("Bu bitimda bosqichli to'lov allaqachon boshlangan");
-            await tx.dealHistory.create({ data: { dealId: id, fromStatus: null, toStatus: client_1.DealStage.DEPOSIT_PENDING, changedBy: `MARKET:${user.id}`, note: `Bo'nak ${depositPercent}% = ${som(depositAmount)}, qoldiq ${som(remainingAmount)}` } });
+            await tx.dealHistory.create({ data: { dealId: id, fromStatus: d.stagedPayment ? client_1.DealStage.DEPOSIT_PENDING : null, toStatus: client_1.DealStage.DEPOSIT_PENDING, changedBy: `MARKET:${user.id}`, note: `Bo'nak ${depositPercent}% = ${som(depositAmount)}, qoldiq ${som(remainingAmount)}` } });
         });
-        return this.view(user, id);
+        return { ...(await this.view(user, id)), kycWarning: !kycOk };
     }
     async submitReceipt(user, id, stage, file) {
         if (!file?.buffer?.length)
@@ -147,7 +151,7 @@ let DealService = class DealService {
             throw new common_1.ServiceUnavailableException("Chekni qabul qilish hozircha mavjud emas. Birozdan keyin urinib ko'ring");
         const d = await this.load(id);
         this.asMarket(user, d);
-        await (0, kyc_gate_1.assertKycForPayment)(this.prisma, this.env, user.id);
+        const kycOk = await (0, kyc_gate_1.assertKycForPayment)(this.prisma, this.env, user.id);
         if (!d.stagedPayment || !d.dealStage)
             throw new common_1.ConflictException("Avval bosqichli to'lovni boshlang (bo'nak foizini tanlang)");
         const want = stage === client_1.PaymentStage.DEPOSIT ? client_1.DealStage.DEPOSIT_PENDING : client_1.DealStage.FINAL_PENDING;
@@ -164,9 +168,17 @@ let DealService = class DealService {
         if (await this.prisma.dealPayment.count({ where: { dealId: id, paymentStage: stage, status: client_1.DealPaymentStatus.PENDING } }))
             throw new common_1.ConflictException('Chekingiz allaqachon yuborilgan va tekshirilmoqda');
         const amount = stage === client_1.PaymentStage.DEPOSIT ? d.depositAmount : d.remainingAmount;
+        let receiptImageUrl;
+        try {
+            receiptImageUrl = await this.storage.put(`receipts/deal-${id}-${stage.toLowerCase()}-${receiptHash.slice(0, 12)}.${ext}`, file.buffer, ext === 'jpg' ? 'image/jpeg' : ext === 'png' ? 'image/png' : 'image/webp');
+        }
+        catch (e) {
+            (0, log_1.logEvent)('receipt', 'storage_failed', { dealId: id, stage, error: String(e?.message ?? e).slice(0, 160) }, 'error');
+            throw new common_1.ServiceUnavailableException("Chekni saqlab bo'lmadi. Birozdan keyin qayta urinib ko'ring");
+        }
         let row;
         try {
-            row = await this.prisma.dealPayment.create({ data: { dealId: id, payerId: user.id, amount, paymentStage: stage, receiptHash } });
+            row = await this.prisma.dealPayment.create({ data: { dealId: id, payerId: user.id, amount, paymentStage: stage, receiptHash, receiptImageUrl } });
         }
         catch (e) {
             if (e?.code === 'P2002')
@@ -183,7 +195,7 @@ let DealService = class DealService {
             throw new common_1.ServiceUnavailableException("Chekni yuborib bo'lmadi. Birozdan keyin qayta urinib ko'ring");
         }
         await this.prisma.dealHistory.create({ data: { dealId: id, fromStatus: d.dealStage, toStatus: d.dealStage, changedBy: `MARKET:${user.id}`, note: `${stage === client_1.PaymentStage.DEPOSIT ? "Bo'nak" : 'Qoldiq'} cheki yuborildi (${som(amount)})` } });
-        return { status: client_1.DealPaymentStatus.PENDING, paymentId: row.id, message: 'Chekingiz qabul qilindi! Adminlar tekshirib, tez orada tasdiqlashadi.' };
+        return { status: client_1.DealPaymentStatus.PENDING, paymentId: row.id, kycWarning: !kycOk, message: 'Chekingiz qabul qilindi! Adminlar tekshirib, tez orada tasdiqlashadi.' };
     }
     caption(d, stage, amount) {
         return [
@@ -236,6 +248,15 @@ let DealService = class DealService {
             await this.api.editCaption(m[1], Number(m[2]), `${this.caption(d, p.paymentStage, amount)}\n\n${approve ? '✅ <b>Tasdiqlandi</b>' : '❌ <b>Rad etildi</b>'} (${(0, telegram_api_1.escapeHtml)(verifiedBy)})`).catch((e) => this.logger.warn(`editCaption: ${e.message}`));
         }
         return { status: approve ? client_1.DealPaymentStatus.APPROVED : client_1.DealPaymentStatus.REJECTED };
+    }
+    async receiptFile(paymentId, kind = 'deal') {
+        const url = kind === 'deal'
+            ? (await this.prisma.dealPayment.findUnique({ where: { id: paymentId }, select: { receiptImageUrl: true } }))?.receiptImageUrl
+            : (await this.prisma.payment.findUnique({ where: { id: paymentId }, select: { receiptImageUrl: true } }))?.receiptImageUrl;
+        const f = url ? await this.storage.get(url) : null;
+        if (!f)
+            throw new common_1.NotFoundException('Chek nusxasi topilmadi');
+        return f;
     }
     async pendingPayments() {
         return this.prisma.dealPayment.findMany({ where: { status: client_1.DealPaymentStatus.PENDING }, orderBy: { createdAt: 'asc' }, take: 200, select: { id: true, dealId: true, paymentStage: true, amount: true, createdAt: true } });
@@ -338,6 +359,6 @@ exports.DealService = DealService = __decorate([
     (0, common_1.Injectable)(),
     __param(1, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
     __param(2, (0, common_1.Inject)(telegram_api_1.TELEGRAM_API)),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService, Object, Object])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService, Object, Object, storage_service_1.StorageService])
 ], DealService);
 //# sourceMappingURL=deal.service.js.map

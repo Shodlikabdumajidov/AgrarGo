@@ -14,7 +14,8 @@ import { genPassportCode } from '../product/metrology';
 import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
 import { assertKycForPayment } from '../kyc/kyc-gate';
-import { allowedSpoilagePercent } from '../deal/deal.rules';
+import { allowedSpoilagePercent, splitDeposit } from '../deal/deal.rules';
+import { DealStage } from '@prisma/client';
 
 const BOOKING_INCLUDE = {
   product: {
@@ -125,10 +126,22 @@ export class BookingService {
       await tx.priceOffer.update({ where: { id: offerId }, data: { bookingId: booking.id } });
       await createShipmentForBooking(tx, booking.id);
       await createPaymentForBooking(tx, booking.id, this.pricing);
+      await this.applyStagedDefault(tx, booking.id);
       return booking.id;
     });
     this.notify.bookingApproved(bookingId);
     return bookingId;
+  }
+
+  /** Yangi bitimlar uchun bosqichli to'lov sukut bo'yicha (STAGED_PAYMENT_DEFAULT): bo'nak -> yuklash -> qabul -> qoldiq. Eski escrow oqimi faqat o'chirilganda / eski bronlarda. */
+  private async applyStagedDefault(tx: Prisma.TransactionClient, bookingId: string) {
+    if (!this.env.STAGED_PAYMENT_DEFAULT) return;
+    const pay = await tx.payment.findUnique({ where: { bookingId }, select: { amount: true, deliveryFee: true, serviceFee: true, hubFee: true } });
+    if (!pay) return;
+    const percent = this.env.DEPOSIT_DEFAULT_PERCENT;
+    const { depositAmount, remainingAmount } = splitDeposit(pay.amount.add(pay.deliveryFee).add(pay.serviceFee).add(pay.hubFee).toNumber(), percent);
+    await tx.booking.update({ where: { id: bookingId }, data: { stagedPayment: true, depositPercent: percent, depositAmount: new Prisma.Decimal(depositAmount), remainingAmount: new Prisma.Decimal(remainingAmount), dealStage: DealStage.DEPOSIT_PENDING } });
+    await tx.dealHistory.create({ data: { dealId: bookingId, fromStatus: null, toStatus: DealStage.DEPOSIT_PENDING, changedBy: 'SYSTEM', note: `Bosqichli to'lov (sukut): bo'nak ${percent}%` } });
   }
 
   async listForMarket(marketId: string, query: ListBookingsQuery) {
@@ -156,6 +169,7 @@ export class BookingService {
     await this.decide(id, { product: { farmerId } }, BookingStatus.APPROVED, false, async (tx) => {
       await createShipmentForBooking(tx, id);
       await createPaymentForBooking(tx, id, this.pricing); // kutilayotgan (PENDING) escrow to'lovi
+      await this.applyStagedDefault(tx, id);
     });
     this.notify.bookingApproved(id);
     return this.reload(id, 'farmer');
@@ -216,6 +230,8 @@ export class BookingService {
       createdAt: b.createdAt,
       decidedAt: b.decidedAt,
       passportCode: b.passportCode, // raqamli yuk yorlig'i (QR-pasport) kodi
+      packagingKind: b.packagingKind,
+      deal: { stagedPayment: b.stagedPayment, dealStage: b.dealStage, depositPercent: b.depositPercent, depositAmount: b.depositAmount, remainingAmount: b.remainingAmount, disputeStatus: b.disputeStatus, receiptAcceptedAt: b.receiptAcceptedAt, loadedAt: b.loadedAt, allowedSpoilagePercent: b.allowedSpoilagePercent },
       product: { id: b.product.id, name: b.product.name, category: b.product.category, status: b.product.status, isPreHarvest: b.product.isPreHarvest, expectedHarvestDate: b.product.expectedHarvestDate },
       payment: b.payment,
       // To'lov tarkibi (fermer / haydovchi / xizmat haqi). To'lov yaratilgan bo'lsa u, aks holda taxminiy hisob (estimated: true).

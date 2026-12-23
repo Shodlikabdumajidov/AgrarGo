@@ -349,6 +349,76 @@ async function renderAdmProducts(user) {
     dashContent.replaceChildren.apply(dashContent, nodes);
 }
 
+// ----- Fermer nomidan e'lon (operator) -----
+async function renderAdmOperator(user) {
+    const again = function () { renderAdmOperator(user); };
+    const stats = await admLoad(user, '', '/admin/stats', null, again);
+    if (!stats) return;
+    const nodes = [admHead("Fermer nomidan e'lon yaratish", again)];
+    const L = stats.listings || { total: 0, byOperator: 0, byFarmer: 0, operatorPercent: 0 };
+    const sg = el('div', 'grid grid-cols-2 lg:grid-cols-4 gap-4'); sg.id = 'op-stats';
+    sg.appendChild(statCard('fa-headset', "Operator kiritgan e'lonlar", String(L.byOperator), 'text-sky-400'));
+    sg.appendChild(statCard('fa-tractor', "Fermer o'zi kiritgan", String(L.byFarmer), 'text-emerald-400'));
+    sg.appendChild(statCard('fa-boxes-stacked', "Jami e'lonlar", String(L.total), 'text-blue-400'));
+    sg.appendChild(statCard('fa-percent', 'Operator ulushi', L.operatorPercent + '%', 'text-amber-400'));
+    nodes.push(sg);
+    const card = el('form', 'glass rounded-2xl border border-white/10 p-5 space-y-3'); card.id = 'op-form'; card.noValidate = true;
+    const lab = function (text, node) { const l = el('label', 'block text-xs font-bold text-slate-300 uppercase tracking-wider space-y-1'); l.appendChild(el('span', '', text)); l.appendChild(node); return l; };
+    const inp = function (type, ph, id) { const i = el('input', 'auth-input'); i.type = type; i.placeholder = ph || ''; i.id = id; if (type === 'number') { i.min = '0'; i.step = 'any'; i.inputMode = 'decimal'; } return i; };
+    // 1) fermerni telefon yoki ism bo'yicha qidirish
+    const q = inp('search', "Telefon (+998...) yoki ism, kamida 3 belgi", 'op-q'); q.autocomplete = 'off';
+    const found = el('div', 'space-y-1'); found.id = 'op-found';
+    const chosen = el('p', 'text-sm font-bold text-emerald-300'); chosen.id = 'op-chosen'; chosen.textContent = T('Fermer tanlanmagan');
+    let farmerPhone = '', timer = null;
+    q.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(async function () {
+            const v = q.value.trim();
+            if (v.length < 3) { found.replaceChildren(); return; }
+            try {
+                const rows = await authed('GET', '/admin/operator-products/farmers?q=' + encodeURIComponent(v));
+                if (!rows.length) { found.replaceChildren(el('p', 'text-xs text-slate-400', T('Fermer topilmadi'))); return; }
+                found.replaceChildren.apply(found, rows.map(function (r) {
+                    const b = el('button', 'w-full text-left px-3 py-2 rounded-xl border border-white/10 hover:border-emerald-500/50 text-sm text-slate-200'); b.type = 'button'; b.dataset.phone = r.phone;
+                    b.textContent = (r.fullName || '') + ' · ' + r.phone + (r.farmName ? ' · ' + r.farmName : '') + (r.region ? ' · ' + r.region : '');
+                    b.addEventListener('click', function () { farmerPhone = r.phone; chosen.textContent = T('Tanlangan fermer') + ': ' + (r.fullName || '') + ' · ' + r.phone; found.replaceChildren(); });
+                    return b;
+                }));
+            } catch (err) { admErrToast(err); }
+        }, 300);
+    });
+    card.appendChild(lab('Fermer', q)); card.appendChild(found); card.appendChild(chosen);
+    // 2) mahsulot
+    const name = inp('text', 'Masalan: Pomidor', 'op-name'); name.maxLength = 100;
+    const cat = el('select', 'auth-input'); cat.id = 'op-cat';
+    ['Sabzavot', 'Meva', 'Poliz', 'Don', 'Boshqa'].forEach(function (c) { const o = el('option', '', T(c)); o.value = c; cat.appendChild(o); });
+    const qty = inp('number', '1000', 'op-qty'), price = inp('number', '3000', 'op-price');
+    const kind = el('select', 'auth-input'); kind.id = 'op-kind';
+    [['', 'Qadoq tanlanmagan'], ['BAG', 'Oddiy qop'], ['CRATE', 'Oddiy yashik'], ['STANDARD_CRATE', 'Standart yashik']].forEach(function (o) { const op = el('option', '', T(o[1])); op.value = o[0]; kind.appendChild(op); });
+    const pBag = inp('number', '4000', 'op-pbag'), pCrate = inp('number', '4200', 'op-pcrate'), pStd = inp('number', '4400', 'op-pstd');
+    const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-3');
+    [lab('Mahsulot nomi', name), lab('Toifa', cat), lab('Miqdor (kg)', qty), lab("Narx (so'm/kg)", price), lab('Qadoq turi', kind), lab("Oddiy qopda (so'm/kg)", pBag), lab("Oddiy yashikda (so'm/kg)", pCrate), lab("Standart yashikda (so'm/kg)", pStd)]
+        .forEach(function (n) { n.firstChild.textContent = T(n.firstChild.textContent); grid.appendChild(n); });
+    card.appendChild(grid);
+    card.appendChild(el('p', 'text-xs text-slate-400', T("QR-pasport faqat standart yashikdagi e'lonlar uchun beriladi.")));
+    const submit = el('button', 'w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-2xl'); submit.type = 'submit'; submit.id = 'op-submit';
+    submit.appendChild(el('i', 'fa-solid fa-check')); submit.appendChild(el('span', '', T("E'lonni fermer nomidan joylash")));
+    card.appendChild(submit);
+    card.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!farmerPhone) { showToast(T('Avval fermerni tanlang'), 3500); return; }
+        if (name.value.trim().length < 2 || !(Number(qty.value) > 0) || !(Number(price.value) > 0)) { showToast(T("Nom, miqdor va narxni to'ldiring"), 3500); return; }
+        const product = { name: name.value.trim(), category: cat.value, quantityKg: Number(qty.value), pricePerKg: Number(price.value) };
+        if (kind.value) product.packagingKind = kind.value;
+        [['priceBagPerKg', pBag], ['priceCratePerKg', pCrate], ['priceStdCratePerKg', pStd]].forEach(function (r) { if (Number(r[1].value) > 0) product[r[0]] = Number(r[1].value); });
+        submit.disabled = true;
+        try { await authed('POST', '/admin/operator-products', { farmerPhone: farmerPhone, product: product }); showToast(T("E'lon fermer nomidan joylandi"), 3500); again(); }
+        catch (err) { admErrToast(err); submit.disabled = false; }
+    });
+    nodes.push(card);
+    dashContent.replaceChildren.apply(dashContent, nodes);
+}
+
 // ----- Yuklar -----
 async function renderAdmShipments(user) {
     const f = admState.shipments;

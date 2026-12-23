@@ -18,6 +18,7 @@
     "admin:create": "node dist/cli/create-admin.js",
     "seed:prices": "node dist/cli/seed-market-prices.js",
     "seed:news": "node dist/cli/seed-news.js",
+    "seed:batches": "node dist/cli/seed-batches.js",
     "telegram:check": "node dist/cli/telegram-otp-check.js"
   },
   "dependencies": {

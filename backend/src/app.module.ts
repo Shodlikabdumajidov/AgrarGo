@@ -27,6 +27,7 @@ import { LocalModule } from './local/local.module';
 import { MarketPriceModule } from './market-price/market-price.module';
 import { MarketplaceModule } from './marketplace/marketplace.module';
 import { CallRequestModule } from './call-request/call-request.module';
+import { StorageModule } from './storage/storage.module';
 import { DealModule } from './deal/deal.module';
 import { BatchModule } from './batch/batch.module';
 import { PaymentModule } from './payment/payment.module';
@@ -55,6 +56,7 @@ import { WarehouseModule } from './warehouse/warehouse.module';
     ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: process.env.NODE_ENV === 'test' }),
     AppEnvModule,
     SmsModule,
+    StorageModule,
     DealModule,
     BatchModule,
     EBolModule,

@@ -80,6 +80,12 @@ let DealController = class DealController {
         this.deals = deals;
     }
     pending() { return this.deals.pendingPayments(); }
+    async receiptFile(id, kind, res) {
+        const f = await this.deals.receiptFile(id, kind === 'escrow' ? 'escrow' : 'deal');
+        res.setHeader('Content-Type', f.contentType);
+        res.setHeader('Cache-Control', 'private, no-store');
+        res.end(f.data);
+    }
     approve(u, id) { return this.deals.decide(`ADMIN:${u.id}`, id, true); }
     reject(u, id, dto) { return this.deals.decide(`ADMIN:${u.id}`, id, false, dto.reason); }
     view(u, id) { return this.deals.view(u, id); }
@@ -107,6 +113,16 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], DealController.prototype, "pending", null);
+__decorate([
+    (0, common_1.Get)('payments/:paymentId/receipt'),
+    (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
+    __param(0, (0, common_1.Param)('paymentId', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Query)('kind')),
+    __param(2, (0, common_1.Res)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", Promise)
+], DealController.prototype, "receiptFile", null);
 __decorate([
     (0, common_1.Post)('payments/:paymentId/approve'),
     (0, common_1.HttpCode)(200),

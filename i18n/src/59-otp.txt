@@ -186,3 +186,55 @@ Standart yashikda (so'm/kg) ‖ В стандартном ящике (сум/к�
 QR-pasport faqat standart yashikdagi e'lonlar uchun beriladi. ‖ QR-паспорт выдаётся только для объявлений в стандартном ящике. ‖ The QR passport is issued only for standard-crate listings.
 Oldingi e'lonni takrorlash ‖ Повторить прошлое объявление ‖ Repeat the previous listing
 Operator kiritgan e'lonlar ‖ Объявления, внесённые оператором ‖ Listings entered by an operator
+ixtiyoriy ‖ необязательно ‖ optional
+Yopilgan ‖ Закрыто ‖ Closed
+Bo'nak ‖ Предоплата ‖ Deposit
+Yuklash rasmlari ‖ Фото погрузки ‖ Loading photos
+Qabul va qolgan to'lov ‖ Приёмка и остаток оплаты ‖ Receipt and remaining payment
+Bitim bosqichlari ‖ Этапы сделки ‖ Deal stages
+Chek rasmi (skrinshot) ‖ Фото чека (скриншот) ‖ Receipt image (screenshot)
+Bo'nak chekini yuborish ‖ Отправить чек предоплаты ‖ Send deposit receipt
+Qolgan to'lov chekini yuborish ‖ Отправить чек остатка оплаты ‖ Send remaining-payment receipt
+Chek rasmini tanlang ‖ Выберите фото чека ‖ Choose the receipt image
+Chek yuborildi ‖ Чек отправлен ‖ Receipt sent
+Qolgan to'lov ‖ Остаток оплаты ‖ Remaining payment
+Yuklash dalili: 3 ta rasm (umumiy ko'rinish, yaqin plan, tarozi) va og'irlik majburiy ‖ Доказательство погрузки: 3 фото (общий вид, крупный план, весы) и вес обязательны ‖ Loading proof: 3 photos (overview, close-up, scale) and the weight are required
+1. Umumiy ko'rinish ‖ 1. Общий вид ‖ 1. Overview
+2. Yaqin plan ‖ 2. Крупный план ‖ 2. Close-up
+3. Tarozi ‖ 3. Весы ‖ 3. Scale
+Tarozida o'lchangan og'irlik (kg) ‖ Вес по весам (кг) ‖ Weight on the scale (kg)
+Yuklash dalilini yuborish ‖ Отправить доказательство погрузки ‖ Send loading proof
+3 ta rasm va og'irlikni to'ldiring ‖ Добавьте 3 фото и вес ‖ Add 3 photos and the weight
+Yuklash dalili yuborildi ‖ Доказательство погрузки отправлено ‖ Loading proof sent
+Nizo ochilgan, operator ko'rib chiqmoqda ‖ Спор открыт, оператор рассматривает ‖ A dispute is open, an operator is reviewing it
+E'tiroz muddati: {0} gacha ‖ Срок претензии: до {0} ‖ Claim deadline: until {0}
+Sifat bo'yicha e'tiroz ‖ Претензия по качеству ‖ Quality claim
+Nizo muddati tugagan ‖ Срок спора истёк ‖ The dispute period has ended
+E'tiroz dalili: rasm(lar) ‖ Доказательство претензии: фото ‖ Claim evidence: photo(s)
+Nobud foizi (%) — ruxsat etilgani: {0}% ‖ Процент потерь (%) — допустимо: {0}% ‖ Spoilage (%) — allowed: {0}%
+E'tirozni yuborish ‖ Отправить претензию ‖ Submit claim
+Rasm va nobud foizini kiriting ‖ Добавьте фото и процент потерь ‖ Add a photo and the spoilage percentage
+E'tiroz yuborildi ‖ Претензия отправлена ‖ Claim submitted
+Yuk qabul qilingan ‖ Груз принят ‖ The cargo has been accepted
+Bo'nak kutilmoqda ‖ Ожидается предоплата ‖ Waiting for the deposit
+Bo'nak to'langan ‖ Предоплата внесена ‖ Deposit paid
+Yuklandi ‖ Погружено ‖ Loaded
+Qolgan to'lov kutilmoqda ‖ Ожидается остаток оплаты ‖ Waiting for the remaining payment
+Xaridor bo'nak to'lashini kutyapmiz ‖ Ждём предоплату от покупателя ‖ Waiting for the buyer's deposit
+Bo'nak tasdiqlandi. Fermer yuklash rasmlarini yuboradi ‖ Предоплата подтверждена. Фермер отправит фото погрузки ‖ Deposit confirmed. The farmer will send loading photos
+Xaridor qabul qilishini kutyapmiz ‖ Ждём приёмку от покупателя ‖ Waiting for the buyer to accept
+Xaridor qolgan to'lovni amalga oshirmoqda ‖ Покупатель вносит остаток оплаты ‖ The buyer is making the remaining payment
+Qabul tasdiqlandi ‖ Приёмка подтверждена ‖ Receipt confirmed
+Tez orada hujjatlar tekshiruvi (KYC) majburiy bo'ladi. Profil → Hujjatlar bo'limidan hujjatlaringizni yuklab qo'ying. ‖ Скоро проверка документов (KYC) станет обязательной. Загрузите документы в разделе Профиль → Документы. ‖ Document verification (KYC) will soon become mandatory. Upload your documents under Profile → Documents.
+Fermer nomidan e'lon yaratish ‖ Создать объявление от имени фермера ‖ Create a listing on behalf of a farmer
+Fermer nomidan e'lon ‖ Объявление от имени фермера ‖ Listing on behalf of a farmer
+Telefon (+998...) yoki ism, kamida 3 belgi ‖ Телефон (+998...) или имя, минимум 3 символа ‖ Phone (+998...) or name, at least 3 characters
+Fermer tanlanmagan ‖ Фермер не выбран ‖ No farmer selected
+Tanlangan fermer ‖ Выбранный фермер ‖ Selected farmer
+Fermer o'zi kiritgan ‖ Внёс сам фермер ‖ Entered by the farmer
+Jami e'lonlar ‖ Всего объявлений ‖ Total listings
+Operator ulushi ‖ Доля оператора ‖ Operator share
+E'lonni fermer nomidan joylash ‖ Разместить объявление от имени фермера ‖ Post the listing on behalf of the farmer
+Avval fermerni tanlang ‖ Сначала выберите фермера ‖ Select a farmer first
+E'lon fermer nomidan joylandi ‖ Объявление размещено от имени фермера ‖ The listing was posted on behalf of the farmer
+{0}: {1}/kg ‖ {0}: {1}/кг ‖ {0}: {1}/kg

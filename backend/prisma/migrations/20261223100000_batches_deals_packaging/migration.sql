@@ -140,9 +140,3 @@ ALTER TABLE "BatchParticipation" ADD CONSTRAINT "BatchParticipation_batchId_fkey
 ALTER TABLE "BatchParticipation" ADD CONSTRAINT "BatchParticipation_farmerId_fkey" FOREIGN KEY ("farmerId") REFERENCES "Farmer"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 
--- Namunaviy partiyalar (Samarqand -> Toshkent): bosh sahifada «Shu hafta yuk yig'ilyapti»
-INSERT INTO "ShipmentBatch" ("id","route","productCategory","collectionDate","targetTons","collectedTons","status","updatedAt")
-VALUES
- ('00000000-0000-4000-8000-0000000b0001','Samarqand → Toshkent','Pomidor', now() + interval '3 days', 10, 0, 'OPEN', now()),
- ('00000000-0000-4000-8000-0000000b0002','Samarqand → Toshkent','Kartoshka', now() + interval '5 days', 20, 0, 'OPEN', now())
-ON CONFLICT DO NOTHING;

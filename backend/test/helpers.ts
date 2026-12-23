@@ -31,7 +31,9 @@ const RELAXED_LIMITS = {
   THROTTLE_CHANGE_PASSWORD_LIMIT: '100000',
   THROTTLE_LOCATION_LIMIT: '100000',
   OTP_DAILY_LIMIT: '100000', // kunlik SMS limiti testlarda yuqori; maxsus test 3 qiladi
-  KYC_REQUIRED_FOR_PAYMENT: 'false', // eski oqimlar KYC'siz; KYC testi 'true' qiladi
+  KYC_ENFORCE_MODE: 'warn', // sukut bo'yicha bloklamaydi; KYC testi 'strict' qiladi
+  STAGED_PAYMENT_DEFAULT: 'false', // eski escrow testlari; bosqichli testlar 'true' qiladi
+  STORAGE_LOCAL_DIR: '/tmp/agrargo-test-storage',
   OTP_RESEND_COOLDOWN_SECONDS: '5', // testlarda kutish minimal; maxsus testlar o'zgartiradi
 };
 

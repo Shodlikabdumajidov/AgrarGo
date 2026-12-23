@@ -424,6 +424,7 @@ export class PaymentService {
   /** Xaridor to'laydi: PENDING -> HELD (mablag' escrow'da). Takroriy so'rov xavfsiz: allaqachon HELD bo'lsa o'sha natija qaytadi. */
   async init(user: PaymentUser, bookingId: string, useCashback = false) {
     const actor = this.actorOf(user);
+    if ((await this.prisma.booking.findUnique({ where: { id: bookingId }, select: { stagedPayment: true } }))?.stagedPayment) throw new ConflictException("Bu bitimda bosqichli to'lov: bo'nakni Bitim bo'limidan to'lang");
     // Qo'lda (chek orqali) rejimda to'lov faqat chek yuborish + administrator tasdig'i bilan: simulyatsiya yo'li yopiq
     if (this.env.PAYMENT_MODE === 'manual') throw new ConflictException("To'lov chek orqali amalga oshiriladi: karta raqamiga o'tkazing va chek rasmini yuboring");
     let newlyHeld = false;

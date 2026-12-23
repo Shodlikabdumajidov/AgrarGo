@@ -147,9 +147,18 @@ function validateEnv(raw) {
     const regOtpRaw = String(raw.REGISTER_OTP_ENFORCE ?? 'true').toLowerCase();
     if (!['true', 'false'].includes(regOtpRaw))
         errors.push("REGISTER_OTP_ENFORCE true yoki false bo'lishi kerak");
-    const kycReqRaw = String(raw.KYC_REQUIRED_FOR_PAYMENT ?? 'true').toLowerCase();
-    if (!['true', 'false'].includes(kycReqRaw))
-        errors.push("KYC_REQUIRED_FOR_PAYMENT true yoki false bo'lishi kerak");
+    const kycModeRaw = String(raw.KYC_ENFORCE_MODE ?? 'warn').trim().toLowerCase();
+    if (!['warn', 'strict'].includes(kycModeRaw))
+        errors.push('KYC_ENFORCE_MODE "warn" yoki "strict" bo\'lishi kerak');
+    const storageRaw = String(raw.STORAGE_DRIVER ?? 'local').trim().toLowerCase();
+    if (!['local', 's3'].includes(storageRaw))
+        errors.push('STORAGE_DRIVER "local" yoki "s3" bo\'lishi kerak');
+    const s3 = { S3_ENDPOINT: String(raw.S3_ENDPOINT ?? '').trim().replace(/\/$/, ''), S3_BUCKET: String(raw.S3_BUCKET ?? '').trim(), S3_REGION: String(raw.S3_REGION ?? 'us-east-1').trim(), S3_ACCESS_KEY: String(raw.S3_ACCESS_KEY ?? '').trim(), S3_SECRET_KEY: String(raw.S3_SECRET_KEY ?? '').trim() };
+    if (storageRaw === 's3' && (!/^https:\/\//.test(s3.S3_ENDPOINT) || !s3.S3_BUCKET || !s3.S3_ACCESS_KEY || !s3.S3_SECRET_KEY))
+        errors.push('STORAGE_DRIVER=s3 uchun S3_ENDPOINT (https), S3_BUCKET, S3_ACCESS_KEY, S3_SECRET_KEY majburiy');
+    const stagedRaw = String(raw.STAGED_PAYMENT_DEFAULT ?? 'true').toLowerCase();
+    if (!['true', 'false'].includes(stagedRaw))
+        errors.push("STAGED_PAYMENT_DEFAULT true yoki false bo'lishi kerak");
     const offerEnforceRaw = String(raw.OFFER_ENFORCE ?? 'true').toLowerCase();
     if (!['true', 'false'].includes(offerEnforceRaw))
         errors.push("OFFER_ENFORCE true yoki false bo'lishi kerak");
@@ -224,7 +233,12 @@ function validateEnv(raw) {
         OTP_LENGTH: intInRange(raw.OTP_LENGTH, 'OTP_LENGTH', 6, 4, 8, errors),
         REGISTER_OTP_ENFORCE: regOtpRaw === 'true',
         OFFER_ENFORCE: offerEnforceRaw === 'true',
-        KYC_REQUIRED_FOR_PAYMENT: kycReqRaw === 'true',
+        KYC_ENFORCE_MODE: (kycModeRaw === 'strict' ? 'strict' : 'warn'),
+        STORAGE_DRIVER: (storageRaw === 's3' ? 's3' : 'local'),
+        STORAGE_LOCAL_DIR: String(raw.STORAGE_LOCAL_DIR ?? '').trim() || 'storage',
+        ...s3,
+        STAGED_PAYMENT_DEFAULT: stagedRaw === 'true',
+        DEPOSIT_DEFAULT_PERCENT: intInRange(raw.DEPOSIT_DEFAULT_PERCENT, 'DEPOSIT_DEFAULT_PERCENT', 15, 10, 20, errors),
         OTP_DAILY_LIMIT: intInRange(raw.OTP_DAILY_LIMIT, 'OTP_DAILY_LIMIT', 3, 1, 100000, errors),
         ANTHROPIC_API_KEY: raw.ANTHROPIC_API_KEY ? String(raw.ANTHROPIC_API_KEY).trim() || undefined : undefined,
         NEWS_AI_MODEL: String(raw.NEWS_AI_MODEL || 'claude-haiku-5-5'),

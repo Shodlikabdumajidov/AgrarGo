@@ -374,6 +374,8 @@ let PaymentService = class PaymentService {
     }
     async init(user, bookingId, useCashback = false) {
         const actor = this.actorOf(user);
+        if ((await this.prisma.booking.findUnique({ where: { id: bookingId }, select: { stagedPayment: true } }))?.stagedPayment)
+            throw new common_1.ConflictException("Bu bitimda bosqichli to'lov: bo'nakni Bitim bo'limidan to'lang");
         if (this.env.PAYMENT_MODE === 'manual')
             throw new common_1.ConflictException("To'lov chek orqali amalga oshiriladi: karta raqamiga o'tkazing va chek rasmini yuboring");
         let newlyHeld = false;

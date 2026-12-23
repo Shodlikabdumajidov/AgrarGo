@@ -52,6 +52,7 @@
         // Faqat lokal ishlab chiqishda (localhost) window.AGRARGO_API bilan almashtiriladi; productionda har doim quyidagi manzil
         const API_URL = (['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1 && window.AGRARGO_API) || 'https://agrargo-backend.onrender.com'; // production'da backend manziliga almashtiring
         if (window.FarmerEase) window.FarmerEase.configure({ apiBase: API_URL, t: window.T, source: 'site', getToken: function () { return storageGet(TOKEN_KEY); } });
+        if (window.DealFlow) window.DealFlow.configure({ apiBase: API_URL, t: window.T, getToken: function () { return storageGet('agrargo_token'); } });
         if (window.Batches) { window.Batches.configure({ apiBase: API_URL, t: window.T, getToken: function () { return storageGet('agrargo_token'); }, needLogin: function () { openAuthModal('register', 'FARMER'); } }); window.Batches.mount(document.getElementById('ff-batches')); }
         const TOKEN_KEY = 'agrargo_token';
         const USER_KEY = 'agrargo_user';
@@ -1330,7 +1331,7 @@
                      ['whorders', 'fa-clipboard-list', 'Buyurtmalar'], ['whinventory', 'fa-chart-pie', 'Inventarizatsiya'], ['guide', 'fa-book-open', "Qo'llanma"], ['drivers', 'fa-truck-field', 'Haydovchilar'], ['prices', 'fa-arrow-trend-up', 'Bozor narxlari'], ['profile', 'fa-id-card', 'Profil']]
         };
         const ADMIN_TABS_ALL = [['adm-dashboard', 'fa-chart-line', 'Boshqaruv paneli'], ['finance', 'fa-scale-balanced', 'Moliya paneli'], ['adm-hubs', 'fa-warehouse', "Hub omborlar"], ['hubscan', 'fa-qrcode', 'QR Skaner (qabul qilish)'], ['hubosd', 'fa-file-circle-exclamation', 'OS&D hisobotlari'], ['hubstock', 'fa-warehouse', 'Ombor qoldiqlari'], ['hubpack', 'fa-box-archive', "Qadoqlanishi kerak bo'lganlar"], ['hubops', 'fa-basket-shopping', 'Hub: chakana savdo'], ['hubdocks', 'fa-door-open', 'Rampalar'], ['adm-users', 'fa-users', 'Foydalanuvchilar'],
-                     ['adm-products', 'fa-boxes-stacked', "E'lonlar"], ['adm-shipments', 'fa-truck-fast', 'Yuk tashish'], ['dispatch', 'fa-user-plus', 'Dispetcher paneli'], ['agrosuppliers', 'fa-flask-vial', 'Agro-Store sotuvchilari'], ['pdisputes', 'fa-scale-balanced', 'Qisman qabul nizolari'], ['agentapps', 'fa-handshake', 'Hududiy Agent arizalari'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['admcomplaints', 'fa-flag', 'Shikoyatlar / Spam'], ['adm-payments', 'fa-wallet', "To'lovlar"], ['adm-payouts', 'fa-hand-holding-dollar', "Dehqonga to'lovlar"],
+                     ['adm-products', 'fa-boxes-stacked', "E'lonlar"], ['adm-operator', 'fa-headset', "Fermer nomidan e'lon"], ['adm-shipments', 'fa-truck-fast', 'Yuk tashish'], ['dispatch', 'fa-user-plus', 'Dispetcher paneli'], ['agrosuppliers', 'fa-flask-vial', 'Agro-Store sotuvchilari'], ['pdisputes', 'fa-scale-balanced', 'Qisman qabul nizolari'], ['agentapps', 'fa-handshake', 'Hududiy Agent arizalari'], ['news', 'fa-newspaper', 'Yangiliklar va AI Tahlil'], ['admcomplaints', 'fa-flag', 'Shikoyatlar / Spam'], ['adm-payments', 'fa-wallet', "To'lovlar"], ['adm-payouts', 'fa-hand-holding-dollar', "Dehqonga to'lovlar"],
                      ['whboard', 'fa-warehouse', 'Ombor: zonalar'], ['whunits', 'fa-temperature-half', 'Kameralar'], ['whorders', 'fa-clipboard-list', 'Ombor buyurtmalari'],
                      ['whinventory', 'fa-chart-pie', 'Inventarizatsiya'], ['adm-reviews', 'fa-star', 'Sharhlar'], ['adm-kyc', 'fa-user-check', 'KYC arizalari'], ['safety', 'fa-shield-halved', 'Safety: e-BOL va tasdiqlash'], ['adm-settings', 'fa-gear', 'Sayt sozlamalari'], ['adm-audit', 'fa-list-check', 'Audit jurnali'], ['guide', 'fa-book-open', "Qo'llanma"], ['drivers', 'fa-truck-field', 'Haydovchilar'], ['prices', 'fa-arrow-trend-up', 'Bozor narxlari'],
                      ['profile', 'fa-id-card', 'Profil']];
@@ -1504,6 +1505,7 @@
             else if (tab === 'adm-dashboard' || (user.role === 'ADMIN' && tab === 'overview')) renderAdmDashboard(user);
             else if (tab === 'adm-users') renderAdmUsers(user);
             else if (tab === 'adm-products') renderAdmProducts(user);
+            else if (tab === 'adm-operator') renderAdmOperator(user);
             else if (tab === 'adm-shipments') renderAdmShipments(user);
             else if (tab === 'adm-payments') renderAdmPayments(user);
             else if (tab === 'adm-reviews') renderAdmReviews(user);
@@ -1861,7 +1863,10 @@
                 card.appendChild(lock);
             }
 
-            if (b.payment && b.status !== 'REJECTED') card.appendChild(paymentStrip(b, side));
+            // Bosqichli to'lov (sukut): 3 bosqichli indikator, chek yuklash, yuklash rasmlari, qabul/nizo, tarix
+            const dealPanel = b.status === 'APPROVED' && window.DealFlow ? window.DealFlow.panel(b, { role: side === 'farmer' ? 'FARMER' : 'MARKET' }) : null;
+            if (dealPanel) card.appendChild(dealPanel);
+            else if (b.payment && b.status !== 'REJECTED') card.appendChild(paymentStrip(b, side));
 
             if (b.status === 'PENDING') {
                 const actions = el('div', 'flex gap-2');

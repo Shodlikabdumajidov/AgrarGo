@@ -1,7 +1,7 @@
 import { randomBytes } from 'crypto';
 import { TELEGRAM_API } from '../src/telegram/telegram-api';
 import { TelegramBotService } from '../src/telegram/telegram-bot.service';
-import { approve, book, bearer, bootApp, createProduct, nextPhone, registerFarmer, registerMarket, resetDb, TestApp } from './helpers';
+import { approve, book, bearer, bootApp, createAdmin, createProduct, nextPhone, registerFarmer, registerMarket, resetDb, TestApp } from './helpers';
 
 const FAKE_TOKEN = '1234567890:AAFakeTokenFakeTokenFakeTokenFake_12';
 const ADMIN_CHAT = '-1001234567890';
@@ -124,12 +124,39 @@ describe('Bitim: bosqichli to\'lov, chek xeshi, partiyalar, nizo qoidalari, SMS 
     const j2 = await t.http().post(`/batches/${b.id}/join`).set('Authorization', bearer(f2)).send({ tons: 2.5 });
     expect(j2.body.collectedTons).toBe(5.5);
     expect(j2.body.farmers).toBe(2);
-    expect((await t.http().post(`/batches/${b.id}/join`).set('Authorization', bearer(f1)).send({ tons: 5 })).status).toBe(409); // 4.5 t joy bor
-    const full = await t.http().post(`/batches/${b.id}/join`).set('Authorization', bearer(f1)).send({ tons: 4.5 });
+    expect((await t.http().post(`/batches/${b.id}/join`).set('Authorization', bearer(f1)).send({ tons: 8 })).status).toBe(409); // +5 > 4.5 t joy
+    const full = await t.http().post(`/batches/${b.id}/join`).set('Authorization', bearer(f1)).send({ tons: 7.5 });
     expect(full.body).toMatchObject({ collectedTons: 10, status: 'FULL', remainingTons: 0 });
-    expect((await t.http().post(`/batches/${b.id}/join`).set('Authorization', bearer(f2)).send({ tons: 1 })).status).toBe(409);
+    expect((await t.http().post(`/batches/${b.id}/join`).set('Authorization', bearer(f2)).send({ tons: 3 })).status).toBe(409);
     expect(Number((await t.prisma.shipmentBatch.findUniqueOrThrow({ where: { id: b.id } })).collectedTons)).toBe(10);
-    expect(Number((await t.prisma.batchParticipation.findFirstOrThrow({ where: { batchId: b.id, farmer: { user: { phone: f1.phone } } } })).tons)).toBe(7.5);
+  });
+
+  it("ikki fermer BIR VAQTDA qo'shilganda targetTons dan oshib ketmaydi", async () => {
+    const b = await t.prisma.shipmentBatch.create({ data: { route: 'Samarqand → Toshkent', productCategory: 'Pomidor', collectionDate: new Date(Date.now() + 86_400_000), targetTons: 10 } });
+    const fs = await Promise.all([registerFarmer(t.http), registerFarmer(t.http), registerFarmer(t.http), registerFarmer(t.http)]);
+    const rs = await Promise.all(fs.map((f) => t.http().post(`/batches/${b.id}/join`).set('Authorization', bearer(f)).send({ tons: 4 })));
+    const ok = rs.filter((r) => r.status === 200).length;
+    expect(ok).toBe(2); // 4+4=8 sig'adi, uchinchisi 12>10 sig'maydi
+    expect(rs.filter((r) => r.status === 409)).toHaveLength(2);
+    const row = await t.prisma.shipmentBatch.findUniqueOrThrow({ where: { id: b.id } });
+    expect(Number(row.collectedTons)).toBe(8);
+    expect(Number(row.collectedTons)).toBeLessThanOrEqual(Number(row.targetTons));
+    const sum = await t.prisma.batchParticipation.aggregate({ where: { batchId: b.id }, _sum: { tons: true } });
+    expect(Number(sum._sum.tons)).toBe(8);
+  });
+
+  it("bitta fermer bir partiyaga 2 marta qo'shilsa collectedTons ikki barobar oshmaydi (hajm almashtiriladi)", async () => {
+    const b = await t.prisma.shipmentBatch.create({ data: { route: 'Samarqand → Toshkent', productCategory: 'Kartoshka', collectionDate: new Date(Date.now() + 86_400_000), targetTons: 20 } });
+    const f = await registerFarmer(t.http);
+    const join = (tons: number) => t.http().post(`/batches/${b.id}/join`).set('Authorization', bearer(f)).send({ tons });
+    expect((await join(5)).body.collectedTons).toBe(5);
+    expect((await join(5)).body.collectedTons).toBe(5); // takror — oshmaydi
+    expect((await join(8)).body.collectedTons).toBe(8); // yangilash — farq bo'yicha
+    expect((await join(2)).body.collectedTons).toBe(2); // kamaytirish ham mumkin
+    // parallel takror ham bitta yozuv
+    await Promise.all([join(6), join(6), join(6)]);
+    expect(await t.prisma.batchParticipation.count({ where: { batchId: b.id } })).toBe(1);
+    expect(Number((await t.prisma.shipmentBatch.findUniqueOrThrow({ where: { id: b.id } })).collectedTons)).toBe(6);
   });
 
   // ---- 3) disputeDeadline ----
@@ -206,19 +233,98 @@ describe('Bitim: bosqichli to\'lov, chek xeshi, partiyalar, nizo qoidalari, SMS 
     expect(Number(row.topOfferPricePerKg)).toBeGreaterThanOrEqual(3800);
   });
 
-  // ---- KYC birinchi to'lovda ----
-  it("KYC ro'yxatdan o'tishda emas, birinchi to'lovda talab qilinadi", async () => {
-    const t2 = await bootApp({ KYC_REQUIRED_FOR_PAYMENT: 'true', TELEGRAM_BOT_TOKEN: FAKE_TOKEN, PAYMENT_MODE: 'manual', ADMIN_PAYMENTS_CHAT_ID: ADMIN_CHAT });
+  // ---- KYC: warn / strict ----
+  it("KYC_ENFORCE_MODE=warn to'lovni bloklamaydi (kycWarning), strict bloklaydi", async () => {
+    const boot = (mode: string) => bootApp({ KYC_ENFORCE_MODE: mode, TELEGRAM_BOT_TOKEN: FAKE_TOKEN, PAYMENT_MODE: 'manual', ADMIN_PAYMENTS_CHAT_ID: ADMIN_CHAT, PAYMENT_CARD_NUMBER: '8600123412341234', PAYMENT_CARD_HOLDER: 'AGRARGO LLC' });
+    const run = async (mode: string) => {
+      const t2 = await boot(mode);
+      try {
+        const f = await registerFarmer(t2.http); // ro'yxatdan o'tish KYC'siz
+        const m = await registerMarket(t2.http);
+        const p = await createProduct(t2.http, f);
+        const bk = await book(t2.http, m, p.id, 10);
+        const ap = await t2.http().patch(`/bookings/${bk.body.id}/approve`).set('Authorization', bearer(f));
+        const st = ap.status < 300 ? await t2.http().post(`/deals/${bk.body.id}/staged`).set('Authorization', bearer(m)).send({ depositPercent: 15 }) : null;
+        return { ap, st };
+      } finally { await t2.close(); }
+    };
+    const strict = await run('strict');
+    expect(strict.ap.status).toBe(403);
+    expect(strict.ap.body.message).toContain('KYC');
+    const warn = await run('warn');
+    expect(warn.ap.status).toBeLessThan(300);
+    expect(warn.st!.status).toBe(200);
+    expect(warn.st!.body.kycWarning).toBe(true);
+    // strict: hujjat yuborilgach (PENDING) o'tadi
+    const t3 = await boot('strict');
     try {
-      const f = await registerFarmer(t2.http); // ro'yxatdan o'tish KYC'siz ishlaydi
-      const m = await registerMarket(t2.http);
-      const p = await createProduct(t2.http, f);
-      const bk = await book(t2.http, m, p.id, 10);
-      const ap = await t2.http().patch(`/bookings/${bk.body.id}/approve`).set('Authorization', bearer(f));
-      expect(ap.status).toBe(403);
-      expect(ap.body.message).toContain('KYC');
-      await t2.prisma.user.updateMany({ where: { phone: f.phone }, data: { kycStatus: 'PENDING' } });
-      expect((await t2.http().patch(`/bookings/${bk.body.id}/approve`).set('Authorization', bearer(f))).status).toBeLessThan(300);
+      const f = await registerFarmer(t3.http);
+      await t3.prisma.user.updateMany({ where: { phone: f.phone }, data: { kycStatus: 'PENDING' } });
+      const m = await registerMarket(t3.http); const p = await createProduct(t3.http, f); const bk = await book(t3.http, m, p.id, 10);
+      expect((await t3.http().patch(`/bookings/${bk.body.id}/approve`).set('Authorization', bearer(f))).status).toBeLessThan(300);
+    } finally { await t3.close(); }
+  });
+
+  // ---- operator e'loni ----
+  it("operator fermer nomidan e'lon yaratganda createdByType=OPERATOR, statistika yangilanadi", async () => {
+    const admin = await createAdmin(t);
+    const farmer = await registerFarmer(t.http);
+    await createProduct(t.http, farmer); // fermer o'zi
+    const found = await t.http().get('/admin/operator-products/farmers').query({ q: farmer.phone.slice(-7) }).set('Authorization', bearer(admin));
+    expect(found.status).toBe(200);
+    expect(found.body[0].phone).toBe(farmer.phone);
+    expect((await t.http().post('/admin/operator-products').set('Authorization', bearer(farmer)).send({})).status).toBe(403);
+    const prod = { name: 'Olma', category: 'Meva', quantityKg: 300, pricePerKg: 6000, packagingKind: 'STANDARD_CRATE', priceStdCratePerKg: 6400 };
+    const res = await t.http().post('/admin/operator-products').set('Authorization', bearer(admin)).send({ farmerPhone: farmer.phone, product: prod });
+    expect(res.status).toBe(201);
+    const row = await t.prisma.product.findUniqueOrThrow({ where: { id: res.body.id } });
+    expect(row.createdByType).toBe('OPERATOR');
+    expect(row.createdByUserId).toBeTruthy();
+    expect(row.passportCode).toMatch(/^AGR-/); // standart yashik -> QR-pasport
+    expect(row.farmerId).toBeTruthy();
+    const stats = await t.http().get('/admin/stats').set('Authorization', bearer(admin));
+    expect(stats.body.listings).toMatchObject({ total: 2, byOperator: 1, byFarmer: 1, operatorPercent: 50 });
+    expect((await t.http().post('/admin/operator-products').set('Authorization', bearer(admin)).send({ farmerPhone: '+998901112233', product: prod })).status).toBe(404);
+  });
+
+  // ---- chek nusxasi o'z saqlovimizda ----
+  it("chek yuklanganda receiptImageUrl saqlovga yoziladi (escrow va bo'nak), dublikat 409", async () => {
+    const admin = await createAdmin(t);
+    const a = await setup();
+    const same = img();
+    const ok = await t.http().post(`/payments/manual/${a.bookingId}/proof`).set('Authorization', bearer(a.market)).attach('receipt', same, { filename: 'c.png', contentType: 'image/png' });
+    expect(ok.status).toBe(200);
+    const pay = await t.prisma.payment.findFirstOrThrow({ where: { bookingId: a.bookingId } });
+    expect(pay.receiptImageUrl).toMatch(/^local:\/\/receipts\//);
+    const back = await t.http().get(`/deals/payments/${pay.id}/receipt?kind=escrow`).set('Authorization', bearer(admin)).buffer(true).parse((res, cb) => { const c: Buffer[] = []; res.on('data', (d: Buffer) => c.push(d)); res.on('end', () => cb(null, Buffer.concat(c))); });
+    expect(back.status).toBe(200);
+    expect(Buffer.compare(back.body as Buffer, same)).toBe(0); // saqlangan nusxa aynan yuborilgan rasm
+    const dup = await t.http().post(`/payments/manual/${a.bookingId}/proof`).set('Authorization', bearer(a.market)).attach('receipt', same, { filename: 'c.png', contentType: 'image/png' });
+    expect(dup.status).toBe(409);
+    // bosqichli bo'nak
+    const b = await setup();
+    await t.http().post(`/deals/${b.bookingId}/staged`).set('Authorization', bearer(b.market)).send({ depositPercent: 20 });
+    expect((await receipt(b.market, b.bookingId, 'deposit')).status).toBe(200);
+    const dp = await t.prisma.dealPayment.findFirstOrThrow({ where: { dealId: b.bookingId } });
+    expect(dp.receiptImageUrl).toMatch(/^local:\/\/receipts\/deal-/);
+    expect(dp.receiptImage).toMatch(/^tg:/); // Telegram havolasi ham saqlanadi
+    expect((await t.http().get(`/deals/payments/${dp.id}/receipt`).set('Authorization', bearer(b.market))).status).toBe(403); // faqat admin
+  });
+
+  // ---- sukut bo'yicha bosqichli to'lov ----
+  it("STAGED_PAYMENT_DEFAULT=true: yangi bitim bo'nak bosqichida boshlanadi, eski escrow yo'li yopiq", async () => {
+    const t2 = await bootApp({ STAGED_PAYMENT_DEFAULT: 'true', DEPOSIT_DEFAULT_PERCENT: '15', PAYMENT_MODE: 'manual', TELEGRAM_BOT_TOKEN: FAKE_TOKEN, ADMIN_PAYMENTS_CHAT_ID: ADMIN_CHAT, PAYMENT_CARD_NUMBER: '8600123412341234', PAYMENT_CARD_HOLDER: 'AGRARGO LLC' });
+    try {
+      const f = await registerFarmer(t2.http); const m = await registerMarket(t2.http); const p = await createProduct(t2.http, f);
+      const bk = await book(t2.http, m, p.id, 100);
+      await approve(t2.http, f, bk.body.id);
+      const d = await t2.prisma.booking.findUniqueOrThrow({ where: { id: bk.body.id } });
+      expect(d).toMatchObject({ stagedPayment: true, depositPercent: 15, dealStage: 'DEPOSIT_PENDING' });
+      expect(Number(d.depositAmount) + Number(d.remainingAmount)).toBeGreaterThan(0);
+      const list = await t2.http().get('/bookings/mine').set('Authorization', bearer(m));
+      expect(list.body.find((x: any) => x.id === bk.body.id).deal).toMatchObject({ stagedPayment: true, dealStage: 'DEPOSIT_PENDING' });
+      expect((await t2.http().post(`/payments/manual/${bk.body.id}/proof`).set('Authorization', bearer(m)).attach('receipt', img(), { filename: 'c.png', contentType: 'image/png' })).status).toBe(409);
+      expect(await t2.prisma.dealHistory.count({ where: { dealId: bk.body.id } })).toBe(1);
     } finally { await t2.close(); }
   });
 });

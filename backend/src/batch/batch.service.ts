@@ -22,7 +22,7 @@ export class BatchService {
     return rows.map(view);
   }
 
-  /** Fermer hajmini (tonna) biriktiradi. Bir fermer qayta qo'shilsa hajm ustiga qo'shiladi. Parallel so'rovlarda ham maqsaddan oshmaydi (qator qulfi). */
+  /** Fermer hajmini (tonna) biriktiradi. Bir fermer qayta qo'shilsa hajmi yangilanadi (ustiga qo'shilmaydi). Parallel so'rovlarda ham maqsaddan oshmaydi (qator qulfi). */
   async join(farmerId: string, batchId: string, tons: number, productId?: string) {
     if (!(tons > 0) || tons > 1000) throw new BadRequestException("Hajm 0 dan katta (tonna) bo'lishi kerak");
     if (productId) {
@@ -35,14 +35,17 @@ export class BatchService {
       const b = await tx.shipmentBatch.findUnique({ where: { id: batchId } });
       if (!b) throw new NotFoundException('Partiya topilmadi');
       if (b.status !== BatchStatus.OPEN) throw new ConflictException(b.status === BatchStatus.FULL ? "Partiya to'lgan" : "Partiya yig'ishga yopilgan");
+      // Bitta fermer bitta partiyada bitta yozuv: qayta qo'shilsa hajmi ALMASHTIRILADI (ikki marta qo'shilmaydi), yig'ilgan hajm farqqa o'zgaradi
+      const mine = await tx.batchParticipation.findUnique({ where: { batchId_farmerId: { batchId, farmerId } } });
+      const delta = t.sub(mine?.tons ?? new Prisma.Decimal(0));
       const left = b.targetTons.sub(b.collectedTons);
-      if (t.gt(left)) throw new ConflictException(`Partiyada faqat ${left.toNumber()} t joy qoldi`);
+      if (delta.gt(left)) throw new ConflictException(`Partiyada faqat ${left.toNumber()} t joy qoldi`);
       await tx.batchParticipation.upsert({
         where: { batchId_farmerId: { batchId, farmerId } },
         create: { batchId, farmerId, tons: t, productId: productId ?? null },
-        update: { tons: { increment: t }, ...(productId && { productId }) },
+        update: { tons: t, ...(productId && { productId }) },
       });
-      const collected = b.collectedTons.add(t);
+      const collected = b.collectedTons.add(delta);
       return tx.shipmentBatch.update({
         where: { id: batchId }, data: { collectedTons: collected, status: collected.gte(b.targetTons) ? BatchStatus.FULL : BatchStatus.OPEN },
         include: { _count: { select: { participations: true } } },

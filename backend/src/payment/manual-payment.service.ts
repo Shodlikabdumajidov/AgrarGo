@@ -9,6 +9,7 @@ import { escapeHtml, TELEGRAM_API, TelegramApi } from '../telegram/telegram-api'
 import { splitAdvance } from '../pre-harvest/pre-harvest';
 import { PaymentUser } from './payment.service';
 import { createHash } from 'crypto';
+import { StorageService } from '../storage/storage.service';
 import { logEvent } from '../common/log';
 import { assertKycForPayment } from '../kyc/kyc-gate';
 
@@ -46,6 +47,7 @@ export class ManualPaymentService {
     @Inject(APP_ENV) private readonly env: AppEnv,
     @Inject(TELEGRAM_API) private readonly api: TelegramApi | null,
     private readonly notify: NotificationService,
+    private readonly storage: StorageService,
   ) {}
 
   private get manual() { return this.env.PAYMENT_MODE === 'manual'; }
@@ -86,6 +88,7 @@ export class ManualPaymentService {
     if (!this.api?.sendPhoto) throw new ServiceUnavailableException("Chekni qabul qilish hozircha mavjud emas. Birozdan keyin urinib ko'ring");
     const r = await this.mine(user, bookingId);
     await assertKycForPayment(this.prisma, this.env, user.id);
+    if ((await this.prisma.booking.findUnique({ where: { id: bookingId }, select: { stagedPayment: true } }))?.stagedPayment) throw new ConflictException("Bu bitimda bosqichli to'lov: bo'nak chekini Bitim bo'limidan yuboring");
     // Chek xeshi (SHA-256): bir xil rasm boshqa to'lov uchun (yoki qayta) ishlatilsa — 409
     const receiptHash = createHash('sha256').update(file.buffer).digest('hex');
     const dup = await this.prisma.payment.findFirst({ where: { receiptHash }, select: { id: true } });
@@ -96,9 +99,13 @@ export class ManualPaymentService {
     if (r.status !== PaymentStatus.PENDING && r.status !== PaymentStatus.PAYMENT_REJECTED) {
       throw new ConflictException(r.status === PaymentStatus.PAYMENT_REVIEW ? "Chekingiz allaqachon yuborilgan va tekshirilmoqda" : "Bu buyurtma uchun to'lov allaqachon qabul qilingan yoki yopilgan");
     }
+    // Doimiy nusxa o'z saqlovimizda (Telegram xabari o'chsa ham dalil qoladi)
+    let receiptImageUrl: string;
+    try { receiptImageUrl = await this.storage.put(`receipts/escrow-${r.id}-${receiptHash.slice(0, 12)}.${ext}`, file.buffer, ext === 'jpg' ? 'image/jpeg' : ext === 'png' ? 'image/png' : 'image/webp'); }
+    catch (e: any) { logEvent('receipt', 'storage_failed', { paymentId: r.id, error: String(e?.message ?? e).slice(0, 160) }, 'error'); throw new ServiceUnavailableException("Chekni saqlab bo'lmadi. Birozdan keyin qayta urinib ko'ring"); }
     // Atomik "egallash": takroriy bosish dublikat xabar yubormaydi
     const prev = r.status;
-    const claimed = await this.prisma.payment.updateMany({ where: { id: r.id, status: prev }, data: { status: PaymentStatus.PAYMENT_REVIEW, proofSubmittedAt: new Date(), rejectReason: null, provider: MANUAL_PROVIDER, receiptHash } }).catch((e) => {
+    const claimed = await this.prisma.payment.updateMany({ where: { id: r.id, status: prev }, data: { status: PaymentStatus.PAYMENT_REVIEW, proofSubmittedAt: new Date(), rejectReason: null, provider: MANUAL_PROVIDER, receiptHash, receiptImageUrl } }).catch((e) => {
       if (e?.code === 'P2002') throw new ConflictException('Bu chek avval yuborilgan'); // parallel dublikat
       throw e;
     });
@@ -115,7 +122,7 @@ export class ManualPaymentService {
       });
     } catch (e: any) {
       // Chek adminga yetib bormadi: holat qaytariladi, xaridor qayta urinadi (rasm hech qayerda saqlanmaydi)
-      await this.prisma.payment.updateMany({ where: { id: r.id, status: PaymentStatus.PAYMENT_REVIEW }, data: { status: prev, proofSubmittedAt: null, receiptHash: null } });
+      await this.prisma.payment.updateMany({ where: { id: r.id, status: PaymentStatus.PAYMENT_REVIEW }, data: { status: prev, proofSubmittedAt: null, receiptHash: null, receiptImageUrl: null } });
       logEvent('receipt', 'telegram_send_failed', { paymentId: r.id, error: String(e?.message ?? e).slice(0, 160) }, 'error');
       this.logger.warn(`chek yuborilmadi ${label(r.orderNo)}: ${String(e?.message ?? e).slice(0, 160)}`);
       throw new ServiceUnavailableException("Chekni yuborib bo'lmadi. Birozdan keyin qayta urinib ko'ring");
