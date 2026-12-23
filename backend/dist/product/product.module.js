@@ -9,13 +9,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductModule = void 0;
 const common_1 = require("@nestjs/common");
 const product_controller_1 = require("./product.controller");
+const operator_product_controller_1 = require("./operator-product.controller");
 const product_service_1 = require("./product.service");
 let ProductModule = class ProductModule {
 };
 exports.ProductModule = ProductModule;
 exports.ProductModule = ProductModule = __decorate([
     (0, common_1.Module)({
-        controllers: [product_controller_1.ProductController],
+        controllers: [product_controller_1.ProductController, operator_product_controller_1.OperatorProductController],
         providers: [product_service_1.ProductService],
     })
 ], ProductModule);

@@ -6,6 +6,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { SMS_PROVIDER, SmsProvider } from '../../sms/sms-provider';
 import { AuthService } from '../auth.service';
 import { ChangePasswordDto } from '../dto/password.dto';
+import { logEvent } from '../../common/log';
+import { consumeDailyOtpQuota } from '../../security/otp-daily-limit';
 import { generateOtp, generateResetToken, hashOtp, hashResetToken, safeEqualHex } from './otp';
 
 const logger = new Logger('Password');
@@ -68,6 +70,7 @@ export class PasswordService {
       resendAfterSeconds: this.env.OTP_RESEND_COOLDOWN_SECONDS,
       otpLength: this.env.OTP_LENGTH,
     };
+    await consumeDailyOtpQuota(this.prisma, phone, this.env.OTP_DAILY_LIMIT); // akkaunt bor-yo'qligidan qat'i nazar sanaladi
     const code = generateOtp(this.env.OTP_LENGTH);
     const codeHash = hashOtp(this.env.JWT_SECRET, phone, code); // mavjud bo'lmagan raqam uchun ham xuddi shu ish bajariladi
 
@@ -168,6 +171,6 @@ export class PasswordService {
 
   /** SMS javobni kutmasdan yuboriladi; xato foydalanuvchiga emas, jurnalga yoziladi. */
   private notify(phone: string, text: string) {
-    void this.sms.send(phone, text).catch((e: Error) => logger.error(`SMS yuborilmadi (${phone.slice(0, 7)}***): ${e.message}`));
+    void this.sms.send(phone, text).catch((e: Error) => { logger.error(`SMS yuborilmadi (${phone.slice(0, 7)}***): ${e.message}`); logEvent('sms', 'send_failed', { phone: `${phone.slice(0, 7)}***`, error: e.message.slice(0, 160) }, 'error'); });
   }
 }

@@ -61,6 +61,6 @@ describe("E'lon ko'rishlari va joylash tasdiqi (e2e)", () => {
     await t.app.get(NotificationService).flush();
     const m = sent.find((x) => x.chat === '777');
     expect(m?.text).toMatch(/E'loningiz joylandi/);
-    expect(m?.text).toMatch(/ko'rganlar yoki bog'lanmoqchi/);
+    expect(m?.text).toMatch(/narx taklif qilsa/);
   });
 });

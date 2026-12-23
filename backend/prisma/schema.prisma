@@ -27,6 +27,7 @@ enum AdminRole {
 }
 
 model User {
+  dealPaymentsPaid           DealPayment[]     @relation("DealPaymentPayer")
   // Ommaviy offerta aksepti (joriy holat); tarix — OfferAcceptance jadvalida
   offerAccepted              Boolean           @default(false)
   offerVersion               String?
@@ -115,9 +116,10 @@ model User {
 }
 
 model Farmer {
-  id     String @id @default(uuid())
-  userId String @unique
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  batchParticipations BatchParticipation[]
+  id                  String               @id @default(uuid())
+  userId              String               @unique
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   farmName         String
   region           String
@@ -231,11 +233,97 @@ model Booking {
   // Raqamli yuk yorlig'i (QR-pasport) kodi: har bir buyurtma uchun unikal
   passportCode  String?       @unique
 
+  // ---- Bitim (Deal) qoidalari: sifat nizosini oldindan hal qilish ----
+  // Ruxsat etilgan nobud (%): pomidor 12, kartoshka 3, boshqalar 5 (bron paytida qotiriladi)
+  allowedSpoilagePercent Decimal       @default(5) @db.Decimal(5, 2)
+  packagingKind          PackagingKind? // xaridor tanlagan qadoq (narx shu qadoq narxida qotiriladi)
+  loadingPhotos          String[] // yuklashda 3 ta majburiy rasm: umumiy ko'rinish, yaqin plan, tarozi
+  loadingWeightKg        Decimal?      @db.Decimal(12, 2)
+  loadedAt               DateTime?
+  deliveryPhotos         String[] // qabulda e'tiroz uchun dalil rasmlar
+  deliveredAt            DateTime?
+  disputeDeadline        DateTime? // yuk yetib borgandan +2 soat
+  disputeStatus          DisputeStatus @default(NONE)
+  disputeSpoilagePercent Decimal?      @db.Decimal(5, 2)
+  disputeNote            String?
+  receiptAcceptedAt      DateTime? // do'kon qabulni tasdiqlagan: nizo oynasi yopiladi
+  // ---- Bosqichli to'lov (bo'nak + qoldiq) ----
+  stagedPayment          Boolean       @default(false)
+  depositPercent         Int?
+  depositAmount          Decimal?      @db.Decimal(20, 2)
+  remainingAmount        Decimal?      @db.Decimal(20, 2)
+  dealStage              DealStage?
+  dealPayments           DealPayment[]
+  history                DealHistory[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([productId, status])
   @@index([marketId, status])
+}
+
+enum DisputeStatus {
+  NONE
+  OPEN
+  RESOLVED_FULL
+  RESOLVED_PARTIAL
+}
+
+/// Bosqichli bitim holati: bo'nak -> yuklash -> yetkazish -> qabul -> qoldiq -> yakun. Faqat to'lov tasdiqlangach o'tadi.
+enum DealStage {
+  DEPOSIT_PENDING
+  DEPOSIT_PAID
+  LOADED
+  DELIVERED
+  FINAL_PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStage {
+  DEPOSIT
+  FINAL
+}
+
+enum DealPaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Bosqichli to'lov (bo'nak / qoldiq) cheklari. Chek rasmi SAQLANMAYDI: faqat SHA-256 xeshi va Telegram havolasi (dublikat himoyasi: receiptHash unikal).
+model DealPayment {
+  id           String            @id @default(uuid())
+  dealId       String
+  deal         Booking           @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  payerId      String
+  payer        User              @relation("DealPaymentPayer", fields: [payerId], references: [id], onDelete: Restrict)
+  amount       Decimal           @db.Decimal(20, 2)
+  paymentStage PaymentStage
+  receiptImage String? // Telegram havolasi: tg:<chatId>:<messageId>
+  receiptHash  String            @unique
+  status       DealPaymentStatus @default(PENDING)
+  verifiedBy   String?
+  verifiedAt   DateTime?
+  rejectReason String?
+  createdAt    DateTime          @default(now())
+
+  @@index([dealId, paymentStage, status])
+}
+
+/// Bitim holati o'zgarishlari jurnali (audit). dealId = Booking.id; from/to — BookingStatus yoki DealStage nomi
+model DealHistory {
+  id         String   @id @default(uuid())
+  dealId     String
+  deal       Booking  @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  fromStatus String?
+  toStatus   String
+  changedBy  String?
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@index([dealId, createdAt])
 }
 
 /// Yetkazib berish haqini kim to'laydi: xaridor (narxga qo'shiladi) yoki fermer (olinadigan summadan ushlanadi)
@@ -267,26 +355,34 @@ model Product {
 
   name                String
   category            String
-  quantityKg          Decimal       @db.Decimal(12, 2)
-  pricePerKg          Decimal       @db.Decimal(12, 2)
+  quantityKg          Decimal        @db.Decimal(12, 2)
+  pricePerKg          Decimal        @db.Decimal(12, 2)
   harvestDate         DateTime?
   description         String?
-  status              ProductStatus @default(ACTIVE)
+  status              ProductStatus  @default(ACTIVE)
   // Pre-Harvest (forvard shartnoma): hosil pishmasdan oldin bron; narx qotiriladi, bron paytida faqat avans escrow'ga o'tadi
-  isPreHarvest        Boolean       @default(false)
+  isPreHarvest        Boolean        @default(false)
   expectedHarvestDate DateTime?
   advancePercent      Int?
-  lockedPricePerKg    Decimal?      @db.Decimal(12, 2)
+  lockedPricePerKg    Decimal?       @db.Decimal(12, 2)
   // E'lon rasmlari (1-5 ta, /uploads/products/...) va yetkazib berish kimning hisobidan ekanligi (Incoterms)
   photos              String[]
-  deliveryPayer       DeliveryPayer @default(BUYER)
+  deliveryPayer       DeliveryPayer  @default(BUYER)
   // Ko'rishlar soni (egasi hisobga olinmaydi; bir kishi 24 soatda 1 marta — ProductView)
-  viewsCount          Int           @default(0)
+  viewsCount          Int            @default(0)
+  // Sotuv qadog'i: oddiy qop / oddiy yashik / standart yashik (o'lchangan, plombalangan); har biriga alohida narx. QR-pasport faqat STANDARD_CRATE uchun
+  packagingKind       PackagingKind?
+  priceBagPerKg       Decimal?       @db.Decimal(12, 2)
+  priceCratePerKg     Decimal?       @db.Decimal(12, 2)
+  priceStdCratePerKg  Decimal?       @db.Decimal(12, 2)
+  // E'lonni kim yaratdi (operator samaradorligini kuzatish uchun)
+  createdByType       CreatedByType  @default(FARMER)
+  createdByUserId     String?
   views               ProductView[]
   // Dehqon kiritgan sotuv birligi (YASHIK / QOP): hisob-kitob doim kg va so'm/kg bilan; bu maydonlar faqat ko'rsatish uchun
   saleUnit            String?
-  unitWeightKg        Decimal?      @db.Decimal(8, 2)
-  unitPrice           Decimal?      @db.Decimal(14, 2)
+  unitWeightKg        Decimal?       @db.Decimal(8, 2)
+  unitPrice           Decimal?       @db.Decimal(14, 2)
 
   bookings    Booking[]
   priceOffers PriceOffer[]
@@ -573,6 +669,7 @@ model Payment {
   payoutPaidAt          DateTime?
   payoutPaidBy          String?
   payoutNote            String?
+  receiptHash           String?             @unique // chek rasmi SHA-256: bir chek ikki marta ishlatilmasin
   provider              String
   providerRef           String?
   heldAt                DateTime?
@@ -1853,4 +1950,61 @@ model ProductView {
 
   @@id([productId, viewerKey])
   @@index([lastViewedAt])
+}
+
+enum PackagingKind {
+  BAG
+  CRATE
+  STANDARD_CRATE
+}
+
+enum CreatedByType {
+  FARMER
+  OPERATOR
+}
+
+enum BatchStatus {
+  OPEN
+  FULL
+  IN_TRANSIT
+  COMPLETED
+  CANCELLED
+}
+
+/// «Shu hafta yuk yig'ilyapti»: yo'nalish + toifa bo'yicha partiya; fermerlar hajmini biriktiradi, collectedTons avtomatik oshadi
+model ShipmentBatch {
+  id              String               @id @default(uuid())
+  route           String
+  productCategory String
+  collectionDate  DateTime
+  targetTons      Decimal              @db.Decimal(10, 2)
+  collectedTons   Decimal              @default(0) @db.Decimal(10, 2)
+  status          BatchStatus          @default(OPEN)
+  participations  BatchParticipation[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([status, collectionDate])
+}
+
+model BatchParticipation {
+  id        String        @id @default(uuid())
+  batchId   String
+  batch     ShipmentBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  farmerId  String
+  farmer    Farmer        @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  tons      Decimal       @db.Decimal(10, 2)
+  productId String?
+  createdAt DateTime      @default(now())
+
+  @@unique([batchId, farmerId])
+}
+
+/// Telefon raqamga yuborilgan SMS kodlar jurnali (kunlik limit uchun; raqam ro'yxatdan o'tgan yoki yo'qligidan qat'i nazar sanaladi)
+model OtpSend {
+  id        String   @id @default(uuid())
+  phone     String
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
 }

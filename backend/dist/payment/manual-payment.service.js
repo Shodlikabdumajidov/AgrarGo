@@ -21,6 +21,9 @@ const profile_service_1 = require("../profile/profile.service");
 const notification_service_1 = require("../telegram/notification.service");
 const telegram_api_1 = require("../telegram/telegram-api");
 const pre_harvest_1 = require("../pre-harvest/pre-harvest");
+const crypto_1 = require("crypto");
+const log_1 = require("../common/log");
+const kyc_gate_1 = require("../kyc/kyc-gate");
 exports.MAX_PROOF_BYTES = 5 * 1024 * 1024;
 exports.MANUAL_PROVIDER = 'manual';
 exports.MANUAL_CALLBACK = /^mp:([yn]):([0-9a-f-]{36})$/;
@@ -82,11 +85,22 @@ let ManualPaymentService = class ManualPaymentService {
         if (!this.api?.sendPhoto)
             throw new common_1.ServiceUnavailableException("Chekni qabul qilish hozircha mavjud emas. Birozdan keyin urinib ko'ring");
         const r = await this.mine(user, bookingId);
+        await (0, kyc_gate_1.assertKycForPayment)(this.prisma, this.env, user.id);
+        const receiptHash = (0, crypto_1.createHash)('sha256').update(file.buffer).digest('hex');
+        const dup = await this.prisma.payment.findFirst({ where: { receiptHash }, select: { id: true } });
+        if (dup) {
+            (0, log_1.logEvent)('receipt', 'duplicate', { paymentId: r.id, sameAs: dup.id, scope: 'escrow' });
+            throw new common_1.ConflictException('Bu chek avval yuborilgan');
+        }
         if (r.status !== client_1.PaymentStatus.PENDING && r.status !== client_1.PaymentStatus.PAYMENT_REJECTED) {
             throw new common_1.ConflictException(r.status === client_1.PaymentStatus.PAYMENT_REVIEW ? "Chekingiz allaqachon yuborilgan va tekshirilmoqda" : "Bu buyurtma uchun to'lov allaqachon qabul qilingan yoki yopilgan");
         }
         const prev = r.status;
-        const claimed = await this.prisma.payment.updateMany({ where: { id: r.id, status: prev }, data: { status: client_1.PaymentStatus.PAYMENT_REVIEW, proofSubmittedAt: new Date(), rejectReason: null, provider: exports.MANUAL_PROVIDER } });
+        const claimed = await this.prisma.payment.updateMany({ where: { id: r.id, status: prev }, data: { status: client_1.PaymentStatus.PAYMENT_REVIEW, proofSubmittedAt: new Date(), rejectReason: null, provider: exports.MANUAL_PROVIDER, receiptHash } }).catch((e) => {
+            if (e?.code === 'P2002')
+                throw new common_1.ConflictException('Bu chek avval yuborilgan');
+            throw e;
+        });
         if (claimed.count === 0)
             throw new common_1.ConflictException("To'lov holati o'zgargan. Sahifani yangilang");
         const mime = ext === 'jpg' ? 'image/jpeg' : ext === 'png' ? 'image/png' : 'image/webp';
@@ -98,7 +112,8 @@ let ManualPaymentService = class ManualPaymentService {
             });
         }
         catch (e) {
-            await this.prisma.payment.updateMany({ where: { id: r.id, status: client_1.PaymentStatus.PAYMENT_REVIEW }, data: { status: prev, proofSubmittedAt: null } });
+            await this.prisma.payment.updateMany({ where: { id: r.id, status: client_1.PaymentStatus.PAYMENT_REVIEW }, data: { status: prev, proofSubmittedAt: null, receiptHash: null } });
+            (0, log_1.logEvent)('receipt', 'telegram_send_failed', { paymentId: r.id, error: String(e?.message ?? e).slice(0, 160) }, 'error');
             this.logger.warn(`chek yuborilmadi ${label(r.orderNo)}: ${String(e?.message ?? e).slice(0, 160)}`);
             throw new common_1.ServiceUnavailableException("Chekni yuborib bo'lmadi. Birozdan keyin qayta urinib ko'ring");
         }

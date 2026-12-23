@@ -45,7 +45,7 @@ describe('AgrarGo: 5+ rolli to\'liq jarayon (journey)', () => {
     });
 
     await step('2. Fermer A (tasdiqlanadigan) va B (KYC kutayotgan) e\'lon joylaydi (metrologik maydonlar bilan)', async () => {
-      const metro = { qualityGrade: 'PREMIUM', packagingType: 'PLASTIC_CRATE_STD', crateCount: 50, grossWeightKg: 1070, scaleCertNumber: 'UZ-NIM-2026-4812' };
+      const metro = { packagingKind: 'STANDARD_CRATE', qualityGrade: 'PREMIUM', packagingType: 'PLASTIC_CRATE_STD', crateCount: 50, grossWeightKg: 1070, scaleCertNumber: 'UZ-NIM-2026-4812' };
       prodA = await createProduct(t.http, farmerA, { name: 'Samarqand olmasi', category: 'Mevalar', quantityKg: 5000, pricePerKg: 8000, ...metro });
       prodB = await createProduct(t.http, farmerB, { name: 'Pomidor', category: 'Sabzavot', quantityKg: 3000, pricePerKg: 4500 });
       return `A=${prodA.id.slice(0, 8)} B=${prodB.id.slice(0, 8)}`;

@@ -93,7 +93,11 @@ describe("Chek orqali qo'lda kafolatli to'lov (e2e)", () => {
     expect((await t.prisma.payment.findUniqueOrThrow({ where: { id: p.id } })).status).toBe('PAYMENT_REJECTED');
     const info = await t.http().get(`/payments/manual/info/${bookingId}`).set('Authorization', bearer(market));
     expect(info.body.canSubmit).toBe(true);
-    expect((await send(market, bookingId)).status).toBe(200);
+    // rad etilgan chekning o'zi qayta yuborilmaydi (receiptHash); yangi chek qabul qilinadi
+    const dup = await send(market, bookingId);
+    expect(dup.status).toBe(409);
+    expect(dup.body.message).toBe('Bu chek avval yuborilgan');
+    expect((await send(market, bookingId, Buffer.concat([PNG, Buffer.from('yangi-chek')]))).status).toBe(200);
   });
 
   it("noto'g'ri fayl rad etiladi; Telegram ishlamasa holat qaytariladi; begona xaridor 404", async () => {

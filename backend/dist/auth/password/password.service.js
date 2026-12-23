@@ -52,6 +52,8 @@ const app_env_module_1 = require("../../config/app-env.module");
 const prisma_service_1 = require("../../prisma/prisma.service");
 const sms_provider_1 = require("../../sms/sms-provider");
 const auth_service_1 = require("../auth.service");
+const log_1 = require("../../common/log");
+const otp_daily_limit_1 = require("../../security/otp-daily-limit");
 const otp_1 = require("./otp");
 const logger = new common_1.Logger('Password');
 const INVALID_CODE = "Kod noto'g'ri yoki muddati o'tgan. Yangi kod so'rang";
@@ -96,6 +98,7 @@ let PasswordService = class PasswordService {
             resendAfterSeconds: this.env.OTP_RESEND_COOLDOWN_SECONDS,
             otpLength: this.env.OTP_LENGTH,
         };
+        await (0, otp_daily_limit_1.consumeDailyOtpQuota)(this.prisma, phone, this.env.OTP_DAILY_LIMIT);
         const code = (0, otp_1.generateOtp)(this.env.OTP_LENGTH);
         const codeHash = (0, otp_1.hashOtp)(this.env.JWT_SECRET, phone, code);
         const user = await this.prisma.user.findUnique({ where: { phone }, select: { id: true, isActive: true } });
@@ -175,7 +178,7 @@ let PasswordService = class PasswordService {
         return { message: "Parol yangilandi. Yangi parol bilan tizimga kiring." };
     }
     notify(phone, text) {
-        void this.sms.send(phone, text).catch((e) => logger.error(`SMS yuborilmadi (${phone.slice(0, 7)}***): ${e.message}`));
+        void this.sms.send(phone, text).catch((e) => { logger.error(`SMS yuborilmadi (${phone.slice(0, 7)}***): ${e.message}`); (0, log_1.logEvent)('sms', 'send_failed', { phone: `${phone.slice(0, 7)}***`, error: e.message.slice(0, 160) }, 'error'); });
     }
 };
 exports.PasswordService = PasswordService;

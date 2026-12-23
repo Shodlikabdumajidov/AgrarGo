@@ -1068,6 +1068,11 @@ async function renderFarmerListings(user) {
     try { list = await authed('GET', '/products'); }
     catch (err) { if (err.status === 401 || rid !== dashRenderId) return; return dashContent.replaceChildren(head, dashMessage('fa-triangle-exclamation text-rose-400', err.messages[0], again)); }
     if (rid !== dashRenderId) return;
+    if (list.length) { // «Oldingi e'lonni takrorlash»: eng so'nggi e'lon maydonlari bilan to'ldirilgan yangi forma
+        const last = list[0];
+        const rep = actionBtn('fa-clone', "Oldingi e'lonni takrorlash", false, function () { openProductModal(null, last); });
+        rep.dataset.repeat = '1'; hb.insertBefore(rep, hb.children[1]);
+    }
     if (!list.length) return dashContent.replaceChildren(head, emptyState({ art: 'listings', title: "Hali e'lon yo'q", text: "Birinchi e'loningizni joylang: do'konlar uni darhol ko'radi va bron qiladi.", cta: { label: "E'lon joylash", icon: 'fa-plus', fn: function () { openProductModal(); } } }));
     const slides = [];
     list.forEach(function (p) {
@@ -1093,7 +1098,7 @@ async function renderFarmerListings(user) {
             catch (err) { if (err.status !== 401) showToast(err.messages[0], 4500, 'error'); }
         }));
         c.appendChild(act);
-        slides.push(gcSlide({ photo: p.photos && p.photos[0], icon: 'fa-seedling', title: p.name, chip: T(st[0]), price: T("{0} so'm/kg", formatNumber(Number(p.pricePerKg))), qty: gcKg(p.quantityKg), views: Number(p.viewsCount) || 0, loc: (function (f) { return f && f.region ? f.region + (f.district ? ', ' + f.district : '') : '—'; })(p.farmer || user.farmer || user.profile), pin: { text: T('PIN-himoya yoqilgan') }, quick: 'Batafsil', collapsed: true, detail: c }));
+        slides.push(gcSlide({ photo: p.photos && p.photos[0], icon: 'fa-seedling', title: p.name, chip: T(st[0]), price: T("{0} so'm/kg", formatNumber(Number(p.pricePerKg))), qty: gcKg(p.quantityKg), offers: { count: Number(p.offerCount) || 0, top: Number(p.topOfferPricePerKg) || 0 }, loc: (function (f) { return f && f.region ? f.region + (f.district ? ', ' + f.district : '') : '—'; })(p.farmer || user.farmer || user.profile), pin: { text: T('PIN-himoya yoqilgan') }, quick: 'Batafsil', collapsed: true, detail: c }));
     });
     dashContent.replaceChildren(head, gcMount(slides, "E'lonlar karuseli"));
 }

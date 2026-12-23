@@ -8,6 +8,8 @@ import { otpMessage } from '../../telegram/otp-messages';
 import { TELEGRAM_API, TelegramApi } from '../../telegram/telegram-api';
 import { hashLinkToken } from '../../telegram/telegram.service';
 import { randomBytes } from 'crypto';
+import { logEvent } from '../../common/log';
+import { consumeDailyOtpQuota } from '../../security/otp-daily-limit';
 import { generateOtp, generateResetToken, hashOtp, hashResetToken, safeEqualHex } from './otp';
 
 const logger = new Logger('PhoneOtp');
@@ -35,6 +37,7 @@ export class PhoneOtpService {
   async send(phone: string) {
     const existing = await this.prisma.user.findUnique({ where: { phone }, select: { role: true } });
     if (existing) throw new ConflictException(roleTakenMessage(existing.role));
+    await consumeDailyOtpQuota(this.prisma, phone, this.env.OTP_DAILY_LIMIT); // sutkasiga ko'pi bilan OTP_DAILY_LIMIT (3) ta kod
 
     const now = new Date();
     const expiresAt = new Date(now.getTime() + this.env.OTP_TTL_SECONDS * 1000);
@@ -75,7 +78,7 @@ export class PhoneOtpService {
     await this.prisma.$transaction([closeOld, this.prisma.phoneVerification.create({ data: { phone, codeHash: hashOtp(this.env.JWT_SECRET, phone, code), expiresAt } }), cleanup]);
     void this.sms
       .send(phone, `AgrarGo: ro'yxatdan o'tish kodi ${code}. Hech kimga bermang. ${Math.round(this.env.OTP_TTL_SECONDS / 60)} daqiqa amal qiladi.`)
-      .catch((e: Error) => logger.error(`Kod yuborilmadi (${phone.slice(0, 7)}***): ${e.message}`));
+      .catch((e: Error) => { logger.error(`Kod yuborilmadi (${phone.slice(0, 7)}***): ${e.message}`); logEvent('sms', 'send_failed', { phone: `${phone.slice(0, 7)}***`, error: e.message.slice(0, 160) }, 'error'); });
     // devCode FAQAT production bo'lmaganda (development/test). Production'da SMS_ALLOW_SIMULATION bilan ham hech qachon.
     return this.env.NODE_ENV !== 'production' ? { ...base, delivery: 'simulated' as const, simulated: true, devCode: code } : { ...base, delivery: 'simulated' as const };
   }

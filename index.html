@@ -83,6 +83,7 @@
     <link rel="stylesheet" href="css/partial-escrow.css">
     <link rel="stylesheet" href="css/manual-pay.css">
     <link rel="stylesheet" href="css/farmer-ease.css">
+    <link rel="stylesheet" href="css/batches.css">
     <link rel="stylesheet" href="css/regional-agent.css">
     <link rel="stylesheet" href="css/perf-layout.css">
     <link rel="stylesheet" href="css/hscroll.css">
@@ -352,6 +353,7 @@
                 </p>
                 <div class="cs-cta-row"><button type="button" class="cs-cta" id="cs-cta"><i class="fa-solid fa-arrow-right"></i> <span>Hosilimni sotish</span></button><button type="button" class="cs-ghost" id="cs-more"><span>Tizim qanday ishlaydi?</span></button></div>
                 <div class="ff-strip" id="ff-strip">
+                    <div class="bt-wrap" id="ff-batches" hidden></div>
                     <div class="ff-acts">
                         <button type="button" class="ff-btn ff-btn-main" id="ff-prices"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Bugungi bozor narxlari</span></button>
                         <button type="button" class="ff-btn" id="ff-op"><i class="fa-solid fa-headset" aria-hidden="true"></i><span>Telefon orqali e'lon berish</span></button>
@@ -1287,6 +1289,21 @@
                         <option value="Boshqa">Boshqa</option>
                     </select>
                 </div>
+                <fieldset class="prod-pack" id="prod-pack">
+                    <legend class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Qadoq turi va narxi <span class="text-slate-500 normal-case font-medium">(ixtiyoriy)</span></legend>
+                    <select id="prod-pkind" name="packagingKind" class="auth-input" aria-label="Qadoq turi">
+                        <option value="">Qadoq tanlanmagan</option>
+                        <option value="BAG">Oddiy qop</option>
+                        <option value="CRATE">Oddiy yashik</option>
+                        <option value="STANDARD_CRATE">Standart yashik</option>
+                    </select>
+                    <div class="prod-pack-prices">
+                        <label class="prod-pack-l"><span>Oddiy qopda (so'm/kg)</span><input id="prod-pbag" name="priceBagPerKg" type="number" min="0" step="any" inputmode="decimal" class="auth-input" placeholder="4 000"></label>
+                        <label class="prod-pack-l"><span>Oddiy yashikda (so'm/kg)</span><input id="prod-pcrate" name="priceCratePerKg" type="number" min="0" step="any" inputmode="decimal" class="auth-input" placeholder="4 200"></label>
+                        <label class="prod-pack-l"><span>Standart yashikda (so'm/kg)</span><input id="prod-pstd" name="priceStdCratePerKg" type="number" min="0" step="any" inputmode="decimal" class="auth-input" placeholder="4 400"></label>
+                    </div>
+                    <p class="prod-pack-note">QR-pasport faqat standart yashikdagi e'lonlar uchun beriladi.</p>
+                </fieldset>
                 <!-- Texnik maydonlar yashirin: hosil sanasi va yetkazish to'lovchisi (yangi e'londa standart: Xaridor hisobidan; tahrirlashda mavjud qiymat saqlanadi) -->
                 <div id="prod-advanced" class="hidden" aria-hidden="true">
                     <input id="prod-harvest" name="harvestDate" type="date" class="auth-input">
@@ -1882,6 +1899,7 @@
     <script src="js/live-tracking-map.js" defer></script>
     <script src="js/otp.js" defer></script>
     <script src="js/farmer-ease.js" defer></script>
+    <script src="js/batches.js" defer></script>
     <script src="js/app.js" defer></script>
     <script src="js/share.js" defer></script>
     <script src="js/market-empty.js" defer></script>

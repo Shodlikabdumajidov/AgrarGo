@@ -1,3 +1,4 @@
+import { logEvent } from '../common/log';
 import { CashbackService } from '../cashback/cashback.service';
 import { BadGatewayException, ConflictException, ForbiddenException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { AdjustmentKind, BookingStatus, PaymentStatus, Prisma, Role, ShipmentStatus, SplitStatus } from '@prisma/client';
@@ -483,6 +484,7 @@ export class PaymentService {
       return true;
     } catch (e) {
       logger.error(`PIN bilan yetkazilgach escrow chiqarilmadi (booking ${bookingId}): ${(e as Error).message}`);
+      logEvent('payment', 'release_failed', { bookingId, error: (e as Error).message.slice(0, 160) }, 'error');
       return false; // pul HELD qoladi: market «Yukni qabul qildim» orqali chiqarishi yoki administrator hal qilishi mumkin
     }
   }
@@ -674,6 +676,7 @@ export class PaymentService {
       return await fn();
     } catch (e) {
       logger.error(`${what}: ${(e as Error).message}`);
+      logEvent('payment', 'side_effect_failed', { what, error: (e as Error).message.slice(0, 160) }, 'error');
       throw new BadGatewayException(`To'lov provayderi bilan bog'lanib bo'lmadi. ${what}, holat o'zgarmadi. Birozdan keyin qayta urinib ko'ring`);
     }
   }

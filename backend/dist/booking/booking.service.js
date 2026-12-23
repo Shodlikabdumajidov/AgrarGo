@@ -8,6 +8,9 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BookingService = void 0;
 const common_1 = require("@nestjs/common");
@@ -21,6 +24,9 @@ const shipment_factory_1 = require("../shipment/shipment.factory");
 const stock_1 = require("./stock");
 const risk_1 = require("../complaint/risk");
 const metrology_1 = require("../product/metrology");
+const app_env_module_1 = require("../config/app-env.module");
+const kyc_gate_1 = require("../kyc/kyc-gate");
+const deal_rules_1 = require("../deal/deal.rules");
 const BOOKING_INCLUDE = {
     product: {
         select: {
@@ -40,10 +46,11 @@ const BOOKING_INCLUDE = {
     payment: { select: { id: true, status: true, amount: true, currency: true, provider: true, deliveryFee: true, serviceFee: true, distanceKm: true, deliveryPayer: true, advancePercent: true, balancePaidAt: true } },
 };
 let BookingService = class BookingService {
-    constructor(prisma, notify, pricing) {
+    constructor(prisma, notify, pricing, env) {
         this.prisma = prisma;
         this.notify = notify;
         this.pricing = pricing;
+        this.env = env;
     }
     async newPassportCode(tx) {
         for (let i = 0; i < 12; i++) {
@@ -78,16 +85,21 @@ let BookingService = class BookingService {
                 where: { id: product.id, quantityKg: { lte: 0 } },
                 data: { status: client_1.ProductStatus.BOOKED },
             });
+            const kindPrice = dto.packagingKind === 'BAG' ? product.priceBagPerKg : dto.packagingKind === 'CRATE' ? product.priceCratePerKg : dto.packagingKind === 'STANDARD_CRATE' ? product.priceStdCratePerKg : null;
+            if (dto.packagingKind && !kindPrice)
+                throw new common_1.ConflictException("Bu e'londa tanlangan qadoq turi uchun narx belgilanmagan");
             return tx.booking.create({
                 data: {
                     productId: product.id,
                     marketId,
                     quantityKg: qty,
-                    pricePerKg: product.isPreHarvest && product.lockedPricePerKg ? product.lockedPricePerKg : product.pricePerKg,
+                    packagingKind: kindPrice ? dto.packagingKind : null,
+                    pricePerKg: kindPrice ?? (product.isPreHarvest && product.lockedPricePerKg ? product.lockedPricePerKg : product.pricePerKg),
                     message: dto.message?.trim() || null,
                     urgent: !!dto.urgent,
                     deliveryPayer: product.deliveryPayer,
                     passportCode: await this.newPassportCode(tx),
+                    allowedSpoilagePercent: (0, deal_rules_1.allowedSpoilagePercent)(product.category, product.name),
                 },
                 include: BOOKING_INCLUDE,
             });
@@ -110,7 +122,7 @@ let BookingService = class BookingService {
             const booking = await tx.booking.create({
                 data: {
                     productId: product.id, marketId: o.marketId, quantityKg: o.quantityKg, pricePerKg: o.pricePerKg, message: o.message ?? null,
-                    status: client_1.BookingStatus.APPROVED, decidedAt: new Date(), deliveryPayer: product.deliveryPayer, passportCode: await this.newPassportCode(tx),
+                    status: client_1.BookingStatus.APPROVED, decidedAt: new Date(), deliveryPayer: product.deliveryPayer, passportCode: await this.newPassportCode(tx), allowedSpoilagePercent: (0, deal_rules_1.allowedSpoilagePercent)(product.category, product.name),
                 },
             });
             await tx.priceOffer.update({ where: { id: offerId }, data: { bookingId: booking.id } });
@@ -138,6 +150,9 @@ let BookingService = class BookingService {
         return rows.map((b) => this.forFarmer(b));
     }
     async approve(farmerId, id) {
+        const farmer = await this.prisma.farmer.findUnique({ where: { id: farmerId }, select: { userId: true } });
+        if (farmer)
+            await (0, kyc_gate_1.assertKycForPayment)(this.prisma, this.env, farmer.userId);
         await this.decide(id, { product: { farmerId } }, client_1.BookingStatus.APPROVED, false, async (tx) => {
             await (0, shipment_factory_1.createShipmentForBooking)(tx, id);
             await (0, payment_factory_1.createPaymentForBooking)(tx, id, this.pricing);
@@ -233,6 +248,7 @@ let BookingService = class BookingService {
 exports.BookingService = BookingService;
 exports.BookingService = BookingService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService, notification_service_1.NotificationService, pricing_service_1.PricingService])
+    __param(3, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService, notification_service_1.NotificationService, pricing_service_1.PricingService, Object])
 ], BookingService);
 //# sourceMappingURL=booking.service.js.map

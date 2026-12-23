@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
 import { MANUAL_CALLBACK, ManualPaymentService } from '../payment/manual-payment.service';
+import { DEAL_CALLBACK, DealService } from '../deal/deal.service';
 import { PartialService } from '../shipment/partial/partial.service';
 import { TrackingService } from '../shipment/tracking/tracking.service';
 import { normLang, PARTIAL_CALLBACK } from './partial-messages';
@@ -240,6 +241,19 @@ export class TelegramBotService implements OnApplicationBootstrap, OnModuleDestr
       try {
         const manual = this.moduleRef.get(ManualPaymentService, { strict: false });
         await answer(await manual.decideFromTelegram(String(chat.id), q.from?.id, mp[1] === 'y', mp[2]), false);
+      } catch (e: any) {
+        const msg = e instanceof HttpException ? String((e.getResponse() as any)?.message ?? e.message) : null;
+        if (!msg) this.logger.warn(`callback ${q.data}: ${e?.message}`);
+        await answer((msg ?? "Xatolik yuz berdi. Keyinroq urinib ko'ring.").slice(0, 190));
+      }
+      return;
+    }
+    const dp = DEAL_CALLBACK.exec(q.data ?? '');
+    if (dp) {
+      if (!chat) return void (await answer("Noma'lum amal"));
+      try {
+        const deals = this.moduleRef.get(DealService, { strict: false });
+        await answer(await deals.decideFromTelegram(String(chat.id), q.from?.id, dp[1] === 'y', dp[2]), false);
       } catch (e: any) {
         const msg = e instanceof HttpException ? String((e.getResponse() as any)?.message ?? e.message) : null;
         if (!msg) this.logger.warn(`callback ${q.data}: ${e?.message}`);

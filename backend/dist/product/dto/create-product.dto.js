@@ -41,6 +41,32 @@ __decorate([
 ], CreateProductDto.prototype, "pricePerKg", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(client_1.PackagingKind, { message: "Qadoq turi BAG, CRATE yoki STANDARD_CRATE bo'lishi kerak" }),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "packagingKind", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.IsPositive)(),
+    (0, class_validator_1.Max)(9_999_999_999),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "priceBagPerKg", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.IsPositive)(),
+    (0, class_validator_1.Max)(9_999_999_999),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "priceCratePerKg", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.IsPositive)(),
+    (0, class_validator_1.Max)(9_999_999_999),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "priceStdCratePerKg", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsDateString)({}, { message: "O'rim-yig'im sanasi YYYY-MM-DD formatida bo'lishi kerak" }),
     __metadata("design:type", String)
 ], CreateProductDto.prototype, "harvestDate", void 0);

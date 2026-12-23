@@ -35,6 +35,8 @@ const local_module_1 = require("./local/local.module");
 const market_price_module_1 = require("./market-price/market-price.module");
 const marketplace_module_1 = require("./marketplace/marketplace.module");
 const call_request_module_1 = require("./call-request/call-request.module");
+const deal_module_1 = require("./deal/deal.module");
+const batch_module_1 = require("./batch/batch.module");
 const payment_module_1 = require("./payment/payment.module");
 const prisma_module_1 = require("./prisma/prisma.module");
 const product_module_1 = require("./product/product.module");
@@ -62,6 +64,8 @@ exports.AppModule = AppModule = __decorate([
             config_1.ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: process.env.NODE_ENV === 'test' }),
             app_env_module_1.AppEnvModule,
             sms_module_1.SmsModule,
+            deal_module_1.DealModule,
+            batch_module_1.BatchModule,
             ebol_module_1.EBolModule,
             safety_module_1.SafetyModule,
             finance_module_1.FinanceModule,

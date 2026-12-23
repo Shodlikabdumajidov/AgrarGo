@@ -30,6 +30,8 @@ const RELAXED_LIMITS = {
   THROTTLE_RESET_LIMIT: '100000',
   THROTTLE_CHANGE_PASSWORD_LIMIT: '100000',
   THROTTLE_LOCATION_LIMIT: '100000',
+  OTP_DAILY_LIMIT: '100000', // kunlik SMS limiti testlarda yuqori; maxsus test 3 qiladi
+  KYC_REQUIRED_FOR_PAYMENT: 'false', // eski oqimlar KYC'siz; KYC testi 'true' qiladi
   OTP_RESEND_COOLDOWN_SECONDS: '5', // testlarda kutish minimal; maxsus testlar o'zgartiradi
 };
 
@@ -94,7 +96,7 @@ export async function resetDb(prisma: PrismaClient) {
   const [{ db }] = await prisma.$queryRaw<{ db: string }[]>`SELECT current_database() AS db`;
   if (!db.endsWith('_test')) throw new Error(`resetDb "${db}" bazasida bajarilmaydi: faqat *_test`);
   // CASCADE: User'ga bog'liq barcha jadvallar (profillar, e'lon, bron, yuk) tozalanadi
-  await prisma.$executeRawUnsafe('TRUNCATE TABLE "User", "StorageUnit", "AuditLog", "MarketPrice", "Hub", "LeaderboardState", "LeaderboardWinner", "AgroNews" CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE TABLE "User", "StorageUnit", "AuditLog", "MarketPrice", "Hub", "LeaderboardState", "LeaderboardWinner", "AgroNews", "ShipmentBatch", "OtpSend" CASCADE');
 }
 
 let phoneCounter = 0;

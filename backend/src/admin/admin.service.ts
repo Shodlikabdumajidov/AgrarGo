@@ -34,10 +34,11 @@ export class AdminService {
     const monthStart = new Date(Date.now() + 5 * 3600_000);
     monthStart.setUTCDate(1); monthStart.setUTCHours(0, 0, 0, 0);
     monthStart.setUTCMonth(monthStart.getUTCMonth() - 5); // so'nggi 6 oy (Toshkent vaqti, joriy oy bilan)
-    const [users, usersActive, products, bookings, shipments, payments, whByZone, whItems, whOrders, units, signups, lastAudit, monthlyPay, monthlyBookings] = await Promise.all([
+    const [users, usersActive, products, listingsBy, bookings, shipments, payments, whByZone, whItems, whOrders, units, signups, lastAudit, monthlyPay, monthlyBookings] = await Promise.all([
       this.prisma.user.groupBy({ by: ['role'], _count: true }),
       this.prisma.user.groupBy({ by: ['role', 'isActive'], _count: true }),
       this.prisma.product.groupBy({ by: ['status'], _count: true }),
+      this.prisma.product.groupBy({ by: ['createdByType'], _count: true }),
       this.prisma.booking.groupBy({ by: ['status'], _count: true }),
       this.prisma.shipment.groupBy({ by: ['status'], _count: true }),
       this.prisma.payment.groupBy({ by: ['status'], _count: true, _sum: { amount: true } }),
@@ -84,6 +85,12 @@ export class AdminService {
         blocked: usersActive.filter((r) => !r.isActive).reduce((a, r) => a + r._count, 0),
       },
       products: counts(products, 'status'),
+      // Operator samaradorligi: e'lonlarning qanchasi operator (telefon orqali) tomonidan kiritilgan
+      listings: (() => {
+        const by = counts(listingsBy, 'createdByType') as Record<string, number>;
+        const operator = by.OPERATOR ?? 0, farmer = by.FARMER ?? 0, total = operator + farmer;
+        return { total, byOperator: operator, byFarmer: farmer, operatorPercent: total ? Math.round((operator / total) * 1000) / 10 : 0 };
+      })(),
       bookings: counts(bookings, 'status'),
       shipments: counts(shipments, 'status'),
       payments: {

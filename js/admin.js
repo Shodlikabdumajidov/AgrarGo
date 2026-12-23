@@ -142,6 +142,7 @@ async function renderAdmDashboard(user) {
     stats.appendChild(statCard('fa-boxes-stacked', "Faol e'lonlar", String(n(s.products, 'ACTIVE')), 'text-blue-400'));
     stats.appendChild(statCard('fa-inbox', 'Kutilayotgan bronlar', String(n(s.bookings, 'PENDING')), 'text-amber-400'));
     stats.appendChild(statCard('fa-truck-fast', 'Faol yuklar', String(n(s.shipments, 'LOADING') + n(s.shipments, 'IN_TRANSIT')), 'text-purple-400'));
+    if (s.listings) stats.appendChild(statCard('fa-headset', "Operator kiritgan e'lonlar", s.listings.byOperator + ' / ' + s.listings.total + ' (' + s.listings.operatorPercent + '%)', 'text-sky-400')); // operator samaradorligi
     stats.appendChild(statCard('fa-wallet', "To'lovlar aylanmasi", money(s.payments.volume), 'text-emerald-400'));
     stats.appendChild(statCard('fa-shield-halved', "Kafolat hisobida", money(s.payments.heldAmount), 'text-blue-400'));
     stats.appendChild(statCard('fa-warehouse', 'Ombor qoldig\'i', kg(s.warehouse.totalKg), 'text-amber-400'));

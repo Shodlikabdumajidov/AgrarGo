@@ -1,4 +1,5 @@
-import { IsBoolean, IsNumber, IsOptional, IsPositive, IsString, IsUUID, Max, MaxLength } from 'class-validator';
+import { PackagingKind } from '@prisma/client';
+import { IsBoolean, IsEnum, IsNumber, IsOptional, IsPositive, IsString, IsUUID, Max, MaxLength } from 'class-validator';
 
 export class CreateBookingDto {
   @IsUUID(undefined, { message: "E'lon identifikatori noto'g'ri" })
@@ -13,6 +14,11 @@ export class CreateBookingDto {
   @IsString()
   @MaxLength(500)
   message?: string;
+
+  /** Xaridor tanlagan qadoq: narx shu qadoq narxida qotiriladi (e'londa shu qadoq narxi bo'lsa) */
+  @IsOptional()
+  @IsEnum(PackagingKind)
+  packagingKind?: PackagingKind;
 
   /** Shoshilinch bron: haydovchilarga "Favqulodda yordamchi" badji uchun hisoblanadi */
   @IsOptional()

@@ -1,4 +1,4 @@
-import { DeliveryPayer, PackagingType, StdQualityGrade } from '@prisma/client';
+import { DeliveryPayer, PackagingKind, PackagingType, StdQualityGrade } from '@prisma/client';
 import { IsBoolean, IsDateString, IsEnum, IsIn, IsInt, IsUUID, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class CreateProductDto {
@@ -21,6 +21,20 @@ export class CreateProductDto {
   @IsPositive({ message: "Narx 0 dan katta bo'lishi kerak" })
   @Max(9_999_999_999)
   pricePerKg: number;
+
+  /** Sotuv qadog'i: BAG (oddiy qop) | CRATE (oddiy yashik) | STANDARD_CRATE (standart yashik). QR-pasport faqat STANDARD_CRATE uchun */
+  @IsOptional()
+  @IsEnum(PackagingKind, { message: "Qadoq turi BAG, CRATE yoki STANDARD_CRATE bo'lishi kerak" })
+  packagingKind?: PackagingKind;
+
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @IsPositive() @Max(9_999_999_999)
+  priceBagPerKg?: number;
+
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @IsPositive() @Max(9_999_999_999)
+  priceCratePerKg?: number;
+
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @IsPositive() @Max(9_999_999_999)
+  priceStdCratePerKg?: number;
 
   @IsOptional()
   @IsDateString({}, { message: "O'rim-yig'im sanasi YYYY-MM-DD formatida bo'lishi kerak" })

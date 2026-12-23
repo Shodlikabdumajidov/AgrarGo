@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentService = void 0;
+const log_1 = require("../common/log");
 const cashback_service_1 = require("../cashback/cashback.service");
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
@@ -429,6 +430,7 @@ let PaymentService = class PaymentService {
         }
         catch (e) {
             logger.error(`PIN bilan yetkazilgach escrow chiqarilmadi (booking ${bookingId}): ${e.message}`);
+            (0, log_1.logEvent)('payment', 'release_failed', { bookingId, error: e.message.slice(0, 160) }, 'error');
             return false;
         }
     }
@@ -603,6 +605,7 @@ let PaymentService = class PaymentService {
         }
         catch (e) {
             logger.error(`${what}: ${e.message}`);
+            (0, log_1.logEvent)('payment', 'side_effect_failed', { what, error: e.message.slice(0, 160) }, 'error');
             throw new common_1.BadGatewayException(`To'lov provayderi bilan bog'lanib bo'lmadi. ${what}, holat o'zgarmadi. Birozdan keyin qayta urinib ko'ring`);
         }
     }

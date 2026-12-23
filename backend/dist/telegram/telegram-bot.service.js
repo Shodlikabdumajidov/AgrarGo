@@ -22,6 +22,7 @@ const complaint_service_1 = require("../complaint/complaint.service");
 const prisma_service_1 = require("../prisma/prisma.service");
 const app_env_module_1 = require("../config/app-env.module");
 const manual_payment_service_1 = require("../payment/manual-payment.service");
+const deal_service_1 = require("../deal/deal.service");
 const partial_service_1 = require("../shipment/partial/partial.service");
 const tracking_service_1 = require("../shipment/tracking/tracking.service");
 const partial_messages_1 = require("./partial-messages");
@@ -232,6 +233,22 @@ let TelegramBotService = class TelegramBotService {
             try {
                 const manual = this.moduleRef.get(manual_payment_service_1.ManualPaymentService, { strict: false });
                 await answer(await manual.decideFromTelegram(String(chat.id), q.from?.id, mp[1] === 'y', mp[2]), false);
+            }
+            catch (e) {
+                const msg = e instanceof common_1.HttpException ? String(e.getResponse()?.message ?? e.message) : null;
+                if (!msg)
+                    this.logger.warn(`callback ${q.data}: ${e?.message}`);
+                await answer((msg ?? "Xatolik yuz berdi. Keyinroq urinib ko'ring.").slice(0, 190));
+            }
+            return;
+        }
+        const dp = deal_service_1.DEAL_CALLBACK.exec(q.data ?? '');
+        if (dp) {
+            if (!chat)
+                return void (await answer("Noma'lum amal"));
+            try {
+                const deals = this.moduleRef.get(deal_service_1.DealService, { strict: false });
+                await answer(await deals.decideFromTelegram(String(chat.id), q.from?.id, dp[1] === 'y', dp[2]), false);
             }
             catch (e) {
                 const msg = e instanceof common_1.HttpException ? String(e.getResponse()?.message ?? e.message) : null;

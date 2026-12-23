@@ -25,6 +25,7 @@ const PUBLIC_PRODUCT_SELECT = {
   photos: true,
   deliveryPayer: true,
   saleUnit: true, unitWeightKg: true, unitPrice: true,
+  packagingKind: true, priceBagPerKg: true, priceCratePerKg: true, priceStdCratePerKg: true,
   createdAt: true,
   // Hududiy Agent orqali kiritilgan e'lon: ishonch nishoni uchun (telefon va to'lov rekvizitlari oshkor qilinmaydi)
   createdByAgentId: true,

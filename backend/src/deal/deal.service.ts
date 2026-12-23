@@ -1,0 +1,325 @@
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { DealPaymentStatus, DealStage, DisputeStatus, PaymentStage, Prisma, ShipmentStatus } from '@prisma/client';
+import { createHash, randomBytes } from 'crypto';
+import { promises as fs } from 'fs';
+import { join } from 'path';
+import { logEvent } from '../common/log';
+import { APP_ENV } from '../config/app-env.module';
+import { AppEnv } from '../config/env.validation';
+import { assertKycForPayment } from '../kyc/kyc-gate';
+import { PrismaService } from '../prisma/prisma.service';
+import { detectImageExt, UPLOADS_DIR } from '../profile/profile.service';
+import { escapeHtml, TELEGRAM_API, TelegramApi } from '../telegram/telegram-api';
+import {
+  canTransition, DEPOSIT_MAX, DEPOSIT_MIN, disputeDeadlineOf, disputeVerdict, LOADING_PHOTO_FIELDS, REQUIRED_LOADING_PHOTOS, splitDeposit,
+} from './deal.rules';
+
+export const DEAL_CALLBACK = /^dp:([yn]):([0-9a-f-]{36})$/;
+export const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
+const DEAL_DIR = join(UPLOADS_DIR, 'deals');
+const DEAL_URL = '/uploads/deals/';
+const som = (n: unknown) => `${Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 0 })} so'm`;
+
+export interface DealUser { id: string; role: string; market?: { id: string } | null; farmer?: { id: string } | null }
+type File = { buffer: Buffer; size: number; originalname?: string };
+
+const BOOKING_SEL = {
+  id: true, status: true, marketId: true, quantityKg: true, pricePerKg: true, allowedSpoilagePercent: true, loadingPhotos: true, loadingWeightKg: true, loadedAt: true,
+  deliveryPhotos: true, deliveredAt: true, disputeDeadline: true, disputeStatus: true, disputeSpoilagePercent: true, disputeNote: true, receiptAcceptedAt: true,
+  stagedPayment: true, depositPercent: true, depositAmount: true, remainingAmount: true, dealStage: true,
+  product: { select: { name: true, farmerId: true, farmer: { select: { userId: true } } } },
+  market: { select: { userId: true, companyName: true, user: { select: { fullName: true, phone: true } } } },
+  payment: { select: { id: true, status: true, amount: true, deliveryFee: true, serviceFee: true, hubFee: true, currency: true } },
+  shipment: { select: { status: true, deliveredAt: true } },
+} satisfies Prisma.BookingSelect;
+type Deal = Prisma.BookingGetPayload<{ select: typeof BOOKING_SEL }>;
+
+/**
+ * Bitim (Deal = Booking) oqimi: bosqichli to'lov (bo'nak 10-20% -> yuklash dalili -> qabul -> qoldiq), chek xavfsizligi (SHA-256, dublikat 409),
+ * DealHistory auditi va sifat nizosi qoidalari (ruxsat etilgan nobud, 2 soatlik e'tiroz oynasi).
+ */
+@Injectable()
+export class DealService {
+  private readonly logger = new Logger('Deal');
+
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(APP_ENV) private readonly env: AppEnv,
+    @Inject(TELEGRAM_API) private readonly api: TelegramApi | null,
+  ) {}
+
+  // ---------- Yordamchilar ----------
+
+  private async load(id: string): Promise<Deal> {
+    const d = await this.prisma.booking.findUnique({ where: { id }, select: BOOKING_SEL });
+    if (!d) throw new NotFoundException('Bitim topilmadi');
+    return d;
+  }
+
+  private asMarket(u: DealUser, d: Deal) {
+    if (u.role !== 'MARKET' || !u.market || d.marketId !== u.market.id) throw new NotFoundException('Bitim topilmadi');
+  }
+  private asFarmer(u: DealUser, d: Deal) {
+    if (u.role !== 'FARMER' || !u.farmer || d.product.farmerId !== u.farmer.id) throw new NotFoundException('Bitim topilmadi');
+  }
+
+  /** Holat o'zgarishi: atomik (from -> to) + DealHistory yozuvi. Holat faqat shu funksiya orqali o'zgaradi. */
+  private async transition(tx: Prisma.TransactionClient, dealId: string, from: DealStage, to: DealStage, by: string, note?: string) {
+    if (!canTransition(from, to)) throw new ConflictException(`Bitim holatini ${from} dan ${to} ga o'tkazib bo'lmaydi`);
+    const moved = await tx.booking.updateMany({ where: { id: dealId, dealStage: from }, data: { dealStage: to } });
+    if (moved.count === 0) throw new ConflictException("Bitim holati allaqachon o'zgargan. Sahifani yangilang");
+    await tx.dealHistory.create({ data: { dealId, fromStatus: from, toStatus: to, changedBy: by, note: note ?? null } });
+  }
+
+  private async saveImages(files: File[], prefix: string): Promise<string[]> {
+    const exts = files.map((f) => detectImageExt(f.buffer));
+    if (exts.some((e) => !e)) throw new BadRequestException('Faqat JPG, PNG yoki WEBP rasm yuklash mumkin');
+    await fs.mkdir(DEAL_DIR, { recursive: true });
+    const urls: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const name = `${prefix}-${randomBytes(10).toString('hex')}.${exts[i]}`;
+      await fs.writeFile(join(DEAL_DIR, name), files[i].buffer);
+      urls.push(`${DEAL_URL}${name}`);
+    }
+    return urls;
+  }
+
+  private total(d: Deal): Prisma.Decimal {
+    if (!d.payment) throw new ConflictException("Bu bitim uchun to'lov hisob-kitobi hali yaratilmagan (fermer bronni tasdiqlashi kerak)");
+    return d.payment.amount.add(d.payment.deliveryFee).add(d.payment.serviceFee).add(d.payment.hubFee);
+  }
+
+  // ---------- Ko'rish ----------
+
+  async view(user: DealUser, id: string) {
+    const d = await this.load(id);
+    const isAdmin = user.role === 'ADMIN';
+    if (!isAdmin) { if (user.role === 'MARKET') this.asMarket(user, d); else this.asFarmer(user, d); }
+    const [payments, history] = await Promise.all([
+      this.prisma.dealPayment.findMany({ where: { dealId: id }, orderBy: { createdAt: 'asc' }, select: { id: true, paymentStage: true, amount: true, status: true, verifiedAt: true, rejectReason: true, createdAt: true } }),
+      this.prisma.dealHistory.findMany({ where: { dealId: id }, orderBy: { createdAt: 'asc' }, select: { fromStatus: true, toStatus: true, changedBy: true, note: true, createdAt: true } }),
+    ]);
+    const deadline = d.disputeDeadline ?? (d.shipment?.deliveredAt ? disputeDeadlineOf(d.shipment.deliveredAt) : null);
+    const windowOpen = !!deadline && !d.receiptAcceptedAt && d.disputeStatus === DisputeStatus.NONE && Date.now() <= deadline.getTime();
+    return {
+      id: d.id, productName: d.product.name, quantityKg: d.quantityKg, pricePerKg: d.pricePerKg, stagedPayment: d.stagedPayment, dealStage: d.dealStage,
+      depositPercent: d.depositPercent, depositAmount: d.depositAmount, remainingAmount: d.remainingAmount,
+      allowedSpoilagePercent: d.allowedSpoilagePercent, loadingPhotos: d.loadingPhotos, loadingWeightKg: d.loadingWeightKg, loadedAt: d.loadedAt,
+      deliveryPhotos: d.deliveryPhotos, deliveredAt: d.shipment?.deliveredAt ?? d.deliveredAt, disputeDeadline: deadline, disputeWindowOpen: windowOpen,
+      disputeStatus: d.disputeStatus, disputeSpoilagePercent: d.disputeSpoilagePercent, receiptAcceptedAt: d.receiptAcceptedAt,
+      payments, history,
+      card: user.role === 'MARKET' && d.stagedPayment ? { cardNumber: this.env.PAYMENT_CARD_NUMBER, cardHolder: this.env.PAYMENT_CARD_HOLDER } : undefined,
+    };
+  }
+
+  // ---------- Bosqichli to'lovni boshlash (bo'nak) ----------
+
+  async startStaged(user: DealUser, id: string, depositPercent: number) {
+    const d = await this.load(id);
+    this.asMarket(user, d);
+    await assertKycForPayment(this.prisma, this.env, user.id);
+    if (!Number.isInteger(depositPercent) || depositPercent < DEPOSIT_MIN || depositPercent > DEPOSIT_MAX) throw new BadRequestException(`Bo'nak ${DEPOSIT_MIN}% dan ${DEPOSIT_MAX}% gacha bo'lishi kerak`);
+    if (d.status !== 'APPROVED') throw new ConflictException("Bosqichli to'lov faqat fermer tasdiqlagan bronda boshlanadi");
+    if (d.stagedPayment) throw new ConflictException("Bu bitimda bosqichli to'lov allaqachon boshlangan");
+    if (d.payment && d.payment.status !== 'PENDING') throw new ConflictException("Bu bitim uchun to'lov allaqachon boshlangan (kafolatli to'lov)");
+    const { depositAmount, remainingAmount } = splitDeposit(this.total(d).toNumber(), depositPercent);
+    await this.prisma.$transaction(async (tx) => {
+      const set = await tx.booking.updateMany({
+        where: { id, stagedPayment: false },
+        data: { stagedPayment: true, depositPercent, depositAmount: new Prisma.Decimal(depositAmount), remainingAmount: new Prisma.Decimal(remainingAmount), dealStage: DealStage.DEPOSIT_PENDING },
+      });
+      if (set.count === 0) throw new ConflictException("Bu bitimda bosqichli to'lov allaqachon boshlangan");
+      await tx.dealHistory.create({ data: { dealId: id, fromStatus: null, toStatus: DealStage.DEPOSIT_PENDING, changedBy: `MARKET:${user.id}`, note: `Bo'nak ${depositPercent}% = ${som(depositAmount)}, qoldiq ${som(remainingAmount)}` } });
+    });
+    return this.view(user, id);
+  }
+
+  // ---------- Chek (bo'nak / qoldiq) ----------
+
+  async submitReceipt(user: DealUser, id: string, stage: PaymentStage, file?: File) {
+    if (!file?.buffer?.length) throw new BadRequestException("Chek rasmini yuklang (JPG, PNG yoki WEBP)");
+    if (file.size > MAX_RECEIPT_BYTES) throw new BadRequestException('Chek rasmi 5 MB dan oshmasligi kerak');
+    const ext = detectImageExt(file.buffer);
+    if (!ext) throw new BadRequestException("Chek rasmi JPG, PNG yoki WEBP bo'lishi kerak");
+    if (!this.api?.sendPhoto) throw new ServiceUnavailableException("Chekni qabul qilish hozircha mavjud emas. Birozdan keyin urinib ko'ring");
+    const d = await this.load(id);
+    this.asMarket(user, d);
+    await assertKycForPayment(this.prisma, this.env, user.id);
+    if (!d.stagedPayment || !d.dealStage) throw new ConflictException("Avval bosqichli to'lovni boshlang (bo'nak foizini tanlang)");
+    const want = stage === PaymentStage.DEPOSIT ? DealStage.DEPOSIT_PENDING : DealStage.FINAL_PENDING;
+    if (d.dealStage !== want) throw new ConflictException(stage === PaymentStage.DEPOSIT ? "Bo'nak bosqichi allaqachon o'tgan" : "Qoldiq to'lov faqat yuk qabul qilinganidan keyin to'lanadi");
+    if (stage === PaymentStage.FINAL && d.disputeStatus === DisputeStatus.OPEN) throw new ConflictException("Ochiq nizo hal bo'lguncha qoldiq to'lov qabul qilinmaydi");
+
+    const receiptHash = createHash('sha256').update(file.buffer).digest('hex');
+    const dup = (await this.prisma.dealPayment.findUnique({ where: { receiptHash }, select: { id: true } })) ?? (await this.prisma.payment.findUnique({ where: { receiptHash }, select: { id: true } }));
+    if (dup) {
+      logEvent('receipt', 'duplicate', { dealId: id, stage, sameAs: dup.id });
+      throw new ConflictException('Bu chek avval yuborilgan');
+    }
+    if (await this.prisma.dealPayment.count({ where: { dealId: id, paymentStage: stage, status: DealPaymentStatus.PENDING } })) throw new ConflictException('Chekingiz allaqachon yuborilgan va tekshirilmoqda');
+    const amount = stage === PaymentStage.DEPOSIT ? d.depositAmount! : d.remainingAmount!;
+    let row;
+    try {
+      row = await this.prisma.dealPayment.create({ data: { dealId: id, payerId: user.id, amount, paymentStage: stage, receiptHash } });
+    } catch (e: any) {
+      if (e?.code === 'P2002') throw new ConflictException('Bu chek avval yuborilgan'); // parallel dublikat
+      throw e;
+    }
+    try {
+      const messageId = await this.api.sendPhoto(
+        this.env.ADMIN_PAYMENTS_CHAT_ID, { data: file.buffer, filename: `deal-${id.slice(0, 8)}-${stage}.${ext}`, mime: ext === 'jpg' ? 'image/jpeg' : ext === 'png' ? 'image/png' : 'image/webp' },
+        this.caption(d, row.paymentStage, row.amount),
+        [[{ text: '✅ Tasdiqlash (Pul tushdi)', callback: `dp:y:${row.id}` }, { text: '❌ Rad etish', callback: `dp:n:${row.id}` }]],
+      );
+      await this.prisma.dealPayment.update({ where: { id: row.id }, data: { receiptImage: `tg:${this.env.ADMIN_PAYMENTS_CHAT_ID}:${messageId}` } }); // rasm saqlanmaydi: faqat Telegram xabari havolasi
+    } catch (e: any) {
+      await this.prisma.dealPayment.delete({ where: { id: row.id } }).catch(() => undefined); // xaridor qayta urinadi
+      logEvent('receipt', 'telegram_send_failed', { dealId: id, stage, error: String(e?.message ?? e).slice(0, 160) }, 'error');
+      throw new ServiceUnavailableException("Chekni yuborib bo'lmadi. Birozdan keyin qayta urinib ko'ring");
+    }
+    await this.prisma.dealHistory.create({ data: { dealId: id, fromStatus: d.dealStage, toStatus: d.dealStage, changedBy: `MARKET:${user.id}`, note: `${stage === PaymentStage.DEPOSIT ? "Bo'nak" : 'Qoldiq'} cheki yuborildi (${som(amount)})` } });
+    return { status: DealPaymentStatus.PENDING, paymentId: row.id, message: 'Chekingiz qabul qilindi! Adminlar tekshirib, tez orada tasdiqlashadi.' };
+  }
+
+  private caption(d: Deal, stage: PaymentStage, amount: Prisma.Decimal): string {
+    return [
+      `🧾 <b>${stage === PaymentStage.DEPOSIT ? "Bo'nak" : 'Qoldiq'} cheki</b> · bitim ${d.id.slice(0, 8)}`,
+      `💰 Summa: <b>${som(amount)}</b>`,
+      `📦 ${escapeHtml(d.product.name)} · ${Number(d.quantityKg).toLocaleString('ru-RU')} kg`,
+      `🛒 Xaridor: ${escapeHtml(d.market.user.fullName)} (${escapeHtml(d.market.companyName)}), ${escapeHtml(d.market.user.phone)}`,
+    ].join('\n');
+  }
+
+  // ---------- Administrator qarori ----------
+
+  /** Telegram tugmasi (dp:y|n:<id>): faqat ADMIN_PAYMENTS_CHAT_ID guruhi (va ruxsat etilgan foydalanuvchilar) */
+  async decideFromTelegram(chatId: string, fromId: number | undefined, approve: boolean, paymentId: string): Promise<string> {
+    if (String(chatId) !== this.env.ADMIN_PAYMENTS_CHAT_ID) throw new ConflictException("Bu amal uchun ruxsat yo'q");
+    const allow = this.env.ADMIN_PAYMENTS_USER_IDS;
+    if (allow.length && !(fromId !== undefined && allow.includes(String(fromId)))) throw new ConflictException('Bu tugmani faqat ruxsat etilgan administrator bosa oladi');
+    await this.decide(`TG:${fromId ?? '?'}`, paymentId, approve);
+    return approve ? '✅ Tasdiqlandi' : '❌ Rad etildi';
+  }
+
+  async decide(verifiedBy: string, paymentId: string, approve: boolean, reason?: string) {
+    const p = await this.prisma.dealPayment.findUnique({ where: { id: paymentId }, select: { id: true, dealId: true, paymentStage: true, status: true, receiptImage: true } });
+    if (!p) throw new NotFoundException("To'lov topilmadi");
+    if (approve && p.paymentStage === PaymentStage.FINAL) {
+      const d = await this.load(p.dealId);
+      if (d.disputeStatus === DisputeStatus.OPEN) throw new ConflictException("Ochiq nizo hal bo'lguncha qoldiq to'lovni tasdiqlab bo'lmaydi");
+    }
+    await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.dealPayment.updateMany({
+        where: { id: paymentId, status: DealPaymentStatus.PENDING },
+        data: { status: approve ? DealPaymentStatus.APPROVED : DealPaymentStatus.REJECTED, verifiedBy, verifiedAt: new Date(), rejectReason: approve ? null : (reason?.trim().slice(0, 300) || 'Chek tasdiqlanmadi') },
+      });
+      if (claimed.count === 0) throw new ConflictException("Bu to'lov allaqachon ko'rib chiqilgan");
+      if (approve) {
+        // Bitim holati faqat to'lov tasdiqlangandan keyin o'zgaradi
+        if (p.paymentStage === PaymentStage.DEPOSIT) await this.transition(tx, p.dealId, DealStage.DEPOSIT_PENDING, DealStage.DEPOSIT_PAID, verifiedBy, "Bo'nak tasdiqlandi");
+        else await this.transition(tx, p.dealId, DealStage.FINAL_PENDING, DealStage.COMPLETED, verifiedBy, 'Qoldiq tasdiqlandi: bitim yakunlandi');
+      } else {
+        await tx.dealHistory.create({ data: { dealId: p.dealId, fromStatus: null, toStatus: 'PAYMENT_REJECTED', changedBy: verifiedBy, note: `${p.paymentStage} cheki rad etildi` } });
+      }
+    });
+    logEvent('payment', approve ? 'deal_payment_approved' : 'deal_payment_rejected', { paymentId, dealId: p.dealId, stage: p.paymentStage, by: verifiedBy }, 'info');
+    const m = /^tg:(-?\d+):(\d+)$/.exec(p.receiptImage ?? '');
+    if (m && this.api?.editCaption) {
+      const d = await this.load(p.dealId);
+      const amount = p.paymentStage === PaymentStage.DEPOSIT ? d.depositAmount! : d.remainingAmount!;
+      await this.api.editCaption(m[1], Number(m[2]), `${this.caption(d, p.paymentStage, amount)}\n\n${approve ? '✅ <b>Tasdiqlandi</b>' : '❌ <b>Rad etildi</b>'} (${escapeHtml(verifiedBy)})`).catch((e) => this.logger.warn(`editCaption: ${e.message}`));
+    }
+    return { status: approve ? DealPaymentStatus.APPROVED : DealPaymentStatus.REJECTED };
+  }
+
+  async pendingPayments() {
+    return this.prisma.dealPayment.findMany({ where: { status: DealPaymentStatus.PENDING }, orderBy: { createdAt: 'asc' }, take: 200, select: { id: true, dealId: true, paymentStage: true, amount: true, createdAt: true } });
+  }
+
+  // ---------- Yuklash dalili (fermer) ----------
+
+  async loading(user: DealUser, id: string, files: Record<string, File[] | undefined>, weightKg: number) {
+    const d = await this.load(id);
+    this.asFarmer(user, d);
+    if (d.status !== 'APPROVED') throw new ConflictException('Yuklash dalili faqat tasdiqlangan bronda yuboriladi');
+    if (d.stagedPayment && d.dealStage !== DealStage.DEPOSIT_PAID) throw new ConflictException("Bo'nak tasdiqlanmaguncha yuklab bo'lmaydi");
+    if (d.loadedAt) throw new ConflictException('Yuklash dalili allaqachon yuborilgan');
+    const picked = LOADING_PHOTO_FIELDS.map((f) => files[f]?.[0]);
+    if (picked.some((f) => !f?.buffer?.length) || picked.length < REQUIRED_LOADING_PHOTOS) throw new BadRequestException('3 ta rasm majburiy: umumiy ko\'rinish (overview), yaqin plan (closeup) va tarozi (scale)');
+    if (!(weightKg > 0)) throw new BadRequestException("Tarozida o'lchangan og'irlikni (kg) kiriting");
+    const urls = await this.saveImages(picked as File[], `load-${id.slice(0, 8)}`);
+    await this.prisma.$transaction(async (tx) => {
+      const set = await tx.booking.updateMany({ where: { id, loadedAt: null }, data: { loadingPhotos: urls, loadingWeightKg: new Prisma.Decimal(weightKg), loadedAt: new Date() } });
+      if (set.count === 0) throw new ConflictException('Yuklash dalili allaqachon yuborilgan');
+      if (d.stagedPayment) await this.transition(tx, id, DealStage.DEPOSIT_PAID, DealStage.LOADED, `FARMER:${user.id}`, `Yuklandi: ${weightKg} kg, 3 ta rasm`);
+      else await tx.dealHistory.create({ data: { dealId: id, fromStatus: null, toStatus: 'LOADED', changedBy: `FARMER:${user.id}`, note: `Yuklandi: ${weightKg} kg, 3 ta rasm` } });
+    });
+    return this.view(user, id);
+  }
+
+  // ---------- Qabul va nizo (xaridor) ----------
+
+  private async delivered(d: Deal): Promise<Date> {
+    const at = d.shipment?.deliveredAt;
+    if (!at || (d.shipment?.status !== ShipmentStatus.DELIVERED && d.shipment?.status !== ShipmentStatus.PARTIALLY_COMPLETED)) throw new ConflictException('Yuk hali yetkazilmagan');
+    if (!d.disputeDeadline) await this.prisma.booking.updateMany({ where: { id: d.id, disputeDeadline: null }, data: { deliveredAt: at, disputeDeadline: disputeDeadlineOf(at) } });
+    return at;
+  }
+
+  /** Xaridor yukni qabul qildi: e'tiroz oynasi yopiladi, to'lovni chiqarish bloklanmaydi */
+  async acceptReceipt(user: DealUser, id: string) {
+    const d = await this.load(id);
+    this.asMarket(user, d);
+    await this.delivered(d);
+    if (d.disputeStatus === DisputeStatus.OPEN) throw new ConflictException("Ochiq nizo bor: hal bo'lguncha qabulni tasdiqlab bo'lmaydi");
+    await this.prisma.$transaction(async (tx) => {
+      const set = await tx.booking.updateMany({ where: { id, receiptAcceptedAt: null }, data: { receiptAcceptedAt: new Date() } });
+      if (set.count === 0) throw new ConflictException('Qabul allaqachon tasdiqlangan');
+      await tx.dealHistory.create({ data: { dealId: id, fromStatus: d.disputeStatus, toStatus: d.disputeStatus, changedBy: `MARKET:${user.id}`, note: "Xaridor yukni qabul qildi: e'tiroz oynasi yopildi" } });
+      if (d.stagedPayment && d.dealStage === DealStage.LOADED) {
+        await this.transition(tx, id, DealStage.LOADED, DealStage.DELIVERED, `MARKET:${user.id}`, 'Yuk yetkazildi va qabul qilindi');
+        await this.transition(tx, id, DealStage.DELIVERED, DealStage.FINAL_PENDING, `MARKET:${user.id}`, "Qoldiq to'lov kutilmoqda");
+      }
+    });
+    return this.view(user, id);
+  }
+
+  async openDispute(user: DealUser, id: string, spoilagePercent: number, note: string | undefined, photos: File[]) {
+    const d = await this.load(id);
+    this.asMarket(user, d);
+    if (d.disputeStatus !== DisputeStatus.NONE) throw new ConflictException("Bu bitim bo'yicha nizo allaqachon ochilgan");
+    const at = await this.delivered(d);
+    const deadline = d.disputeDeadline ?? disputeDeadlineOf(at);
+    const v = disputeVerdict({ now: new Date(), deadline, receiptAcceptedAt: d.receiptAcceptedAt, spoilagePercent, allowedPercent: d.allowedSpoilagePercent.toNumber() });
+    if (!v.ok) {
+      const msg = {
+        NOT_DELIVERED: 'Yuk hali yetkazilmagan',
+        CLOSED_ACCEPTED: "Yuk qabul qilingan: e'tiroz oynasi yopilgan",
+        CLOSED_DEADLINE: "E'tiroz muddati (yetkazilgandan 2 soat) tugagan: nizo ochib bo'lmaydi",
+        WITHIN_ALLOWED: `Nobud ${spoilagePercent}% ruxsat etilgan ${d.allowedSpoilagePercent}% dan oshmagan: nizo ochilmaydi`,
+      }[v.reason];
+      logEvent('deal', 'dispute_rejected', { dealId: id, reason: v.reason });
+      throw new ConflictException(msg);
+    }
+    if (photos.length < 1 || photos.length > 5) throw new BadRequestException("Dalil sifatida 1-5 ta rasm yuklang");
+    const urls = await this.saveImages(photos, `dlv-${id.slice(0, 8)}`);
+    await this.prisma.$transaction(async (tx) => {
+      const set = await tx.booking.updateMany({
+        where: { id, disputeStatus: DisputeStatus.NONE, receiptAcceptedAt: null },
+        data: { disputeStatus: DisputeStatus.OPEN, disputeSpoilagePercent: new Prisma.Decimal(spoilagePercent), disputeNote: note?.trim().slice(0, 500) || null, deliveryPhotos: urls, deliveredAt: at, disputeDeadline: deadline },
+      });
+      if (set.count === 0) throw new ConflictException("Nizo ochib bo'lmaydi: holat o'zgargan");
+      await tx.dealHistory.create({ data: { dealId: id, fromStatus: DisputeStatus.NONE, toStatus: DisputeStatus.OPEN, changedBy: `MARKET:${user.id}`, note: `Nobud ${spoilagePercent}% (ruxsat ${d.allowedSpoilagePercent}%)` } });
+    });
+    return this.view(user, id);
+  }
+
+  async resolveDispute(adminId: string, id: string, kind: 'FULL' | 'PARTIAL') {
+    const to = kind === 'FULL' ? DisputeStatus.RESOLVED_FULL : DisputeStatus.RESOLVED_PARTIAL;
+    const set = await this.prisma.booking.updateMany({ where: { id, disputeStatus: DisputeStatus.OPEN }, data: { disputeStatus: to } });
+    if (set.count === 0) throw new ConflictException('Ochiq nizo topilmadi');
+    await this.prisma.dealHistory.create({ data: { dealId: id, fromStatus: DisputeStatus.OPEN, toStatus: to, changedBy: `ADMIN:${adminId}`, note: 'Nizo hal qilindi' } });
+    return { disputeStatus: to };
+  }
+
+}

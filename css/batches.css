@@ -1,0 +1,47 @@
+/* «Shu hafta yuk yig'ilyapti» + takliflar + qadoq narxlari (Soft Claymorphism, Light/Dark) */
+.bt-wrap { margin: .9rem 0 .2rem; text-align: left; }
+.bt-title { margin: 0 0 .15rem; font-size: 1.35rem; font-weight: 900; color: #102A43; }
+.bt-lead { margin: 0 0 .7rem; font-size: 1rem; line-height: 1.4; font-weight: 600; color: #3b4d5a; }
+.bt-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); gap: .7rem; }
+.bt-card { padding: .9rem 1rem 1rem; border-radius: 1.4rem; background: #F7F5EE; color: #102A43; border: 1px solid rgba(22,221,17,.28); box-shadow: 8px 8px 18px -10px rgba(16,42,67,.28), -6px -6px 14px rgba(255,255,255,.7); min-width: 0; }
+.bt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.bt-route { font-size: 1.12rem; font-weight: 900; overflow-wrap: anywhere; }
+.bt-chip { flex: none; padding: .15rem .6rem; border-radius: 9999px; font-size: .74rem; font-weight: 800; background: rgba(22,221,17,.18); color: #0B5A0A; }
+.bt-chip.bt-full { background: rgba(245,158,11,.2); color: #92400e; }
+.bt-sub { margin: .2rem 0 .55rem; font-size: .92rem; font-weight: 600; color: #52606d; }
+.bt-bar { height: .85rem; border-radius: 9999px; background: rgba(16,42,67,.12); overflow: hidden; }
+.bt-fill { display: block; height: 100%; border-radius: 9999px; background: #16DD11; transition: width .4s ease; }
+.bt-num { margin: .4rem 0 .6rem; font-size: 1.02rem; font-weight: 800; }
+.bt-join, .bt-ok { width: 100%; min-height: 3rem; border: 0; border-radius: 1.1rem; background: #16DD11; color: #06330A; font-size: 1.05rem; font-weight: 900; cursor: pointer; }
+.bt-join:active, .bt-ok:active { transform: scale(.98); }
+.bt-join:focus-visible, .bt-ok:focus-visible, .bt-in:focus-visible { outline: 3px solid rgba(22,221,17,.55); outline-offset: 2px; }
+.bt-form { display: flex; gap: .5rem; margin-top: .5rem; } .bt-form[hidden] { display: none; }
+.bt-in { flex: 1 1 auto; min-width: 0; min-height: 3rem; padding: 0 .9rem; font-size: 1.05rem; border-radius: 1rem; border: 1px solid rgba(16,42,67,.25); background: #fff; color: #102A43; }
+.bt-form .bt-ok { width: auto; padding: 0 1rem; }
+.bt-err { margin: .4rem 0 0; font-size: .9rem; font-weight: 700; color: #b91c1c; }
+.bt-offers { margin: .25rem 0 0; font-size: .86rem; font-weight: 800; color: #0B7A0A; overflow-wrap: anywhere; }
+.bt-prices { margin: .2rem 0 0; font-size: .78rem; line-height: 1.4; font-weight: 700; color: #3b4d5a; overflow-wrap: anywhere; }
+.bt-pr { white-space: normal; }
+html[data-theme="dark"] .bt-title { color: #f1f5f9; }
+html[data-theme="dark"] .bt-lead { color: #cbd5e1; }
+html[data-theme="dark"] .bt-card { background: #1e293b; color: #f1f5f9; border-color: rgba(22,221,17,.3); box-shadow: 8px 8px 18px -10px rgba(0,0,0,.7); }
+html[data-theme="dark"] .bt-sub { color: #a8b5c6; }
+html[data-theme="dark"] .bt-chip { background: rgba(22,221,17,.16); color: #86efac; }
+html[data-theme="dark"] .bt-chip.bt-full { background: rgba(245,158,11,.18); color: #fcd34d; }
+html[data-theme="dark"] .bt-bar { background: rgba(255,255,255,.14); }
+html[data-theme="dark"] .bt-in { background: #0f172a; color: #f1f5f9; border-color: rgba(255,255,255,.25); }
+html[data-theme="dark"] .bt-err { color: #fca5a5; }
+html[data-theme="dark"] .bt-offers { color: #86efac; }
+html[data-theme="dark"] .bt-prices { color: #a8b5c6; }
+/* Mini App: ikki ustun emas, bitta ustun */
+.tg-bt .bt-row { grid-template-columns: 1fr; }
+
+/* Mahsulot formasi: qadoq turi va narxlari */
+.prod-pack { border: 0; margin: 0; padding: 0; min-width: 0; }
+.prod-pack-prices { display: grid; grid-template-columns: 1fr; gap: .5rem; margin-top: .5rem; }
+.prod-pack-l { display: block; min-width: 0; }
+.prod-pack-l > span { display: block; margin-bottom: .2rem; font-size: .78rem; font-weight: 700; color: #cbd5e1; }
+.prod-pack-note { margin: .4rem 0 0; font-size: .74rem; color: #94a3b8; }
+html[data-theme="light"] .prod-pack-l > span, html:not([data-theme="dark"]) .prod-pack-l > span { color: #3b4d5a; }
+html[data-theme="light"] .prod-pack-note, html:not([data-theme="dark"]) .prod-pack-note { color: #636E72; }
+@media (min-width: 640px) { .prod-pack-prices { grid-template-columns: repeat(3, 1fr); } }

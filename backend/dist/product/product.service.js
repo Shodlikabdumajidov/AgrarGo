@@ -34,10 +34,11 @@ let ProductService = class ProductService {
         this.notify.productPosted(p.id);
         return p;
     }
-    async createRow(farmerId, dto, userId) {
+    async createRow(farmerId, dto, userId, createdBy) {
         const { managedFarmerId, ...rest } = dto;
+        const by = { createdByType: createdBy?.type ?? client_1.CreatedByType.FARMER, createdByUserId: createdBy?.userId ?? userId ?? null };
         if (!managedFarmerId)
-            return this.prisma.product.create({ data: { ...this.toData(rest), farmerId, passportCode: await this.newPassportCode() } });
+            return this.prisma.product.create({ data: { ...this.toData(rest), farmerId, ...by, ...(await this.passportFor(rest)) } });
         const agent = userId ? await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, isVerifiedAgent: true, isActive: true, agentCommissionRate: true } }) : null;
         if (!agent || !agent.isActive || !agent.isVerifiedAgent)
             throw new common_1.ForbiddenException("Dehqon nomidan e'lon joylash faqat tasdiqlangan hududiy agentlarga ruxsat etiladi");
@@ -45,16 +46,32 @@ let ProductService = class ProductService {
         if (!mf)
             throw new common_1.NotFoundException('Dehqon topilmadi');
         return this.prisma.product.create({
-            data: { ...this.toData(rest), farmerId, createdByAgentId: agent.id, managedFarmerId: mf.id, agentCommissionRate: agent.agentCommissionRate, passportCode: await this.newPassportCode() },
+            data: { ...this.toData(rest), farmerId, ...by, createdByAgentId: agent.id, managedFarmerId: mf.id, agentCommissionRate: agent.agentCommissionRate, ...(await this.passportFor(rest)) },
             include: { managedFarmer: { select: { id: true, fullName: true, village: true } } },
         });
     }
-    findAllByFarmer(farmerId, query) {
-        return this.prisma.product.findMany({
+    async passportFor(d) {
+        return d.packagingKind === client_1.PackagingKind.STANDARD_CRATE || d.priceStdCratePerKg ? { passportCode: await this.newPassportCode() } : {};
+    }
+    async createByOperator(operatorUserId, farmerPhone, dto) {
+        const farmer = await this.prisma.farmer.findFirst({ where: { user: { phone: farmerPhone, isActive: true } }, select: { id: true } });
+        if (!farmer)
+            throw new common_1.NotFoundException('Bu telefon raqamli fermer topilmadi');
+        const p = await this.createRow(farmer.id, { ...dto, managedFarmerId: undefined }, undefined, { type: client_1.CreatedByType.OPERATOR, userId: operatorUserId });
+        this.notify.productPosted(p.id);
+        return p;
+    }
+    async findAllByFarmer(farmerId, query) {
+        const rows = await this.prisma.product.findMany({
             where: { farmerId, ...(query.status && { status: query.status }) },
             orderBy: { createdAt: 'desc' },
             include: { managedFarmer: { select: { id: true, fullName: true, village: true } } },
         });
+        const agg = rows.length ? await this.prisma.priceOffer.groupBy({
+            by: ['productId'], where: { productId: { in: rows.map((r) => r.id) }, status: { in: [client_1.OfferStatus.PENDING, client_1.OfferStatus.COUNTERED] } }, _count: true, _max: { pricePerKg: true },
+        }) : [];
+        const m = new Map(agg.map((a) => [a.productId, a]));
+        return rows.map((r) => ({ ...r, offerCount: m.get(r.id)?._count ?? 0, topOfferPricePerKg: m.get(r.id)?._max.pricePerKg ?? null }));
     }
     async findOneByFarmer(farmerId, id) {
         const product = await this.prisma.product.findFirst({ where: { id, farmerId } });
@@ -69,7 +86,7 @@ let ProductService = class ProductService {
         const withPrice = merged.isPreHarvest && merged.pricePerKg === undefined ? { ...merged, pricePerKg: Number(cur.pricePerKg) } : merged;
         const unitClear = dto.saleUnit === undefined && (dto.quantityKg !== undefined || dto.pricePerKg !== undefined) || dto.saleUnit === null;
         const clearUnit = unitClear && cur.saleUnit !== null ? { saleUnit: null, unitWeightKg: null, unitPrice: null } : {};
-        return this.prisma.product.update({ where: { id }, data: { ...this.toData(withPrice), ...clearUnit, ...(cur.passportCode ? {} : { passportCode: await this.newPassportCode() }) } });
+        return this.prisma.product.update({ where: { id }, data: { ...this.toData(withPrice), ...clearUnit, ...(cur.passportCode ? {} : await this.passportFor({ packagingKind: dto.packagingKind ?? cur.packagingKind, priceStdCratePerKg: dto.priceStdCratePerKg ?? (cur.priceStdCratePerKg ? Number(cur.priceStdCratePerKg) : null) })) } });
     }
     async remove(farmerId, id) {
         await this.findOneByFarmer(farmerId, id);
@@ -169,8 +186,12 @@ let ProductService = class ProductService {
     }
     async passport(farmerId, id) {
         let p = await this.findOneByFarmer(farmerId, id);
-        if (!p.passportCode)
-            p = await this.prisma.product.update({ where: { id }, data: { passportCode: await this.newPassportCode() } });
+        if (!p.passportCode) {
+            const std = await this.passportFor({ packagingKind: p.packagingKind, priceStdCratePerKg: p.priceStdCratePerKg ? Number(p.priceStdCratePerKg) : null });
+            if (!std.passportCode)
+                throw new common_1.ConflictException("QR-pasport faqat standart yashikdagi e'lonlar uchun beriladi");
+            p = await this.prisma.product.update({ where: { id }, data: std });
+        }
         return (0, metrology_1.passportView)({ ...p, ownerId: p.createdByAgentId ?? p.farmerId, viaAgent: !!p.createdByAgentId });
     }
 };

@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.HealthController = void 0;
 const common_1 = require("@nestjs/common");
 const throttler_1 = require("@nestjs/throttler");
+const log_1 = require("../common/log");
 const prisma_service_1 = require("../prisma/prisma.service");
 let HealthController = class HealthController {
     constructor(prisma) {
@@ -21,7 +22,8 @@ let HealthController = class HealthController {
         try {
             await this.prisma.$queryRaw `SELECT 1`;
         }
-        catch {
+        catch (e) {
+            (0, log_1.logEvent)('health', 'db_down', { error: String(e?.message ?? e).slice(0, 120) }, 'error');
             throw new common_1.ServiceUnavailableException({ status: 'error', db: 'down' });
         }
         return { status: 'ok', db: 'up' };

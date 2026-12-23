@@ -62,6 +62,10 @@ export interface AppEnv {
   REGISTER_OTP_ENFORCE: boolean;
   /** Ommaviy offerta aksepti majburiyligi (ro'yxatdan o'tish + e'lon/bitim). Standart: yoqilgan */
   OFFER_ENFORCE: boolean;
+  /** Birinchi to'lov / bitimni tasdiqlashdan oldin KYC (shaxsni tasdiqlash hujjatlari) talab qilinadimi */
+  KYC_REQUIRED_FOR_PAYMENT: boolean;
+  /** Bir telefon raqamga sutkasiga ko'pi bilan nechta SMS kod (ro'yxatdan o'tish + kirish + parolni tiklash) */
+  OTP_DAILY_LIMIT: number;
   /** Yangiliklar uchun AI xulosa (ixtiyoriy): kalit bo'lmasa aqlli shablon ishlatiladi */
   ANTHROPIC_API_KEY?: string;
   NEWS_AI_MODEL: string;
@@ -248,6 +252,8 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
   // Ro'yxatdan o'tishda telefonni SMS kod bilan tasdiqlash majburiyligi. Standart: yoqilgan
   const regOtpRaw = String(raw.REGISTER_OTP_ENFORCE ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(regOtpRaw)) errors.push("REGISTER_OTP_ENFORCE true yoki false bo'lishi kerak");
+  const kycReqRaw = String(raw.KYC_REQUIRED_FOR_PAYMENT ?? 'true').toLowerCase();
+  if (!['true', 'false'].includes(kycReqRaw)) errors.push("KYC_REQUIRED_FOR_PAYMENT true yoki false bo'lishi kerak");
   const offerEnforceRaw = String(raw.OFFER_ENFORCE ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(offerEnforceRaw)) errors.push("OFFER_ENFORCE true yoki false bo'lishi kerak");
   // Simulyatsiyada SMS yuborilmaydi: parolni tiklash kodlari kimgadir yetib bormaydi (yoki jurnalda qoladi)
@@ -325,6 +331,8 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
     OTP_LENGTH: intInRange(raw.OTP_LENGTH, 'OTP_LENGTH', 6, 4, 8, errors),
     REGISTER_OTP_ENFORCE: regOtpRaw === 'true',
     OFFER_ENFORCE: offerEnforceRaw === 'true',
+    KYC_REQUIRED_FOR_PAYMENT: kycReqRaw === 'true',
+    OTP_DAILY_LIMIT: intInRange(raw.OTP_DAILY_LIMIT, 'OTP_DAILY_LIMIT', 3, 1, 100000, errors),
     ANTHROPIC_API_KEY: raw.ANTHROPIC_API_KEY ? String(raw.ANTHROPIC_API_KEY).trim() || undefined : undefined,
     NEWS_AI_MODEL: String(raw.NEWS_AI_MODEL || 'claude-haiku-5-5'),
     GEMINI_API_KEY: raw.GEMINI_API_KEY ? String(raw.GEMINI_API_KEY).trim() || undefined : undefined,

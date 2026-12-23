@@ -154,3 +154,35 @@ SMS kod bilan kirish ‖ Вход по SMS-коду ‖ Sign in with SMS code
 Telefon raqamingizni kiriting: parolsiz kirish uchun kod yuboramiz. ‖ Введите номер телефона: мы отправим код для входа без пароля. ‖ Enter your phone number: we'll send a code to sign in without a password.
 Platforma sinov (beta) rejimida ishlamoqda. Hozirda buyurtma to'lovlari adminlar tomonidan chek orqali tasdiqlanadi. Savolingiz bo'lsa, operatorga qo'ng'iroq qiling. ‖ Платформа работает в тестовом (бета) режиме. Сейчас платежи за заказы подтверждаются администраторами по чеку. Если есть вопросы, позвоните оператору. ‖ The platform is running in test (beta) mode. For now, order payments are confirmed by admins via receipt. If you have any questions, call the operator.
 {0} marta ko'rilgan ‖ Просмотров: {0} ‖ Viewed {0} times
+Shu hafta yuk yig'ilyapti ‖ На этой неделе собирается груз ‖ Cargo is being collected this week
+Hosilingiz bor-yo'qligini aytib qo'ying: partiyaga qo'shiling, qolganini biz hal qilamiz. ‖ Сообщите, что у вас есть урожай: присоединитесь к партии, остальное мы берём на себя. ‖ Tell us you have a harvest: join the batch and we will handle the rest.
+Partiyaga qo'shilish ‖ Присоединиться к партии ‖ Join the batch
+Yuk yig'ish sanasi ‖ Дата сбора груза ‖ Collection date
+To'lgan ‖ Заполнена ‖ Full
+Yo'lda ‖ В пути ‖ In transit
+{0} t / {1} t yig'ildi ‖ Собрано {0} т из {1} т ‖ {0} t of {1} t collected
+Necha tonna? ‖ Сколько тонн? ‖ How many tonnes?
+Hajm (tonna) ‖ Объём (тонн) ‖ Volume (tonnes)
+Tasdiqlash ‖ Подтвердить ‖ Confirm
+Hajmni tonnada kiriting ‖ Укажите объём в тоннах ‖ Enter the volume in tonnes
+Siz partiyaga qo'shildingiz: {0} t ‖ Вы присоединились к партии: {0} т ‖ You joined the batch: {0} t
+Partiyaga faqat fermerlar qo'shiladi ‖ В партию могут вступать только фермеры ‖ Only farmers can join a batch
+Partiyaga qo'shilish uchun fermer sifatida kiring ‖ Чтобы присоединиться к партии, войдите как фермер ‖ Sign in as a farmer to join a batch
+{0} ta taklif ‖ Предложений: {0} ‖ {0} offers
+Eng yuqori: {0} {1}/kg ‖ Самое высокое: {0} {1}/кг ‖ Highest: {0} {1}/kg
+Oddiy qopda ‖ В обычном мешке ‖ In a regular bag
+Oddiy yashikda ‖ В обычном ящике ‖ In a regular crate
+Standart yashikda ‖ В стандартном ящике ‖ In a standard crate
+Qadoq turi ‖ Тип упаковки ‖ Packaging type
+Narx so'rash / Taklif berish ‖ Запросить цену / Предложить цену ‖ Ask price / Make an offer
+Qadoq turi va narxi ‖ Тип упаковки и цена ‖ Packaging type and price
+Qadoq tanlanmagan ‖ Упаковка не выбрана ‖ No packaging selected
+Oddiy qop ‖ Обычный мешок ‖ Regular bag
+Oddiy yashik ‖ Обычный ящик ‖ Regular crate
+Standart yashik ‖ Стандартный ящик ‖ Standard crate
+Oddiy qopda (so'm/kg) ‖ В обычном мешке (сум/кг) ‖ In a regular bag (UZS/kg)
+Oddiy yashikda (so'm/kg) ‖ В обычном ящике (сум/кг) ‖ In a regular crate (UZS/kg)
+Standart yashikda (so'm/kg) ‖ В стандартном ящике (сум/кг) ‖ In a standard crate (UZS/kg)
+QR-pasport faqat standart yashikdagi e'lonlar uchun beriladi. ‖ QR-паспорт выдаётся только для объявлений в стандартном ящике. ‖ The QR passport is issued only for standard-crate listings.
+Oldingi e'lonni takrorlash ‖ Повторить прошлое объявление ‖ Repeat the previous listing
+Operator kiritgan e'lonlar ‖ Объявления, внесённые оператором ‖ Listings entered by an operator

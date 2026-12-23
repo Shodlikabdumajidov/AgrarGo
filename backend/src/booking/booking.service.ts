@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { BookingStatus, OfferStatus, Prisma, ProductStatus } from '@prisma/client';
 import { NotificationService } from '../telegram/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -11,6 +11,10 @@ import { ListBookingsQuery } from './dto/list-bookings.query';
 import { restoreStock } from './stock';
 import { assertRiskAcknowledged } from '../complaint/risk';
 import { genPassportCode } from '../product/metrology';
+import { APP_ENV } from '../config/app-env.module';
+import { AppEnv } from '../config/env.validation';
+import { assertKycForPayment } from '../kyc/kyc-gate';
+import { allowedSpoilagePercent } from '../deal/deal.rules';
 
 const BOOKING_INCLUDE = {
   product: {
@@ -35,7 +39,7 @@ type BookingRow = Prisma.BookingGetPayload<{ include: typeof BOOKING_INCLUDE }>;
 
 @Injectable()
 export class BookingService {
-  constructor(private readonly prisma: PrismaService, private readonly notify: NotificationService, private readonly pricing: PricingService) {}
+  constructor(private readonly prisma: PrismaService, private readonly notify: NotificationService, private readonly pricing: PricingService, @Inject(APP_ENV) private readonly env: AppEnv) {}
 
   /** Buyurtma uchun unikal pasport kodi (GS1 uslubidagi AGR-STD-YYYY-XXXX) */
   private async newPassportCode(tx: Prisma.TransactionClient): Promise<string> {
@@ -76,16 +80,20 @@ export class BookingService {
         data: { status: ProductStatus.BOOKED },
       });
 
+      const kindPrice = dto.packagingKind === 'BAG' ? product.priceBagPerKg : dto.packagingKind === 'CRATE' ? product.priceCratePerKg : dto.packagingKind === 'STANDARD_CRATE' ? product.priceStdCratePerKg : null;
+      if (dto.packagingKind && !kindPrice) throw new ConflictException("Bu e'londa tanlangan qadoq turi uchun narx belgilanmagan");
       return tx.booking.create({
         data: {
           productId: product.id,
           marketId,
           quantityKg: qty,
-          pricePerKg: product.isPreHarvest && product.lockedPricePerKg ? product.lockedPricePerKg : product.pricePerKg, // narx bron paytida qotiriladi (Pre-Harvest: kelishilgan qotirilgan narx)
+          packagingKind: kindPrice ? dto.packagingKind : null,
+          pricePerKg: kindPrice ?? (product.isPreHarvest && product.lockedPricePerKg ? product.lockedPricePerKg : product.pricePerKg), // narx bron paytida qotiriladi (Pre-Harvest: kelishilgan qotirilgan narx)
           message: dto.message?.trim() || null,
           urgent: !!dto.urgent,
           deliveryPayer: product.deliveryPayer, // yetkazish kimning hisobidan — e'lon paytidagi shart qotiriladi
           passportCode: await this.newPassportCode(tx), // raqamli yuk yorlig'i (QR-pasport)
+          allowedSpoilagePercent: allowedSpoilagePercent(product.category, product.name), // nobud chegarasi bron paytida qotiriladi
         },
         include: BOOKING_INCLUDE,
       });
@@ -111,7 +119,7 @@ export class BookingService {
       const booking = await tx.booking.create({
         data: {
           productId: product.id, marketId: o.marketId, quantityKg: o.quantityKg, pricePerKg: o.pricePerKg, message: o.message ?? null,
-          status: BookingStatus.APPROVED, decidedAt: new Date(), deliveryPayer: product.deliveryPayer, passportCode: await this.newPassportCode(tx),
+          status: BookingStatus.APPROVED, decidedAt: new Date(), deliveryPayer: product.deliveryPayer, passportCode: await this.newPassportCode(tx), allowedSpoilagePercent: allowedSpoilagePercent(product.category, product.name),
         },
       });
       await tx.priceOffer.update({ where: { id: offerId }, data: { bookingId: booking.id } });
@@ -142,6 +150,8 @@ export class BookingService {
   }
 
   async approve(farmerId: string, id: string) {
+    const farmer = await this.prisma.farmer.findUnique({ where: { id: farmerId }, select: { userId: true } });
+    if (farmer) await assertKycForPayment(this.prisma, this.env, farmer.userId); // bitimni birinchi tasdiqlashda KYC
     // Tasdiqlangach shu tranzaksiyada yuk tashish buyurtmasi ham yaratiladi
     await this.decide(id, { product: { farmerId } }, BookingStatus.APPROVED, false, async (tx) => {
       await createShipmentForBooking(tx, id);
