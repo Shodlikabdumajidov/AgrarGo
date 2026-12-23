@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Get, HttpCode, Param, Query, Res
 import { AnyFilesInterceptor, FileFieldsInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import { AdminRole, PaymentStage, Role } from '@prisma/client';
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { memoryStorage } from 'multer';
 import type { Response } from 'express';
 import { StaffAuditInterceptor } from '../admin/audit.service';
@@ -42,6 +42,11 @@ class ResolveDto {
   note!: string;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0.01)
   refundAmount?: number;
+}
+
+class ManualRefundDoneDto {
+  @IsString() @MinLength(3) @MaxLength(500)
+  note!: string; // kim, qachon, qayerga qaytardi / chek havolasi
 }
 
 /** Bitim (Booking) oqimi: bosqichli to'lov, yuklash dalili, qabul va nizo. */
@@ -128,6 +133,15 @@ export class DealController {
   @Get('admin/disputes')
   @Roles(Role.ADMIN)
   disputes() { return this.deals.openDisputes(); }
+
+  @Get('admin/manual-refunds')
+  @Roles(Role.ADMIN)
+  manualRefunds(@Query('status') status?: string) { return this.deals.manualRefunds(status === 'COMPLETED' ? 'COMPLETED' : 'PENDING'); }
+
+  @Post(':id/manual-refund/complete')
+  @HttpCode(200)
+  @Roles(Role.ADMIN)
+  manualRefundDone(@CurrentUser() u: { id: string }, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ManualRefundDoneDto) { return this.deals.completeManualRefund(u.id, id, dto.note); }
 
   @Get('admin/awaiting-loading')
   @Roles(Role.ADMIN)

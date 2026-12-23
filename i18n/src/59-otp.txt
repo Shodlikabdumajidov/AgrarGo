@@ -256,3 +256,16 @@ Xaridor foydasiga / qisman hal qilish ‖ Решить в пользу поку�
 Yuklash dalili kutilayotgan bitimlar ‖ Сделки, ожидающие доказательств погрузки ‖ Deals awaiting loading proof
 Bo'nak to'langan, lekin yuklash rasmlari yuborilmagan: fermer dalada bo'lsa, operator fermer nomidan yuboradi. ‖ Предоплата внесена, но фото погрузки не отправлены: если фермер в поле, оператор отправит от его имени. ‖ The deposit is paid but loading photos are missing: if the farmer is in the field, the operator submits them on their behalf.
 Hammasi yuborilgan ‖ Всё отправлено ‖ Everything has been submitted
+KYC tasdiqlanmagan bitimlar ‖ Сделки без подтверждённого KYC ‖ Deals without verified KYC
+Qo'lda qaytarish kutilmoqda ‖ Ожидает ручного возврата ‖ Manual refund pending
+Yuborilmagan xabarlar (Telegram) ‖ Неотправленные сообщения (Telegram) ‖ Unsent messages (Telegram)
+Qo'lda qaytarish kerak ‖ Нужен ручной возврат ‖ Manual refund required
+Xaridorga pulni o'zingiz qaytaring, so'ng kim, qachon, qayerga qaytarganingizni (yoki chek havolasini) yozib yoping. ‖ Верните деньги покупателю сами, затем запишите, кто, когда и куда вернул (или ссылку на чек), и закройте запись. ‖ Refund the buyer yourself, then record who refunded, when and where (or a receipt link) and close the entry.
+Qo'lda qaytarish kutilmayapti ‖ Ручных возвратов нет ‖ No manual refunds pending
+Qaytarish summasi ‖ Сумма возврата ‖ Refund amount
+Kim, qachon, qayerga qaytardi / chek havolasi (majburiy) ‖ Кто, когда, куда вернул / ссылка на чек (обязательно) ‖ Who refunded, when, where / receipt link (required)
+Qo'lda qaytarildi ‖ Возвращено вручную ‖ Refunded manually
+Izohni yozing: kim, qachon, qayerga qaytardi ‖ Напишите комментарий: кто, когда, куда вернул ‖ Write a note: who refunded, when, where
+Qo'lda qaytarish yopildi ‖ Ручной возврат закрыт ‖ Manual refund closed
+Qayta yuborish ‖ Отправить повторно ‖ Resend
+Yuborildi ‖ Отправлено ‖ Sent

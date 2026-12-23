@@ -1,6 +1,7 @@
 import {
   Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query, UseGuards, UseInterceptors,
 } from '@nestjs/common';
+import { ArrayMaxSize, IsArray, IsBoolean, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 import { AdminRole, Role } from '@prisma/client';
 import { AdminRoles } from '../common/admin-roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -8,6 +9,7 @@ import { CurrentUser } from '../common/current-user.decorator';
 import { Roles } from '../common/roles.decorator';
 import { RolesGuard } from '../common/roles.guard';
 import { AdminReviewsQuery, SetApprovalDto } from '../reviews/dto/review.dto';
+import { NotificationService } from '../telegram/notification.service';
 import { ReviewsService } from '../reviews/reviews.service';
 import { SettingsService } from '../settings/settings.service';
 import { UpdateSettingsDto } from '../settings/settings.dto';
@@ -18,6 +20,12 @@ import {
 } from './dto/admin.dto';
 
 const uuid = new ParseUUIDPipe();
+
+class RetryNotificationsDto {
+  @IsOptional() @IsArray() @ArrayMaxSize(500) @IsUUID('4', { each: true }) ids?: string[];
+  @IsOptional() @IsInt() @Min(1) @Max(500) limit?: number;
+  @IsOptional() @IsBoolean() force?: boolean;
+}
 
 // Superuser: bu controllerdagi hamma narsa faqat ADMIN uchun. Omborxona va to'lovlarning mavjud endpointlari ham ADMIN'ga ochiq.
 @Controller('admin')
@@ -30,11 +38,22 @@ export class AdminController {
     private readonly settings: SettingsService,
     private readonly audit: AuditService,
     private readonly reviews: ReviewsService,
+    private readonly notifications: NotificationService,
   ) {}
 
   @Get('stats')
   @AdminRoles(AdminRole.SAFETY_ADMIN, AdminRole.FINANCE_ADMIN, AdminRole.HUB_ADMIN)
   stats() { return this.admin.stats(); }
+
+  // ----- Telegram bildirishnomalari: FAILED ro'yxati va qayta yuborish -----
+  @Get('notifications/failed')
+  @AdminRoles(AdminRole.SAFETY_ADMIN, AdminRole.FINANCE_ADMIN, AdminRole.HUB_ADMIN)
+  failedNotifications(@Query('limit') limit?: string) { return this.notifications.failedList(Number(limit) || 100); }
+
+  @Post('notifications/retry')
+  @HttpCode(200)
+  @AdminRoles(AdminRole.SAFETY_ADMIN, AdminRole.FINANCE_ADMIN, AdminRole.HUB_ADMIN)
+  retryNotifications(@Body() dto: RetryNotificationsDto) { return this.notifications.retryFailed({ ids: dto.ids, limit: dto.limit, force: dto.force }); }
 
   // ----- Foydalanuvchilar -----
   @Get('users')

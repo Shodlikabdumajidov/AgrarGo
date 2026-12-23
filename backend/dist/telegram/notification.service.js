@@ -12,7 +12,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.NotificationService = void 0;
+exports.NotificationService = exports.NOTIFY_MAX_ATTEMPTS = void 0;
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const app_env_module_1 = require("../config/app-env.module");
@@ -20,6 +20,8 @@ const prisma_service_1 = require("../prisma/prisma.service");
 const partial_messages_1 = require("./partial-messages");
 const telegram_api_1 = require("./telegram-api");
 const num = (n) => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+exports.NOTIFY_MAX_ATTEMPTS = 3;
+const NOTIFY_STALE_MS = 5 * 60_000;
 const som = (n) => `${num(n)} so'm`;
 let NotificationService = class NotificationService {
     constructor(prisma, api, env) {
@@ -52,7 +54,7 @@ let NotificationService = class NotificationService {
         if (!ids.length)
             return;
         const users = await this.prisma.user.findMany({ where: { id: { in: ids }, isActive: true, telegramChatId: { not: null } }, select: { id: true, telegramChatId: true } });
-        await Promise.allSettled(users.map(async (u) => {
+        const results = await Promise.allSettled(users.map(async (u) => {
             try {
                 await this.api.sendMessage(u.telegramChatId, text, keyboard?.length ? keyboard : undefined, reply);
             }
@@ -64,32 +66,81 @@ let NotificationService = class NotificationService {
                     throw e;
             }
         }));
+        const failed = results.find((r) => r.status === 'rejected');
+        if (failed)
+            throw failed.reason;
     }
     async sendOnce(entityType, entityId, event, userIds, text, keyboard) {
         if (!this.api)
             return 0;
         const ids = [...new Set(userIds.filter((x) => !!x))];
         let sent = 0;
+        const payload = { text, ...(keyboard?.length ? { keyboard } : {}) };
         await Promise.allSettled(ids.map(async (recipientId) => {
             const idempotencyKey = `${entityType}:${entityId}:${event}:${recipientId}`;
             try {
-                await this.prisma.notificationLog.create({ data: { idempotencyKey, entityType, entityId, event, recipientId } });
+                await this.prisma.notificationLog.create({ data: { idempotencyKey, entityType, entityId, event, recipientId, status: client_1.NotificationStatus.PENDING, payload } });
             }
             catch (e) {
-                if (e instanceof client_1.Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
+                if (!(e instanceof client_1.Prisma.PrismaClientKnownRequestError && e.code === 'P2002'))
+                    throw e;
+                const claimed = await this.prisma.notificationLog.updateMany({
+                    where: { idempotencyKey, OR: [
+                            { status: client_1.NotificationStatus.FAILED, attempts: { lt: exports.NOTIFY_MAX_ATTEMPTS } },
+                            { status: client_1.NotificationStatus.PENDING, updatedAt: { lt: new Date(Date.now() - NOTIFY_STALE_MS) } },
+                        ] },
+                    data: { status: client_1.NotificationStatus.PENDING, payload },
+                });
+                if (claimed.count === 0)
                     return;
-                throw e;
             }
-            try {
-                await this.sendTo([recipientId], text, keyboard);
+            if (await this.deliver(idempotencyKey, [recipientId], text, keyboard))
                 sent++;
-            }
-            catch (e) {
-                await this.prisma.notificationLog.deleteMany({ where: { idempotencyKey } }).catch(() => undefined);
-                throw e;
-            }
         }));
         return sent;
+    }
+    async deliver(idempotencyKey, userIds, text, keyboard) {
+        try {
+            await this.sendTo(userIds, text, keyboard);
+            await this.prisma.notificationLog.updateMany({ where: { idempotencyKey }, data: { status: client_1.NotificationStatus.SENT, sentAt: new Date(), lastError: null } });
+            return true;
+        }
+        catch (e) {
+            const msg = String(e?.message ?? e).slice(0, 500);
+            await this.prisma.notificationLog.updateMany({ where: { idempotencyKey }, data: { status: client_1.NotificationStatus.FAILED, attempts: { increment: 1 }, lastError: msg } }).catch(() => undefined);
+            this.logger.warn(`notification ${idempotencyKey} FAILED: ${msg}`);
+            return false;
+        }
+    }
+    async retryFailed(opts = {}) {
+        const limit = Math.min(Math.max(opts.limit ?? 100, 1), 500);
+        const rows = await this.prisma.notificationLog.findMany({
+            where: { status: client_1.NotificationStatus.FAILED, ...(opts.ids?.length && { id: { in: opts.ids } }), ...(!opts.force && { attempts: { lt: exports.NOTIFY_MAX_ATTEMPTS } }) },
+            orderBy: { createdAt: 'asc' }, take: limit,
+        });
+        const out = { retried: 0, sent: 0, failed: 0, skipped: 0 };
+        for (const r of rows) {
+            const pl = r.payload;
+            if (!pl?.text) {
+                out.skipped++;
+                continue;
+            }
+            const claimed = await this.prisma.notificationLog.updateMany({ where: { id: r.id, status: client_1.NotificationStatus.FAILED }, data: { status: client_1.NotificationStatus.PENDING, ...(opts.force && { attempts: 0 }) } });
+            if (claimed.count === 0) {
+                out.skipped++;
+                continue;
+            }
+            out.retried++;
+            if (await this.deliver(r.idempotencyKey, [r.recipientId], pl.text, pl.keyboard))
+                out.sent++;
+            else
+                out.failed++;
+        }
+        return out;
+    }
+    failedList(limit = 100) {
+        return this.prisma.notificationLog.findMany({ where: { status: client_1.NotificationStatus.FAILED }, orderBy: { updatedAt: 'desc' }, take: Math.min(limit, 500),
+            select: { id: true, idempotencyKey: true, entityType: true, entityId: true, event: true, recipientId: true, attempts: true, lastError: true, createdAt: true, updatedAt: true } });
     }
     dealEvent(dealId, event, extra = {}) {
         this.run(async () => {
@@ -104,6 +155,16 @@ Sabab: ${(0, telegram_api_1.escapeHtml)(extra.note)}` : '';
                     await this.sendOnce('booking', dealId, event, [f, m], `✅ <b>Bo'nak tasdiqlandi</b>
 ${p}
 Fermer yukni yuklab, dalil rasmlarini yuboradi.`);
+                    break;
+                case 'DEAL_CANCELLED':
+                    await this.sendOnce('booking', dealId, event, [f, m], `🚫 <b>Bitim bekor qilindi</b>
+${p}${note}${extra.refund ? `
+Xaridor to'lagan ${som(extra.refund)} operator tomonidan qo'lda qaytariladi.` : ''}`);
+                    break;
+                case 'MANUAL_REFUND_DONE':
+                    await this.sendOnce('booking', dealId, event, [m], `💸 <b>Mablag' qaytarildi</b>
+${p}
+Qaytarilgan summa: ${som(extra.refund ?? 0)}.${note}`);
                     break;
                 case 'FINAL_APPROVED':
                     await this.sendOnce('booking', dealId, event, [f, m], `✅ <b>Qoldiq to'lov tasdiqlandi — bitim yakunlandi</b>

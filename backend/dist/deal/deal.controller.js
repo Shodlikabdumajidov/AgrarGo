@@ -87,6 +87,14 @@ __decorate([
     (0, class_validator_1.Min)(0.01),
     __metadata("design:type", Number)
 ], ResolveDto.prototype, "refundAmount", void 0);
+class ManualRefundDoneDto {
+}
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MinLength)(3),
+    (0, class_validator_1.MaxLength)(500),
+    __metadata("design:type", String)
+], ManualRefundDoneDto.prototype, "note", void 0);
 let DealController = class DealController {
     constructor(deals) {
         this.deals = deals;
@@ -117,6 +125,8 @@ let DealController = class DealController {
     }
     resolve(u, id, dto) { return this.deals.resolveDispute(u.id, id, dto.kind, dto.note, dto.refundAmount); }
     disputes() { return this.deals.openDisputes(); }
+    manualRefunds(status) { return this.deals.manualRefunds(status === 'COMPLETED' ? 'COMPLETED' : 'PENDING'); }
+    manualRefundDone(u, id, dto) { return this.deals.completeManualRefund(u.id, id, dto.note); }
     awaitingLoading() { return this.deals.awaitingLoading(); }
 };
 exports.DealController = DealController;
@@ -248,6 +258,25 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], DealController.prototype, "disputes", null);
+__decorate([
+    (0, common_1.Get)('admin/manual-refunds'),
+    (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
+    __param(0, (0, common_1.Query)('status')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], DealController.prototype, "manualRefunds", null);
+__decorate([
+    (0, common_1.Post)(':id/manual-refund/complete'),
+    (0, common_1.HttpCode)(200),
+    (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
+    __param(0, (0, current_user_decorator_1.CurrentUser)()),
+    __param(1, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, ManualRefundDoneDto]),
+    __metadata("design:returntype", void 0)
+], DealController.prototype, "manualRefundDone", null);
 __decorate([
     (0, common_1.Get)('admin/awaiting-loading'),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),

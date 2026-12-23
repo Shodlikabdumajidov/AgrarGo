@@ -253,8 +253,13 @@ export class ShipmentService {
       await restoreLtl(tx, id); // LTL: band qilingan joy qaytadi
       await tx.$executeRaw`UPDATE "Shipment" SET "chainId" = NULL, "chainSeq" = NULL WHERE "chainId" = (SELECT "chainId" FROM "Shipment" WHERE id = ${id}) AND "chainId" IS NOT NULL`; // zanjir buziladi
       await tx.shipmentEvent.create({ data: { shipmentId: id, status: ShipmentStatus.OPEN } });
-      const sh = await tx.shipment.findUnique({ where: { id }, select: { warehouseOrderId: true } });
+      const sh = await tx.shipment.findUnique({ where: { id }, select: { warehouseOrderId: true, bookingId: true } });
       if (sh?.warehouseOrderId) await tx.warehouseOrder.updateMany({ where: { id: sh.warehouseOrderId }, data: { driverId: null } });
+      // Bosqichli bitim: haydovchi almashtirilganda bitim bosqichi (bo'nak to'langan / yuklangan) saqlanadi — yangi haydovchi qabul qila oladi; jurnalga yoziladi
+      if (sh?.bookingId) {
+        const bk = await tx.booking.findUnique({ where: { id: sh.bookingId }, select: { stagedPayment: true, dealStage: true } });
+        if (bk?.stagedPayment && bk.dealStage) await tx.dealHistory.create({ data: { dealId: sh.bookingId, fromStatus: bk.dealStage, toStatus: bk.dealStage, changedBy: `DRIVER:${driverId}`, actorId: driverId, actorRole: 'DRIVER', note: "Haydovchi yukni qaytardi: yangi haydovchi qidiriladi (bitim bosqichi o'zgarmadi)" } });
+      }
     });
     return this.reload(id, 'driver-own');
   }

@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminController = void 0;
 const common_1 = require("@nestjs/common");
+const class_validator_1 = require("class-validator");
 const client_1 = require("@prisma/client");
 const admin_roles_decorator_1 = require("../common/admin-roles.decorator");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
@@ -21,6 +22,7 @@ const current_user_decorator_1 = require("../common/current-user.decorator");
 const roles_decorator_1 = require("../common/roles.decorator");
 const roles_guard_1 = require("../common/roles.guard");
 const review_dto_1 = require("../reviews/dto/review.dto");
+const notification_service_1 = require("../telegram/notification.service");
 const reviews_service_1 = require("../reviews/reviews.service");
 const settings_service_1 = require("../settings/settings.service");
 const settings_dto_1 = require("../settings/settings.dto");
@@ -28,14 +30,38 @@ const admin_service_1 = require("./admin.service");
 const audit_service_1 = require("./audit.service");
 const admin_dto_1 = require("./dto/admin.dto");
 const uuid = new common_1.ParseUUIDPipe();
+class RetryNotificationsDto {
+}
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(500),
+    (0, class_validator_1.IsUUID)('4', { each: true }),
+    __metadata("design:type", Array)
+], RetryNotificationsDto.prototype, "ids", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsInt)(),
+    (0, class_validator_1.Min)(1),
+    (0, class_validator_1.Max)(500),
+    __metadata("design:type", Number)
+], RetryNotificationsDto.prototype, "limit", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], RetryNotificationsDto.prototype, "force", void 0);
 let AdminController = class AdminController {
-    constructor(admin, settings, audit, reviews) {
+    constructor(admin, settings, audit, reviews, notifications) {
         this.admin = admin;
         this.settings = settings;
         this.audit = audit;
         this.reviews = reviews;
+        this.notifications = notifications;
     }
     stats() { return this.admin.stats(); }
+    failedNotifications(limit) { return this.notifications.failedList(Number(limit) || 100); }
+    retryNotifications(dto) { return this.notifications.retryFailed({ ids: dto.ids, limit: dto.limit, force: dto.force }); }
     users(q) { return this.admin.listUsers(q); }
     createStaff(me, dto) { return this.admin.createStaff(me, dto); }
     user(id) { return this.admin.getUser(id); }
@@ -81,6 +107,23 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], AdminController.prototype, "stats", null);
+__decorate([
+    (0, common_1.Get)('notifications/failed'),
+    (0, admin_roles_decorator_1.AdminRoles)(client_1.AdminRole.SAFETY_ADMIN, client_1.AdminRole.FINANCE_ADMIN, client_1.AdminRole.HUB_ADMIN),
+    __param(0, (0, common_1.Query)('limit')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], AdminController.prototype, "failedNotifications", null);
+__decorate([
+    (0, common_1.Post)('notifications/retry'),
+    (0, common_1.HttpCode)(200),
+    (0, admin_roles_decorator_1.AdminRoles)(client_1.AdminRole.SAFETY_ADMIN, client_1.AdminRole.FINANCE_ADMIN, client_1.AdminRole.HUB_ADMIN),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [RetryNotificationsDto]),
+    __metadata("design:returntype", void 0)
+], AdminController.prototype, "retryNotifications", null);
 __decorate([
     (0, common_1.Get)('users'),
     __param(0, (0, common_1.Query)()),
@@ -224,6 +267,7 @@ exports.AdminController = AdminController = __decorate([
     __metadata("design:paramtypes", [admin_service_1.AdminService,
         settings_service_1.SettingsService,
         audit_service_1.AuditService,
-        reviews_service_1.ReviewsService])
+        reviews_service_1.ReviewsService,
+        notification_service_1.NotificationService])
 ], AdminController);
 //# sourceMappingURL=admin.controller.js.map

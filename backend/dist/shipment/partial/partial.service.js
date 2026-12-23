@@ -127,6 +127,9 @@ let PartialService = class PartialService {
             throw new common_1.ConflictException("Bu yuk bo'yicha qisman qabul so'rovi allaqachon yuborilgan");
         if (s.disputedAt)
             throw new common_1.ConflictException("Bu yuk bo'yicha nizo ochilgan: moderator qaroriga qadar qisman qabul qilib bo'lmaydi");
+        const stg = await this.prisma.booking.findUnique({ where: { id: s.bookingId }, select: { stagedPayment: true } });
+        if (stg?.stagedPayment)
+            throw new common_1.ConflictException("Bosqichli to'lovli bitimda qisman qabul «Nizo ochish» orqali amalga oshiriladi: yetkazilgach 2 soat ichida nobud foizi va foto-dalil bilan nizo oching, administrator qisman qaytarishni hal qiladi");
         const t = this.terms(s);
         if (!t || t.paymentStatus !== client_1.PaymentStatus.HELD)
             throw new common_1.ConflictException("Escrow'dagi (HELD) to'lov topilmadi");

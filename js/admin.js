@@ -145,6 +145,9 @@ async function renderAdmDashboard(user) {
     if (s.listings) stats.appendChild(statCard('fa-headset', "Operator kiritgan e'lonlar", s.listings.byOperator + ' / ' + s.listings.total + ' (' + s.listings.operatorPercent + '%)', 'text-sky-400')); // operator samaradorligi
     stats.appendChild(statCard('fa-wallet', "To'lovlar aylanmasi", money(s.payments.volume), 'text-emerald-400'));
     stats.appendChild(statCard('fa-shield-halved', "Kafolat hisobida", money(s.payments.heldAmount), 'text-blue-400'));
+    if (s.kyc) stats.appendChild(statCard('fa-id-card', "KYC tasdiqlanmagan bitimlar", String(s.kyc.pendingDeals) + ' / ' + String(s.kyc.missingDeals), (s.kyc.pendingDeals + s.kyc.missingDeals) ? 'text-amber-400' : 'text-slate-400')); // PENDING / KYC yo'q bilan to'lov bosqichidan o'tganlar
+    if (s.manualRefunds) stats.appendChild(statCard('fa-hand-holding-dollar', "Qo'lda qaytarish kutilmoqda", s.manualRefunds.pending + ' · ' + money(s.manualRefunds.pendingAmount), s.manualRefunds.pending ? 'text-rose-400' : 'text-slate-400'));
+    if (s.notifications) stats.appendChild(statCard('fa-paper-plane', 'Yuborilmagan xabarlar (Telegram)', String(s.notifications.failed), s.notifications.failed ? 'text-rose-400' : 'text-slate-400'));
     stats.appendChild(statCard('fa-warehouse', 'Ombor qoldig\'i', kg(s.warehouse.totalKg), 'text-amber-400'));
     nodes.push(stats);
     nodes.push(buildAdminCharts(s));
@@ -477,6 +480,27 @@ async function renderAdmDisputes(user) {
         card.appendChild(btns);
         nodes.push(card);
     });
+    // ----- Qo'lda qaytarish kerak (qoldiqdan oshgan nizo qaytarishi / bekor qilingan bitim bo'nagi) -----
+    let manual = []; try { manual = await authed('GET', '/deals/admin/manual-refunds'); } catch (e) { manual = []; }
+    nodes.push(el('h3', 'text-xl font-extrabold text-white pt-2', T("Qo'lda qaytarish kerak")));
+    nodes.push(el('p', 'text-sm text-slate-400', T("Xaridorga pulni o'zingiz qaytaring, so'ng kim, qachon, qayerga qaytarganingizni (yoki chek havolasini) yozib yoping.")));
+    if (!manual.length) nodes.push(el('div', 'glass rounded-2xl border border-white/10 p-4 text-center text-slate-400', T("Qo'lda qaytarish kutilmayapti")));
+    manual.forEach(function (m) {
+        const c = el('article', 'glass rounded-2xl border border-rose-500/30 p-4 space-y-2'); c.dataset.manualRefund = m.id;
+        c.appendChild(el('h4', 'font-extrabold text-white', m.productName + ' · ' + adm$(m.quantityKg) + ' kg'));
+        c.appendChild(el('p', 'text-lg font-extrabold text-rose-300', T('Qaytarish summasi') + ': ' + adm$(m.amount) + " so'm"));
+        c.appendChild(el('p', 'text-sm text-slate-300', T('Xaridor') + ': ' + m.market.name + ' · ' + m.market.phone));
+        if (m.reason) c.appendChild(el('p', 'text-xs text-slate-400', m.reason));
+        const note = el('textarea', 'auth-input w-full'); note.rows = 2; note.maxLength = 500; note.placeholder = T("Kim, qachon, qayerga qaytardi / chek havolasi (majburiy)"); note.setAttribute('aria-label', T("Kim, qachon, qayerga qaytardi / chek havolasi (majburiy)"));
+        const b = el('button', 'w-full px-4 py-3 rounded-xl text-sm font-extrabold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50', T("Qo'lda qaytarildi")); b.type = 'button'; b.dataset.action = 'manual-refund-done';
+        b.addEventListener('click', async function () {
+            if (note.value.trim().length < 3) { showToast(T("Izohni yozing: kim, qachon, qayerga qaytardi"), 3500); note.focus(); return; }
+            b.disabled = true;
+            try { await authed('POST', '/deals/' + m.id + '/manual-refund/complete', { note: note.value.trim() }); showToast(T("Qo'lda qaytarish yopildi"), 3500); again(); }
+            catch (err) { admErrToast(err); b.disabled = false; }
+        });
+        c.appendChild(note); c.appendChild(b); nodes.push(c);
+    });
     nodes.push(el('h3', 'text-xl font-extrabold text-white pt-2', T('Yuklash dalili kutilayotgan bitimlar')));
     nodes.push(el('p', 'text-sm text-slate-400', T("Bo'nak to'langan, lekin yuklash rasmlari yuborilmagan: fermer dalada bo'lsa, operator fermer nomidan yuboradi.")));
     if (!waiting.length) nodes.push(el('div', 'glass rounded-2xl border border-white/10 p-4 text-center text-slate-400', T('Hammasi yuborilgan')));
@@ -487,6 +511,16 @@ async function renderAdmDisputes(user) {
         if (window.DealFlow) c.appendChild(window.DealFlow.mountById(w.id, { role: 'ADMIN', onChange: again }));
         nodes.push(c);
     });
+    // ----- Yuborilmagan Telegram xabarlari -----
+    let failed = []; try { failed = await authed('GET', '/admin/notifications/failed'); } catch (e) { failed = []; }
+    if (failed.length) {
+        const fc = el('div', 'glass rounded-2xl border border-rose-500/30 p-4 space-y-2'); fc.dataset.failedNotifications = String(failed.length);
+        fc.appendChild(el('h3', 'text-lg font-extrabold text-white', T('Yuborilmagan xabarlar (Telegram)') + ': ' + failed.length));
+        fc.appendChild(el('p', 'text-xs text-slate-400', failed.slice(0, 3).map(function (f) { return f.event + ' · ' + (f.lastError || ''); }).join(' | ')));
+        const rb = el('button', 'px-4 py-3 rounded-xl text-sm font-extrabold border border-amber-500/50 bg-amber-500/15 text-amber-300 disabled:opacity-50', T('Qayta yuborish')); rb.type = 'button'; rb.dataset.action = 'retry-notifications';
+        rb.addEventListener('click', async function () { rb.disabled = true; try { const r = await authed('POST', '/admin/notifications/retry', { force: true }); showToast(T('Yuborildi') + ': ' + r.sent + ' / ' + r.retried, 3500); again(); } catch (err) { admErrToast(err); rb.disabled = false; } });
+        fc.appendChild(rb); nodes.push(fc);
+    }
     dashContent.replaceChildren.apply(dashContent, nodes);
 }
 

@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { Prisma, Role, ShipmentStatus } from '@prisma/client';
+import { NotificationStatus, Prisma, Role, ShipmentStatus } from '@prisma/client';
 import { APP_ENV } from '../config/app-env.module';
 import type { AppEnv } from '../config/env.validation';
 import { PrismaService } from '../prisma/prisma.service';
@@ -7,6 +7,8 @@ import { buildPartialMessage, normLang, partialButtons, PartialAudience, Partial
 import { escapeHtml as h, TELEGRAM_API, TelegramApi, TelegramApiError, TelegramKeyboard, TelegramReplyKeyboard } from './telegram-api';
 
 const num = (n: unknown) => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+export const NOTIFY_MAX_ATTEMPTS = 3;
+const NOTIFY_STALE_MS = 5 * 60_000; // PENDING shundan uzoq tursa, jarayon o'lgan hisoblanadi
 const som = (n: unknown) => `${num(n)} so'm`;
 
 /**
@@ -49,7 +51,9 @@ export class NotificationService {
     const ids = [...new Set(userIds.filter((x): x is string => !!x))];
     if (!ids.length) return;
     const users = await this.prisma.user.findMany({ where: { id: { in: ids }, isActive: true, telegramChatId: { not: null } }, select: { id: true, telegramChatId: true } });
-    await Promise.allSettled(users.map(async (u) => {
+    // Xato yutilmaydi: kamida bitta yetkazish muvaffaqiyatsiz bo'lsa (Telegram 5xx, tarmoq) chaqiruvchiga qaytariladi — sendOnce FAILED deb belgilaydi.
+    // Bot bloklagan / chat topilmagan (403, 400 chat not found) xato emas: chat uziladi.
+    const results = await Promise.allSettled(users.map(async (u) => {
       try {
         await this.api!.sendMessage(u.telegramChatId!, text, keyboard?.length ? keyboard : undefined, reply);
       } catch (e) {
@@ -58,30 +62,85 @@ export class NotificationService {
         } else throw e;
       }
     }));
+    const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+    if (failed) throw failed.reason;
   }
 
   /**
    * IDEMPOTENT yuborish: har qabul qiluvchi uchun `${entityType}:${entityId}:${event}:${recipientId}` kaliti NotificationLog'ga
-   * atomik (unique) yoziladi; kalit mavjud bo'lsa xabar QAYTA yuborilmaydi (poyga, ikki marta bosish, qayta urinish).
-   * Yuborish muvaffaqiyatsiz bo'lsa kalit o'chiriladi (keyingi urinish yuborishi mumkin).
+   * atomik (unique) PENDING sifatida yoziladi, so'ng Telegram'ga yuboriladi:
+   *   muvaffaqiyat -> SENT (+sentAt); xato -> FAILED (+attempts, +lastError, qayta urinish mumkin).
+   * Qayta chaqirilsa: SENT -> o'tkazib yuboriladi; FAILED va attempts < NOTIFY_MAX_ATTEMPTS -> qayta uriniladi;
+   * PENDING (boshqa jarayon yuboryapti) -> o'tkazib yuboriladi, faqat NOTIFY_STALE_MS dan eski bo'lsa (jarayon o'lgan) qayta uriniladi.
    * @returns haqiqatda yuborilgan qabul qiluvchilar soni
    */
   async sendOnce(entityType: string, entityId: string, event: string, userIds: (string | null | undefined)[], text: string, keyboard?: TelegramKeyboard): Promise<number> {
     if (!this.api) return 0;
     const ids = [...new Set(userIds.filter((x): x is string => !!x))];
     let sent = 0;
+    const payload = { text, ...(keyboard?.length ? { keyboard } : {}) } as unknown as Prisma.InputJsonValue;
     await Promise.allSettled(ids.map(async (recipientId) => {
       const idempotencyKey = `${entityType}:${entityId}:${event}:${recipientId}`;
-      try { await this.prisma.notificationLog.create({ data: { idempotencyKey, entityType, entityId, event, recipientId } }); }
-      catch (e) { if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') return; throw e; }
-      try { await this.sendTo([recipientId], text, keyboard); sent++; }
-      catch (e) { await this.prisma.notificationLog.deleteMany({ where: { idempotencyKey } }).catch(() => undefined); throw e; }
+      try { await this.prisma.notificationLog.create({ data: { idempotencyKey, entityType, entityId, event, recipientId, status: NotificationStatus.PENDING, payload } }); }
+      catch (e) {
+        if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')) throw e;
+        const claimed = await this.prisma.notificationLog.updateMany({
+          where: { idempotencyKey, OR: [
+            { status: NotificationStatus.FAILED, attempts: { lt: NOTIFY_MAX_ATTEMPTS } },
+            { status: NotificationStatus.PENDING, updatedAt: { lt: new Date(Date.now() - NOTIFY_STALE_MS) } },
+          ] },
+          data: { status: NotificationStatus.PENDING, payload },
+        });
+        if (claimed.count === 0) return; // SENT, yuborilyapti yoki urinishlar tugagan
+      }
+      if (await this.deliver(idempotencyKey, [recipientId], text, keyboard)) sent++;
     }));
     return sent;
   }
 
+  /** Bitta kalit bo'yicha yuboradi va natijani NotificationLog'ga yozadi (SENT / FAILED+attempts+lastError). */
+  private async deliver(idempotencyKey: string, userIds: string[], text: string, keyboard?: TelegramKeyboard): Promise<boolean> {
+    try {
+      await this.sendTo(userIds, text, keyboard);
+      await this.prisma.notificationLog.updateMany({ where: { idempotencyKey }, data: { status: NotificationStatus.SENT, sentAt: new Date(), lastError: null } });
+      return true;
+    } catch (e) {
+      const msg = String((e as Error)?.message ?? e).slice(0, 500);
+      await this.prisma.notificationLog.updateMany({ where: { idempotencyKey }, data: { status: NotificationStatus.FAILED, attempts: { increment: 1 }, lastError: msg } }).catch(() => undefined);
+      this.logger.warn(`notification ${idempotencyKey} FAILED: ${msg}`);
+      return false;
+    }
+  }
+
+  /**
+   * FAILED bildirishnomalarni qayta yuboradi (admin / ichki). `force` — urinishlar limitidan oshganlarini ham (attempts 0 dan).
+   * Matn va tugmalar `payload` dan olinadi. Har bir yozuv atomik "FAILED -> PENDING" da band qilinadi (parallel chaqiruvda ikki marta ketmaydi).
+   */
+  async retryFailed(opts: { ids?: string[]; limit?: number; force?: boolean } = {}): Promise<{ retried: number; sent: number; failed: number; skipped: number }> {
+    const limit = Math.min(Math.max(opts.limit ?? 100, 1), 500);
+    const rows = await this.prisma.notificationLog.findMany({
+      where: { status: NotificationStatus.FAILED, ...(opts.ids?.length && { id: { in: opts.ids } }), ...(!opts.force && { attempts: { lt: NOTIFY_MAX_ATTEMPTS } }) },
+      orderBy: { createdAt: 'asc' }, take: limit,
+    });
+    const out = { retried: 0, sent: 0, failed: 0, skipped: 0 };
+    for (const r of rows) {
+      const pl = r.payload as { text?: string; keyboard?: TelegramKeyboard } | null;
+      if (!pl?.text) { out.skipped++; continue; }
+      const claimed = await this.prisma.notificationLog.updateMany({ where: { id: r.id, status: NotificationStatus.FAILED }, data: { status: NotificationStatus.PENDING, ...(opts.force && { attempts: 0 }) } });
+      if (claimed.count === 0) { out.skipped++; continue; }
+      out.retried++;
+      if (await this.deliver(r.idempotencyKey, [r.recipientId], pl.text, pl.keyboard)) out.sent++; else out.failed++;
+    }
+    return out;
+  }
+
+  failedList(limit = 100) {
+    return this.prisma.notificationLog.findMany({ where: { status: NotificationStatus.FAILED }, orderBy: { updatedAt: 'desc' }, take: Math.min(limit, 500),
+      select: { id: true, idempotencyKey: true, entityType: true, entityId: true, event: true, recipientId: true, attempts: true, lastError: true, createdAt: true, updatedAt: true } });
+  }
+
   /** Bitim (bo'nak/qoldiq/yuklash/nizo) voqealari: fermer va/yoki xaridorga, idempotent. */
-  dealEvent(dealId: string, event: 'DEPOSIT_APPROVED' | 'FINAL_APPROVED' | 'LOADING_UPLOADED' | 'DISPUTE_OPENED' | 'DISPUTE_RESOLVED_FULL' | 'DISPUTE_RESOLVED_PARTIAL' | 'PAYMENT_REJECTED', extra: { paymentId?: string; note?: string; refund?: number } = {}) {
+  dealEvent(dealId: string, event: 'DEPOSIT_APPROVED' | 'FINAL_APPROVED' | 'LOADING_UPLOADED' | 'DISPUTE_OPENED' | 'DISPUTE_RESOLVED_FULL' | 'DISPUTE_RESOLVED_PARTIAL' | 'PAYMENT_REJECTED' | 'DEAL_CANCELLED' | 'MANUAL_REFUND_DONE', extra: { paymentId?: string; note?: string; refund?: number } = {}) {
     this.run(async () => {
       const d = await this.prisma.booking.findUnique({ where: { id: dealId }, select: { quantityKg: true, product: { select: { name: true, farmer: { select: { userId: true } } } }, market: { select: { userId: true } } } });
       if (!d) return;
@@ -92,6 +151,12 @@ Sabab: ${h(extra.note)}` : '';
         case 'DEPOSIT_APPROVED': await this.sendOnce('booking', dealId, event, [f, m], `✅ <b>Bo'nak tasdiqlandi</b>
 ${p}
 Fermer yukni yuklab, dalil rasmlarini yuboradi.`); break;
+        case 'DEAL_CANCELLED': await this.sendOnce('booking', dealId, event, [f, m], `🚫 <b>Bitim bekor qilindi</b>
+${p}${note}${extra.refund ? `
+Xaridor to'lagan ${som(extra.refund)} operator tomonidan qo'lda qaytariladi.` : ''}`); break;
+        case 'MANUAL_REFUND_DONE': await this.sendOnce('booking', dealId, event, [m], `💸 <b>Mablag' qaytarildi</b>
+${p}
+Qaytarilgan summa: ${som(extra.refund ?? 0)}.${note}`); break;
         case 'FINAL_APPROVED': await this.sendOnce('booking', dealId, event, [f, m], `✅ <b>Qoldiq to'lov tasdiqlandi — bitim yakunlandi</b>
 ${p}`); break;
         case 'LOADING_UPLOADED': await this.sendOnce('booking', dealId, event, [m, f], `📸 <b>Yuklash dalili yuborildi</b>

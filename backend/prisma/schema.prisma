@@ -248,6 +248,12 @@ model Booking {
   disputeNote            String?
   disputeRefundAmount    Decimal?       @db.Decimal(14, 2) // nizo qisman hal qilinganda xaridorga qaytariladigan summa
   disputeResolutionNote  String? // administratorning qaror sababi
+  manualRefundAmount       Decimal            @default(0) @db.Decimal(14, 2)
+  manualRefundStatus       ManualRefundStatus @default(NONE)
+  manualRefundNote         String?
+  manualRefundReason       String?
+  manualRefundCompletedBy  String?
+  manualRefundCompletedAt  DateTime?
   disputeResolvedAt      DateTime?
   receiptAcceptedAt      DateTime? // do'kon qabulni tasdiqlagan: nizo oynasi yopiladi
   // ---- Bosqichli to'lov (bo'nak + qoldiq) ----
@@ -2026,6 +2032,27 @@ model NotificationLog {
   event          String
   recipientId    String
   createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+  /// PENDING: yuborilmoqda; SENT: Telegram qabul qildi; FAILED: xato (qayta urinish mumkin, attempts < MAX)
+  status         NotificationStatus @default(PENDING)
+  attempts       Int      @default(0)
+  lastError      String?
+  sentAt         DateTime?
+  /// Qayta yuborish uchun xabar matni va tugmalar: { text, keyboard? }
+  payload        Json?
 
   @@index([entityType, entityId])
+  @@index([status, attempts])
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum ManualRefundStatus {
+  NONE
+  PENDING
+  COMPLETED
 }

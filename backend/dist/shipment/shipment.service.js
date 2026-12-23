@@ -243,9 +243,14 @@ let ShipmentService = class ShipmentService {
             await (0, ltl_1.restoreLtl)(tx, id);
             await tx.$executeRaw `UPDATE "Shipment" SET "chainId" = NULL, "chainSeq" = NULL WHERE "chainId" = (SELECT "chainId" FROM "Shipment" WHERE id = ${id}) AND "chainId" IS NOT NULL`;
             await tx.shipmentEvent.create({ data: { shipmentId: id, status: client_1.ShipmentStatus.OPEN } });
-            const sh = await tx.shipment.findUnique({ where: { id }, select: { warehouseOrderId: true } });
+            const sh = await tx.shipment.findUnique({ where: { id }, select: { warehouseOrderId: true, bookingId: true } });
             if (sh?.warehouseOrderId)
                 await tx.warehouseOrder.updateMany({ where: { id: sh.warehouseOrderId }, data: { driverId: null } });
+            if (sh?.bookingId) {
+                const bk = await tx.booking.findUnique({ where: { id: sh.bookingId }, select: { stagedPayment: true, dealStage: true } });
+                if (bk?.stagedPayment && bk.dealStage)
+                    await tx.dealHistory.create({ data: { dealId: sh.bookingId, fromStatus: bk.dealStage, toStatus: bk.dealStage, changedBy: `DRIVER:${driverId}`, actorId: driverId, actorRole: 'DRIVER', note: "Haydovchi yukni qaytardi: yangi haydovchi qidiriladi (bitim bosqichi o'zgarmadi)" } });
+            }
         });
         return this.reload(id, 'driver-own');
     }

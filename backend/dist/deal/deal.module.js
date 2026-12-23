@@ -10,11 +10,12 @@ exports.DealModule = void 0;
 const common_1 = require("@nestjs/common");
 const admin_module_1 = require("../admin/admin.module");
 const deal_controller_1 = require("./deal.controller");
+const deal_expiry_service_1 = require("./deal-expiry.service");
 const deal_service_1 = require("./deal.service");
 let DealModule = class DealModule {
 };
 exports.DealModule = DealModule;
 exports.DealModule = DealModule = __decorate([
-    (0, common_1.Module)({ imports: [admin_module_1.AdminModule], controllers: [deal_controller_1.DealController], providers: [deal_service_1.DealService], exports: [deal_service_1.DealService] })
+    (0, common_1.Module)({ imports: [admin_module_1.AdminModule], controllers: [deal_controller_1.DealController], providers: [deal_service_1.DealService, deal_expiry_service_1.DealExpiryService], exports: [deal_service_1.DealService, deal_expiry_service_1.DealExpiryService] })
 ], DealModule);
 //# sourceMappingURL=deal.module.js.map

@@ -386,13 +386,22 @@ let DealService = class DealService {
             refund = new client_1.Prisma.Decimal(refundAmount);
         }
         const to = kind === 'FULL' ? client_1.DisputeStatus.RESOLVED_FULL : client_1.DisputeStatus.RESOLVED_PARTIAL;
+        let manual = new client_1.Prisma.Decimal(0);
         const ok = await this.prisma.$transaction(async (tx) => {
             const set = await tx.booking.updateMany({ where: { id, disputeStatus: client_1.DisputeStatus.OPEN }, data: { disputeStatus: to, disputeRefundAmount: refund, disputeResolutionNote: reason.slice(0, 500), disputeResolvedAt: new Date() } });
             if (set.count === 0)
                 return false;
-            if (refund && d.stagedPayment && d.remainingAmount) {
-                const left = d.remainingAmount.sub(refund);
-                await tx.booking.update({ where: { id }, data: { remainingAmount: left.lt(0) ? new client_1.Prisma.Decimal(0) : left } });
+            if (refund) {
+                const finalPaid = d.stagedPayment ? (await tx.dealPayment.count({ where: { dealId: id, paymentStage: client_1.PaymentStage.FINAL, status: client_1.DealPaymentStatus.APPROVED } })) > 0 : true;
+                const left = d.stagedPayment && !finalPaid && d.remainingAmount ? d.remainingAmount : new client_1.Prisma.Decimal(0);
+                if (d.stagedPayment && !finalPaid && d.remainingAmount)
+                    await tx.booking.update({ where: { id }, data: { remainingAmount: refund.gte(left) ? new client_1.Prisma.Decimal(0) : left.sub(refund) } });
+                const overflow = refund.sub(left);
+                if (overflow.gt(0)) {
+                    manual = overflow;
+                    await tx.booking.update({ where: { id }, data: { manualRefundAmount: overflow, manualRefundStatus: client_1.ManualRefundStatus.PENDING,
+                            manualRefundReason: `Nizo (qisman hal): xaridorga ${som(refund)} qaytarilishi kerak, qoldiq to'lov ${som(left)} — ortig'ini (${som(overflow)}) qo'lda qaytaring` } });
+                }
             }
             await tx.dealHistory.create({ data: { dealId: id, fromStatus: client_1.DisputeStatus.OPEN, toStatus: to, changedBy: `ADMIN:${adminId}`, actorId: adminId, actorRole: 'ADMIN', note: `${kind === 'FULL' ? "Fermer foydasiga" : `Qisman: ${som(refund)} qaytariladi`}. Sabab: ${reason.slice(0, 300)}` } });
             return true;
@@ -401,7 +410,42 @@ let DealService = class DealService {
             throw new common_1.ConflictException('Ochiq nizo topilmadi yoki allaqachon hal qilingan');
         (0, log_1.logEvent)('deal', 'dispute_resolved', { dealId: id, kind, refund: refund?.toNumber() ?? 0, by: adminId }, 'info');
         this.notify.dealEvent(id, kind === 'FULL' ? 'DISPUTE_RESOLVED_FULL' : 'DISPUTE_RESOLVED_PARTIAL', { note: reason, refund: refund?.toNumber() });
-        return { disputeStatus: to, refundAmount: refund?.toNumber() ?? 0 };
+        return { disputeStatus: to, refundAmount: refund?.toNumber() ?? 0, manualRefundAmount: manual.toNumber(), manualRefundStatus: manual.gt(0) ? 'PENDING' : 'NONE' };
+    }
+    async manualRefunds(status = 'PENDING') {
+        const rows = await this.prisma.booking.findMany({
+            where: { manualRefundStatus: status }, orderBy: status === 'PENDING' ? { updatedAt: 'asc' } : { manualRefundCompletedAt: 'desc' }, take: 100,
+            select: { id: true, quantityKg: true, manualRefundAmount: true, manualRefundStatus: true, manualRefundReason: true, manualRefundNote: true, manualRefundCompletedBy: true, manualRefundCompletedAt: true, dealStage: true, disputeStatus: true,
+                product: { select: { name: true, farmer: { select: { farmName: true, user: { select: { fullName: true, phone: true } } } } } },
+                market: { select: { companyName: true, user: { select: { fullName: true, phone: true } } } } },
+        });
+        return rows.map((r) => ({
+            id: r.id, productName: r.product.name, quantityKg: r.quantityKg, amount: r.manualRefundAmount, status: r.manualRefundStatus, reason: r.manualRefundReason, note: r.manualRefundNote,
+            completedBy: r.manualRefundCompletedBy, completedAt: r.manualRefundCompletedAt, dealStage: r.dealStage, disputeStatus: r.disputeStatus,
+            farmer: { name: r.product.farmer.user.fullName, farm: r.product.farmer.farmName, phone: r.product.farmer.user.phone },
+            market: { name: r.market.user.fullName, company: r.market.companyName, phone: r.market.user.phone },
+        }));
+    }
+    async completeManualRefund(adminId, id, note) {
+        const text = (note ?? '').trim();
+        if (text.length < 3)
+            throw new common_1.BadRequestException("Izoh majburiy: kim, qachon, qayerga qaytardi yoki chek havolasi");
+        const b = await this.prisma.booking.findUnique({ where: { id }, select: { manualRefundAmount: true } });
+        if (!b)
+            throw new common_1.NotFoundException('Bitim topilmadi');
+        const done = await this.prisma.$transaction(async (tx) => {
+            const r = await tx.booking.updateMany({ where: { id, manualRefundStatus: client_1.ManualRefundStatus.PENDING },
+                data: { manualRefundStatus: client_1.ManualRefundStatus.COMPLETED, manualRefundNote: text.slice(0, 500), manualRefundCompletedBy: adminId, manualRefundCompletedAt: new Date() } });
+            if (r.count === 0)
+                return false;
+            await tx.dealHistory.create({ data: { dealId: id, fromStatus: 'MANUAL_REFUND_PENDING', toStatus: 'MANUAL_REFUND_COMPLETED', changedBy: `ADMIN:${adminId}`, actorId: adminId, actorRole: 'ADMIN', note: `Qo'lda qaytarildi: ${som(b.manualRefundAmount)} · ${text.slice(0, 300)}` } });
+            return true;
+        });
+        if (!done)
+            throw new common_1.ConflictException("Qo'lda qaytarish kutilmayapti yoki allaqachon yopilgan");
+        (0, log_1.logEvent)('deal', 'manual_refund_completed', { dealId: id, amount: b.manualRefundAmount.toNumber(), by: adminId }, 'info');
+        this.notify.dealEvent(id, 'MANUAL_REFUND_DONE', { refund: b.manualRefundAmount.toNumber() });
+        return { manualRefundStatus: 'COMPLETED', amount: b.manualRefundAmount.toNumber() };
     }
     async openDisputes() {
         const rows = await this.prisma.booking.findMany({

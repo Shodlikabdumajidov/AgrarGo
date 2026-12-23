@@ -3,6 +3,7 @@ import { CashbackService } from '../cashback/cashback.service';
 import { BadGatewayException, ConflictException, ForbiddenException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { AdjustmentKind, BookingStatus, PaymentStatus, Prisma, Role, ShipmentStatus, SplitStatus } from '@prisma/client';
 import { LocalQuote, localSplits } from '../local/local-pricing';
+import { cancelStagedDeal } from '../deal/deal-cancel';
 import { restoreStock } from '../booking/stock';
 import { computeAmount } from './payment.factory';
 import { APP_ENV } from '../config/app-env.module';
@@ -514,6 +515,16 @@ export class PaymentService {
    */
   async refund(user: PaymentUser, bookingId: string, reason?: string) {
     const actor = this.actorOf(user);
+    // Bosqichli bitimda pul DealPayment cheklari orqali yuradi (Payment HELD bo'lmaydi): alohida bekor qilish oqimi
+    const staged = await this.prisma.booking.findUnique({ where: { id: bookingId }, select: { stagedPayment: true } });
+    if (staged?.stagedPayment) {
+      const res = await moneyTx(this.prisma, async (tx) => {
+        await this.load(tx, bookingId, user); // huquq tekshiruvi (begona bitim: 404)
+        return cancelStagedDeal(tx, { bookingId, actor, actorId: user.id, reason });
+      });
+      if (!res.alreadyCancelled) this.notify.dealEvent(bookingId, 'DEAL_CANCELLED', { note: reason, refund: res.manualRefundAmount || undefined });
+      return this.reload((await this.prisma.payment.findUniqueOrThrow({ where: { bookingId }, select: { id: true } })).id, user);
+    }
     const id = await moneyTx(this.prisma, async (tx) => {
       const row = await this.load(tx, bookingId, user);
       const decision = refundDecision(actor, this.ctx(row));

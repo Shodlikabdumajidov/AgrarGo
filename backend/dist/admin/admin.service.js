@@ -112,6 +112,11 @@ let AdminService = class AdminService {
         const reachedPay = { OR: [{ dealPayments: { some: {} } }, { payment: { proofSubmittedAt: { not: null } } }] };
         const kycParty = (st) => ({ OR: [{ market: { user: { kycStatus: st } } }, { product: { farmer: { user: { kycStatus: st } } } }] });
         const [kycPendingDeals, kycMissingDeals] = await Promise.all([this.prisma.booking.count({ where: { AND: [reachedPay, kycParty('PENDING')] } }), this.prisma.booking.count({ where: { AND: [reachedPay, kycParty('NONE')] } })]);
+        const [mrCount, mrSum, failedNotifications] = await Promise.all([
+            this.prisma.booking.count({ where: { manualRefundStatus: 'PENDING' } }),
+            this.prisma.booking.aggregate({ where: { manualRefundStatus: 'PENDING' }, _sum: { manualRefundAmount: true } }),
+            this.prisma.notificationLog.count({ where: { status: 'FAILED' } }),
+        ]);
         const zero = D(0);
         const counts = (rows, key) => Object.fromEntries(rows.map((r) => [String(r[key]), r._count]));
         const days = [];
@@ -129,6 +134,8 @@ let AdminService = class AdminService {
                 blocked: usersActive.filter((r) => !r.isActive).reduce((a, r) => a + r._count, 0),
             },
             products: counts(products, 'status'),
+            manualRefunds: { pending: mrCount, pendingAmount: mrSum._sum.manualRefundAmount ?? zero },
+            notifications: { failed: failedNotifications },
             kyc: { pendingDeals: kycPendingDeals, missingDeals: kycMissingDeals, mode: this.env.KYC_ENFORCE_MODE },
             listings: (() => {
                 const by = counts(listingsBy, 'createdByType');

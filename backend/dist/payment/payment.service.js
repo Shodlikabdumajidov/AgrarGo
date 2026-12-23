@@ -18,6 +18,7 @@ const cashback_service_1 = require("../cashback/cashback.service");
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const local_pricing_1 = require("../local/local-pricing");
+const deal_cancel_1 = require("../deal/deal-cancel");
 const stock_1 = require("../booking/stock");
 const payment_factory_1 = require("./payment.factory");
 const app_env_module_1 = require("../config/app-env.module");
@@ -456,6 +457,16 @@ let PaymentService = class PaymentService {
     }
     async refund(user, bookingId, reason) {
         const actor = this.actorOf(user);
+        const staged = await this.prisma.booking.findUnique({ where: { id: bookingId }, select: { stagedPayment: true } });
+        if (staged?.stagedPayment) {
+            const res = await (0, money_tx_1.moneyTx)(this.prisma, async (tx) => {
+                await this.load(tx, bookingId, user);
+                return (0, deal_cancel_1.cancelStagedDeal)(tx, { bookingId, actor, actorId: user.id, reason });
+            });
+            if (!res.alreadyCancelled)
+                this.notify.dealEvent(bookingId, 'DEAL_CANCELLED', { note: reason, refund: res.manualRefundAmount || undefined });
+            return this.reload((await this.prisma.payment.findUniqueOrThrow({ where: { bookingId }, select: { id: true } })).id, user);
+        }
         const id = await (0, money_tx_1.moneyTx)(this.prisma, async (tx) => {
             const row = await this.load(tx, bookingId, user);
             const decision = (0, payment_policy_1.refundDecision)(actor, this.ctx(row));

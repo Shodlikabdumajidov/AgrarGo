@@ -75,6 +75,11 @@ export class AdminService {
     const reachedPay: Prisma.BookingWhereInput = { OR: [{ dealPayments: { some: {} } }, { payment: { proofSubmittedAt: { not: null } } }] };
     const kycParty = (st: 'PENDING' | 'NONE'): Prisma.BookingWhereInput => ({ OR: [{ market: { user: { kycStatus: st } } }, { product: { farmer: { user: { kycStatus: st } } } }] });
     const [kycPendingDeals, kycMissingDeals] = await Promise.all([this.prisma.booking.count({ where: { AND: [reachedPay, kycParty('PENDING')] } }), this.prisma.booking.count({ where: { AND: [reachedPay, kycParty('NONE')] } })]);
+    const [mrCount, mrSum, failedNotifications] = await Promise.all([
+      this.prisma.booking.count({ where: { manualRefundStatus: 'PENDING' } }),
+      this.prisma.booking.aggregate({ where: { manualRefundStatus: 'PENDING' }, _sum: { manualRefundAmount: true } }),
+      this.prisma.notificationLog.count({ where: { status: 'FAILED' } }),
+    ]);
     const zero = D(0);
     const counts = <T extends { _count: number }>(rows: T[], key: keyof T) => Object.fromEntries(rows.map((r) => [String(r[key]), r._count]));
     const days: { date: string; farmers: number; markets: number; drivers: number; total: number }[] = [];
@@ -93,6 +98,8 @@ export class AdminService {
       },
       products: counts(products, 'status'),
       // Operator samaradorligi: e'lonlarning qanchasi operator (telefon orqali) tomonidan kiritilgan
+      manualRefunds: { pending: mrCount, pendingAmount: mrSum._sum.manualRefundAmount ?? zero },
+      notifications: { failed: failedNotifications },
       kyc: { pendingDeals: kycPendingDeals, missingDeals: kycMissingDeals, mode: this.env.KYC_ENFORCE_MODE },
       listings: (() => {
         const by = counts(listingsBy, 'createdByType') as Record<string, number>;

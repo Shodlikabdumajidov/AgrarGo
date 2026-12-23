@@ -120,6 +120,9 @@ export class PartialService implements OnModuleInit, OnModuleDestroy {
     if (s.status !== ShipmentStatus.IN_TRANSIT) throw new ConflictException("Qisman qabul faqat yo'ldagi (YO'LDA) yuk uchun mumkin");
     if (s.disputeStatus !== PartialDisputeStatus.NONE) throw new ConflictException("Bu yuk bo'yicha qisman qabul so'rovi allaqachon yuborilgan");
     if (s.disputedAt) throw new ConflictException("Bu yuk bo'yicha nizo ochilgan: moderator qaroriga qadar qisman qabul qilib bo'lmaydi");
+    // Bosqichli to'lovli bitimda pul escrow'da emas (bo'nak + qoldiq): qisman qabul «Nizo» orqali (nobud foizi, dalil rasmlari, qaytarish summasi)
+    const stg = await this.prisma.booking.findUnique({ where: { id: s.bookingId }, select: { stagedPayment: true } });
+    if (stg?.stagedPayment) throw new ConflictException("Bosqichli to'lovli bitimda qisman qabul «Nizo ochish» orqali amalga oshiriladi: yetkazilgach 2 soat ichida nobud foizi va foto-dalil bilan nizo oching, administrator qisman qaytarishni hal qiladi");
     const t = this.terms(s);
     if (!t || t.paymentStatus !== PaymentStatus.HELD) throw new ConflictException("Escrow'dagi (HELD) to'lov topilmadi");
 
