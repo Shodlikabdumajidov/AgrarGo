@@ -14,71 +14,71 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.StorageService = void 0;
 const common_1 = require("@nestjs/common");
-const crypto_1 = require("crypto");
 const fs_1 = require("fs");
 const path_1 = require("path");
 const app_env_module_1 = require("../config/app-env.module");
-const sha = (b) => (0, crypto_1.createHash)('sha256').update(b).digest('hex');
-const hmac = (k, d) => (0, crypto_1.createHmac)('sha256', k).update(d).digest();
+const s3_store_1 = require("./s3-store");
+const ctOf = (k) => (k.endsWith('.png') ? 'image/png' : k.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
 let StorageService = class StorageService {
     constructor(env) {
         this.env = env;
-        this.logger = new common_1.Logger('Storage');
+        this.s3 = null;
+    }
+    store() {
+        return (this.s3 ??= new s3_store_1.S3Store({ endpoint: this.env.S3_ENDPOINT, bucket: this.env.S3_BUCKET, region: this.env.S3_REGION, accessKey: this.env.S3_ACCESS_KEY, secretKey: this.env.S3_SECRET_KEY }));
     }
     localPath(key) {
         const base = (0, path_1.isAbsolute)(this.env.STORAGE_LOCAL_DIR) ? this.env.STORAGE_LOCAL_DIR : (0, path_1.join)(process.cwd(), this.env.STORAGE_LOCAL_DIR);
         const full = (0, path_1.resolve)(base, key);
         if (!full.startsWith((0, path_1.resolve)(base)))
-            throw new Error('Noto\'g\'ri saqlov kaliti');
+            throw new Error("Noto'g'ri saqlov kaliti");
         return full;
     }
+    keyOf(url) {
+        if (url.startsWith('local://'))
+            return { driver: 'local', key: url.slice(8) };
+        const m = /^s3:\/\/[^/]+\/(.+)$/.exec(url);
+        return m ? { driver: 's3', key: m[1] } : null;
+    }
     async put(key, data, contentType) {
-        if (this.env.STORAGE_DRIVER === 's3') {
-            const res = await this.s3('PUT', key, data, contentType);
-            if (!res.ok)
-                throw new Error(`S3 PUT ${res.status}`);
-            return `s3://${this.env.S3_BUCKET}/${key}`;
-        }
+        if (this.env.STORAGE_DRIVER === 's3')
+            return this.store().put(key, data, contentType);
         const full = this.localPath(key);
         await fs_1.promises.mkdir((0, path_1.dirname)(full), { recursive: true });
         await fs_1.promises.writeFile(full, data);
         return `local://${key}`;
     }
     async get(url) {
-        const ct = (k) => (k.endsWith('.png') ? 'image/png' : k.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
-        if (url.startsWith('local://')) {
-            const key = url.slice(8);
+        const k = this.keyOf(url);
+        if (!k)
+            return null;
+        if (k.driver === 'local') {
             try {
-                return { data: await fs_1.promises.readFile(this.localPath(key)), contentType: ct(key) };
+                return { data: await fs_1.promises.readFile(this.localPath(k.key)), contentType: ctOf(k.key) };
             }
             catch {
                 return null;
             }
         }
-        const m = /^s3:\/\/[^/]+\/(.+)$/.exec(url);
-        if (!m || this.env.STORAGE_DRIVER !== 's3')
+        if (this.env.STORAGE_DRIVER !== 's3')
             return null;
-        const res = await this.s3('GET', m[1]);
-        return res.ok ? { data: Buffer.from(await res.arrayBuffer()), contentType: res.headers.get('content-type') ?? ct(m[1]) } : null;
+        const r = await this.store().get(k.key);
+        return r ? { data: r.data, contentType: r.contentType.startsWith('image/') ? r.contentType : ctOf(k.key) } : null;
     }
-    async s3(method, key, body = Buffer.alloc(0), contentType) {
-        const { S3_ENDPOINT: ep, S3_BUCKET: bucket, S3_REGION: region, S3_ACCESS_KEY: ak, S3_SECRET_KEY: sk } = this.env;
-        const host = new URL(ep).host;
-        const path = `/${bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
-        const now = new Date();
-        const amz = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
-        const day = amz.slice(0, 8);
-        const payloadHash = sha(body);
-        const headers = { host, 'x-amz-content-sha256': payloadHash, 'x-amz-date': amz, ...(contentType ? { 'content-type': contentType } : {}) };
-        const names = Object.keys(headers).sort();
-        const canonical = [method, path, '', ...names.map((n) => `${n}:${headers[n]}`), '', names.join(';'), payloadHash].join('\n');
-        const scope = `${day}/${region}/s3/aws4_request`;
-        const toSign = ['AWS4-HMAC-SHA256', amz, scope, sha(canonical)].join('\n');
-        const kSig = hmac(hmac(hmac(hmac(`AWS4${sk}`, day), region), 's3'), 'aws4_request');
-        const auth = `AWS4-HMAC-SHA256 Credential=${ak}/${scope}, SignedHeaders=${names.join(';')}, Signature=${(0, crypto_1.createHmac)('sha256', kSig).update(toSign).digest('hex')}`;
-        const { host: _h, ...send } = headers;
-        void _h;
-        return fetch(`${ep}${path}`, { method, headers: { ...send, Authorization: auth }, body: method === 'PUT' ? new Uint8Array(body) : undefined, signal: AbortSignal.timeout(20_000) });
+    async delete(url) {
+        const k = this.keyOf(url);
+        if (!k)
+            return;
+        if (k.driver === 'local') {
+            await fs_1.promises.rm(this.localPath(k.key), { force: true });
+            return;
+        }
+        if (this.env.STORAGE_DRIVER === 's3')
+            await this.store().delete(k.key);
+    }
+    async signedUrl(url, ttlSeconds = 900) {
+        const k = this.keyOf(url);
+        return k && k.driver === 's3' && this.env.STORAGE_DRIVER === 's3' ? this.store().signedUrl(k.key, ttlSeconds) : null;
     }
 };
 exports.StorageService = StorageService;

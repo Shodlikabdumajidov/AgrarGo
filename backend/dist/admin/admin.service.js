@@ -41,11 +41,15 @@ var __importStar = (this && this.__importStar) || (function () {
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminService = void 0;
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const bcrypt = __importStar(require("bcrypt"));
+const app_env_module_1 = require("../config/app-env.module");
 const role_labels_1 = require("../common/role-labels");
 const pricing_1 = require("../pricing/pricing");
 const prisma_service_1 = require("../prisma/prisma.service");
@@ -61,10 +65,11 @@ const USER_LIST_INCLUDE = {
     market: { select: { companyName: true, region: true } },
 };
 let AdminService = class AdminService {
-    constructor(prisma, audit, profiles) {
+    constructor(prisma, audit, profiles, env) {
         this.prisma = prisma;
         this.audit = audit;
         this.profiles = profiles;
+        this.env = env;
     }
     async stats() {
         const since = new Date(Date.now() - 13 * DAY);
@@ -104,6 +109,9 @@ let AdminService = class AdminService {
             const pr = monthlyPay.find((r) => r.m === m);
             months.push({ month: m, sales: pr ? new client_1.Prisma.Decimal(pr.amount.toString()) : zeroD, payments: Number(pr?.c ?? 0), bookings: Number(monthlyBookings.find((r) => r.m === m)?.c ?? 0) });
         }
+        const reachedPay = { OR: [{ dealPayments: { some: {} } }, { payment: { proofSubmittedAt: { not: null } } }] };
+        const kycParty = (st) => ({ OR: [{ market: { user: { kycStatus: st } } }, { product: { farmer: { user: { kycStatus: st } } } }] });
+        const [kycPendingDeals, kycMissingDeals] = await Promise.all([this.prisma.booking.count({ where: { AND: [reachedPay, kycParty('PENDING')] } }), this.prisma.booking.count({ where: { AND: [reachedPay, kycParty('NONE')] } })]);
         const zero = D(0);
         const counts = (rows, key) => Object.fromEntries(rows.map((r) => [String(r[key]), r._count]));
         const days = [];
@@ -121,6 +129,7 @@ let AdminService = class AdminService {
                 blocked: usersActive.filter((r) => !r.isActive).reduce((a, r) => a + r._count, 0),
             },
             products: counts(products, 'status'),
+            kyc: { pendingDeals: kycPendingDeals, missingDeals: kycMissingDeals, mode: this.env.KYC_ENFORCE_MODE },
             listings: (() => {
                 const by = counts(listingsBy, 'createdByType');
                 const operator = by.OPERATOR ?? 0, farmer = by.FARMER ?? 0, total = operator + farmer;
@@ -372,8 +381,9 @@ let AdminService = class AdminService {
 exports.AdminService = AdminService;
 exports.AdminService = AdminService = __decorate([
     (0, common_1.Injectable)(),
+    __param(3, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService,
         audit_service_1.AuditService,
-        profile_service_1.ProfileService])
+        profile_service_1.ProfileService, Object])
 ], AdminService);
 //# sourceMappingURL=admin.service.js.map

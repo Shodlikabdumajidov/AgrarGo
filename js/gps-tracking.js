@@ -903,6 +903,8 @@ function buildShipmentCard(s, viewer) {
     if (actions.childNodes.length) card.appendChild(actions);
     if (viewer !== 'driver-open' && s.status !== 'CANCELLED') card.appendChild(buildDocActions(s));
     if (viewer !== 'driver-open' && s.status === 'DELIVERED') card.appendChild(buildRateActions(s, viewer));
+    // Bosqichli bitim: haydovchi yuklash dalilini (3 rasm + og'irlik) shu yerdan yuboradi
+    if (viewer === 'driver-own' && s.bookingId && s.status !== 'CANCELLED' && window.DealFlow) card.appendChild(window.DealFlow.mountById(s.bookingId, { role: 'DRIVER' }));
     return card;
 }
 

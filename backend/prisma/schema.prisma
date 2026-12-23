@@ -246,6 +246,9 @@ model Booking {
   disputeStatus          DisputeStatus  @default(NONE)
   disputeSpoilagePercent Decimal?       @db.Decimal(5, 2)
   disputeNote            String?
+  disputeRefundAmount    Decimal?       @db.Decimal(14, 2) // nizo qisman hal qilinganda xaridorga qaytariladigan summa
+  disputeResolutionNote  String? // administratorning qaror sababi
+  disputeResolvedAt      DateTime?
   receiptAcceptedAt      DateTime? // do'kon qabulni tasdiqlagan: nizo oynasi yopiladi
   // ---- Bosqichli to'lov (bo'nak + qoldiq) ----
   stagedPayment          Boolean        @default(false)
@@ -321,6 +324,9 @@ model DealHistory {
   fromStatus String?
   toStatus   String
   changedBy  String?
+  /// Amalni bajargan foydalanuvchi va uning roli (FARMER/DRIVER/ADMIN/MARKET/SYSTEM)
+  actorId    String?
+  actorRole  String?
   note       String?
   createdAt  DateTime @default(now())
 
@@ -2009,4 +2015,17 @@ model OtpSend {
   createdAt DateTime @default(now())
 
   @@index([phone, createdAt])
+}
+
+/// Bildirishnoma idempotentligi: `${entityType}:${entityId}:${event}:${recipientId}` kaliti bir marta yoziladi, takror yuborilmaydi
+model NotificationLog {
+  id             String   @id @default(uuid())
+  idempotencyKey String   @unique
+  entityType     String
+  entityId       String
+  event          String
+  recipientId    String
+  createdAt      DateTime @default(now())
+
+  @@index([entityType, entityId])
 }

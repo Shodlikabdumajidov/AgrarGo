@@ -238,3 +238,21 @@ E'lonni fermer nomidan joylash ‖ Разместить объявление о�
 Avval fermerni tanlang ‖ Сначала выберите фермера ‖ Select a farmer first
 E'lon fermer nomidan joylandi ‖ Объявление размещено от имени фермера ‖ The listing was posted on behalf of the farmer
 {0}: {1}/kg ‖ {0}: {1}/кг ‖ {0}: {1}/kg
+Nizo — xaridor sifat bo'yicha e'tiroz bergan bitim. Yuklash va qabul rasmlarini solishtiring, qarorni sabab bilan yozing. ‖ Спор — сделка, по которой покупатель подал претензию по качеству. Сравните фото погрузки и приёмки и напишите решение с причиной. ‖ A dispute is a deal where the buyer filed a quality claim. Compare the loading and receipt photos and write the decision with a reason.
+Ochiq nizolar yo'q ‖ Открытых споров нет ‖ No open disputes
+Bitim ‖ Сделка ‖ Deal
+Ruxsat etilgan nobud ‖ Допустимые потери ‖ Allowed spoilage
+Xaridor da'vosi ‖ Заявлено покупателем ‖ Buyer's claim
+Yuklashdagi rasmlar ‖ Фото погрузки ‖ Loading photos
+Qabuldagi dalil rasmlari ‖ Фото-доказательства при приёмке ‖ Evidence photos at receipt
+Qaror sababi / izoh (majburiy) ‖ Причина решения / комментарий (обязательно) ‖ Reason / comment (required)
+Xaridorga qaytariladigan summa (so'm) ‖ Сумма к возврату покупателю (сум) ‖ Amount to refund to the buyer (UZS)
+Qaror sababini yozing ‖ Напишите причину решения ‖ Write the reason for the decision
+Qaytariladigan summani kiriting ‖ Введите сумму к возврату ‖ Enter the refund amount
+Qarorni tasdiqlaysizmi? Uni qaytarib bo'lmaydi. ‖ Подтвердить решение? Его нельзя отменить. ‖ Confirm the decision? It cannot be undone.
+Nizo hal qilindi ‖ Спор решён ‖ Dispute resolved
+Fermer foydasiga hal qilish ‖ Решить в пользу фермера ‖ Resolve in the farmer's favor
+Xaridor foydasiga / qisman hal qilish ‖ Решить в пользу покупателя / частично ‖ Resolve in the buyer's favor / partially
+Yuklash dalili kutilayotgan bitimlar ‖ Сделки, ожидающие доказательств погрузки ‖ Deals awaiting loading proof
+Bo'nak to'langan, lekin yuklash rasmlari yuborilmagan: fermer dalada bo'lsa, operator fermer nomidan yuboradi. ‖ Предоплата внесена, но фото погрузки не отправлены: если фермер в поле, оператор отправит от его имени. ‖ The deposit is paid but loading photos are missing: if the farmer is in the field, the operator submits them on their behalf.
+Hammasi yuborilgan ‖ Всё отправлено ‖ Everything has been submitted

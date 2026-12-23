@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BidService = exports.BID_MIN_RATIO = void 0;
+const deal_guarantee_1 = require("../deal/deal-guarantee");
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const payment_service_1 = require("../payment/payment.service");
@@ -25,7 +26,7 @@ let BidService = class BidService {
     async openShipment(id) {
         const s = await this.prisma.shipment.findUnique({
             where: { id },
-            select: { id: true, status: true, driverId: true, farmerId: true, marketId: true, weightKg: true, bookingId: true, warehouseOrderId: true, booking: { select: { payment: true } }, warehouseOrder: { select: { payment: true } } },
+            select: { id: true, status: true, driverId: true, farmerId: true, marketId: true, weightKg: true, bookingId: true, warehouseOrderId: true, booking: { select: { payment: true, stagedPayment: true, dealStage: true } }, warehouseOrder: { select: { payment: true } } },
         });
         if (!s)
             throw new common_1.NotFoundException('Yuk topilmadi');
@@ -37,7 +38,7 @@ let BidService = class BidService {
         const s = await this.openShipment(shipmentId);
         if (s.status !== client_1.ShipmentStatus.OPEN || s.driverId)
             throw new common_1.ConflictException('Bu yuk allaqachon boshqa haydovchiga biriktirilgan');
-        if (s.payment?.status !== client_1.PaymentStatus.HELD)
+        if (!s.payment || (s.payment.status !== client_1.PaymentStatus.HELD && !(0, deal_guarantee_1.isDepositGuaranteed)(s.booking)))
             throw new common_1.ConflictException("Xaridor to'lovi hali kafolatlanmagan: narx taklif qilib bo'lmaydi");
         const driver = await this.prisma.driver.findUniqueOrThrow({ where: { id: viewer.driverId }, select: { capacityKg: true } });
         if (s.weightKg.gt(driver.capacityKg))

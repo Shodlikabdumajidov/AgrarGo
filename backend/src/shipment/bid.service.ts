@@ -1,3 +1,4 @@
+import { isDepositGuaranteed } from '../deal/deal-guarantee';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { BidStatus, PaymentStatus, Prisma, Role, ShipmentStatus } from '@prisma/client';
 import { PaymentService } from '../payment/payment.service';
@@ -16,7 +17,7 @@ export class BidService {
   private async openShipment(id: string) {
     const s = await this.prisma.shipment.findUnique({
       where: { id },
-      select: { id: true, status: true, driverId: true, farmerId: true, marketId: true, weightKg: true, bookingId: true, warehouseOrderId: true, booking: { select: { payment: true } }, warehouseOrder: { select: { payment: true } } },
+      select: { id: true, status: true, driverId: true, farmerId: true, marketId: true, weightKg: true, bookingId: true, warehouseOrderId: true, booking: { select: { payment: true, stagedPayment: true, dealStage: true } }, warehouseOrder: { select: { payment: true } } },
     });
     if (!s) throw new NotFoundException('Yuk topilmadi');
     return { ...s, payment: s.booking?.payment ?? s.warehouseOrder?.payment ?? null };
@@ -27,7 +28,7 @@ export class BidService {
     if (viewer.role !== Role.DRIVER || !viewer.driverId) throw new ForbiddenException('Narx taklif qilish faqat haydovchilar uchun');
     const s = await this.openShipment(shipmentId);
     if (s.status !== ShipmentStatus.OPEN || s.driverId) throw new ConflictException('Bu yuk allaqachon boshqa haydovchiga biriktirilgan');
-    if (s.payment?.status !== PaymentStatus.HELD) throw new ConflictException("Xaridor to'lovi hali kafolatlanmagan: narx taklif qilib bo'lmaydi");
+    if (!s.payment || (s.payment.status !== PaymentStatus.HELD && !isDepositGuaranteed(s.booking))) throw new ConflictException("Xaridor to'lovi hali kafolatlanmagan: narx taklif qilib bo'lmaydi");
     const driver = await this.prisma.driver.findUniqueOrThrow({ where: { id: viewer.driverId }, select: { capacityKg: true } });
     if (s.weightKg.gt(driver.capacityKg)) throw new ConflictException("Yuk og'irligi transportingiz sig'imidan ko'p");
     const fee = s.payment.deliveryFee;

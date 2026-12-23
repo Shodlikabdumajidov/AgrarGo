@@ -1,3 +1,4 @@
+import { isDepositGuaranteed } from '../deal/deal-guarantee';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PaymentStatus, Prisma, Role, ShipmentStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -31,7 +32,7 @@ const SHIPMENT_INCLUDE = {
   driver: {
     select: { userId: true, vehicleType: true, plateNumber: true, capacityKg: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
   },
-  booking: { select: { id: true, product: { select: { createdByAgentId: true, managedFarmer: { select: { fullName: true, village: true } } } }, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
+  booking: { select: { id: true, stagedPayment: true, dealStage: true, product: { select: { createdByAgentId: true, managedFarmer: { select: { fullName: true, village: true } } } }, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
   warehouseOrder: { select: { id: true, status: true, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
   farmer: { select: { farmName: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } } },
   market: { select: { companyName: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } } },
@@ -218,7 +219,9 @@ export class ShipmentService {
         where: shipment.bookingId ? { bookingId: shipment.bookingId } : { warehouseOrderId: shipment.warehouseOrderId },
         select: { status: true },
       });
-      if (payment?.status !== PaymentStatus.HELD) {
+      // Bosqichli bitim: bo'nak tasdiqlangach yuk olinadi (escrow HELD shart emas)
+      const dealOk = shipment.bookingId ? isDepositGuaranteed(await tx.booking.findUnique({ where: { id: shipment.bookingId }, select: { stagedPayment: true, dealStage: true } })) : false;
+      if (payment?.status !== PaymentStatus.HELD && !dealOk) {
         throw new ConflictException("Xaridor to'lovi hali kafolatlanmagan. To'lov escrow'ga o'tgandan keyin yukni olish mumkin");
       }
       if (!hasLtl && shipment.weightKg.gt(driver.capacityKg)) {
@@ -509,7 +512,7 @@ export class ShipmentService {
   private async heldOpenLoads(): Promise<{ row: ShipmentRow; tri: TriLoad }[]> {
     const rows = await this.prisma.shipment.findMany({ where: { status: ShipmentStatus.OPEN, driverId: null }, orderBy: { createdAt: 'desc' }, take: 300, include: SHIPMENT_INCLUDE });
     return rows
-      .filter((r) => (r.booking?.payment?.status ?? r.warehouseOrder?.payment?.status) === PaymentStatus.HELD)
+      .filter((r) => (r.booking?.payment?.status ?? r.warehouseOrder?.payment?.status) === PaymentStatus.HELD || isDepositGuaranteed(r.booking))
       .map((row) => ({ row, tri: this.triLoad(row) }));
   }
 
@@ -601,6 +604,7 @@ export class ShipmentService {
       select: { bookingId: true, warehouseOrderId: true },
     });
     const ok = new Set(held.flatMap((h) => [h.bookingId, h.warehouseOrderId]).filter(Boolean));
+    near.forEach((o) => { if (isDepositGuaranteed(o.booking)) ok.add(o.booking!.id); });
     const list = near.filter((o) => ok.has(o.booking?.id ?? '') || ok.has(o.warehouseOrderId ?? '')).slice(0, 6);
     const wh = await this.warehouseContact(list);
     return { ltl: info, remainingKg: remaining, suggestions: list.map((s) => this.shape(s, 'driver-open', new Prisma.Decimal(remaining), wh)) };

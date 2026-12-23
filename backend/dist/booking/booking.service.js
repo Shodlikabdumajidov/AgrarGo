@@ -141,7 +141,7 @@ let BookingService = class BookingService {
         const pay = await tx.payment.findUnique({ where: { bookingId }, select: { amount: true, deliveryFee: true, serviceFee: true, hubFee: true } });
         if (!pay)
             return;
-        const percent = this.env.DEPOSIT_DEFAULT_PERCENT;
+        const percent = this.env.DEFAULT_DEPOSIT_PERCENT;
         const { depositAmount, remainingAmount } = (0, deal_rules_1.splitDeposit)(pay.amount.add(pay.deliveryFee).add(pay.serviceFee).add(pay.hubFee).toNumber(), percent);
         await tx.booking.update({ where: { id: bookingId }, data: { stagedPayment: true, depositPercent: percent, depositAmount: new client_1.Prisma.Decimal(depositAmount), remainingAmount: new client_1.Prisma.Decimal(remainingAmount), dealStage: client_2.DealStage.DEPOSIT_PENDING } });
         await tx.dealHistory.create({ data: { dealId: bookingId, fromStatus: null, toStatus: client_2.DealStage.DEPOSIT_PENDING, changedBy: 'SYSTEM', note: `Bosqichli to'lov (sukut): bo'nak ${percent}%` } });

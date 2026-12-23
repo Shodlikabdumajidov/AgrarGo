@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DriverOfferService = void 0;
+const deal_guarantee_1 = require("../deal/deal-guarantee");
 const risk_1 = require("../complaint/risk");
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
@@ -18,7 +19,7 @@ const notification_service_1 = require("../telegram/notification.service");
 const MAX_OFFERS_PER_DAY = 20;
 const SHIPMENT_SEL = {
     id: true, cargoName: true, category: true, weightKg: true, originRegion: true, originDistrict: true, destRegion: true, destDistrict: true, status: true, driverId: true,
-    booking: { select: { payment: { select: { status: true, deliveryFee: true, distanceKm: true } } } },
+    booking: { select: { stagedPayment: true, dealStage: true, payment: { select: { status: true, deliveryFee: true, distanceKm: true } } } },
     warehouseOrder: { select: { payment: { select: { status: true, deliveryFee: true, distanceKm: true } } } },
 };
 let DriverOfferService = class DriverOfferService {
@@ -31,7 +32,7 @@ let DriverOfferService = class DriverOfferService {
         return {
             id: s.id, cargoName: s.cargoName, category: s.category, weightKg: Number(s.weightKg),
             origin: { region: s.originRegion, district: s.originDistrict }, destination: { region: s.destRegion, district: s.destDistrict },
-            price: pay ? Number(pay.deliveryFee) : 0, distanceKm: pay?.distanceKm ?? 0, ready: pay?.status === client_1.PaymentStatus.HELD,
+            price: pay ? Number(pay.deliveryFee) : 0, distanceKm: pay?.distanceKm ?? 0, ready: pay?.status === client_1.PaymentStatus.HELD || (0, deal_guarantee_1.isDepositGuaranteed)(s.booking),
         };
     }
     ownerWhere(user) {

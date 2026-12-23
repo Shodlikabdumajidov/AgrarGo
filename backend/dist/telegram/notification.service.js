@@ -65,6 +65,77 @@ let NotificationService = class NotificationService {
             }
         }));
     }
+    async sendOnce(entityType, entityId, event, userIds, text, keyboard) {
+        if (!this.api)
+            return 0;
+        const ids = [...new Set(userIds.filter((x) => !!x))];
+        let sent = 0;
+        await Promise.allSettled(ids.map(async (recipientId) => {
+            const idempotencyKey = `${entityType}:${entityId}:${event}:${recipientId}`;
+            try {
+                await this.prisma.notificationLog.create({ data: { idempotencyKey, entityType, entityId, event, recipientId } });
+            }
+            catch (e) {
+                if (e instanceof client_1.Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
+                    return;
+                throw e;
+            }
+            try {
+                await this.sendTo([recipientId], text, keyboard);
+                sent++;
+            }
+            catch (e) {
+                await this.prisma.notificationLog.deleteMany({ where: { idempotencyKey } }).catch(() => undefined);
+                throw e;
+            }
+        }));
+        return sent;
+    }
+    dealEvent(dealId, event, extra = {}) {
+        this.run(async () => {
+            const d = await this.prisma.booking.findUnique({ where: { id: dealId }, select: { quantityKg: true, product: { select: { name: true, farmer: { select: { userId: true } } } }, market: { select: { userId: true } } } });
+            if (!d)
+                return;
+            const f = d.product.farmer.userId, m = d.market.userId, p = `«${(0, telegram_api_1.escapeHtml)(d.product.name)}» — ${num(d.quantityKg)} kg`;
+            const note = extra.note ? `
+Sabab: ${(0, telegram_api_1.escapeHtml)(extra.note)}` : '';
+            switch (event) {
+                case 'DEPOSIT_APPROVED':
+                    await this.sendOnce('booking', dealId, event, [f, m], `✅ <b>Bo'nak tasdiqlandi</b>
+${p}
+Fermer yukni yuklab, dalil rasmlarini yuboradi.`);
+                    break;
+                case 'FINAL_APPROVED':
+                    await this.sendOnce('booking', dealId, event, [f, m], `✅ <b>Qoldiq to'lov tasdiqlandi — bitim yakunlandi</b>
+${p}`);
+                    break;
+                case 'LOADING_UPLOADED':
+                    await this.sendOnce('booking', dealId, event, [m, f], `📸 <b>Yuklash dalili yuborildi</b>
+${p}
+Yuk yo'lga chiqishi mumkin.`);
+                    break;
+                case 'DISPUTE_OPENED':
+                    await this.sendOnce('booking', dealId, event, [f], `⚠️ <b>Sifat bo'yicha e'tiroz ochildi</b>
+${p}
+Operator ko'rib chiqadi.`);
+                    break;
+                case 'PAYMENT_REJECTED':
+                    await this.sendOnce('dealpayment', extra.paymentId ?? dealId, event, [m], `❌ <b>Chek tasdiqlanmadi</b>
+${p}${note}
+Iltimos, chekni qayta yuboring.`);
+                    break;
+                case 'DISPUTE_RESOLVED_FULL':
+                    await this.sendOnce('booking', dealId, event, [f, m], `⚖️ <b>Nizo hal qilindi: fermer foydasiga</b>
+${p}${note}`);
+                    break;
+                case 'DISPUTE_RESOLVED_PARTIAL':
+                    await this.sendOnce('booking', dealId, event, [f, m], `⚖️ <b>Nizo qisman hal qilindi</b>
+${p}
+Xaridorga qaytariladigan summa: ${som(extra.refund ?? 0)}${note}`);
+                    break;
+            }
+        });
+    }
     async staff() {
         const rows = await this.prisma.user.findMany({
             where: { isActive: true, telegramChatId: { not: null }, OR: [{ role: client_1.Role.DISPATCHER }, { role: client_1.Role.ADMIN, adminRole: { in: ['SUPER_ADMIN', 'SAFETY_ADMIN'] } }] },
@@ -220,12 +291,12 @@ ${(0, telegram_api_1.escapeHtml)(o.product.farmer.farmName)} «${(0, telegram_ap
                 await this.departureGuide(shipmentId, s.cargoName).catch((e) => this.logger.warn(`departureGuide: ${String(e?.message ?? e).slice(0, 120)}`));
                 const base = `🚚 <b>Yuk yo'lga chiqdi</b>${wh}\n${cargo}. Manzil: ${(0, telegram_api_1.escapeHtml)(s.destRegion)}.${drv}`;
                 const pin = s.bookingId && s.deliveryPin ? `\n\n🔑 <b>Qabul PIN-kodingiz: ${s.deliveryPin}</b>\nYuk yetib kelganda shu kodni haydovchiga ayting. Boshqa hech kimga bermang.` : '';
-                await this.sendTo([s.market.userId], `${base}${pin}\nJonli xaritani kabinetda kuzating.`, this.web('🗺 Xaritada kuzatish'));
-                await this.sendTo([s.farmer.userId, ...dispatchers], `${base}\nJonli xaritani kabinetda kuzating.`);
+                await this.sendOnce('shipment', shipmentId, `${status}:MARKET`, [s.market.userId], `${base}${pin}\nJonli xaritani kabinetda kuzating.`, this.web('🗺 Xaritada kuzatish'));
+                await this.sendOnce('shipment', shipmentId, `${status}:FARMER`, [s.farmer.userId, ...dispatchers], `${base}\nJonli xaritani kabinetda kuzating.`);
             }
             else {
-                await this.sendTo([s.market.userId], `📍 <b>Yuk manzilga yetib keldi</b>${wh}\n${cargo}. ${(0, telegram_api_1.escapeHtml)(s.destRegion)}${s.destDistrict ? ', ' + (0, telegram_api_1.escapeHtml)(s.destDistrict) : ''}.${drv}\nYuk yetkazildi: iltimos, qabul qiling; to'lov (Escrow) fermer va haydovchiga o'tkaziladi.`, this.web());
-                await this.sendTo([s.farmer.userId, ...dispatchers], `📦 <b>Yuk yetkazildi</b>${wh}\n${cargo}.${drv}`);
+                await this.sendOnce('shipment', shipmentId, `${status}:MARKET`, [s.market.userId], `📍 <b>Yuk manzilga yetib keldi</b>${wh}\n${cargo}. ${(0, telegram_api_1.escapeHtml)(s.destRegion)}${s.destDistrict ? ', ' + (0, telegram_api_1.escapeHtml)(s.destDistrict) : ''}.${drv}\nYuk yetkazildi: iltimos, qabul qiling; to'lov (Escrow) fermer va haydovchiga o'tkaziladi.`, this.web());
+                await this.sendOnce('shipment', shipmentId, `${status}:FARMER`, [s.farmer.userId, ...dispatchers], `📦 <b>Yuk yetkazildi</b>${wh}\n${cargo}.${drv}`);
             }
         });
     }

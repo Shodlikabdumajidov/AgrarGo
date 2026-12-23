@@ -1,3 +1,4 @@
+import { isDepositGuaranteed } from '../deal/deal-guarantee';
 import { assertRiskAcknowledged } from '../complaint/risk';
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PaymentStatus, Prisma, Role, ShipmentStatus } from '@prisma/client';
@@ -9,7 +10,7 @@ const MAX_OFFERS_PER_DAY = 20;
 
 const SHIPMENT_SEL = {
   id: true, cargoName: true, category: true, weightKg: true, originRegion: true, originDistrict: true, destRegion: true, destDistrict: true, status: true, driverId: true,
-  booking: { select: { payment: { select: { status: true, deliveryFee: true, distanceKm: true } } } },
+  booking: { select: { stagedPayment: true, dealStage: true, payment: { select: { status: true, deliveryFee: true, distanceKm: true } } } },
   warehouseOrder: { select: { payment: { select: { status: true, deliveryFee: true, distanceKm: true } } } },
 } satisfies Prisma.ShipmentSelect;
 type ShipmentRow = Prisma.ShipmentGetPayload<{ select: typeof SHIPMENT_SEL }>;
@@ -24,7 +25,7 @@ export class DriverOfferService {
     return {
       id: s.id, cargoName: s.cargoName, category: s.category, weightKg: Number(s.weightKg),
       origin: { region: s.originRegion, district: s.originDistrict }, destination: { region: s.destRegion, district: s.destDistrict },
-      price: pay ? Number(pay.deliveryFee) : 0, distanceKm: pay?.distanceKm ?? 0, ready: pay?.status === PaymentStatus.HELD,
+      price: pay ? Number(pay.deliveryFee) : 0, distanceKm: pay?.distanceKm ?? 0, ready: pay?.status === PaymentStatus.HELD || isDepositGuaranteed(s.booking),
     };
   }
 

@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ShipmentService = exports.newPin = exports.MAX_ACTIVE_SHIPMENTS = void 0;
+const deal_guarantee_1 = require("../deal/deal-guarantee");
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
@@ -40,7 +41,7 @@ const SHIPMENT_INCLUDE = {
     driver: {
         select: { userId: true, vehicleType: true, plateNumber: true, capacityKg: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
     },
-    booking: { select: { id: true, product: { select: { createdByAgentId: true, managedFarmer: { select: { fullName: true, village: true } } } }, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
+    booking: { select: { id: true, stagedPayment: true, dealStage: true, product: { select: { createdByAgentId: true, managedFarmer: { select: { fullName: true, village: true } } } }, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
     warehouseOrder: { select: { id: true, status: true, payment: { select: { status: true, amount: true, feeAmount: true, deliveryFee: true, serviceFee: true, distanceKm: true, currency: true, deliveryPayer: true } } } },
     farmer: { select: { farmName: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } } },
     market: { select: { companyName: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } } },
@@ -211,7 +212,8 @@ let ShipmentService = class ShipmentService {
                 where: shipment.bookingId ? { bookingId: shipment.bookingId } : { warehouseOrderId: shipment.warehouseOrderId },
                 select: { status: true },
             });
-            if (payment?.status !== client_1.PaymentStatus.HELD) {
+            const dealOk = shipment.bookingId ? (0, deal_guarantee_1.isDepositGuaranteed)(await tx.booking.findUnique({ where: { id: shipment.bookingId }, select: { stagedPayment: true, dealStage: true } })) : false;
+            if (payment?.status !== client_1.PaymentStatus.HELD && !dealOk) {
                 throw new common_1.ConflictException("Xaridor to'lovi hali kafolatlanmagan. To'lov escrow'ga o'tgandan keyin yukni olish mumkin");
             }
             if (!hasLtl && shipment.weightKg.gt(driver.capacityKg)) {
@@ -480,7 +482,7 @@ let ShipmentService = class ShipmentService {
     async heldOpenLoads() {
         const rows = await this.prisma.shipment.findMany({ where: { status: client_1.ShipmentStatus.OPEN, driverId: null }, orderBy: { createdAt: 'desc' }, take: 300, include: SHIPMENT_INCLUDE });
         return rows
-            .filter((r) => (r.booking?.payment?.status ?? r.warehouseOrder?.payment?.status) === client_1.PaymentStatus.HELD)
+            .filter((r) => (r.booking?.payment?.status ?? r.warehouseOrder?.payment?.status) === client_1.PaymentStatus.HELD || (0, deal_guarantee_1.isDepositGuaranteed)(r.booking))
             .map((row) => ({ row, tri: this.triLoad(row) }));
     }
     async capacityOf(driver) {
@@ -567,6 +569,8 @@ let ShipmentService = class ShipmentService {
             select: { bookingId: true, warehouseOrderId: true },
         });
         const ok = new Set(held.flatMap((h) => [h.bookingId, h.warehouseOrderId]).filter(Boolean));
+        near.forEach((o) => { if ((0, deal_guarantee_1.isDepositGuaranteed)(o.booking))
+            ok.add(o.booking.id); });
         const list = near.filter((o) => ok.has(o.booking?.id ?? '') || ok.has(o.warehouseOrderId ?? '')).slice(0, 6);
         const wh = await this.warehouseContact(list);
         return { ltl: info, remainingKg: remaining, suggestions: list.map((s) => this.shape(s, 'driver-open', new client_1.Prisma.Decimal(remaining), wh)) };

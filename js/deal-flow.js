@@ -120,7 +120,8 @@
             if (role === 'MARKET') root.appendChild(receiptForm(view, 'DEPOSIT', done));
             else root.appendChild(el('p', 'df-msg', T("Xaridor bo'nak to'lashini kutyapmiz")));
         } else if (st === 'DEPOSIT_PAID' && !view.loadedAt) {
-            if (role === 'FARMER') root.appendChild(loadingForm(view, done)); else root.appendChild(el('p', 'df-msg', T("Bo'nak tasdiqlandi. Fermer yuklash rasmlarini yuboradi")));
+            // Yuklash dalilini fermer, biriktirilgan haydovchi yoki operator/admin (fermer nomidan) yuboradi
+            if (role === 'FARMER' || role === 'DRIVER' || role === 'ADMIN') root.appendChild(loadingForm(view, done)); else root.appendChild(el('p', 'df-msg', T("Bo'nak tasdiqlandi. Fermer yuklash rasmlarini yuboradi")));
         } else if (view.deliveredAt && !view.receiptAcceptedAt) {
             if (role === 'MARKET') root.appendChild(acceptDispute(view, done)); else root.appendChild(el('p', 'df-msg', T('Xaridor qabul qilishini kutyapmiz')));
         } else if (view.receiptAcceptedAt && st !== 'COMPLETED') {
@@ -139,6 +140,13 @@
             var root = el('section', 'df'); root.dataset.deal = b.id; root.setAttribute('aria-label', T('Bitim bosqichlari'));
             root.appendChild(steps(b.deal.dealStage)); // zudlik bilan indikator, tafsilotlar keyin yuklanadi
             load(root, b.id, ctx || {}); return root;
+        },
+        /** Bron `deal` maydoni bo'lmagan joylar (haydovchi yuk kartasi, admin ekrani): bitim id bo'yicha. Bosqichli bo'lmasa o'zini olib tashlaydi */
+        mountById: function (id, ctx) {
+            var root = el('section', 'df'); root.dataset.deal = id; root.setAttribute('aria-label', T('Bitim bosqichlari'));
+            api('GET', '/deals/' + id).then(function (v) { if (!v.stagedPayment) { root.remove(); return; } render(root, v, ctx || {}); })
+                .catch(function () { root.remove(); });
+            return root;
         },
         steps: steps,
     };

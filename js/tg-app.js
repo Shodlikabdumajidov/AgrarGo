@@ -804,6 +804,7 @@
         var r = el('div', 'tg-row'); r.appendChild(el('div', 'tg-title', s.cargoName)); r.appendChild(chip(T('Yuklanmoqda'), 'gold')); c.appendChild(r);
         c.appendChild(el('div', 'tg-muted', s.origin.region + ' → ' + s.destination.region + ' · ' + kg(s.weightKg)));
         if (S.user.role === 'DRIVER' && s.pin && s.pin.pickup) { c.appendChild(el('div', 'tg-muted', T('Yuklash PIN-kodingiz (fermerga ayting)'))); c.appendChild(el('div', 'tg-pin', s.pin.pickup)); c.appendChild(tgPinNote()); }
+        if (S.user.role === 'DRIVER' && s.bookingId && window.DealFlow) c.appendChild(window.DealFlow.mountById(s.bookingId, { role: 'DRIVER' })); // yuklash dalili (bosqichli bitim)
         if (S.user.role === 'FARMER') {
             c.appendChild(tgPinNote());
             c.appendChild(el('div', 'tg-muted', T("Yuklashdan oldin haydovchidan 4 xonali PIN-kodni so'rang"))); var btn = el('button', 'tg-btn tg-btn-primary tg-btn-block', T('PIN bilan yuklashni tasdiqlash')); btn.type = 'button'; btn.disabled = true;

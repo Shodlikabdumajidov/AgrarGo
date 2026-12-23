@@ -238,7 +238,7 @@ function validateEnv(raw) {
         STORAGE_LOCAL_DIR: String(raw.STORAGE_LOCAL_DIR ?? '').trim() || 'storage',
         ...s3,
         STAGED_PAYMENT_DEFAULT: stagedRaw === 'true',
-        DEPOSIT_DEFAULT_PERCENT: intInRange(raw.DEPOSIT_DEFAULT_PERCENT, 'DEPOSIT_DEFAULT_PERCENT', 15, 10, 20, errors),
+        DEFAULT_DEPOSIT_PERCENT: intInRange(raw.DEFAULT_DEPOSIT_PERCENT ?? raw.DEPOSIT_DEFAULT_PERCENT, 'DEFAULT_DEPOSIT_PERCENT', 15, 10, 20, errors),
         OTP_DAILY_LIMIT: intInRange(raw.OTP_DAILY_LIMIT, 'OTP_DAILY_LIMIT', 3, 1, 100000, errors),
         ANTHROPIC_API_KEY: raw.ANTHROPIC_API_KEY ? String(raw.ANTHROPIC_API_KEY).trim() || undefined : undefined,
         NEWS_AI_MODEL: String(raw.NEWS_AI_MODEL || 'claude-haiku-5-5'),

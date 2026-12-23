@@ -419,6 +419,77 @@ async function renderAdmOperator(user) {
     dashContent.replaceChildren.apply(dashContent, nodes);
 }
 
+// ----- Ochiq nizolar va yuklash dalili (operator) -----
+const adm$ = function (n) { return Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: 0 }); };
+function admPhotoRow(label, urls) {
+    const box = el('div', 'space-y-1');
+    box.appendChild(el('div', 'text-[10px] uppercase tracking-wider text-slate-500 font-bold', T(label) + ' (' + (urls || []).length + ')'));
+    const row = el('div', 'flex gap-2 flex-wrap');
+    (urls || []).forEach(function (u) {
+        const a = el('a', 'block'); a.href = API_URL + u; a.target = '_blank'; a.rel = 'noopener';
+        const im = el('img', 'w-24 h-24 object-cover rounded-xl border border-white/10'); im.src = API_URL + u; im.alt = T(label); im.loading = 'lazy'; a.appendChild(im); row.appendChild(a);
+    });
+    if (!(urls || []).length) row.appendChild(el('span', 'text-xs text-slate-500', '—'));
+    box.appendChild(row); return box;
+}
+async function renderAdmDisputes(user) {
+    const again = function () { renderAdmDisputes(user); };
+    const disputes = await admLoad(user, '', '/deals/admin/disputes', null, again);
+    if (!disputes) return;
+    let waiting = []; try { waiting = await authed('GET', '/deals/admin/awaiting-loading'); } catch (e) { waiting = []; }
+    const nodes = [admHead('Ochiq nizolar', again)];
+    nodes.push(el('p', 'text-sm text-slate-400', T("Nizo — xaridor sifat bo'yicha e'tiroz bergan bitim. Yuklash va qabul rasmlarini solishtiring, qarorni sabab bilan yozing.")));
+    if (!disputes.length) nodes.push(el('div', 'glass rounded-2xl border border-white/10 p-6 text-center text-slate-400', T('Ochiq nizolar yo\'q')));
+    disputes.forEach(function (d) {
+        const card = el('article', 'glass rounded-2xl border border-white/10 p-5 space-y-3'); card.dataset.dispute = d.id;
+        const top = el('div', 'flex flex-wrap items-start justify-between gap-2');
+        top.appendChild(el('h4', 'font-extrabold text-white text-lg', d.productName + ' · ' + adm$(d.quantityKg) + ' kg'));
+        top.appendChild(el('span', 'text-xs font-bold px-3 py-1 rounded-full border border-amber-500/40 text-amber-300', T('Bitim') + ' #' + d.id.slice(0, 8)));
+        card.appendChild(top);
+        const info = el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-300');
+        info.appendChild(el('div', '', T('Fermer') + ': ' + d.farmer.name + ' · ' + d.farmer.phone));
+        info.appendChild(el('div', '', T('Xaridor') + ': ' + d.market.name + ' · ' + d.market.phone));
+        info.appendChild(el('div', 'font-bold text-emerald-300', T('Summa') + ': ' + adm$(d.totalAmount) + " so'm"));
+        info.appendChild(el('div', '', T('Ruxsat etilgan nobud') + ': ' + d.allowedSpoilagePercent + '% · ' + T("Xaridor da'vosi") + ': ' + d.disputeSpoilagePercent + '%'));
+        card.appendChild(info);
+        if (d.disputeNote) card.appendChild(el('p', 'text-sm text-slate-300 italic', '«' + d.disputeNote + '»'));
+        const photos = el('div', 'grid grid-cols-1 md:grid-cols-2 gap-4'); // yuklash va qabul rasmlari yonma-yon
+        photos.appendChild(admPhotoRow('Yuklashdagi rasmlar', d.loadingPhotos)); photos.appendChild(admPhotoRow('Qabuldagi dalil rasmlari', d.deliveryPhotos));
+        card.appendChild(photos);
+        const note = el('textarea', 'auth-input w-full'); note.rows = 2; note.maxLength = 500; note.placeholder = T('Qaror sababi / izoh (majburiy)'); note.setAttribute('aria-label', T('Qaror sababi / izoh (majburiy)'));
+        const refund = el('input', 'auth-input'); refund.type = 'number'; refund.min = '0'; refund.step = 'any'; refund.inputMode = 'decimal'; refund.placeholder = T("Xaridorga qaytariladigan summa (so'm)"); refund.setAttribute('aria-label', T("Xaridorga qaytariladigan summa (so'm)"));
+        card.appendChild(note); card.appendChild(refund);
+        const btns = el('div', 'flex flex-wrap gap-2');
+        const act = function (kind, label, cls) {
+            const b = el('button', 'flex-1 min-w-[12rem] px-4 py-3 rounded-xl text-sm font-extrabold border transition disabled:opacity-50 ' + cls, T(label)); b.type = 'button'; b.dataset.kind = kind;
+            b.addEventListener('click', async function () {
+                if (note.value.trim().length < 3) { showToast(T('Qaror sababini yozing'), 3500); note.focus(); return; }
+                if (kind === 'PARTIAL' && !(Number(refund.value) > 0)) { showToast(T('Qaytariladigan summani kiriting'), 3500); refund.focus(); return; }
+                if (!window.confirm(T('Qarorni tasdiqlaysizmi? Uni qaytarib bo\'lmaydi.'))) return;
+                b.disabled = true;
+                try { await authed('POST', '/deals/' + d.id + '/dispute/resolve', kind === 'FULL' ? { kind: kind, note: note.value.trim() } : { kind: kind, note: note.value.trim(), refundAmount: Number(refund.value) }); showToast(T('Nizo hal qilindi'), 3500); again(); }
+                catch (err) { admErrToast(err); b.disabled = false; }
+            });
+            btns.appendChild(b);
+        };
+        act('FULL', 'Fermer foydasiga hal qilish', 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25');
+        act('PARTIAL', 'Xaridor foydasiga / qisman hal qilish', 'border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25');
+        card.appendChild(btns);
+        nodes.push(card);
+    });
+    nodes.push(el('h3', 'text-xl font-extrabold text-white pt-2', T('Yuklash dalili kutilayotgan bitimlar')));
+    nodes.push(el('p', 'text-sm text-slate-400', T("Bo'nak to'langan, lekin yuklash rasmlari yuborilmagan: fermer dalada bo'lsa, operator fermer nomidan yuboradi.")));
+    if (!waiting.length) nodes.push(el('div', 'glass rounded-2xl border border-white/10 p-4 text-center text-slate-400', T('Hammasi yuborilgan')));
+    waiting.forEach(function (w) {
+        const c = el('article', 'glass rounded-2xl border border-white/10 p-4 space-y-2'); c.dataset.awaiting = w.id;
+        c.appendChild(el('h4', 'font-extrabold text-white', w.productName + ' · ' + adm$(w.quantityKg) + ' kg'));
+        c.appendChild(el('p', 'text-sm text-slate-300', T('Fermer') + ': ' + w.farmer.name + ' · ' + w.farmer.phone));
+        if (window.DealFlow) c.appendChild(window.DealFlow.mountById(w.id, { role: 'ADMIN', onChange: again }));
+        nodes.push(c);
+    });
+    dashContent.replaceChildren.apply(dashContent, nodes);
+}
+
 // ----- Yuklar -----
 async function renderAdmShipments(user) {
     const f = admState.shipments;

@@ -98,7 +98,7 @@ export async function resetDb(prisma: PrismaClient) {
   const [{ db }] = await prisma.$queryRaw<{ db: string }[]>`SELECT current_database() AS db`;
   if (!db.endsWith('_test')) throw new Error(`resetDb "${db}" bazasida bajarilmaydi: faqat *_test`);
   // CASCADE: User'ga bog'liq barcha jadvallar (profillar, e'lon, bron, yuk) tozalanadi
-  await prisma.$executeRawUnsafe('TRUNCATE TABLE "User", "StorageUnit", "AuditLog", "MarketPrice", "Hub", "LeaderboardState", "LeaderboardWinner", "AgroNews", "ShipmentBatch", "OtpSend" CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE TABLE "User", "StorageUnit", "AuditLog", "MarketPrice", "Hub", "LeaderboardState", "LeaderboardWinner", "AgroNews", "ShipmentBatch", "OtpSend", "NotificationLog" CASCADE');
 }
 
 let phoneCounter = 0;

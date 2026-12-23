@@ -313,7 +313,7 @@ describe('Bitim: bosqichli to\'lov, chek xeshi, partiyalar, nizo qoidalari, SMS 
 
   // ---- sukut bo'yicha bosqichli to'lov ----
   it("STAGED_PAYMENT_DEFAULT=true: yangi bitim bo'nak bosqichida boshlanadi, eski escrow yo'li yopiq", async () => {
-    const t2 = await bootApp({ STAGED_PAYMENT_DEFAULT: 'true', DEPOSIT_DEFAULT_PERCENT: '15', PAYMENT_MODE: 'manual', TELEGRAM_BOT_TOKEN: FAKE_TOKEN, ADMIN_PAYMENTS_CHAT_ID: ADMIN_CHAT, PAYMENT_CARD_NUMBER: '8600123412341234', PAYMENT_CARD_HOLDER: 'AGRARGO LLC' });
+    const t2 = await bootApp({ STAGED_PAYMENT_DEFAULT: 'true', DEFAULT_DEPOSIT_PERCENT: '15', PAYMENT_MODE: 'manual', TELEGRAM_BOT_TOKEN: FAKE_TOKEN, ADMIN_PAYMENTS_CHAT_ID: ADMIN_CHAT, PAYMENT_CARD_NUMBER: '8600123412341234', PAYMENT_CARD_HOLDER: 'AGRARGO LLC' });
     try {
       const f = await registerFarmer(t2.http); const m = await registerMarket(t2.http); const p = await createProduct(t2.http, f);
       const bk = await book(t2.http, m, p.id, 100);

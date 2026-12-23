@@ -38,6 +38,10 @@ class RejectDto {
 class ResolveDto {
   @IsIn(['FULL', 'PARTIAL'])
   kind!: 'FULL' | 'PARTIAL';
+  @IsString() @MaxLength(500)
+  note!: string;
+  @IsOptional() @Type(() => Number) @IsNumber() @Min(0.01)
+  refundAmount?: number;
 }
 
 /** Bitim (Booking) oqimi: bosqichli to'lov, yuklash dalili, qabul va nizo. */
@@ -71,7 +75,7 @@ export class DealController {
   reject(@CurrentUser() u: { id: string }, @Param('paymentId', ParseUUIDPipe) id: string, @Body() dto: RejectDto) { return this.deals.decide(`ADMIN:${u.id}`, id, false, dto.reason); }
 
   @Get(':id')
-  @Roles(Role.MARKET, Role.FARMER, Role.ADMIN)
+  @Roles(Role.MARKET, Role.FARMER, Role.DRIVER, Role.ADMIN)
   view(@CurrentUser() u: DealUser, @Param('id', ParseUUIDPipe) id: string) { return this.deals.view(u, id); }
 
   @Post(':id/staged')
@@ -95,7 +99,7 @@ export class DealController {
   @Post(':id/loading')
   @HttpCode(200)
   @ThrottleProfile('upload')
-  @Roles(Role.FARMER)
+  @Roles(Role.FARMER, Role.DRIVER, Role.ADMIN)
   @UseInterceptors(FileFieldsInterceptor(LOADING_PHOTO_FIELDS.map((name) => ({ name, maxCount: 1 })), mem))
   loading(@CurrentUser() u: DealUser, @Param('id', ParseUUIDPipe) id: string, @UploadedFiles() files: Record<string, Express.Multer.File[]>, @Body() dto: LoadingDto) {
     return this.deals.loading(u, id, files ?? {}, dto.weightKg);
@@ -119,5 +123,13 @@ export class DealController {
   @Post(':id/dispute/resolve')
   @HttpCode(200)
   @Roles(Role.ADMIN)
-  resolve(@CurrentUser() u: { id: string }, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ResolveDto) { return this.deals.resolveDispute(u.id, id, dto.kind); }
+  resolve(@CurrentUser() u: { id: string }, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ResolveDto) { return this.deals.resolveDispute(u.id, id, dto.kind, dto.note, dto.refundAmount); }
+
+  @Get('admin/disputes')
+  @Roles(Role.ADMIN)
+  disputes() { return this.deals.openDisputes(); }
+
+  @Get('admin/awaiting-loading')
+  @Roles(Role.ADMIN)
+  awaitingLoading() { return this.deals.awaitingLoading(); }
 }

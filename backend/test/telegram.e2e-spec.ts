@@ -262,6 +262,7 @@ describe('Telegram bot va xabarnomalar (e2e)', () => {
       await approve(t.http, farmer, b.id); await pay(t.http, market, b.id);
       const sid = (await t.prisma.shipment.findFirstOrThrow()).id;
       await t.http().post(`/shipments/${sid}/accept`).set('Authorization', bearer(driver));
+      await notify.flush(); // haydovchi biriktirilgani haqidagi fon xabarlari tugasin, so'ng hisoblaymiz
       sent = [];
       await t.http().patch(`/shipments/${sid}/advance`).set('Authorization', bearer(driver));
       await notify.flush();

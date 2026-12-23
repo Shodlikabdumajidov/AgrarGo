@@ -75,6 +75,18 @@ __decorate([
     (0, class_validator_1.IsIn)(['FULL', 'PARTIAL']),
     __metadata("design:type", String)
 ], ResolveDto.prototype, "kind", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(500),
+    __metadata("design:type", String)
+], ResolveDto.prototype, "note", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(0.01),
+    __metadata("design:type", Number)
+], ResolveDto.prototype, "refundAmount", void 0);
 let DealController = class DealController {
     constructor(deals) {
         this.deals = deals;
@@ -103,7 +115,9 @@ let DealController = class DealController {
     dispute(u, id, files, dto) {
         return this.deals.openDispute(u, id, dto.spoilagePercent, dto.note, files ?? []);
     }
-    resolve(u, id, dto) { return this.deals.resolveDispute(u.id, id, dto.kind); }
+    resolve(u, id, dto) { return this.deals.resolveDispute(u.id, id, dto.kind, dto.note, dto.refundAmount); }
+    disputes() { return this.deals.openDisputes(); }
+    awaitingLoading() { return this.deals.awaitingLoading(); }
 };
 exports.DealController = DealController;
 __decorate([
@@ -146,7 +160,7 @@ __decorate([
 ], DealController.prototype, "reject", null);
 __decorate([
     (0, common_1.Get)(':id'),
-    (0, roles_decorator_1.Roles)(client_1.Role.MARKET, client_1.Role.FARMER, client_1.Role.ADMIN),
+    (0, roles_decorator_1.Roles)(client_1.Role.MARKET, client_1.Role.FARMER, client_1.Role.DRIVER, client_1.Role.ADMIN),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
     __param(1, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
     __metadata("design:type", Function),
@@ -182,7 +196,7 @@ __decorate([
     (0, common_1.Post)(':id/loading'),
     (0, common_1.HttpCode)(200),
     (0, throttle_profile_1.ThrottleProfile)('upload'),
-    (0, roles_decorator_1.Roles)(client_1.Role.FARMER),
+    (0, roles_decorator_1.Roles)(client_1.Role.FARMER, client_1.Role.DRIVER, client_1.Role.ADMIN),
     (0, common_1.UseInterceptors)((0, platform_express_1.FileFieldsInterceptor)(deal_rules_1.LOADING_PHOTO_FIELDS.map((name) => ({ name, maxCount: 1 })), mem)),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
     __param(1, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
@@ -227,6 +241,20 @@ __decorate([
     __metadata("design:paramtypes", [Object, String, ResolveDto]),
     __metadata("design:returntype", void 0)
 ], DealController.prototype, "resolve", null);
+__decorate([
+    (0, common_1.Get)('admin/disputes'),
+    (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], DealController.prototype, "disputes", null);
+__decorate([
+    (0, common_1.Get)('admin/awaiting-loading'),
+    (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], DealController.prototype, "awaitingLoading", null);
 exports.DealController = DealController = __decorate([
     (0, common_1.Controller)('deals'),
     (0, admin_roles_decorator_1.AdminRoles)(client_1.AdminRole.FINANCE_ADMIN),

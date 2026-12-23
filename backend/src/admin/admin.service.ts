@@ -1,6 +1,8 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { AdminRole, Prisma, Role } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { APP_ENV } from '../config/app-env.module';
+import type { AppEnv } from '../config/env.validation';
 import { roleTakenMessage } from '../common/role-labels';
 import { breakdownOf } from '../pricing/pricing';
 import { PrismaService } from '../prisma/prisma.service';
@@ -25,6 +27,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly profiles: ProfileService,
+    @Inject(APP_ENV) private readonly env: AppEnv,
   ) {}
 
   // ================= Statistika =================
@@ -68,6 +71,10 @@ export class AdminService {
       months.push({ month: m, sales: pr ? new Prisma.Decimal(pr.amount.toString()) : zeroD, payments: Number(pr?.c ?? 0), bookings: Number(monthlyBookings.find((r) => r.m === m)?.c ?? 0) });
     }
 
+    // KYC yumshoq rejimi: to'lov bosqichidan o'tgan, lekin KYC si tasdiqlanmagan tomonlar bor bitimlar
+    const reachedPay: Prisma.BookingWhereInput = { OR: [{ dealPayments: { some: {} } }, { payment: { proofSubmittedAt: { not: null } } }] };
+    const kycParty = (st: 'PENDING' | 'NONE'): Prisma.BookingWhereInput => ({ OR: [{ market: { user: { kycStatus: st } } }, { product: { farmer: { user: { kycStatus: st } } } }] });
+    const [kycPendingDeals, kycMissingDeals] = await Promise.all([this.prisma.booking.count({ where: { AND: [reachedPay, kycParty('PENDING')] } }), this.prisma.booking.count({ where: { AND: [reachedPay, kycParty('NONE')] } })]);
     const zero = D(0);
     const counts = <T extends { _count: number }>(rows: T[], key: keyof T) => Object.fromEntries(rows.map((r) => [String(r[key]), r._count]));
     const days: { date: string; farmers: number; markets: number; drivers: number; total: number }[] = [];
@@ -86,6 +93,7 @@ export class AdminService {
       },
       products: counts(products, 'status'),
       // Operator samaradorligi: e'lonlarning qanchasi operator (telefon orqali) tomonidan kiritilgan
+      kyc: { pendingDeals: kycPendingDeals, missingDeals: kycMissingDeals, mode: this.env.KYC_ENFORCE_MODE },
       listings: (() => {
         const by = counts(listingsBy, 'createdByType') as Record<string, number>;
         const operator = by.OPERATOR ?? 0, farmer = by.FARMER ?? 0, total = operator + farmer;
