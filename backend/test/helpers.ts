@@ -186,3 +186,11 @@ export async function createAdmin(t: TestApp, role: 'ADMIN' | 'DISPATCHER' = 'AD
 }
 
 export type { INestApplication };
+
+/** Asinxron yoziladigan natijani (masalan, audit jurnali) kutadi: shart bajarilguncha har 25 ms da tekshiradi, vaqt tugasa oxirgi qiymat bilan qaytadi. */
+export async function waitFor<T>(read: () => Promise<T>, ok: (v: T) => boolean, timeoutMs = 5000): Promise<T> {
+  const end = Date.now() + timeoutMs;
+  let v = await read();
+  while (!ok(v) && Date.now() < end) { await new Promise((r) => setTimeout(r, 25)); v = await read(); }
+  return v;
+}

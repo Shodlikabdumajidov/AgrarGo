@@ -45,7 +45,7 @@ export class AdminService {
       this.prisma.product.groupBy({ by: ['createdByType'], _count: true }),
       this.prisma.booking.groupBy({ by: ['status'], _count: true }),
       this.prisma.shipment.groupBy({ by: ['status'], _count: true }),
-      this.prisma.payment.groupBy({ by: ['status'], _count: true, _sum: { amount: true } }),
+      this.prisma.payment.groupBy({ by: ['status'], _count: true, _sum: { amount: true, deliveryFee: true, serviceFee: true } }),
       this.prisma.warehouseItem.groupBy({ by: ['zone'], _count: true, _sum: { weightKg: true, reservedKg: true }, where: { status: 'ACTIVE' } }),
       this.prisma.warehouseItem.groupBy({ by: ['status'], _count: true }),
       this.prisma.warehouseOrder.groupBy({ by: ['status'], _count: true, _sum: { totalPrice: true } }),
@@ -74,8 +74,15 @@ export class AdminService {
 
     // Bosqichli bitimlar: tasdiqlangan bo'nak + qoldiq (legacy HELD/RELEASED dan alohida, ikki marta sanalmaydi)
     const staged = await stagedTurnover(this.prisma);
-    const stagedMonthly = await this.prisma.dealPayment.findMany({ where: { status: 'APPROVED', verifiedAt: { gte: new Date(monthStart.getTime() - 5 * 3600_000) }, deal: { stagedPayment: true, dealStage: { not: 'CANCELLED' } } }, select: { amount: true, verifiedAt: true }, take: 20000 });
-    for (const sp of stagedMonthly) { const key = new Date(sp.verifiedAt!.getTime() + 5 * 3600_000).toISOString().slice(0, 7); const row = months.find((x) => x.month === key); if (row) { row.sales = row.sales.add(sp.amount); row.payments += 1; } }
+    const legacySum = (k: 'amount' | 'deliveryFee' | 'serviceFee') => (['HELD', 'RELEASED'] as const).reduce((a, st) => a.add(payments.find((p) => p.status === st)?._sum[k] ?? new Prisma.Decimal(0)), new Prisma.Decimal(0));
+    const legacyProduct = legacySum('amount'), legacyDelivery = legacySum('deliveryFee'), legacyService = legacySum('serviceFee');
+    // Oylik grafik ham mahsulot summasi asosida (bosqichli: chek summasining mahsulot ulushi)
+    const stagedMonthly = await this.prisma.$queryRaw<{ m: string; amount: Prisma.Decimal; c: bigint }[]>`
+      SELECT to_char(date_trunc('month', dp."verifiedAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent'), 'YYYY-MM') AS m,
+        COALESCE(sum(dp."amount" * p."amount" / NULLIF(p."amount" + p."deliveryFee" + p."serviceFee" + p."hubFee", 0)), 0) AS amount, count(*) AS c
+      FROM "DealPayment" dp JOIN "Booking" b ON b.id = dp."dealId" JOIN "Payment" p ON p."bookingId" = b.id
+      WHERE dp."status" = 'APPROVED' AND b."stagedPayment" = true AND b."dealStage" IS DISTINCT FROM 'CANCELLED' AND dp."verifiedAt" >= ${new Date(monthStart.getTime() - 5 * 3600_000)} GROUP BY 1`;
+    for (const sp of stagedMonthly) { const row = months.find((x) => x.month === sp.m); if (row) { row.sales = row.sales.add(new Prisma.Decimal(sp.amount.toString())); row.payments += Number(sp.c); } }
 
     // KYC yumshoq rejimi: to'lov bosqichidan o'tgan, lekin KYC si tasdiqlanmagan tomonlar bor bitimlar
     const reachedPay: Prisma.BookingWhereInput = { OR: [{ dealPayments: { some: {} } }, { payment: { proofSubmittedAt: { not: null } } }] };
@@ -117,9 +124,13 @@ export class AdminService {
       payments: {
         byStatus: Object.fromEntries(payments.map((p) => [p.status, { count: p._count, amount: p._sum.amount ?? zero }])),
         // Platforma aylanmasi: escrow'da turgan + fermerga o'tkazilgan mablag'
-        volume: (pay('HELD')?._sum.amount ?? zero).add(pay('RELEASED')?._sum.amount ?? zero).add(staged.total),
-        legacyVolume: (pay('HELD')?._sum.amount ?? zero).add(pay('RELEASED')?._sum.amount ?? zero),
-        staged: { depositAmount: staged.deposit, finalAmount: staged.final, total: staged.total, deals: staged.deals },
+        // Aylanma (GMV) — bir xil asos: faqat MAHSULOT summasi (legacy: Payment.amount; bosqichli: tasdiqlangan cheklarning mahsulot ulushi)
+        volume: legacyProduct.add(staged.total),
+        legacyVolume: legacyProduct,
+        // Yetkazish va xizmat haqi aylanmaga kirmaydi, alohida
+        deliveryTotal: legacyDelivery.add(staged.deliveryTotal),
+        serviceFeeTotal: legacyService.add(staged.serviceFeeTotal),
+        staged: { depositAmount: staged.deposit, finalAmount: staged.final, total: staged.total, deliveryTotal: staged.deliveryTotal, serviceFeeTotal: staged.serviceFeeTotal, hubFeeTotal: staged.hubFeeTotal, grossPaid: staged.grossPaid, deals: staged.deals },
         heldAmount: pay('HELD')?._sum.amount ?? zero,
       },
       warehouse: {

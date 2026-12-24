@@ -1,4 +1,4 @@
-import { bearer, bootApp, createAdmin, registerDriver, registerFarmer, registerMarket, resetDb, TestApp } from './helpers';
+import { bearer, bootApp, createAdmin, registerDriver, registerFarmer, registerMarket, resetDb, TestApp, waitFor } from './helpers';
 
 const NEWS = { titleUz: "Qamchiq dovonida qor va tuman kutilmoqda", summaryUz: "Yaqin 48 soat ichida dovonda qor va silliq yo'l ehtimoli bor, og'ir yuk transportiga ehtiyot bo'lish tavsiya etiladi.", category: 'ROADS', region: "Farg'ona" };
 
@@ -111,6 +111,7 @@ describe('Agro-yangiliklar va rolga mos AI xulosa (e2e)', () => {
 
   it("staff harakatlari auditga yoziladi", async () => {
     const admin = await createAdmin(t); await post(admin, NEWS);
-    expect(await t.prisma.auditLog.count()).toBeGreaterThan(0);
+    // audit yozuvi javobdan keyin asinxron yoziladi: polling bilan kutamiz (deterministik)
+    expect(await waitFor(() => t.prisma.auditLog.count(), (n) => n > 0)).toBeGreaterThan(0);
   });
 });

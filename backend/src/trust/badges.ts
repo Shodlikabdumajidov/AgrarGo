@@ -14,7 +14,7 @@ export interface Metrics {
     fiveStars: number; friendly: number; km: number; eldStreak: number; urgent: number; paidMonths: number; subActive: boolean;
   };
   farmer: { weightKg: number; fastApprovals: number; decided: number; rejected: number };
-  market: { paidPayments: number; refunded: number; weightKg: number };
+  market: { paidPayments: number; depositPaid: number; refunded: number; weightKg: number };
 }
 
 export interface BadgeDef {

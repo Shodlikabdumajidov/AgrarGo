@@ -85,7 +85,7 @@ let AdminService = class AdminService {
             this.prisma.product.groupBy({ by: ['createdByType'], _count: true }),
             this.prisma.booking.groupBy({ by: ['status'], _count: true }),
             this.prisma.shipment.groupBy({ by: ['status'], _count: true }),
-            this.prisma.payment.groupBy({ by: ['status'], _count: true, _sum: { amount: true } }),
+            this.prisma.payment.groupBy({ by: ['status'], _count: true, _sum: { amount: true, deliveryFee: true, serviceFee: true } }),
             this.prisma.warehouseItem.groupBy({ by: ['zone'], _count: true, _sum: { weightKg: true, reservedKg: true }, where: { status: 'ACTIVE' } }),
             this.prisma.warehouseItem.groupBy({ by: ['status'], _count: true }),
             this.prisma.warehouseOrder.groupBy({ by: ['status'], _count: true, _sum: { totalPrice: true } }),
@@ -111,13 +111,18 @@ let AdminService = class AdminService {
             months.push({ month: m, sales: pr ? new client_1.Prisma.Decimal(pr.amount.toString()) : zeroD, payments: Number(pr?.c ?? 0), bookings: Number(monthlyBookings.find((r) => r.m === m)?.c ?? 0) });
         }
         const staged = await (0, staged_totals_1.stagedTurnover)(this.prisma);
-        const stagedMonthly = await this.prisma.dealPayment.findMany({ where: { status: 'APPROVED', verifiedAt: { gte: new Date(monthStart.getTime() - 5 * 3600_000) }, deal: { stagedPayment: true, dealStage: { not: 'CANCELLED' } } }, select: { amount: true, verifiedAt: true }, take: 20000 });
+        const legacySum = (k) => ['HELD', 'RELEASED'].reduce((a, st) => a.add(payments.find((p) => p.status === st)?._sum[k] ?? new client_1.Prisma.Decimal(0)), new client_1.Prisma.Decimal(0));
+        const legacyProduct = legacySum('amount'), legacyDelivery = legacySum('deliveryFee'), legacyService = legacySum('serviceFee');
+        const stagedMonthly = await this.prisma.$queryRaw `
+      SELECT to_char(date_trunc('month', dp."verifiedAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent'), 'YYYY-MM') AS m,
+        COALESCE(sum(dp."amount" * p."amount" / NULLIF(p."amount" + p."deliveryFee" + p."serviceFee" + p."hubFee", 0)), 0) AS amount, count(*) AS c
+      FROM "DealPayment" dp JOIN "Booking" b ON b.id = dp."dealId" JOIN "Payment" p ON p."bookingId" = b.id
+      WHERE dp."status" = 'APPROVED' AND b."stagedPayment" = true AND b."dealStage" IS DISTINCT FROM 'CANCELLED' AND dp."verifiedAt" >= ${new Date(monthStart.getTime() - 5 * 3600_000)} GROUP BY 1`;
         for (const sp of stagedMonthly) {
-            const key = new Date(sp.verifiedAt.getTime() + 5 * 3600_000).toISOString().slice(0, 7);
-            const row = months.find((x) => x.month === key);
+            const row = months.find((x) => x.month === sp.m);
             if (row) {
-                row.sales = row.sales.add(sp.amount);
-                row.payments += 1;
+                row.sales = row.sales.add(new client_1.Prisma.Decimal(sp.amount.toString()));
+                row.payments += Number(sp.c);
             }
         }
         const reachedPay = { OR: [{ dealPayments: { some: {} } }, { payment: { proofSubmittedAt: { not: null } } }] };
@@ -157,9 +162,11 @@ let AdminService = class AdminService {
             shipments: counts(shipments, 'status'),
             payments: {
                 byStatus: Object.fromEntries(payments.map((p) => [p.status, { count: p._count, amount: p._sum.amount ?? zero }])),
-                volume: (pay('HELD')?._sum.amount ?? zero).add(pay('RELEASED')?._sum.amount ?? zero).add(staged.total),
-                legacyVolume: (pay('HELD')?._sum.amount ?? zero).add(pay('RELEASED')?._sum.amount ?? zero),
-                staged: { depositAmount: staged.deposit, finalAmount: staged.final, total: staged.total, deals: staged.deals },
+                volume: legacyProduct.add(staged.total),
+                legacyVolume: legacyProduct,
+                deliveryTotal: legacyDelivery.add(staged.deliveryTotal),
+                serviceFeeTotal: legacyService.add(staged.serviceFeeTotal),
+                staged: { depositAmount: staged.deposit, finalAmount: staged.final, total: staged.total, deliveryTotal: staged.deliveryTotal, serviceFeeTotal: staged.serviceFeeTotal, hubFeeTotal: staged.hubFeeTotal, grossPaid: staged.grossPaid, deals: staged.deals },
                 heldAmount: pay('HELD')?._sum.amount ?? zero,
             },
             warehouse: {

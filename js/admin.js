@@ -143,7 +143,9 @@ async function renderAdmDashboard(user) {
     stats.appendChild(statCard('fa-inbox', 'Kutilayotgan bronlar', String(n(s.bookings, 'PENDING')), 'text-amber-400'));
     stats.appendChild(statCard('fa-truck-fast', 'Faol yuklar', String(n(s.shipments, 'LOADING') + n(s.shipments, 'IN_TRANSIT')), 'text-purple-400'));
     if (s.listings) stats.appendChild(statCard('fa-headset', "Operator kiritgan e'lonlar", s.listings.byOperator + ' / ' + s.listings.total + ' (' + s.listings.operatorPercent + '%)', 'text-sky-400')); // operator samaradorligi
-    stats.appendChild(statCard('fa-wallet', "To'lovlar aylanmasi", money(s.payments.volume), 'text-emerald-400'));
+    stats.appendChild(statCard('fa-wallet', "Aylanma (mahsulot summasi)", money(s.payments.volume), 'text-emerald-400'));
+    if (s.payments.deliveryTotal !== undefined) stats.appendChild(statCard('fa-truck', "Yetkazish haqi (alohida)", money(s.payments.deliveryTotal), 'text-sky-400'));
+    if (s.payments.serviceFeeTotal !== undefined) stats.appendChild(statCard('fa-percent', "Xizmat haqi (alohida)", money(s.payments.serviceFeeTotal), 'text-amber-400'));
     stats.appendChild(statCard('fa-shield-halved', "Kafolat hisobida", money(s.payments.heldAmount), 'text-blue-400'));
     if (s.kyc) stats.appendChild(statCard('fa-id-card', "KYC tasdiqlanmagan bitimlar", String(s.kyc.pendingDeals) + ' / ' + String(s.kyc.missingDeals), (s.kyc.pendingDeals + s.kyc.missingDeals) ? 'text-amber-400' : 'text-slate-400')); // PENDING / KYC yo'q bilan to'lov bosqichidan o'tganlar
     if (s.manualRefunds) stats.appendChild(statCard('fa-hand-holding-dollar', "Qo'lda qaytarish kutilmoqda", s.manualRefunds.pending + ' · ' + money(s.manualRefunds.pendingAmount), s.manualRefunds.pending ? 'text-rose-400' : 'text-slate-400'));

@@ -237,51 +237,59 @@ describe("Bildirishnoma holatlari, qo'lda qaytarish va bosqichli bitim oqimlari:
     expect(JSON.stringify(r.body)).toContain('Nizo ochish');
   });
 
-  it("bosqichli bitim: tasdiqlangan bo'nak va qoldiq admin «Aylanma»ga, hisobotga va ishonch balliga qo'shiladi (ikki marta sanalmaydi, legacy alohida)", async () => {
+  it("aylanma (GMV) bir xil asosda — faqat MAHSULOT summasi (legacy ham, bosqichli ham); yetkazish/xizmat alohida; ishonch balli faqat COMPLETED da oshadi, bo'nak alohida statistika", async () => {
     const admin = await createAdmin(t);
     const stats = async () => (await t.http().get('/admin/stats').set('Authorization', bearer(admin))).body.payments;
     expect(Number((await stats()).volume)).toBe(0);
     const a = await deal({ deposit: false }); await link(a.market, '9801');
-    expect(Number((await stats()).staged.total)).toBe(0); // chek yuborilmagan / tasdiqlanmagan: aylanmaga kirmaydi
+    const pay0 = await t.prisma.payment.findUniqueOrThrow({ where: { bookingId: a.id } });
+    const gross = Number(pay0.amount) + Number(pay0.deliveryFee) + Number(pay0.serviceFee) + Number(pay0.hubFee);
+    const near = (x: number, y: number) => expect(Math.abs(x - y)).toBeLessThanOrEqual(0.02);
+    expect(Number((await stats()).staged.total)).toBe(0); // chek yuborilmagan / tekshiruvda: aylanmaga kirmaydi
     await receipt(a.market, a.id, 'deposit');
-    expect(Number((await stats()).staged.total)).toBe(0); // chek tekshiruvda: hali kirmaydi
+    expect(Number((await stats()).staged.total)).toBe(0);
     await click(`dp:y:${(await t.prisma.dealPayment.findFirstOrThrow({ where: { dealId: a.id } })).id}`);
     const bk = await t.prisma.booking.findUniqueOrThrow({ where: { id: a.id } });
+    const ratio = Number(bk.depositAmount) / gross;
     let st = await stats();
-    expect(Number(st.staged.depositAmount)).toBe(Number(bk.depositAmount));
-    expect(Number(st.staged.total)).toBe(Number(bk.depositAmount));
-    expect(Number(st.volume)).toBe(Number(bk.depositAmount)); expect(Number(st.legacyVolume)).toBe(0);
+    near(Number(st.staged.depositAmount), Number(pay0.amount) * ratio); // faqat mahsulot ulushi (bo'nak 15% → mahsulotning 15%)
+    near(Number(st.staged.deliveryTotal), Number(pay0.deliveryFee) * ratio);
+    near(Number(st.staged.serviceFeeTotal), Number(pay0.serviceFee) * ratio);
+    near(Number(st.staged.grossPaid), Number(bk.depositAmount));
+    near(Number(st.volume), Number(st.staged.total)); expect(Number(st.legacyVolume)).toBe(0);
+    near(Number(st.deliveryTotal), Number(st.staged.deliveryTotal)); near(Number(st.serviceFeeTotal), Number(st.staged.serviceFeeTotal));
+    expect(Number(st.volume)).toBeLessThan(Number(bk.depositAmount)); // yetkazish/xizmat kirmagani uchun to'langan jamidan kam
     expect(st.staged.deals).toBe(1);
     const trust = async (who: any) => (await t.http().get('/trust/me').set('Authorization', bearer(who))).body;
     const badge = (tr: any) => tr.badges.find((b: any) => b.id === 'escrow_master');
-    expect(JSON.stringify(badge(await trust(a.market)))).toContain('"current":1'); // to'langan bitim ishonch ballida (sanagich 1)
-    // yetkazildi -> qoldiq to'lov chekini yuborish va tasdiqlash
+    let tm = await trust(a.market);
+    expect(tm.depositPaidCount).toBe(1); // bo'nak to'lagan — alohida statistika
+    expect(badge(tm).current).toBe(0); // lekin to'liq ishonch balli hali oshmadi
+    // yetkazildi -> qoldiq to'lov cheki -> tasdiqlash (COMPLETED)
     await link(a.farmer, '9802');
     expect((await loadReq(a.farmer, a.id)).status).toBe(200);
     await t.prisma.shipment.update({ where: { bookingId: a.id }, data: { status: 'DELIVERED', deliveredAt: new Date(Date.now() - 3 * 3_600_000) } });
     await t.prisma.booking.update({ where: { id: a.id }, data: { dealStage: 'FINAL_PENDING' } });
     expect((await receipt(a.market, a.id, 'final')).status).toBe(200);
     const fp = await t.prisma.dealPayment.findFirstOrThrow({ where: { dealId: a.id, paymentStage: 'FINAL' } });
-    await Promise.all([click(`dp:y:${fp.id}`), click(`dp:y:${fp.id}`)]); // parallel ikki marta bosish
+    tm = await trust(a.market); expect(badge(tm).current).toBe(0); // chek yuborildi, hali yakunlanmadi
+    await Promise.all([click(`dp:y:${fp.id}`), click(`dp:y:${fp.id}`)]);
     await click(`dp:y:${fp.id}`);
-    const done = await t.prisma.booking.findUniqueOrThrow({ where: { id: a.id } });
-    expect(done.dealStage).toBe('COMPLETED');
+    expect((await t.prisma.booking.findUniqueOrThrow({ where: { id: a.id } })).dealStage).toBe('COMPLETED');
     st = await stats();
-    const total = Number(bk.depositAmount) + Number(bk.remainingAmount);
-    expect(Number(st.staged.finalAmount)).toBe(Number(bk.remainingAmount));
-    expect(Number(st.staged.total)).toBe(total); // bo'nak + qoldiq, bir martadan
-    expect(Number(st.volume)).toBe(total); expect(st.staged.deals).toBe(1);
-    const tm = await trust(a.market), tf = await trust(a.farmer);
-    expect(tm.deals).toBe(1); expect(tf.deals).toBe(1); // yetkazilgan yuk + COMPLETED bitim = 1 bitim (ikki marta emas)
-    expect(JSON.stringify(badge(tm))).toContain('"current":1');
-    // bekor qilingan bitimning bo'nagi aylanmadan chiqadi, qaytarilgan hisoblanadi
+    near(Number(st.staged.total), Number(pay0.amount)); // bo'nak + qoldiq mahsulot ulushi = mahsulot summasi (bir martadan)
+    near(Number(st.volume), Number(pay0.amount)); near(Number(st.staged.grossPaid), gross);
+    near(Number(st.staged.deliveryTotal), Number(pay0.deliveryFee)); near(Number(st.staged.serviceFeeTotal), Number(pay0.serviceFee));
+    tm = await trust(a.market); const tf = await trust(a.farmer);
+    expect(badge(tm).current).toBe(1); expect(tm.depositPaidCount).toBe(1);
+    expect(tm.deals).toBe(1); expect(tf.deals).toBe(1);
+    // bekor qilingan bitimning bo'nagi aylanma ham, trust ham emas
     const c = await deal();
-    expect(Number((await stats()).staged.total)).toBe(total + Number((await t.prisma.booking.findUniqueOrThrow({ where: { id: c.id } })).depositAmount));
+    expect(Number((await stats()).staged.total)).toBeGreaterThan(Number(pay0.amount));
     expect((await pay(c.market).send({ bookingId: c.id })).status).toBeLessThan(300);
-    expect(Number((await stats()).staged.total)).toBe(total);
-    // admin hisoboti bosqichli qatorlarni ko'rsatadi
-    const rep = await t.http().get('/reports/admin.xlsx').set('Authorization', bearer(admin));
-    expect(rep.status).toBe(200);
+    near(Number((await stats()).staged.total), Number(pay0.amount));
+    expect((await trust(c.market)).depositPaidCount).toBe(0);
+    expect((await t.http().get('/reports/admin.xlsx').set('Authorization', bearer(admin))).status).toBe(200);
   });
 
   it("fermer FARMER_RESPONSE_TTL_HOURS ichida javob bermagan PENDING bron sweep'da bekor qilinadi: ombor qoldig'i qaytadi, DealHistory, xabar 1 marta; tasdiqlangan bron va yangi bronga tegilmaydi", async () => {

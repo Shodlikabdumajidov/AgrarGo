@@ -52,6 +52,9 @@ let FinanceService = class FinanceService {
             this.prisma.user.aggregate({ _sum: { cashbackBalance: true } }),
         ]);
         const stg = await (0, staged_totals_1.stagedTurnover)(this.prisma, { from: q.from ? new Date(q.from) : undefined, to: q.to ? new Date(q.to) : undefined });
+        const lg = await this.prisma.$queryRaw(client_1.Prisma.sql `
+      SELECT COALESCE(sum(p."amount"), 0) AS product, COALESCE(sum(p."deliveryFee"), 0) AS delivery, COALESCE(sum(p."serviceFee"), 0) AS service
+      FROM "Payment" p WHERE p."status" IN ('HELD', 'RELEASED') ${this.range(q, 'p."createdAt"')}`);
         const byStatus = {};
         const byKind = {};
         for (const r of escrow) {
@@ -71,7 +74,11 @@ let FinanceService = class FinanceService {
         const warehouseFee = num(pr.warehouse), packagingFee = num(packaging[0].s);
         const cbBy = Object.fromEntries(cb.map((x) => [x.type, { amount: num(x.s), count: Number(x.c) }]));
         return {
-            staged: { depositApproved: num(stg.deposit), finalApproved: num(stg.final), total: num(stg.total), deals: stg.deals },
+            volume: {
+                legacy: num(lg[0].product), staged: num(stg.total), total: num(lg[0].product) + num(stg.total),
+                deliveryTotal: num(lg[0].delivery) + num(stg.deliveryTotal), serviceFeeTotal: num(lg[0].service) + num(stg.serviceFeeTotal),
+            },
+            staged: { depositApproved: num(stg.deposit), finalApproved: num(stg.final), total: num(stg.total), deliveryTotal: num(stg.deliveryTotal), serviceFeeTotal: num(stg.serviceFeeTotal), hubFeeTotal: num(stg.hubFeeTotal), grossPaid: num(stg.grossPaid), deals: stg.deals },
             escrow: { byStatus, heldByKind: byKind, partialRefunds: Object.values(byStatus).reduce((a, x) => a + x.refunded, 0) },
             profit: {
                 releasedPayments: Number(pr.c), commissionGross, cashbackCovered, commissionNet, warehouseFee, packagingFee, packagingCount: Number(packaging[0].c),

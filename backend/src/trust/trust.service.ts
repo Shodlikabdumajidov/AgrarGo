@@ -18,7 +18,7 @@ export interface TrustSummary {
   rating: { avg: number; count: number };
   deals: number;
 }
-export interface TrustFull extends TrustSummary { badges: BadgeState[]; ageDays: number }
+export interface TrustFull extends TrustSummary { badges: BadgeState[]; ageDays: number; /** Xaridor: bo'nagi to'langan (hali yakunlanmagan ham) bosqichli bitimlar — ishonch balliga KIRMAYDI, alohida statistika */ depositPaidCount: number }
 
 @Injectable()
 export class TrustService {
@@ -41,7 +41,7 @@ export class TrustService {
       rating: { avg: Math.round(avg * 100) / 100, count: ratings.length },
       driver: { delivered: 0, onTime: 0, damageReports: ratings.filter((r) => r.damaged).length, nightLong: 0, reefer: 0, ecoReturn: 0, fiveStars: ratings.filter((r) => r.stars === 5).length, friendly: ratings.filter((r) => r.friendly).length, km: 0, eldStreak: 0, urgent: 0, paidMonths: 0, subActive: false },
       farmer: { weightKg: 0, fastApprovals: 0, decided: 0, rejected: 0 },
-      market: { paidPayments: 0, refunded: 0, weightKg: 0 },
+      market: { paidPayments: 0, depositPaid: 0, refunded: 0, weightKg: 0 },
     };
 
     if (user.driver) {
@@ -102,9 +102,10 @@ export class TrustService {
       const own: Prisma.PaymentWhereInput = { OR: [{ booking: { marketId: mk.id } }, { warehouseOrder: { marketId: mk.id } }] };
       m.market.paidPayments = await this.prisma.payment.count({ where: { AND: [own, { status: { in: [PaymentStatus.HELD, PaymentStatus.RELEASED] } }] } });
       m.market.refunded = await this.prisma.payment.count({ where: { AND: [own, { status: PaymentStatus.REFUNDED }] } });
-      // Bosqichli bitimlar (legacy HELD/RELEASED dan ajratilgan): bo'nagi tasdiqlangan (bekor qilinmagan) bitimlar to'langan hisoblanadi;
-      // bekor qilinib qo'lda qaytarilgan/qaytarilishi kerak bo'lganlar — qaytarilgan
-      m.market.paidPayments += await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: { not: DealStage.CANCELLED }, dealPayments: { some: { status: 'APPROVED', paymentStage: 'DEPOSIT' } } } });
+      // Bosqichli bitimlar (legacy HELD/RELEASED dan ajratilgan). To'liq ishonch balli (paidPayments) FAQAT bitim YAKUNLANGANDA (COMPLETED) oshadi;
+      // bo'nak to'langani alohida statistika (depositPaid): bekor qilinmagan va bo'nagi tasdiqlangan bitimlar.
+      m.market.depositPaid = await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: { not: DealStage.CANCELLED }, dealPayments: { some: { status: 'APPROVED', paymentStage: 'DEPOSIT' } } } });
+      m.market.paidPayments += await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: DealStage.COMPLETED } });
       m.market.refunded += await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: DealStage.CANCELLED, manualRefundStatus: { not: 'NONE' } } });
     }
     return m;
@@ -120,7 +121,7 @@ export class TrustService {
       verified: m.verified, status: trustStatus(m), rank: m.role === Role.DRIVER ? driverRank(badges) : null,
       unlocked: unlocked.length, total: badges.length,
       topBadges: [...unlocked].sort((a, b) => b.weight - a.weight).slice(0, 3).map((b) => b.id),
-      rating: m.rating, deals: m.deals, badges, ageDays: m.ageDays,
+      rating: m.rating, deals: m.deals, badges, ageDays: m.ageDays, depositPaidCount: m.market.depositPaid,
     };
     this.cache.set(userId, { at: Date.now(), v });
     return v;

@@ -38,7 +38,7 @@ let TrustService = TrustService_1 = class TrustService {
             rating: { avg: Math.round(avg * 100) / 100, count: ratings.length },
             driver: { delivered: 0, onTime: 0, damageReports: ratings.filter((r) => r.damaged).length, nightLong: 0, reefer: 0, ecoReturn: 0, fiveStars: ratings.filter((r) => r.stars === 5).length, friendly: ratings.filter((r) => r.friendly).length, km: 0, eldStreak: 0, urgent: 0, paidMonths: 0, subActive: false },
             farmer: { weightKg: 0, fastApprovals: 0, decided: 0, rejected: 0 },
-            market: { paidPayments: 0, refunded: 0, weightKg: 0 },
+            market: { paidPayments: 0, depositPaid: 0, refunded: 0, weightKg: 0 },
         };
         if (user.driver) {
             const d = user.driver;
@@ -101,7 +101,8 @@ let TrustService = TrustService_1 = class TrustService {
             const own = { OR: [{ booking: { marketId: mk.id } }, { warehouseOrder: { marketId: mk.id } }] };
             m.market.paidPayments = await this.prisma.payment.count({ where: { AND: [own, { status: { in: [client_1.PaymentStatus.HELD, client_1.PaymentStatus.RELEASED] } }] } });
             m.market.refunded = await this.prisma.payment.count({ where: { AND: [own, { status: client_1.PaymentStatus.REFUNDED }] } });
-            m.market.paidPayments += await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: { not: client_1.DealStage.CANCELLED }, dealPayments: { some: { status: 'APPROVED', paymentStage: 'DEPOSIT' } } } });
+            m.market.depositPaid = await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: { not: client_1.DealStage.CANCELLED }, dealPayments: { some: { status: 'APPROVED', paymentStage: 'DEPOSIT' } } } });
+            m.market.paidPayments += await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: client_1.DealStage.COMPLETED } });
             m.market.refunded += await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: client_1.DealStage.CANCELLED, manualRefundStatus: { not: 'NONE' } } });
         }
         return m;
@@ -117,7 +118,7 @@ let TrustService = TrustService_1 = class TrustService {
             verified: m.verified, status: (0, badges_1.trustStatus)(m), rank: m.role === client_1.Role.DRIVER ? (0, badges_1.driverRank)(badges) : null,
             unlocked: unlocked.length, total: badges.length,
             topBadges: [...unlocked].sort((a, b) => b.weight - a.weight).slice(0, 3).map((b) => b.id),
-            rating: m.rating, deals: m.deals, badges, ageDays: m.ageDays,
+            rating: m.rating, deals: m.deals, badges, ageDays: m.ageDays, depositPaidCount: m.market.depositPaid,
         };
         this.cache.set(userId, { at: Date.now(), v });
         return v;
