@@ -40,7 +40,7 @@ class ResolveDto {
   kind!: 'FULL' | 'PARTIAL';
   @IsString() @MaxLength(500)
   note!: string;
-  @IsOptional() @Type(() => Number) @IsNumber() @Min(0.01)
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.01)
   refundAmount?: number;
 }
 

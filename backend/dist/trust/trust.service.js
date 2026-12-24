@@ -84,7 +84,8 @@ let TrustService = TrustService_1 = class TrustService {
         else if (user.farmer) {
             const f = user.farmer;
             const ship = await this.prisma.shipment.aggregate({ where: { farmerId: f.id, status: client_1.ShipmentStatus.DELIVERED }, _count: true, _sum: { weightKg: true } });
-            m.deals = ship._count;
+            const stagedDone = await this.prisma.booking.count({ where: { stagedPayment: true, dealStage: client_1.DealStage.COMPLETED, product: { farmerId: f.id }, NOT: { shipment: { status: client_1.ShipmentStatus.DELIVERED } } } });
+            m.deals = ship._count + stagedDone;
             m.farmer.weightKg = Number(ship._sum.weightKg ?? 0);
             const bks = await this.prisma.booking.findMany({ where: { product: { farmerId: f.id }, status: { in: ['APPROVED', 'REJECTED'] } }, select: { status: true, createdAt: true, decidedAt: true }, take: 5000 });
             m.farmer.decided = bks.length;
@@ -94,11 +95,14 @@ let TrustService = TrustService_1 = class TrustService {
         else if (user.market) {
             const mk = user.market;
             const ship = await this.prisma.shipment.aggregate({ where: { marketId: mk.id, status: client_1.ShipmentStatus.DELIVERED }, _count: true, _sum: { weightKg: true } });
-            m.deals = ship._count;
+            const stagedDone = await this.prisma.booking.count({ where: { stagedPayment: true, dealStage: client_1.DealStage.COMPLETED, marketId: mk.id, NOT: { shipment: { status: client_1.ShipmentStatus.DELIVERED } } } });
+            m.deals = ship._count + stagedDone;
             m.market.weightKg = Number(ship._sum.weightKg ?? 0);
             const own = { OR: [{ booking: { marketId: mk.id } }, { warehouseOrder: { marketId: mk.id } }] };
             m.market.paidPayments = await this.prisma.payment.count({ where: { AND: [own, { status: { in: [client_1.PaymentStatus.HELD, client_1.PaymentStatus.RELEASED] } }] } });
             m.market.refunded = await this.prisma.payment.count({ where: { AND: [own, { status: client_1.PaymentStatus.REFUNDED }] } });
+            m.market.paidPayments += await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: { not: client_1.DealStage.CANCELLED }, dealPayments: { some: { status: 'APPROVED', paymentStage: 'DEPOSIT' } } } });
+            m.market.refunded += await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: client_1.DealStage.CANCELLED, manualRefundStatus: { not: 'NONE' } } });
         }
         return m;
     }

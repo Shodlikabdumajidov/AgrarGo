@@ -1,3 +1,4 @@
+import { stagedTurnover } from '../deal/staged-totals';
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { PaymentStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -50,6 +51,7 @@ export class ReportsService {
       this.prisma.warehouseOrder.findMany({ where: { marketId: mid, createdAt }, orderBy: { createdAt: 'desc' }, take: MAX_ROWS, include: { item: { select: { name: true, farmer: { select: { farmName: true } } } } } }),
     ]);
 
+    const stg = await stagedTurnover(this.prisma, { marketId: mid, from: createdAt?.gte as Date | undefined, to: createdAt?.lt as Date | undefined, toExclusive: true });
     const sum = (st: PaymentStatus[]) => payments.filter((p) => st.includes(p.status)).reduce((a, p) => a + n(p.amount), 0);
     const fee = (k: 'deliveryFee' | 'serviceFee', st: PaymentStatus[]) => payments.filter((p) => st.includes(p.status)).reduce((a, p) => a + n(p[k]), 0);
     const wb = newWorkbook();
@@ -59,6 +61,8 @@ export class ReportsService {
       ['Tasdiqlangan bronlar', bookings.filter((b) => b.status === 'APPROVED').length],
       ["Jami xarid summasi (bekor qilinmagan to'lovlar), so'm", sum([PaymentStatus.PENDING, PaymentStatus.HELD, PaymentStatus.RELEASED])],
       ["To'langan (Escrow + o'tkazilgan), so'm", sum([PaymentStatus.HELD, PaymentStatus.RELEASED])],
+      ["Bosqichli bitimlar: tasdiqlangan bo'nak, so'm", n(stg.deposit)],
+      ["Bosqichli bitimlar: tasdiqlangan qoldiq to'lov, so'm", n(stg.final)],
       ["Escrow'dagi mablag', so'm", sum([PaymentStatus.HELD])],
       ["Fermerga o'tkazilgan, so'm", sum([PaymentStatus.RELEASED])],
       ["Qaytarilgan, so'm", sum([PaymentStatus.REFUNDED])],
@@ -105,6 +109,7 @@ export class ReportsService {
       this.prisma.user.findMany({ where: { createdAt }, orderBy: { createdAt: 'desc' }, take: MAX_ROWS, include: { farmer: { select: { region: true, farmName: true } }, market: { select: { region: true, companyName: true } }, driver: { select: { region: true, plateNumber: true } } } }),
       this.prisma.subscriptionPayment.findMany({ where: { createdAt }, orderBy: { createdAt: 'desc' }, take: MAX_ROWS, include: { user: { select: { fullName: true, phone: true } } } }),
     ]);
+    const stgAll = await stagedTurnover(this.prisma, { from: createdAt?.gte as Date | undefined, to: createdAt?.lt as Date | undefined, toExclusive: true });
     const total = (st: PaymentStatus[]) => payments.filter((p) => st.includes(p.status)).reduce((a, p) => a + n(p.amount), 0);
     const wb = newWorkbook();
     summarySheet(wb, 'AgrarGo: administrator hisoboti', [
@@ -112,6 +117,9 @@ export class ReportsService {
       ['Tranzaksiyalar soni', payments.length],
       ["Escrow'dagi mablag', so'm", total([PaymentStatus.HELD])],
       ["Fermerlarga o'tkazilgan, so'm", total([PaymentStatus.RELEASED])],
+      ["Bosqichli bitimlar: tasdiqlangan bo'nak, so'm", n(stgAll.deposit)],
+      ["Bosqichli bitimlar: tasdiqlangan qoldiq to'lov, so'm", n(stgAll.final)],
+      ["Bosqichli bitimlar: jami aylanma (legacy escrow'dan alohida), so'm", n(stgAll.total)],
       ["Qaytarilgan, so'm", total([PaymentStatus.REFUNDED])],
       ["Haydovchilarga yetkazib berish haqi (qaytarilmagan), so'm", payments.filter((p) => p.status !== PaymentStatus.REFUNDED && p.status !== PaymentStatus.CANCELLED).reduce((a, p) => a + n(p.deliveryFee), 0)],
       ["Platforma xizmat haqi (qaytarilmagan), so'm", payments.filter((p) => p.status !== PaymentStatus.REFUNDED && p.status !== PaymentStatus.CANCELLED).reduce((a, p) => a + n(p.serviceFee), 0)],

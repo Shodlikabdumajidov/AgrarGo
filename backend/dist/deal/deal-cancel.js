@@ -17,7 +17,7 @@ async function cancelStagedDeal(tx, o) {
     if (!b.stagedPayment || !b.dealStage)
         throw new common_1.ConflictException("Bu bitim bosqichli to'lovda emas");
     if (b.dealStage === client_1.DealStage.CANCELLED)
-        return { cancelled: true, manualRefundAmount: Number(b.manualRefundAmount), alreadyCancelled: true };
+        return { cancelled: true, manualRefundAmount: b.manualRefundAmount.toNumber(), alreadyCancelled: true };
     const stage = b.dealStage;
     if (stage !== client_1.DealStage.DEPOSIT_PENDING && stage !== client_1.DealStage.DEPOSIT_PAID && stage !== client_1.DealStage.LOADED) {
         throw new common_1.ConflictException("Yuk yo'lga chiqqan yoki bitim yakunlangan: bekor qilib bo'lmaydi. Muammo bo'lsa «Nizo» orqali murojaat qiling");

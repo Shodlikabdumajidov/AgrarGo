@@ -1,3 +1,4 @@
+import { stagedTurnover } from '../deal/staged-totals';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { AdjustmentKind, PaymentStatus, Prisma, Role, ShipmentStatus } from '@prisma/client';
 import { moneyTx } from '../payment/money-tx';
@@ -48,6 +49,8 @@ export class FinanceService {
       this.prisma.user.aggregate({ _sum: { cashbackBalance: true } }),
     ]);
 
+    // Bosqichli bitimlar aylanmasi legacy escrow'dan alohida (HELD/RELEASED ga kirmaydi, ikki marta sanalmaydi)
+    const stg = await stagedTurnover(this.prisma, { from: q.from ? new Date(q.from) : undefined, to: q.to ? new Date(q.to) : undefined });
     const byStatus: Record<string, { count: number; amount: number; refunded: number }> = {};
     const byKind: Record<string, { count: number; amount: number }> = {};
     for (const r of escrow) {
@@ -61,6 +64,7 @@ export class FinanceService {
     const warehouseFee = num(pr.warehouse), packagingFee = num(packaging[0].s);
     const cbBy = Object.fromEntries(cb.map((x) => [x.type, { amount: num(x.s), count: Number(x.c) }]));
     return {
+      staged: { depositApproved: num(stg.deposit), finalApproved: num(stg.final), total: num(stg.total), deals: stg.deals },
       escrow: { byStatus, heldByKind: byKind, partialRefunds: Object.values(byStatus).reduce((a, x) => a + x.refunded, 0) },
       profit: {
         releasedPayments: Number(pr.c), commissionGross, cashbackCovered, commissionNet, warehouseFee, packagingFee, packagingCount: Number(packaging[0].c),

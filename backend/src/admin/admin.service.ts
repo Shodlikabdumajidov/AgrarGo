@@ -1,3 +1,4 @@
+import { stagedTurnover } from '../deal/staged-totals';
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { AdminRole, Prisma, Role } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
@@ -71,6 +72,11 @@ export class AdminService {
       months.push({ month: m, sales: pr ? new Prisma.Decimal(pr.amount.toString()) : zeroD, payments: Number(pr?.c ?? 0), bookings: Number(monthlyBookings.find((r) => r.m === m)?.c ?? 0) });
     }
 
+    // Bosqichli bitimlar: tasdiqlangan bo'nak + qoldiq (legacy HELD/RELEASED dan alohida, ikki marta sanalmaydi)
+    const staged = await stagedTurnover(this.prisma);
+    const stagedMonthly = await this.prisma.dealPayment.findMany({ where: { status: 'APPROVED', verifiedAt: { gte: new Date(monthStart.getTime() - 5 * 3600_000) }, deal: { stagedPayment: true, dealStage: { not: 'CANCELLED' } } }, select: { amount: true, verifiedAt: true }, take: 20000 });
+    for (const sp of stagedMonthly) { const key = new Date(sp.verifiedAt!.getTime() + 5 * 3600_000).toISOString().slice(0, 7); const row = months.find((x) => x.month === key); if (row) { row.sales = row.sales.add(sp.amount); row.payments += 1; } }
+
     // KYC yumshoq rejimi: to'lov bosqichidan o'tgan, lekin KYC si tasdiqlanmagan tomonlar bor bitimlar
     const reachedPay: Prisma.BookingWhereInput = { OR: [{ dealPayments: { some: {} } }, { payment: { proofSubmittedAt: { not: null } } }] };
     const kycParty = (st: 'PENDING' | 'NONE'): Prisma.BookingWhereInput => ({ OR: [{ market: { user: { kycStatus: st } } }, { product: { farmer: { user: { kycStatus: st } } } }] });
@@ -111,7 +117,9 @@ export class AdminService {
       payments: {
         byStatus: Object.fromEntries(payments.map((p) => [p.status, { count: p._count, amount: p._sum.amount ?? zero }])),
         // Platforma aylanmasi: escrow'da turgan + fermerga o'tkazilgan mablag'
-        volume: (pay('HELD')?._sum.amount ?? zero).add(pay('RELEASED')?._sum.amount ?? zero),
+        volume: (pay('HELD')?._sum.amount ?? zero).add(pay('RELEASED')?._sum.amount ?? zero).add(staged.total),
+        legacyVolume: (pay('HELD')?._sum.amount ?? zero).add(pay('RELEASED')?._sum.amount ?? zero),
+        staged: { depositAmount: staged.deposit, finalAmount: staged.final, total: staged.total, deals: staged.deals },
         heldAmount: pay('HELD')?._sum.amount ?? zero,
       },
       warehouse: {

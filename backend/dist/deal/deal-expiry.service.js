@@ -19,6 +19,7 @@ const log_1 = require("../common/log");
 const app_env_module_1 = require("../config/app-env.module");
 const prisma_service_1 = require("../prisma/prisma.service");
 const notification_service_1 = require("../telegram/notification.service");
+const stock_1 = require("../booking/stock");
 const deal_cancel_1 = require("./deal-cancel");
 const SWEEP_MS = 15 * 60_000;
 let DealExpiryService = class DealExpiryService {
@@ -29,9 +30,9 @@ let DealExpiryService = class DealExpiryService {
         this.logger = new common_1.Logger('DealExpiry');
     }
     onModuleInit() {
-        if (this.env.NODE_ENV === 'test' || !this.env.DEAL_DEPOSIT_TTL_HOURS)
+        if (this.env.NODE_ENV === 'test' || (!this.env.DEAL_DEPOSIT_TTL_HOURS && !this.env.FARMER_RESPONSE_TTL_HOURS))
             return;
-        this.timer = setInterval(() => { void this.sweep().catch((e) => this.logger.warn(`sweep: ${e.message}`)); }, SWEEP_MS);
+        this.timer = setInterval(() => { void this.sweep().then(() => this.sweepFarmerNoResponse()).catch((e) => this.logger.warn(`sweep: ${e.message}`)); }, SWEEP_MS);
         this.timer.unref?.();
     }
     onModuleDestroy() { if (this.timer)
@@ -58,6 +59,36 @@ let DealExpiryService = class DealExpiryService {
             }
             catch (e) {
                 this.logger.warn(`deal ${r.id}: ${e.message}`);
+            }
+        }
+        return n;
+    }
+    async sweepFarmerNoResponse(now = new Date()) {
+        const hours = this.env.FARMER_RESPONSE_TTL_HOURS;
+        if (!hours)
+            return 0;
+        const cutoff = new Date(now.getTime() - hours * 3_600_000);
+        const rows = await this.prisma.booking.findMany({ where: { status: client_1.BookingStatus.PENDING, createdAt: { lt: cutoff } }, select: { id: true }, take: 200, orderBy: { createdAt: 'asc' } });
+        let n = 0;
+        for (const r of rows) {
+            try {
+                const done = await this.prisma.$transaction(async (tx) => {
+                    const c = await tx.booking.updateMany({ where: { id: r.id, status: client_1.BookingStatus.PENDING }, data: { status: client_1.BookingStatus.CANCELLED, decidedAt: now } });
+                    if (c.count === 0)
+                        return false;
+                    const b = await tx.booking.findUniqueOrThrow({ where: { id: r.id }, select: { productId: true, quantityKg: true } });
+                    await (0, stock_1.restoreStock)(tx, b.productId, b.quantityKg);
+                    await tx.dealHistory.create({ data: { dealId: r.id, fromStatus: 'PENDING', toStatus: 'CANCELLED', changedBy: 'SYSTEM', actorRole: 'SYSTEM', note: `Fermer ${hours} soat ichida javob bermadi: bron avtomatik bekor qilindi (EXPIRED)` } });
+                    return true;
+                });
+                if (done) {
+                    n++;
+                    (0, log_1.logEvent)('deal', 'booking_expired_no_farmer_response', { bookingId: r.id, hours });
+                    this.notify.dealEvent(r.id, 'BOOKING_EXPIRED', { hours });
+                }
+            }
+            catch (e) {
+                this.logger.warn(`booking ${r.id}: ${e.message}`);
             }
         }
         return n;

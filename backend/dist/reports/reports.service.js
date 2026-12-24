@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ReportsService = void 0;
 exports.monthRange = monthRange;
+const staged_totals_1 = require("../deal/staged-totals");
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
@@ -61,6 +62,7 @@ let ReportsService = class ReportsService {
             }),
             this.prisma.warehouseOrder.findMany({ where: { marketId: mid, createdAt }, orderBy: { createdAt: 'desc' }, take: xlsx_1.MAX_ROWS, include: { item: { select: { name: true, farmer: { select: { farmName: true } } } } } }),
         ]);
+        const stg = await (0, staged_totals_1.stagedTurnover)(this.prisma, { marketId: mid, from: createdAt?.gte, to: createdAt?.lt, toExclusive: true });
         const sum = (st) => payments.filter((p) => st.includes(p.status)).reduce((a, p) => a + n(p.amount), 0);
         const fee = (k, st) => payments.filter((p) => st.includes(p.status)).reduce((a, p) => a + n(p[k]), 0);
         const wb = (0, xlsx_1.newWorkbook)();
@@ -70,6 +72,8 @@ let ReportsService = class ReportsService {
             ['Tasdiqlangan bronlar', bookings.filter((b) => b.status === 'APPROVED').length],
             ["Jami xarid summasi (bekor qilinmagan to'lovlar), so'm", sum([client_1.PaymentStatus.PENDING, client_1.PaymentStatus.HELD, client_1.PaymentStatus.RELEASED])],
             ["To'langan (Escrow + o'tkazilgan), so'm", sum([client_1.PaymentStatus.HELD, client_1.PaymentStatus.RELEASED])],
+            ["Bosqichli bitimlar: tasdiqlangan bo'nak, so'm", n(stg.deposit)],
+            ["Bosqichli bitimlar: tasdiqlangan qoldiq to'lov, so'm", n(stg.final)],
             ["Escrow'dagi mablag', so'm", sum([client_1.PaymentStatus.HELD])],
             ["Fermerga o'tkazilgan, so'm", sum([client_1.PaymentStatus.RELEASED])],
             ["Qaytarilgan, so'm", sum([client_1.PaymentStatus.REFUNDED])],
@@ -114,6 +118,7 @@ let ReportsService = class ReportsService {
             this.prisma.user.findMany({ where: { createdAt }, orderBy: { createdAt: 'desc' }, take: xlsx_1.MAX_ROWS, include: { farmer: { select: { region: true, farmName: true } }, market: { select: { region: true, companyName: true } }, driver: { select: { region: true, plateNumber: true } } } }),
             this.prisma.subscriptionPayment.findMany({ where: { createdAt }, orderBy: { createdAt: 'desc' }, take: xlsx_1.MAX_ROWS, include: { user: { select: { fullName: true, phone: true } } } }),
         ]);
+        const stgAll = await (0, staged_totals_1.stagedTurnover)(this.prisma, { from: createdAt?.gte, to: createdAt?.lt, toExclusive: true });
         const total = (st) => payments.filter((p) => st.includes(p.status)).reduce((a, p) => a + n(p.amount), 0);
         const wb = (0, xlsx_1.newWorkbook)();
         (0, xlsx_1.summarySheet)(wb, 'AgrarGo: administrator hisoboti', [
@@ -121,6 +126,9 @@ let ReportsService = class ReportsService {
             ['Tranzaksiyalar soni', payments.length],
             ["Escrow'dagi mablag', so'm", total([client_1.PaymentStatus.HELD])],
             ["Fermerlarga o'tkazilgan, so'm", total([client_1.PaymentStatus.RELEASED])],
+            ["Bosqichli bitimlar: tasdiqlangan bo'nak, so'm", n(stgAll.deposit)],
+            ["Bosqichli bitimlar: tasdiqlangan qoldiq to'lov, so'm", n(stgAll.final)],
+            ["Bosqichli bitimlar: jami aylanma (legacy escrow'dan alohida), so'm", n(stgAll.total)],
             ["Qaytarilgan, so'm", total([client_1.PaymentStatus.REFUNDED])],
             ["Haydovchilarga yetkazib berish haqi (qaytarilmagan), so'm", payments.filter((p) => p.status !== client_1.PaymentStatus.REFUNDED && p.status !== client_1.PaymentStatus.CANCELLED).reduce((a, p) => a + n(p.deliveryFee), 0)],
             ["Platforma xizmat haqi (qaytarilmagan), so'm", payments.filter((p) => p.status !== client_1.PaymentStatus.REFUNDED && p.status !== client_1.PaymentStatus.CANCELLED).reduce((a, p) => a + n(p.serviceFee), 0)],

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PaymentStatus, Prisma, Role, ShipmentStatus } from '@prisma/client';
+import { DealStage, PaymentStatus, Prisma, Role, ShipmentStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { BadgeState, Metrics, driverRank, evaluateBadges, trustStatus } from './badges';
 import { normRegion, routeKm } from './geo';
@@ -85,7 +85,9 @@ export class TrustService {
     } else if (user.farmer) {
       const f = user.farmer;
       const ship = await this.prisma.shipment.aggregate({ where: { farmerId: f.id, status: ShipmentStatus.DELIVERED }, _count: true, _sum: { weightKg: true } });
-      m.deals = ship._count;
+      // Bosqichli bitim: yakunlangan (COMPLETED) bitim yetkazilgan yuk sifatida allaqachon sanalgan bo'lsa qayta qo'shilmaydi
+      const stagedDone = await this.prisma.booking.count({ where: { stagedPayment: true, dealStage: DealStage.COMPLETED, product: { farmerId: f.id }, NOT: { shipment: { status: ShipmentStatus.DELIVERED } } } });
+      m.deals = ship._count + stagedDone;
       m.farmer.weightKg = Number(ship._sum.weightKg ?? 0);
       const bks = await this.prisma.booking.findMany({ where: { product: { farmerId: f.id }, status: { in: ['APPROVED', 'REJECTED'] } }, select: { status: true, createdAt: true, decidedAt: true }, take: 5000 });
       m.farmer.decided = bks.length;
@@ -94,11 +96,16 @@ export class TrustService {
     } else if (user.market) {
       const mk = user.market;
       const ship = await this.prisma.shipment.aggregate({ where: { marketId: mk.id, status: ShipmentStatus.DELIVERED }, _count: true, _sum: { weightKg: true } });
-      m.deals = ship._count;
+      const stagedDone = await this.prisma.booking.count({ where: { stagedPayment: true, dealStage: DealStage.COMPLETED, marketId: mk.id, NOT: { shipment: { status: ShipmentStatus.DELIVERED } } } });
+      m.deals = ship._count + stagedDone;
       m.market.weightKg = Number(ship._sum.weightKg ?? 0);
       const own: Prisma.PaymentWhereInput = { OR: [{ booking: { marketId: mk.id } }, { warehouseOrder: { marketId: mk.id } }] };
       m.market.paidPayments = await this.prisma.payment.count({ where: { AND: [own, { status: { in: [PaymentStatus.HELD, PaymentStatus.RELEASED] } }] } });
       m.market.refunded = await this.prisma.payment.count({ where: { AND: [own, { status: PaymentStatus.REFUNDED }] } });
+      // Bosqichli bitimlar (legacy HELD/RELEASED dan ajratilgan): bo'nagi tasdiqlangan (bekor qilinmagan) bitimlar to'langan hisoblanadi;
+      // bekor qilinib qo'lda qaytarilgan/qaytarilishi kerak bo'lganlar — qaytarilgan
+      m.market.paidPayments += await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: { not: DealStage.CANCELLED }, dealPayments: { some: { status: 'APPROVED', paymentStage: 'DEPOSIT' } } } });
+      m.market.refunded += await this.prisma.booking.count({ where: { stagedPayment: true, marketId: mk.id, dealStage: DealStage.CANCELLED, manualRefundStatus: { not: 'NONE' } } });
     }
     return m;
   }

@@ -518,7 +518,10 @@ async function renderAdmDisputes(user) {
         fc.appendChild(el('h3', 'text-lg font-extrabold text-white', T('Yuborilmagan xabarlar (Telegram)') + ': ' + failed.length));
         fc.appendChild(el('p', 'text-xs text-slate-400', failed.slice(0, 3).map(function (f) { return f.event + ' · ' + (f.lastError || ''); }).join(' | ')));
         const rb = el('button', 'px-4 py-3 rounded-xl text-sm font-extrabold border border-amber-500/50 bg-amber-500/15 text-amber-300 disabled:opacity-50', T('Qayta yuborish')); rb.type = 'button'; rb.dataset.action = 'retry-notifications';
-        rb.addEventListener('click', async function () { rb.disabled = true; try { const r = await authed('POST', '/admin/notifications/retry', { force: true }); showToast(T('Yuborildi') + ': ' + r.sent + ' / ' + r.retried, 3500); again(); } catch (err) { admErrToast(err); rb.disabled = false; } });
+        rb.addEventListener('click', async function () {
+            // force: xabar aslida yetib borgan bo'lishi mumkin — foydalanuvchi ikki marta olishi mumkinligi haqida ogohlantiramiz
+            if (!window.confirm(T("Diqqat: agar birinchi xabar aslida yetib borgan, lekin javob kelmagan bo'lsa, foydalanuvchi xabarni ikki marta olishi mumkin. Rostdan ham qayta yuborasizmi?"))) return;
+            rb.disabled = true; try { const r = await authed('POST', '/admin/notifications/retry', { force: true }); showToast(T('Yuborildi') + ': ' + r.sent + ' / ' + r.retried, 3500); again(); } catch (err) { admErrToast(err); rb.disabled = false; } });
         fc.appendChild(rb); nodes.push(fc);
     }
     dashContent.replaceChildren.apply(dashContent, nodes);

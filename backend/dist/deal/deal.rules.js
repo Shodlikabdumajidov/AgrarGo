@@ -4,6 +4,7 @@ exports.disputeDeadlineOf = exports.canTransition = exports.LOADING_PHOTO_FIELDS
 exports.allowedSpoilagePercent = allowedSpoilagePercent;
 exports.splitDeposit = splitDeposit;
 exports.disputeVerdict = disputeVerdict;
+const client_1 = require("@prisma/client");
 function allowedSpoilagePercent(category, name) {
     const t = `${category ?? ''} ${name ?? ''}`.toLowerCase();
     if (/pomidor|tomat|помидор|томат/.test(t))
@@ -29,8 +30,9 @@ const NEXT = {
 const canTransition = (from, to) => NEXT[from].includes(to);
 exports.canTransition = canTransition;
 function splitDeposit(total, percent) {
-    const depositAmount = Math.round((total * percent) / 100);
-    return { depositAmount, remainingAmount: total - depositAmount };
+    const t = new client_1.Prisma.Decimal(total);
+    const depositAmount = t.mul(percent).div(100).toDecimalPlaces(0, client_1.Prisma.Decimal.ROUND_HALF_UP);
+    return { depositAmount, remainingAmount: t.sub(depositAmount) };
 }
 const disputeDeadlineOf = (deliveredAt) => new Date(deliveredAt.getTime() + exports.DISPUTE_WINDOW_MS);
 exports.disputeDeadlineOf = disputeDeadlineOf;

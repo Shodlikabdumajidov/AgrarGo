@@ -269,3 +269,4 @@ Izohni yozing: kim, qachon, qayerga qaytardi ‖ Напишите коммент
 Qo'lda qaytarish yopildi ‖ Ручной возврат закрыт ‖ Manual refund closed
 Qayta yuborish ‖ Отправить повторно ‖ Resend
 Yuborildi ‖ Отправлено ‖ Sent
+Diqqat: agar birinchi xabar aslida yetib borgan, lekin javob kelmagan bo'lsa, foydalanuvchi xabarni ikki marta olishi mumkin. Rostdan ham qayta yuborasizmi? ‖ Внимание: если первое сообщение на самом деле дошло, но ответа не было, пользователь может получить его дважды. Отправить повторно? ‖ Warning: if the first message actually arrived but no response came back, the user may receive it twice. Resend anyway?

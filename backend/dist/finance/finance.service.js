@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.FinanceService = void 0;
+const staged_totals_1 = require("../deal/staged-totals");
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const money_tx_1 = require("../payment/money-tx");
@@ -50,6 +51,7 @@ let FinanceService = class FinanceService {
         SELECT t."type", COALESCE(sum(t."amount"), 0) AS s, count(*) AS c FROM "CashbackTransaction" t WHERE true ${this.range(q, 't."createdAt"')} GROUP BY 1`),
             this.prisma.user.aggregate({ _sum: { cashbackBalance: true } }),
         ]);
+        const stg = await (0, staged_totals_1.stagedTurnover)(this.prisma, { from: q.from ? new Date(q.from) : undefined, to: q.to ? new Date(q.to) : undefined });
         const byStatus = {};
         const byKind = {};
         for (const r of escrow) {
@@ -69,6 +71,7 @@ let FinanceService = class FinanceService {
         const warehouseFee = num(pr.warehouse), packagingFee = num(packaging[0].s);
         const cbBy = Object.fromEntries(cb.map((x) => [x.type, { amount: num(x.s), count: Number(x.c) }]));
         return {
+            staged: { depositApproved: num(stg.deposit), finalApproved: num(stg.final), total: num(stg.total), deals: stg.deals },
             escrow: { byStatus, heldByKind: byKind, partialRefunds: Object.values(byStatus).reduce((a, x) => a + x.refunded, 0) },
             profit: {
                 releasedPayments: Number(pr.c), commissionGross, cashbackCovered, commissionNet, warehouseFee, packagingFee, packagingCount: Number(packaging[0].c),

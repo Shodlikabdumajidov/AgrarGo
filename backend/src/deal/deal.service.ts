@@ -7,6 +7,7 @@ import { logEvent } from '../common/log';
 import { APP_ENV } from '../config/app-env.module';
 import { AppEnv } from '../config/env.validation';
 import { assertKycForPayment } from '../kyc/kyc-gate';
+import { TrustService } from '../trust/trust.service';
 import { StorageService } from '../storage/storage.service';
 import { NotificationService } from '../telegram/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -50,7 +51,14 @@ export class DealService {
     @Inject(TELEGRAM_API) private readonly api: TelegramApi | null,
     private readonly storage: StorageService,
     private readonly notify: NotificationService,
+    private readonly trust: TrustService,
   ) {}
+
+  /** Bo'nak/qoldiq tasdiqlangach ishonch balli keshi yangilanadi (bosqichli bitim metrikalari o'zgardi) */
+  private async refreshTrust(dealId: string) {
+    const d = await this.prisma.booking.findUnique({ where: { id: dealId }, select: { market: { select: { userId: true } }, product: { select: { farmer: { select: { userId: true } } } } } });
+    if (d) this.trust.invalidate(d.market.userId, d.product.farmer.userId);
+  }
 
   // ---------- Yordamchilar ----------
 
@@ -132,11 +140,11 @@ export class DealService {
     if (d.status !== 'APPROVED') throw new ConflictException("Bosqichli to'lov faqat fermer tasdiqlagan bronda boshlanadi");
     if (d.stagedPayment && (d.dealStage !== DealStage.DEPOSIT_PENDING || (await this.prisma.dealPayment.count({ where: { dealId: id } })) > 0)) throw new ConflictException("Bu bitimda bo'nak allaqachon to'langan yoki chek yuborilgan: foizni o'zgartirib bo'lmaydi");
     if (d.payment && d.payment.status !== 'PENDING') throw new ConflictException("Bu bitim uchun to'lov allaqachon boshlangan (kafolatli to'lov)");
-    const { depositAmount, remainingAmount } = splitDeposit(this.total(d).toNumber(), depositPercent);
+    const { depositAmount, remainingAmount } = splitDeposit(this.total(d), depositPercent);
     await this.prisma.$transaction(async (tx) => {
       const set = await tx.booking.updateMany({
         where: { id, OR: [{ stagedPayment: false }, { dealStage: DealStage.DEPOSIT_PENDING }] },
-        data: { stagedPayment: true, depositPercent, depositAmount: new Prisma.Decimal(depositAmount), remainingAmount: new Prisma.Decimal(remainingAmount), dealStage: DealStage.DEPOSIT_PENDING },
+        data: { stagedPayment: true, depositPercent, depositAmount, remainingAmount, dealStage: DealStage.DEPOSIT_PENDING },
       });
       if (set.count === 0) throw new ConflictException("Bu bitimda bosqichli to'lov allaqachon boshlangan");
       await tx.dealHistory.create({ data: { dealId: id, fromStatus: d.stagedPayment ? DealStage.DEPOSIT_PENDING : null, toStatus: DealStage.DEPOSIT_PENDING, changedBy: `MARKET:${user.id}`, note: `Bo'nak ${depositPercent}% = ${som(depositAmount)}, qoldiq ${som(remainingAmount)}` } });
@@ -248,6 +256,7 @@ export class DealService {
       const amount = p.paymentStage === PaymentStage.DEPOSIT ? d.depositAmount! : d.remainingAmount!;
       await this.api.editCaption(m[1], Number(m[2]), `${this.caption(d, p.paymentStage, amount)}\n\n${approve ? '✅ <b>Tasdiqlandi</b>' : '❌ <b>Rad etildi</b>'} (${escapeHtml(verifiedBy)})`).catch((e) => this.logger.warn(`editCaption: ${e.message}`));
     }
+    if (approve) await this.refreshTrust(p.dealId).catch(() => undefined);
     if (approve) this.notify.dealEvent(p.dealId, p.paymentStage === PaymentStage.DEPOSIT ? 'DEPOSIT_APPROVED' : 'FINAL_APPROVED');
     else this.notify.dealEvent(p.dealId, 'PAYMENT_REJECTED', { paymentId, note: reason?.trim().slice(0, 200) || undefined });
     return { status: approve ? DealPaymentStatus.APPROVED : DealPaymentStatus.REJECTED };
@@ -361,8 +370,9 @@ export class DealService {
     if (kind === 'PARTIAL') {
       const total = this.total(d);
       if (!(Number(refundAmount) > 0)) throw new BadRequestException('Qisman hal qilishda qaytariladigan summani kiriting');
-      if (new Prisma.Decimal(refundAmount!).gt(total)) throw new BadRequestException(`Qaytariladigan summa bitim summasidan (${som(total)}) oshmasligi kerak`);
-      refund = new Prisma.Decimal(refundAmount!);
+      if (new Prisma.Decimal(refundAmount!).toDecimalPlaces(2).gt(total)) throw new BadRequestException(`Qaytariladigan summa bitim summasidan (${som(total)}) oshmasligi kerak`);
+      refund = new Prisma.Decimal(refundAmount!).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP); // float xatosi (0.1+0.2) tiyingacha yaxlitlanadi
+      if (refund.lte(0)) throw new BadRequestException('Qisman hal qilishda qaytariladigan summani kiriting');
     }
     const to = kind === 'FULL' ? DisputeStatus.RESOLVED_FULL : DisputeStatus.RESOLVED_PARTIAL;
     let manual = new Prisma.Decimal(0);

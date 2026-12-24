@@ -25,7 +25,7 @@ export async function cancelStagedDeal(tx: Prisma.TransactionClient, o: { bookin
   });
   if (!b) throw new NotFoundException('Bitim topilmadi');
   if (!b.stagedPayment || !b.dealStage) throw new ConflictException("Bu bitim bosqichli to'lovda emas");
-  if (b.dealStage === DealStage.CANCELLED) return { cancelled: true, manualRefundAmount: Number(b.manualRefundAmount), alreadyCancelled: true };
+  if (b.dealStage === DealStage.CANCELLED) return { cancelled: true, manualRefundAmount: b.manualRefundAmount.toNumber(), alreadyCancelled: true };
   const stage = b.dealStage;
   if (stage !== DealStage.DEPOSIT_PENDING && stage !== DealStage.DEPOSIT_PAID && stage !== DealStage.LOADED) {
     throw new ConflictException("Yuk yo'lga chiqqan yoki bitim yakunlangan: bekor qilib bo'lmaydi. Muammo bo'lsa «Nizo» orqali murojaat qiling");

@@ -46,6 +46,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminService = void 0;
+const staged_totals_1 = require("../deal/staged-totals");
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const bcrypt = __importStar(require("bcrypt"));
@@ -109,6 +110,16 @@ let AdminService = class AdminService {
             const pr = monthlyPay.find((r) => r.m === m);
             months.push({ month: m, sales: pr ? new client_1.Prisma.Decimal(pr.amount.toString()) : zeroD, payments: Number(pr?.c ?? 0), bookings: Number(monthlyBookings.find((r) => r.m === m)?.c ?? 0) });
         }
+        const staged = await (0, staged_totals_1.stagedTurnover)(this.prisma);
+        const stagedMonthly = await this.prisma.dealPayment.findMany({ where: { status: 'APPROVED', verifiedAt: { gte: new Date(monthStart.getTime() - 5 * 3600_000) }, deal: { stagedPayment: true, dealStage: { not: 'CANCELLED' } } }, select: { amount: true, verifiedAt: true }, take: 20000 });
+        for (const sp of stagedMonthly) {
+            const key = new Date(sp.verifiedAt.getTime() + 5 * 3600_000).toISOString().slice(0, 7);
+            const row = months.find((x) => x.month === key);
+            if (row) {
+                row.sales = row.sales.add(sp.amount);
+                row.payments += 1;
+            }
+        }
         const reachedPay = { OR: [{ dealPayments: { some: {} } }, { payment: { proofSubmittedAt: { not: null } } }] };
         const kycParty = (st) => ({ OR: [{ market: { user: { kycStatus: st } } }, { product: { farmer: { user: { kycStatus: st } } } }] });
         const [kycPendingDeals, kycMissingDeals] = await Promise.all([this.prisma.booking.count({ where: { AND: [reachedPay, kycParty('PENDING')] } }), this.prisma.booking.count({ where: { AND: [reachedPay, kycParty('NONE')] } })]);
@@ -146,7 +157,9 @@ let AdminService = class AdminService {
             shipments: counts(shipments, 'status'),
             payments: {
                 byStatus: Object.fromEntries(payments.map((p) => [p.status, { count: p._count, amount: p._sum.amount ?? zero }])),
-                volume: (pay('HELD')?._sum.amount ?? zero).add(pay('RELEASED')?._sum.amount ?? zero),
+                volume: (pay('HELD')?._sum.amount ?? zero).add(pay('RELEASED')?._sum.amount ?? zero).add(staged.total),
+                legacyVolume: (pay('HELD')?._sum.amount ?? zero).add(pay('RELEASED')?._sum.amount ?? zero),
+                staged: { depositAmount: staged.deposit, finalAmount: staged.final, total: staged.total, deals: staged.deals },
                 heldAmount: pay('HELD')?._sum.amount ?? zero,
             },
             warehouse: {

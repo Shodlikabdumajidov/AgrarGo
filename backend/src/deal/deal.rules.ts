@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { DealStage } from '@prisma/client';
 
 /** Ruxsat etilgan nobud (%): pomidor 12, kartoshka 3, qolganlari 5. Toifa va e'lon nomi bo'yicha aniqlanadi (uz/ru/en). */
@@ -27,10 +28,14 @@ const NEXT: Record<DealStage, DealStage[]> = {
 };
 export const canTransition = (from: DealStage, to: DealStage) => NEXT[from].includes(to);
 
-/** Bo'nak va qoldiq summalari (so'm, butun songa yaxlitlanadi): deposit + remaining = total */
-export function splitDeposit(total: number, percent: number) {
-  const depositAmount = Math.round((total * percent) / 100);
-  return { depositAmount, remainingAmount: total - depositAmount };
+/**
+ * Bo'nak va qoldiq summalari: HAMMASI Decimal'da (float yo'q). Bo'nak butun so'mga yaxlitlanadi (ROUND_HALF_UP), qoldiq = jami - bo'nak
+ * (tiyin aniqligi saqlanadi), shuning uchun deposit + remaining = total aniq tenglik.
+ */
+export function splitDeposit(total: Prisma.Decimal.Value, percent: number) {
+  const t = new Prisma.Decimal(total);
+  const depositAmount = t.mul(percent).div(100).toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP);
+  return { depositAmount, remainingAmount: t.sub(depositAmount) };
 }
 
 /** E'tiroz oynasi: yetkazilgandan +2 soat */

@@ -161,6 +161,11 @@ Fermer yukni yuklab, dalil rasmlarini yuboradi.`);
 ${p}${note}${extra.refund ? `
 Xaridor to'lagan ${som(extra.refund)} operator tomonidan qo'lda qaytariladi.` : ''}`);
                     break;
+                case 'BOOKING_EXPIRED':
+                    await this.sendOnce('booking', dealId, event, [f, m], `⏱ <b>Bron avtomatik bekor qilindi</b>
+${p}
+Fermer ${extra.hours ?? 12} soat ichida javob bermagani uchun bron avtomatik bekor qilindi.`);
+                    break;
                 case 'MANUAL_REFUND_DONE':
                     await this.sendOnce('booking', dealId, event, [m], `💸 <b>Mablag' qaytarildi</b>
 ${p}

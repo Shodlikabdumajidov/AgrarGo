@@ -74,6 +74,8 @@ export interface AppEnv {
   DEFAULT_DEPOSIT_PERCENT: number;
   /** Tasdiqlangan, lekin bo'nak to'lanmagan bosqichli bron necha soatdan keyin avtomatik bekor qilinadi (0 = o'chiq) */
   DEAL_DEPOSIT_TTL_HOURS: number;
+  /** Fermer javob bermagan PENDING bron necha soatdan keyin avtomatik bekor qilinadi (0 = o'chiq) */
+  FARMER_RESPONSE_TTL_HOURS: number;
   /** Bir telefon raqamga sutkasiga ko'pi bilan nechta SMS kod (ro'yxatdan o'tish + kirish + parolni tiklash) */
   OTP_DAILY_LIMIT: number;
   /** Yangiliklar uchun AI xulosa (ixtiyoriy): kalit bo'lmasa aqlli shablon ishlatiladi */
@@ -352,6 +354,7 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv & Record<strin
     STORAGE_LOCAL_DIR: String(raw.STORAGE_LOCAL_DIR ?? '').trim() || 'storage',
     ...s3,
     STAGED_PAYMENT_DEFAULT: stagedRaw === 'true',
+    FARMER_RESPONSE_TTL_HOURS: intInRange(raw.FARMER_RESPONSE_TTL_HOURS, 'FARMER_RESPONSE_TTL_HOURS', 12, 0, 720, errors),
     DEAL_DEPOSIT_TTL_HOURS: intInRange(raw.DEAL_DEPOSIT_TTL_HOURS, 'DEAL_DEPOSIT_TTL_HOURS', 48, 0, 720, errors),
     DEFAULT_DEPOSIT_PERCENT: intInRange(raw.DEFAULT_DEPOSIT_PERCENT ?? raw.DEPOSIT_DEFAULT_PERCENT, 'DEFAULT_DEPOSIT_PERCENT', 15, 10, 20, errors),
     OTP_DAILY_LIMIT: intInRange(raw.OTP_DAILY_LIMIT, 'OTP_DAILY_LIMIT', 3, 1, 100000, errors),

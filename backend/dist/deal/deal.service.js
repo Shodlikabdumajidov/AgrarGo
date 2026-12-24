@@ -21,6 +21,7 @@ const path_1 = require("path");
 const log_1 = require("../common/log");
 const app_env_module_1 = require("../config/app-env.module");
 const kyc_gate_1 = require("../kyc/kyc-gate");
+const trust_service_1 = require("../trust/trust.service");
 const storage_service_1 = require("../storage/storage.service");
 const notification_service_1 = require("../telegram/notification.service");
 const prisma_service_1 = require("../prisma/prisma.service");
@@ -42,13 +43,19 @@ const BOOKING_SEL = {
     shipment: { select: { status: true, deliveredAt: true, driver: { select: { userId: true } } } },
 };
 let DealService = class DealService {
-    constructor(prisma, env, api, storage, notify) {
+    constructor(prisma, env, api, storage, notify, trust) {
         this.prisma = prisma;
         this.env = env;
         this.api = api;
         this.storage = storage;
         this.notify = notify;
+        this.trust = trust;
         this.logger = new common_1.Logger('Deal');
+    }
+    async refreshTrust(dealId) {
+        const d = await this.prisma.booking.findUnique({ where: { id: dealId }, select: { market: { select: { userId: true } }, product: { select: { farmer: { select: { userId: true } } } } } });
+        if (d)
+            this.trust.invalidate(d.market.userId, d.product.farmer.userId);
     }
     async load(id) {
         const d = await this.prisma.booking.findUnique({ where: { id }, select: BOOKING_SEL });
@@ -135,11 +142,11 @@ let DealService = class DealService {
             throw new common_1.ConflictException("Bu bitimda bo'nak allaqachon to'langan yoki chek yuborilgan: foizni o'zgartirib bo'lmaydi");
         if (d.payment && d.payment.status !== 'PENDING')
             throw new common_1.ConflictException("Bu bitim uchun to'lov allaqachon boshlangan (kafolatli to'lov)");
-        const { depositAmount, remainingAmount } = (0, deal_rules_1.splitDeposit)(this.total(d).toNumber(), depositPercent);
+        const { depositAmount, remainingAmount } = (0, deal_rules_1.splitDeposit)(this.total(d), depositPercent);
         await this.prisma.$transaction(async (tx) => {
             const set = await tx.booking.updateMany({
                 where: { id, OR: [{ stagedPayment: false }, { dealStage: client_1.DealStage.DEPOSIT_PENDING }] },
-                data: { stagedPayment: true, depositPercent, depositAmount: new client_1.Prisma.Decimal(depositAmount), remainingAmount: new client_1.Prisma.Decimal(remainingAmount), dealStage: client_1.DealStage.DEPOSIT_PENDING },
+                data: { stagedPayment: true, depositPercent, depositAmount, remainingAmount, dealStage: client_1.DealStage.DEPOSIT_PENDING },
             });
             if (set.count === 0)
                 throw new common_1.ConflictException("Bu bitimda bosqichli to'lov allaqachon boshlangan");
@@ -263,6 +270,8 @@ let DealService = class DealService {
             await this.api.editCaption(m[1], Number(m[2]), `${this.caption(d, p.paymentStage, amount)}\n\n${approve ? '✅ <b>Tasdiqlandi</b>' : '❌ <b>Rad etildi</b>'} (${(0, telegram_api_1.escapeHtml)(verifiedBy)})`).catch((e) => this.logger.warn(`editCaption: ${e.message}`));
         }
         if (approve)
+            await this.refreshTrust(p.dealId).catch(() => undefined);
+        if (approve)
             this.notify.dealEvent(p.dealId, p.paymentStage === client_1.PaymentStage.DEPOSIT ? 'DEPOSIT_APPROVED' : 'FINAL_APPROVED');
         else
             this.notify.dealEvent(p.dealId, 'PAYMENT_REJECTED', { paymentId, note: reason?.trim().slice(0, 200) || undefined });
@@ -381,9 +390,11 @@ let DealService = class DealService {
             const total = this.total(d);
             if (!(Number(refundAmount) > 0))
                 throw new common_1.BadRequestException('Qisman hal qilishda qaytariladigan summani kiriting');
-            if (new client_1.Prisma.Decimal(refundAmount).gt(total))
+            if (new client_1.Prisma.Decimal(refundAmount).toDecimalPlaces(2).gt(total))
                 throw new common_1.BadRequestException(`Qaytariladigan summa bitim summasidan (${som(total)}) oshmasligi kerak`);
-            refund = new client_1.Prisma.Decimal(refundAmount);
+            refund = new client_1.Prisma.Decimal(refundAmount).toDecimalPlaces(2, client_1.Prisma.Decimal.ROUND_HALF_UP);
+            if (refund.lte(0))
+                throw new common_1.BadRequestException('Qisman hal qilishda qaytariladigan summani kiriting');
         }
         const to = kind === 'FULL' ? client_1.DisputeStatus.RESOLVED_FULL : client_1.DisputeStatus.RESOLVED_PARTIAL;
         let manual = new client_1.Prisma.Decimal(0);
@@ -478,6 +489,7 @@ exports.DealService = DealService = __decorate([
     __param(1, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
     __param(2, (0, common_1.Inject)(telegram_api_1.TELEGRAM_API)),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService, Object, Object, storage_service_1.StorageService,
-        notification_service_1.NotificationService])
+        notification_service_1.NotificationService,
+        trust_service_1.TrustService])
 ], DealService);
 //# sourceMappingURL=deal.service.js.map

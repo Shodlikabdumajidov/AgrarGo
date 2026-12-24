@@ -140,7 +140,7 @@ export class NotificationService {
   }
 
   /** Bitim (bo'nak/qoldiq/yuklash/nizo) voqealari: fermer va/yoki xaridorga, idempotent. */
-  dealEvent(dealId: string, event: 'DEPOSIT_APPROVED' | 'FINAL_APPROVED' | 'LOADING_UPLOADED' | 'DISPUTE_OPENED' | 'DISPUTE_RESOLVED_FULL' | 'DISPUTE_RESOLVED_PARTIAL' | 'PAYMENT_REJECTED' | 'DEAL_CANCELLED' | 'MANUAL_REFUND_DONE', extra: { paymentId?: string; note?: string; refund?: number } = {}) {
+  dealEvent(dealId: string, event: 'DEPOSIT_APPROVED' | 'FINAL_APPROVED' | 'LOADING_UPLOADED' | 'DISPUTE_OPENED' | 'DISPUTE_RESOLVED_FULL' | 'DISPUTE_RESOLVED_PARTIAL' | 'PAYMENT_REJECTED' | 'DEAL_CANCELLED' | 'BOOKING_EXPIRED' | 'MANUAL_REFUND_DONE', extra: { paymentId?: string; note?: string; refund?: number; hours?: number } = {}) {
     this.run(async () => {
       const d = await this.prisma.booking.findUnique({ where: { id: dealId }, select: { quantityKg: true, product: { select: { name: true, farmer: { select: { userId: true } } } }, market: { select: { userId: true } } } });
       if (!d) return;
@@ -154,6 +154,9 @@ Fermer yukni yuklab, dalil rasmlarini yuboradi.`); break;
         case 'DEAL_CANCELLED': await this.sendOnce('booking', dealId, event, [f, m], `🚫 <b>Bitim bekor qilindi</b>
 ${p}${note}${extra.refund ? `
 Xaridor to'lagan ${som(extra.refund)} operator tomonidan qo'lda qaytariladi.` : ''}`); break;
+        case 'BOOKING_EXPIRED': await this.sendOnce('booking', dealId, event, [f, m], `⏱ <b>Bron avtomatik bekor qilindi</b>
+${p}
+Fermer ${extra.hours ?? 12} soat ichida javob bermagani uchun bron avtomatik bekor qilindi.`); break;
         case 'MANUAL_REFUND_DONE': await this.sendOnce('booking', dealId, event, [m], `💸 <b>Mablag' qaytarildi</b>
 ${p}
 Qaytarilgan summa: ${som(extra.refund ?? 0)}.${note}`); break;

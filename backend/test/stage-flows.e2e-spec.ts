@@ -236,4 +236,77 @@ describe("Bildirishnoma holatlari, qo'lda qaytarish va bosqichli bitim oqimlari:
     expect(r.status).toBe(409);
     expect(JSON.stringify(r.body)).toContain('Nizo ochish');
   });
+
+  it("bosqichli bitim: tasdiqlangan bo'nak va qoldiq admin «Aylanma»ga, hisobotga va ishonch balliga qo'shiladi (ikki marta sanalmaydi, legacy alohida)", async () => {
+    const admin = await createAdmin(t);
+    const stats = async () => (await t.http().get('/admin/stats').set('Authorization', bearer(admin))).body.payments;
+    expect(Number((await stats()).volume)).toBe(0);
+    const a = await deal({ deposit: false }); await link(a.market, '9801');
+    expect(Number((await stats()).staged.total)).toBe(0); // chek yuborilmagan / tasdiqlanmagan: aylanmaga kirmaydi
+    await receipt(a.market, a.id, 'deposit');
+    expect(Number((await stats()).staged.total)).toBe(0); // chek tekshiruvda: hali kirmaydi
+    await click(`dp:y:${(await t.prisma.dealPayment.findFirstOrThrow({ where: { dealId: a.id } })).id}`);
+    const bk = await t.prisma.booking.findUniqueOrThrow({ where: { id: a.id } });
+    let st = await stats();
+    expect(Number(st.staged.depositAmount)).toBe(Number(bk.depositAmount));
+    expect(Number(st.staged.total)).toBe(Number(bk.depositAmount));
+    expect(Number(st.volume)).toBe(Number(bk.depositAmount)); expect(Number(st.legacyVolume)).toBe(0);
+    expect(st.staged.deals).toBe(1);
+    const trust = async (who: any) => (await t.http().get('/trust/me').set('Authorization', bearer(who))).body;
+    const badge = (tr: any) => tr.badges.find((b: any) => b.id === 'escrow_master');
+    expect(JSON.stringify(badge(await trust(a.market)))).toContain('"current":1'); // to'langan bitim ishonch ballida (sanagich 1)
+    // yetkazildi -> qoldiq to'lov chekini yuborish va tasdiqlash
+    await link(a.farmer, '9802');
+    expect((await loadReq(a.farmer, a.id)).status).toBe(200);
+    await t.prisma.shipment.update({ where: { bookingId: a.id }, data: { status: 'DELIVERED', deliveredAt: new Date(Date.now() - 3 * 3_600_000) } });
+    await t.prisma.booking.update({ where: { id: a.id }, data: { dealStage: 'FINAL_PENDING' } });
+    expect((await receipt(a.market, a.id, 'final')).status).toBe(200);
+    const fp = await t.prisma.dealPayment.findFirstOrThrow({ where: { dealId: a.id, paymentStage: 'FINAL' } });
+    await Promise.all([click(`dp:y:${fp.id}`), click(`dp:y:${fp.id}`)]); // parallel ikki marta bosish
+    await click(`dp:y:${fp.id}`);
+    const done = await t.prisma.booking.findUniqueOrThrow({ where: { id: a.id } });
+    expect(done.dealStage).toBe('COMPLETED');
+    st = await stats();
+    const total = Number(bk.depositAmount) + Number(bk.remainingAmount);
+    expect(Number(st.staged.finalAmount)).toBe(Number(bk.remainingAmount));
+    expect(Number(st.staged.total)).toBe(total); // bo'nak + qoldiq, bir martadan
+    expect(Number(st.volume)).toBe(total); expect(st.staged.deals).toBe(1);
+    const tm = await trust(a.market), tf = await trust(a.farmer);
+    expect(tm.deals).toBe(1); expect(tf.deals).toBe(1); // yetkazilgan yuk + COMPLETED bitim = 1 bitim (ikki marta emas)
+    expect(JSON.stringify(badge(tm))).toContain('"current":1');
+    // bekor qilingan bitimning bo'nagi aylanmadan chiqadi, qaytarilgan hisoblanadi
+    const c = await deal();
+    expect(Number((await stats()).staged.total)).toBe(total + Number((await t.prisma.booking.findUniqueOrThrow({ where: { id: c.id } })).depositAmount));
+    expect((await pay(c.market).send({ bookingId: c.id })).status).toBeLessThan(300);
+    expect(Number((await stats()).staged.total)).toBe(total);
+    // admin hisoboti bosqichli qatorlarni ko'rsatadi
+    const rep = await t.http().get('/reports/admin.xlsx').set('Authorization', bearer(admin));
+    expect(rep.status).toBe(200);
+  });
+
+  it("fermer FARMER_RESPONSE_TTL_HOURS ichida javob bermagan PENDING bron sweep'da bekor qilinadi: ombor qoldig'i qaytadi, DealHistory, xabar 1 marta; tasdiqlangan bron va yangi bronga tegilmaydi", async () => {
+    const expiry = t.app.get(DealExpiryService);
+    const farmer = await registerFarmer(t.http), market = await registerMarket(t.http);
+    await link(farmer, '9901'); await link(market, '9902');
+    const product = await createProduct(t.http, farmer);
+    const qty = async () => Number((await t.prisma.product.findUniqueOrThrow({ where: { id: product.id } })).quantityKg);
+    const start = await qty();
+    const stale = await book(t.http, market, product.id, 100), fresh = await book(t.http, market, product.id, 50), approved = await book(t.http, market, product.id, 30);
+    await approve(t.http, farmer, approved.body.id);
+    expect(await qty()).toBe(start - 180);
+    const old = new Date(Date.now() - 13 * 3_600_000);
+    await t.prisma.booking.updateMany({ where: { id: { in: [stale.body.id, approved.body.id] } }, data: { createdAt: old } });
+    expect(await expiry.sweepFarmerNoResponse()).toBe(1);
+    expect(await t.prisma.booking.findUniqueOrThrow({ where: { id: stale.body.id } })).toMatchObject({ status: 'CANCELLED' });
+    expect((await t.prisma.booking.findUniqueOrThrow({ where: { id: fresh.body.id } })).status).toBe('PENDING'); // 12 soat o'tmagan
+    expect((await t.prisma.booking.findUniqueOrThrow({ where: { id: approved.body.id } })).status).toBe('APPROVED'); // fermer javob bergan
+    expect(await qty()).toBe(start - 80); // 100 kg e'longa qaytdi
+    expect(await t.prisma.dealHistory.findFirstOrThrow({ where: { dealId: stale.body.id, toStatus: 'CANCELLED' } })).toMatchObject({ changedBy: 'SYSTEM', fromStatus: 'PENDING' });
+    expect(await expiry.sweepFarmerNoResponse()).toBe(0); // takroriy sweep
+    await notify.flush();
+    for (const chat of ['9901', '9902']) expect(textsTo(chat).filter((x) => x.text.includes('12 soat ichida javob bermagani uchun bron avtomatik bekor qilindi'))).toHaveLength(1);
+    expect(await t.prisma.notificationLog.count({ where: { entityId: stale.body.id, event: 'BOOKING_EXPIRED', status: 'SENT' } })).toBe(2);
+    // fermer kech tasdiqlashga urinsa: bron allaqachon bekor
+    expect((await t.http().patch(`/bookings/${stale.body.id}/approve`).set('Authorization', bearer(farmer))).status).toBe(409);
+  });
 });
