@@ -197,8 +197,8 @@ async function renderFinanceTab(user) {
     const cnt = function (k) { return st[k] ? T('{0} ta', st[k].count) : T('{0} ta', 0); };
     const amt = function (k) { return st[k] ? st[k].amount : 0; };
     const stats = el('div', 'grid grid-cols-2 lg:grid-cols-4 gap-3');
-    stats.appendChild(finStat('fa-lock', 'Hold (escrow)', amt('HELD'), cnt('HELD'), 'text-amber-300'));
-    stats.appendChild(finStat('fa-circle-check', 'Released', amt('RELEASED'), cnt('RELEASED'), 'text-emerald-300'));
+    stats.appendChild(finStat('fa-lock', "Escrow'dagi mablag' (faqat eski oqim)", amt('HELD'), cnt('HELD'), 'text-amber-300'));
+    stats.appendChild(finStat('fa-circle-check', "Fermerga o'tkazilgan (faqat eski oqim)", amt('RELEASED'), cnt('RELEASED'), 'text-emerald-300'));
     stats.appendChild(finStat('fa-rotate-left', 'Refunded', amt('REFUNDED'), cnt('REFUNDED'), 'text-sky-300'));
     stats.appendChild(finStat('fa-triangle-exclamation', 'Ziyon va nizo qaytarishlari', sum.disputes.refunded, T('{0} ta qaror', sum.disputes.count), 'text-rose-300'));
     const two = el('div', 'grid grid-cols-1 lg:grid-cols-2 gap-4');

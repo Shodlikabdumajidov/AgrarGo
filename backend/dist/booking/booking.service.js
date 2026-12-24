@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BookingService = void 0;
+const trust_service_1 = require("../trust/trust.service");
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const notification_service_1 = require("../telegram/notification.service");
@@ -42,15 +43,16 @@ const BOOKING_INCLUDE = {
         },
     },
     market: {
-        select: { companyName: true, region: true, district: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
+        select: { companyName: true, region: true, district: true, user: { select: { id: true, fullName: true, phone: true, penaltyPoints: true } } },
     },
     payment: { select: { id: true, status: true, amount: true, currency: true, provider: true, deliveryFee: true, serviceFee: true, distanceKm: true, deliveryPayer: true, advancePercent: true, balancePaidAt: true } },
 };
 let BookingService = class BookingService {
-    constructor(prisma, notify, pricing, env) {
+    constructor(prisma, notify, pricing, trust, env) {
         this.prisma = prisma;
         this.notify = notify;
         this.pricing = pricing;
+        this.trust = trust;
         this.env = env;
     }
     async newPassportCode(tx) {
@@ -160,7 +162,11 @@ let BookingService = class BookingService {
             orderBy: { createdAt: 'desc' },
             include: BOOKING_INCLUDE,
         });
-        return rows.map((b) => this.forFarmer(b));
+        const tr = await this.marketTrust(rows);
+        return rows.map((b) => this.forFarmer(b, tr));
+    }
+    async marketTrust(rows) {
+        return this.trust.summaries(rows.map((b) => b.market.user.id));
     }
     async approve(farmerId, id) {
         const farmer = await this.prisma.farmer.findUnique({ where: { id: farmerId }, select: { userId: true } });
@@ -205,7 +211,7 @@ let BookingService = class BookingService {
     }
     async reload(id, side) {
         const row = await this.prisma.booking.findUniqueOrThrow({ where: { id }, include: BOOKING_INCLUDE });
-        return side === 'farmer' ? this.forFarmer(row) : this.forMarket(row);
+        return side === 'farmer' ? this.forFarmer(row, await this.marketTrust([row])) : this.forMarket(row);
     }
     base(b) {
         return {
@@ -247,10 +253,12 @@ let BookingService = class BookingService {
             },
         };
     }
-    forFarmer(b) {
+    forFarmer(b, trust) {
+        const t = trust?.get(b.market.user.id);
         return {
             ...this.base(b),
             market: {
+                trust: t ? { depositPaidCount: t.depositPaidCount, deals: t.deals, status: t.status, verified: t.verified } : null,
                 companyName: b.market.companyName,
                 fullName: b.market.user.fullName,
                 penaltyPoints: b.market.user.penaltyPoints,
@@ -264,7 +272,7 @@ let BookingService = class BookingService {
 exports.BookingService = BookingService;
 exports.BookingService = BookingService = __decorate([
     (0, common_1.Injectable)(),
-    __param(3, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService, notification_service_1.NotificationService, pricing_service_1.PricingService, Object])
+    __param(4, (0, common_1.Inject)(app_env_module_1.APP_ENV)),
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService, notification_service_1.NotificationService, pricing_service_1.PricingService, trust_service_1.TrustService, Object])
 ], BookingService);
 //# sourceMappingURL=booking.service.js.map

@@ -1837,6 +1837,8 @@
             };
             row(side === 'farmer' ? 'fa-store' : 'fa-tractor', partyName + ' · ' + party.region + ', ' + party.district);
             if (party.penaltyPoints > 0) withPenalty(info.lastChild.lastChild, party.penaltyPoints);
+            // Fermer xaridorga ishonishi uchun: xaridor necha marta bo'nak to'lagan (ishonch balli emas, alohida statistika)
+            if (side === 'farmer' && party.trust) { row('fa-circle-check', T("Bo'nak to'lagan: {0} marta", party.trust.depositPaidCount)); info.lastChild.setAttribute('data-deposit-paid', String(party.trust.depositPaidCount)); }
             row('fa-clock', formatDateTime(b.createdAt));
             if (b.message) row('fa-comment', b.message);
             card.appendChild(info);
@@ -3909,6 +3911,7 @@
             if (t.rating.count) stats.push(T('Reyting: {0} ({1} baho)', t.rating.avg.toFixed(2), t.rating.count));
             stats.push(T("Akkaunt yoshi: {0} kun", t.ageDays));
             info.appendChild(el('div', 'text-sm text-slate-300', stats.join(' · ')));
+            if (user.role === 'MARKET' && typeof t.depositPaidCount === 'number') { const dp = el('div', 'text-sm font-bold text-emerald-300', '✔ ' + T("Bo'nak to'lagan: {0} marta", t.depositPaidCount)); dp.setAttribute('data-deposit-paid', String(t.depositPaidCount)); info.appendChild(dp); }
             const hint = t.status === 'NEW' ? "Doimiy bo'lish: 30 kundan keyin, tasdiqlangan va 5 ta muvaffaqiyatli bitim." : t.status === 'REGULAR' ? "Qadrdon bo'lish: 180 kundan keyin, 30+ bitim va 4.8+ reyting." : "Siz eng yuqori ishonch darajasidasiz.";
             info.appendChild(el('div', 'text-xs text-slate-400', hint));
             head.appendChild(info);

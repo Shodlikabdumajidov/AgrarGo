@@ -171,6 +171,7 @@
         load(box, function () { return Promise.all([A.api('GET', '/trust/me'), A.api('GET', '/leaderboard'), A.api('GET', '/leaderboard/me').catch(function () { return null; })]).then(function (r) {
             var t = r[0], lb = r[1], me = r[2], out = [];
             var s = card('mo-sum'); s.appendChild(el('small', '', T('badjlar'))); s.appendChild(el('b', '', t.unlocked + ' / ' + t.total)); if (t.rating) s.appendChild(el('small', '', '⭐ ' + (t.rating.avg || 0) + ' (' + (t.rating.count || 0) + ') · ' + T('Bitimlar') + ': ' + (t.deals || 0))); out.push(s);
+            if (typeof t.depositPaidCount === 'number' && t.depositPaidCount >= 0 && A.state && A.state.user && A.state.user.role === 'MARKET') { var dpm = el('p', 'tg-muted', '✔ ' + T("Bo'nak to'lagan: {0} marta", t.depositPaidCount)); dpm.setAttribute('data-deposit-paid', String(t.depositPaidCount)); s.appendChild(dpm); }
             var g = el('div', 'mo-bdg'); (t.badges || []).forEach(function (b) {
                 var m = BADGE_META[b.id] || [b.id, ''], c = el('article', 'mo-b' + (b.unlocked ? ' on' : '')); c.appendChild(el('div', 'mo-b-i', BADGE_ICON[b.id] || b.icon || '🏅')); c.appendChild(el('b', '', T(m[0]))); c.appendChild(el('small', '', T(m[1])));
                 var bar = el('div', 'mo-bar'), f = el('i'); f.style.width = Math.round((b.unlocked ? 1 : b.progress || 0) * 100) + '%'; bar.appendChild(f); c.appendChild(bar);

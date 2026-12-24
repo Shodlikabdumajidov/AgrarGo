@@ -1,3 +1,4 @@
+import { TrustService, TrustSummary } from '../trust/trust.service';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { BookingStatus, OfferStatus, Prisma, ProductStatus } from '@prisma/client';
 import { NotificationService } from '../telegram/notification.service';
@@ -31,7 +32,7 @@ const BOOKING_INCLUDE = {
     },
   },
   market: {
-    select: { companyName: true, region: true, district: true, user: { select: { fullName: true, phone: true, penaltyPoints: true } } },
+    select: { companyName: true, region: true, district: true, user: { select: { id: true, fullName: true, phone: true, penaltyPoints: true } } },
   },
   payment: { select: { id: true, status: true, amount: true, currency: true, provider: true, deliveryFee: true, serviceFee: true, distanceKm: true, deliveryPayer: true, advancePercent: true, balancePaidAt: true } },
 } satisfies Prisma.BookingInclude;
@@ -40,7 +41,7 @@ type BookingRow = Prisma.BookingGetPayload<{ include: typeof BOOKING_INCLUDE }>;
 
 @Injectable()
 export class BookingService {
-  constructor(private readonly prisma: PrismaService, private readonly notify: NotificationService, private readonly pricing: PricingService, @Inject(APP_ENV) private readonly env: AppEnv) {}
+  constructor(private readonly prisma: PrismaService, private readonly notify: NotificationService, private readonly pricing: PricingService, private readonly trust: TrustService, @Inject(APP_ENV) private readonly env: AppEnv) {}
 
   /** Buyurtma uchun unikal pasport kodi (GS1 uslubidagi AGR-STD-YYYY-XXXX) */
   private async newPassportCode(tx: Prisma.TransactionClient): Promise<string> {
@@ -159,7 +160,13 @@ export class BookingService {
       orderBy: { createdAt: 'desc' },
       include: BOOKING_INCLUDE,
     });
-    return rows.map((b) => this.forFarmer(b));
+    const tr = await this.marketTrust(rows);
+    return rows.map((b) => this.forFarmer(b, tr));
+  }
+
+  /** Fermer xaridorga ishonishi uchun: xaridorning ommaviy ishonch ko'rsatkichlari (bo'nak to'lagan soni, bitimlar, status) */
+  private async marketTrust(rows: BookingRow[]) {
+    return this.trust.summaries(rows.map((b) => b.market.user.id));
   }
 
   async approve(farmerId: string, id: string) {
@@ -214,7 +221,7 @@ export class BookingService {
 
   private async reload(id: string, side: 'farmer' | 'market') {
     const row = await this.prisma.booking.findUniqueOrThrow({ where: { id }, include: BOOKING_INCLUDE });
-    return side === 'farmer' ? this.forFarmer(row) : this.forMarket(row);
+    return side === 'farmer' ? this.forFarmer(row, await this.marketTrust([row])) : this.forMarket(row);
   }
 
   // ---- Javob shakllari: telefon raqam faqat APPROVED bronda ochiladi ----
@@ -265,10 +272,12 @@ export class BookingService {
   }
 
   /** Fermer ko'radi: xaridor ma'lumoti (tasdiqlangach telefon bilan). */
-  private forFarmer(b: BookingRow) {
+  private forFarmer(b: BookingRow, trust?: Map<string, TrustSummary>) {
+    const t = trust?.get(b.market.user.id);
     return {
       ...this.base(b),
       market: {
+        trust: t ? { depositPaidCount: t.depositPaidCount, deals: t.deals, status: t.status, verified: t.verified } : null,
         companyName: b.market.companyName,
         fullName: b.market.user.fullName,
         penaltyPoints: b.market.user.penaltyPoints,

@@ -696,6 +696,7 @@
         c.appendChild(el('div', 'tg-muted', T('{0} × {1}/kg = {2}', kg(b.quantityKg), money(b.pricePerKg), money(Number(b.quantityKg) * Number(b.pricePerKg)))));
         var who = S.user.role === 'FARMER' ? (b.market && b.market.companyName) : (pr.farmer && (pr.farmer.farmName || (pr.farmer.user && pr.farmer.user.fullName)));
         if (who) c.appendChild(el('div', 'tg-muted', who));
+        if (S.user.role === 'FARMER' && b.market && b.market.trust) { var dpc = el('div', 'tg-muted', '✔ ' + T("Bo'nak to'lagan: {0} marta", b.market.trust.depositPaidCount)); dpc.setAttribute('data-deposit-paid', String(b.market.trust.depositPaidCount)); c.appendChild(dpc); }
         var meta = el('div', 'tg-row'); meta.style.margin = '.4rem 0';
         if (pr.isPreHarvest) meta.appendChild(chip('🌱 ' + T('Pre-Harvest') + (b.payment && b.payment.advancePercent ? ' · ' + T('Avans {0}%', b.payment.advancePercent) : ''), 'gold'));
         if (pr.qualityGrade) meta.appendChild(chip(pr.qualityGrade, 'green'));

@@ -17,8 +17,10 @@ export interface TrustSummary {
   topBadges: string[];
   rating: { avg: number; count: number };
   deals: number;
+  /** Xaridor: bo'nagi to'langan (hali yakunlanmagan ham) bosqichli bitimlar soni — ishonch balliga KIRMAYDI, alohida statistika (ommaviy: fermer ham ko'radi) */
+  depositPaidCount: number;
 }
-export interface TrustFull extends TrustSummary { badges: BadgeState[]; ageDays: number; /** Xaridor: bo'nagi to'langan (hali yakunlanmagan ham) bosqichli bitimlar — ishonch balliga KIRMAYDI, alohida statistika */ depositPaidCount: number }
+export interface TrustFull extends TrustSummary { badges: BadgeState[]; ageDays: number; }
 
 @Injectable()
 export class TrustService {

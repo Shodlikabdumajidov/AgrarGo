@@ -265,6 +265,11 @@ describe("Bildirishnoma holatlari, qo'lda qaytarish va bosqichli bitim oqimlari:
     let tm = await trust(a.market);
     expect(tm.depositPaidCount).toBe(1); // bo'nak to'lagan — alohida statistika
     expect(badge(tm).current).toBe(0); // lekin to'liq ishonch balli hali oshmadi
+    // fermer ham ko'radi: bron kartasi (/bookings/incoming) va ommaviy /trust/user/:id
+    const inc = (await t.http().get('/bookings/incoming').set('Authorization', bearer(a.farmer))).body;
+    expect(inc.find((x: any) => x.id === a.id).market.trust.depositPaidCount).toBe(1);
+    const mu = await t.prisma.market.findFirstOrThrow({ where: { bookings: { some: { id: a.id } } }, select: { userId: true } });
+    expect((await t.http().get(`/trust/user/${mu.userId}`).set('Authorization', bearer(a.farmer))).body.depositPaidCount).toBe(1);
     // yetkazildi -> qoldiq to'lov cheki -> tasdiqlash (COMPLETED)
     await link(a.farmer, '9802');
     expect((await loadReq(a.farmer, a.id)).status).toBe(200);

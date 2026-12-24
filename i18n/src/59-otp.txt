@@ -273,3 +273,6 @@ Diqqat: agar birinchi xabar aslida yetib borgan, lekin javob kelmagan bo'lsa, fo
 Aylanma (mahsulot summasi) ‖ Оборот (сумма товара) ‖ Turnover (product amount)
 Yetkazish haqi (alohida) ‖ Плата за доставку (отдельно) ‖ Delivery fee (separate)
 Xizmat haqi (alohida) ‖ Сервисный сбор (отдельно) ‖ Service fee (separate)
+Escrow'dagi mablag' (faqat eski oqim) ‖ Средства в эскроу (только старый поток) ‖ Funds in escrow (legacy flow only)
+Fermerga o'tkazilgan (faqat eski oqim) ‖ Переведено фермеру (только старый поток) ‖ Released to farmer (legacy flow only)
+Bo'nak to'lagan: {0} marta ‖ Вносил(а) задаток: {0} раз ‖ Paid deposit: {0} times

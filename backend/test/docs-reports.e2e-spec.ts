@@ -82,7 +82,7 @@ describe('TTN/Chek PDF va Excel hisobotlar (e2e)', () => {
     const sum: Record<string, any> = {};
     wb.getWorksheet('Xulosa')!.eachRow((row) => { sum[String(row.getCell(1).value)] = row.getCell(2).value; });
     expect(sum['Bronlar soni']).toBe(2);
-    expect(sum["Escrow'dagi mablag', so'm"]).toBe(100 * 4500);
+    expect(sum["Escrow'dagi mablag' (faqat eski oqim), so'm"]).toBe(100 * 4500);
     expect(wb.getWorksheet("To'lovlar")!.rowCount).toBe(3); // sarlavha + 2 to'lov
     expect((await get('/reports/market.xlsx', farmer)).status).toBe(403);
     expect((await get('/reports/market.xlsx?month=2020-13', market)).status).toBe(400);
